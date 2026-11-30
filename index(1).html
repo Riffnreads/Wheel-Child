@@ -1702,13 +1702,26 @@ onAuthStateChanged(auth,async u=>{if(!u){document.documentElement.classList.remo
  function closeSettings(){settings.hidden=true;settings.style.removeProperty('display');settings.style.removeProperty('z-index')}
  function safeJson(v,fallback){try{return JSON.parse(v)||fallback}catch{return fallback}}
  function stats(){
-  const reg=safeJson(localStorage.getItem('wheel-child-profiles-v01'),'');
-  const registry=Array.isArray(reg)?reg:[];
-  const solo=registry.filter(p=>p&&p.id!=='original'&&(p.mode==='solo'||p.type==='solo'||p.isSolo===true)).length;
-  const buddy=registry.filter(p=>p&&p.id!=='original'&&(p.mode==='buddy'||p.type==='buddy'||p.isSolo===false)).length;
-  const companions=safeJson(localStorage.getItem('wheel-child-companions-v01'),[]);
-  const progress=safeJson(localStorage.getItem('wheel-child-prototype-v01'),{});
-  return {solo,buddy,companions:Array.isArray(companions)?companions.length:0,books:Number(progress.actualBooks||progress.books||0)};
+  const stateKey='wheel-child-prototype-v01';
+  const reg=safeJson(localStorage.getItem('wheel-child-companions-v01'),[]);
+  const registry=Array.isArray(reg)?reg.filter(p=>p&&p.id):[];
+  const active=localStorage.getItem('wheel-child-active-companion-v01');
+  const live=safeJson(localStorage.getItem(stateKey),{});
+  const library=safeJson(localStorage.getItem('wc179-reading-library'),{});
+  const completed=new Map(Object.entries(library.history||{}));
+  let solo=0,buddy=0,companions=0;
+  for(const p of registry){
+   if(p.mode==='solo'||(p.mode!=='buddy'&&p.group===p.name))solo++;else buddy++;
+   const state=p.id===active?live:safeJson(p.data?.[stateKey],{});
+   companions+=Array.isArray(state.creatures)&&state.creatures.length?state.creatures.length:1;
+   if(Array.isArray(state.history))state.history.forEach((entry,i)=>{
+    if(!entry||!entry.title)return;
+    const id=entry.wc179Id||p.id+':legacy:'+i;
+    if(!library.deleted?.[id]&&!completed.has(id))completed.set(id,entry);
+   });
+  }
+  const books=[...completed].filter(([id,e])=>e&&e.title&&e.status!=='dnf'&&!library.deleted?.[id]).length;
+  return {solo,buddy,companions,books};
  }
  const wc226Species=['Dragon','Griffin','Kitten','Leviathan','Otter','Phoenix','Wolf'];let wc226Selected='',wc226Uid=null,wc226Loading=false,wc226Saving=false,wc226Version=0;
  const wc227Colors=['#50316e', '#294c80', '#286044', '#852e40', '#a15c83', '#26777b', '#a06a30', '#303038', '#685c9a', '#91482d', '#526536', '#52697c'];const wc227Color=v=>/^initial-(?:[0-9]|1[01])$/.test(v)?wc227Colors[Number(v.slice(8))]:null;
