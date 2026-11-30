@@ -2159,3 +2159,23 @@ html body #menuLanding #wcCloudToolbar button{background:#30233f!important;borde
 #wcSocialWindow .wc-modal-shade .wc-action-pop>strong{text-align:center;font-size:17px}
 #wcSocialWindow .wc-modal-shade .wc-action-pop p{font:14px/1.5 system-ui,sans-serif;margin:0;color:#e0d2e5}
 </style>
+
+<style id="wc212-chat-controls">
+/* Keep the message stream, composer and reactions unchanged. */
+html body #wcSocialWindow:has(.wc-chathead) > header button,
+html body #wcSocialWindow:has(.wc-chathead) #wcSocialNav button,
+html body #wcSocialWindow .wc-chathead > button,
+html body #wcSocialWindow .wc-request-panel button,
+html body #wcSocialWindow .wc-action-pop button:not(.wc-link),
+html body #wcSocialWindow .wc-detail-actions > button {
+ background:#30213f!important;background-image:none!important;border:1px solid #a88a5c!important;border-radius:9px!important;box-shadow:none!important;text-shadow:none!important;color:#efd3a0!important;font:600 13px/1.25 system-ui,sans-serif!important;filter:none!important;min-height:40px;padding:8px 12px;
+}
+html body #wcSocialWindow #wcSocialNav button[aria-pressed="true"]{background:#49305d!important;border-color:#d4b77d!important}
+html body #wcSocialWindow .wc-chathead > button{background:transparent!important;border-color:transparent!important;padding-inline:8px}
+html body #wcSocialWindow .wc-detail-actions > button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-width:64px}
+html body #wcSocialWindow .wc-detail-actions{gap:8px;border-bottom-color:#806742}
+html body #wcSocialWindow .wc-detail-title{font-family:'Cinzel Decorative',Georgia,serif!important;font-weight:700!important;letter-spacing:.075em!important}
+html body #wcSocialWindow .wc-action-pop{background:#251a33!important;border:1px solid #a98a58!important;border-radius:12px!important}
+html body #wcSocialWindow .wc-request-panel{background:#251a33!important;border-color:#a98a58!important}
+html body #wcSocialWindow :is(header,#wcSocialNav,.wc-chathead,.wc-detail-actions,.wc-action-pop,.wc-request-panel) button:focus-visible{outline:2px solid #e5bd78!important;outline-offset:2px}
+</style>
