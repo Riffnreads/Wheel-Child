@@ -99,3 +99,13 @@ Wheel Child is an independently developed passion project. Reader feedback, sugg
 Reading should never feel like a chore.
 
 There is no wrong pace, no required number of books, and no single way to enjoy a story. Wheel Child exists to celebrate the journey, one page at a time.
+
+© 2026 Wheel Child. All rights reserved.
+
+Wheel Child is an independently developed proprietary application.
+
+Except where otherwise expressly licensed, original source code, written content, branding, and protectable original creative assets may not be reproduced, redistributed, modified, or commercially exploited without prior written permission from the respective rights holder.
+
+Third-party assets, fonts, and technologies remain subject to their respective licenses.
+
+Public access to this repository does not constitute an open-source license.
