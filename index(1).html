@@ -2402,3 +2402,43 @@ html body #wcSocialWindow .wc-chathead>button{flex:0 0 auto!important;width:auto
 <style id="wc239-tutorial">#wc236Scene{cursor:pointer;touch-action:manipulation}#wc236Continue{display:block;margin-top:5px;color:#80591e;font:600 11px/1.2 system-ui,sans-serif;animation:wc239Hint 1.8s ease-in-out infinite alternate}#wc236Scene[aria-busy="true"]{cursor:progress}#wc236Scene[aria-busy="true"] #wc236Continue{opacity:.5;animation:none}@keyframes wc239Hint{from{opacity:.65}to{opacity:1}}@media(prefers-reduced-motion:reduce){#wc236Continue{animation:none}}</style>
 
 <style id="wc243-solo-tutorial">@media(max-width:600px){#wc236Otto[data-tour="solo"] #wc236Card{width:min(340px,84vw)}#wc236Otto[data-tour="solo"] #wc236Scene{min-height:205px;aspect-ratio:1.5}#wc236Otto[data-tour="solo"] #wc236Thought{width:60%;padding:7px 8px;font-size:12px;line-height:1.25}#wc236Otto[data-tour="solo"] #wc236Pose{right:3%;width:40%;height:77%}#wc236Otto[data-tour="solo"] #wc236Controls{padding:4px 7px;gap:2px;margin-top:3px}#wc236Otto[data-tour="solo"] #wc236Nav button{min-height:34px!important}#wc236Otto[data-tour="solo"] #wc236Continue{font-size:10px;margin-top:3px}}</style>
+
+<style id="wc245-desktop-presentation">
+/* Mobile retains the existing presentation. Wide, landscape viewports use this independent desktop layer. Shared DOM and application logic are unchanged. */
+@media (min-width: 900px) and (min-aspect-ratio: 4/3) {
+  :root {
+    --wc-desktop-title: url("assets/Backgrounds/Title-screen-desktop.png");
+    --wc-desktop-solo: url("assets/Backgrounds/Solo-adventure-desktop.png");
+    --wc-desktop-buddy: url("assets/Backgrounds/Buddy-read-desktop.png");
+    --wc-desktop-menu-top: 46%;
+    --wc-desktop-menu-width: 340px;
+  }
+  html body[data-wc-screen="menu"] #menuLanding.menu-landing {
+    width:100%; max-width:none; height:100dvh; min-height:0; aspect-ratio:auto;
+    background-image:var(--wc-desktop-title)!important;
+    background-size:cover!important; background-position:center center!important;
+  }
+  html body[data-wc-screen="menu"] #menuLanding .menu-buttons {
+    top:var(--wc-desktop-menu-top); left:50%; width:min(var(--wc-desktop-menu-width), 38vw);
+    transform:translateX(-50%); gap:clamp(5px,1vh,10px);
+  }
+  html body[data-wc-screen="menu"] #menuLanding .menu-buttons .menu-action {
+    font-size:clamp(15px,2.5vh,22px)!important; padding:clamp(6px,1.2vh,12px) 10px!important;
+  }
+  html body #menuLanding #wcSignedInAs {font-size:clamp(12px,1.8vh,15px)!important}
+  html body #menuLanding #menuNotice {top:76%!important}
+  html body #menuLanding #wcCloudToolbar {top:80%!important}
+  html body #createPanel::before,
+  html body #existingPanel:not([hidden])::before,
+  html body[data-wc-adventure-backdrop="buddy"] #createPanel::before,
+  html body[data-wc-adventure-backdrop="buddy"] #existingPanel:not([hidden])::before {
+    background-image:var(--wc-desktop-buddy)!important;
+  }
+  html body[data-wc-adventure-backdrop="solo"] #createPanel::before,
+  html body[data-wc-adventure-backdrop="solo"] #existingPanel:not([hidden])::before {
+    background-image:var(--wc-desktop-solo)!important;
+  }
+  html body[data-wc-screen="game"][data-wc-solo="true"] {background-image:var(--wc-desktop-solo)!important}
+  html body[data-wc-screen="game"]:not([data-wc-solo="true"]) {background-image:var(--wc-desktop-buddy)!important}
+}
+</style>
