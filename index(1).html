@@ -1941,8 +1941,8 @@ async function wc247bOpenReaders(){
  }catch(e){root.textContent='Unable to open readers: '+e.message;status(e.message)}finally{trigger.disabled=false}}
 
 window.wc247bOpenReaders=wc247bOpenReaders;
-window.wc247cSettings=()=>{const root=$('wc247cPermissions');if(!root)return;root.replaceChildren();const g=wc247cGroup();if(g?.hostId===me?.uid)wc247Panel(g,root);else root.textContent=g?'Only the host can change permissions.':'Set up readers first.'};
-window.wc247bRenderRoster=()=>{const root=$('wc247bRoster');if(!root||!me)return;const g=wc247cGroup();root.replaceChildren();if(!g){root.textContent='Set up readers for this adventure.';return}root.append(document.createTextNode(g.memberIds.length+'/5 readers'));for(const uid of g.memberIds){const card=wc247eRow(root,g,uid);const info=card.querySelector('.wc231-info');if(info){info.classList.remove('wc234-link');info.removeAttribute('tabindex');info.removeAttribute('role');info.removeAttribute('aria-label');info.onclick=null;info.onkeydown=null}}};
+window.wc247cSettings=()=>{const root=$('wc247cPermissions');if(!root)return;root.replaceChildren();const g=wc247cGroup();if(g?.hostId===me?.uid)wc247Panel(g,root);else root.textContent=g?'Only the host can change permissions.':'Add readers before assigning admin permissions.'};
+window.wc247bRenderRoster=()=>{const root=$('wc247bRoster');if(!root||!me)return;let g=wc247cGroup();root.replaceChildren();if(!g){const p=window.wc247bActiveBuddy?.();if(!p){root.textContent='Open a Buddy Adventure first.';return}g={hostId:me.uid,memberIds:[me.uid],roles:{}}}root.append(document.createTextNode(g.memberIds.length+'/5 readers'));for(const uid of g.memberIds){const card=wc247eRow(root,g,uid);const info=card.querySelector('.wc231-info');if(info){info.classList.remove('wc234-link');info.removeAttribute('tabindex');info.removeAttribute('role');info.removeAttribute('aria-label');info.onclick=null;info.onkeydown=null}}};
 function privateAccepted(c){return !!c&&!groupChat(c)&&(!c.acceptanceEpoch&&c.createdBy===me?.uid||chatPrefs[c.id]?.accepted===true&&(chatPrefs[c.id]?.acceptedEpoch||'')===(c.acceptanceEpoch||''))}
 function groupAccepted(c){if(!groupChat(c))return false;const invite=c.groupInvites?.[me?.uid];return c.createdBy===me?.uid||!invite||chatPrefs[c.id]?.groupAcceptedToken===invite.token}
 function invitationMap(ids,added){return Object.fromEntries(added.map(uid=>[uid,{token:crypto.randomUUID(),inviter:me.uid,peers:ids.filter(x=>x!==uid)}]))}
@@ -2496,4 +2496,12 @@ html body .wc247-permissions .wc247e-checks[hidden]{display:none!important}
 html body .wc247-permissions .wc247e-checks input{accent-color:#d9b77c;width:17px!important;height:17px!important;flex:none}
 html body .wc247-permissions .wc247e-save{justify-self:start;width:auto!important;min-height:0!important;padding:8px 13px!important;background:#30233e!important;color:#f4d6a0!important;border:1px solid #987254!important;border-radius:8px!important;box-shadow:none!important;font-size:13px!important;margin:0!important}
 .wc247e-feedback{font-size:12px;color:#d9c3a2}.wc247e-feedback:empty{display:none}
+</style>
+
+<style id="wc247e1-hotfix">
+html body .wc247-permissions select{appearance:none!important;-webkit-appearance:none!important;padding-right:32px!important;background:#241a30 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='m3 6 5 5 5-5' fill='none' stroke='%23efd3a0' stroke-width='1.6'/%3E%3C/svg%3E") no-repeat right 10px center / 14px 14px!important}
+html body .wc247-permissions .wc247e-checks input[type=checkbox]{appearance:none!important;-webkit-appearance:none!important;display:inline-grid!important;place-content:center!important;background:#241a30!important;border:1px solid #b99a65!important;border-radius:4px!important;padding:0!important;margin:0!important;box-shadow:none!important}
+html body .wc247-permissions .wc247e-checks input[type=checkbox]:checked{background:#d9b77c!important}
+html body .wc247-permissions .wc247e-checks input[type=checkbox]:checked::after{content:'✓';color:#241a30;font-size:13px;font-weight:bold;line-height:1}
+html body .wc247-permissions .wc247e-checks input:focus-visible{outline:2px solid #efd3a0;outline-offset:3px}
 </style>
