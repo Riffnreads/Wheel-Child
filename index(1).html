@@ -1956,11 +1956,18 @@ window.wc247gJoinedCards=(list)=>{
  const joined=groups.filter(g=>g.hostId!==me.uid&&g.memberIds.includes(me.uid)&&wc247gAcceptedGroups.has(g.id));
  for(const g of joined){
   const b=document.createElement('button');b.type='button';b.className='companion-tile wc-save-card';
+  const icon=document.createElement('span');icon.className='creature-icon wc-save-art';icon.textContent='✧';
   const info=document.createElement('span');info.className='wc-save-details';
   const kicker=document.createElement('span');kicker.className='wc-save-kicker';kicker.textContent='✦ JOINED BUDDY READ';
   const title=document.createElement('strong');title.textContent=g.name||'Buddy Read';
+  const pet=document.createElement('span');pet.className='wc-save-pet';pet.textContent='Reading Companion';
   const detail=document.createElement('small');detail.textContent=g.memberIds.length+'/5 readers · Shared group';
-  info.append(kicker,title,detail);b.append(info);b.onclick=async()=>{const uid=me?.uid;try{const snap=await getDoc(doc(db,'wcGroups',g.id));if(me?.uid!==uid||!snap.exists()||!snap.data().memberIds.includes(uid)||!wc247gAcceptedGroups.has(g.id))return;await wc247gOpenShared({id:g.id,...snap.data()})}catch(e){window.wc244Alert('Shared adventure unavailable. Please try again.')}};list.append(b);
+  const arrow=document.createElement('span');arrow.className='wc-save-arrow';arrow.textContent='›';arrow.setAttribute('aria-hidden','true');
+  info.append(kicker,title,pet,detail);b.append(icon,info,arrow);
+  const wrap=document.createElement('div');wrap.className='wc178-save-wrap';wrap.append(b);list.append(wrap);
+  const uid=me.uid;
+  getDoc(doc(db,'wcGroups',g.id,'companion','current')).then(snap=>{if(me?.uid!==uid||!b.isConnected||!snap.exists())return;const c=snap.data();const stage=Math.max(0,Math.floor(Number(c.stage)||0));const profile={species:c.species,data:{[DATA[0]]:JSON.stringify({happinessEvolutionUnlocked:stage})}};if(Object.hasOwn(WC_SAVE_ASSETS,c.species)){icon.replaceChildren(wcSavedPortrait(profile));detail.textContent=(species[c.species]?.[0]||'Companion')+' · '+wcStageName(profile)+' · Level '+(Number(c.level)||1);}pet.textContent=c.name||'Reading Companion';}).catch(()=>{});
+  b.onclick=async()=>{try{const snap=await getDoc(doc(db,'wcGroups',g.id));if(me?.uid!==uid||!snap.exists()||!snap.data().memberIds.includes(uid)||!wc247gAcceptedGroups.has(g.id))return;await wc247gOpenShared({id:g.id,...snap.data()})}catch(e){window.wc244Alert('Shared adventure unavailable. Please try again.')}};
  }return joined.length;
 };const seenKey=id=>"wcSeen:"+me?.uid+":"+id;const stamp=c=>c.updatedAt?.toMillis?.()||0;const isUnread=c=>!!c.lastText&&stamp(c)>Number(localStorage.getItem(seenKey(c.id))||0);function markRead(id){const c=chats.find(x=>x.id===id);if(c)localStorage.setItem(seenKey(id),String(stamp(c)));badges()}
 function renderGroups(root){if(!groups.length)root.append(document.createTextNode('No shared Buddy Reads yet. Open a saved Buddy Read and choose Add Readers.'));groups.forEach(g=>row(root,g.name||'Buddy Read',g.memberIds.length+'/5 readers',[[g.hostId===me.uid?'Add Readers':'Open',()=>groupDetail(g)],...(g.hostId===me.uid?[]:[['Leave',async()=>{try{await updateDoc(doc(db,'wcGroups',g.id),{memberIds:g.memberIds.filter(x=>x!==me.uid)});show('groups')}catch(e){status(e.message)}}]])]));}
