@@ -1,0 +1,12 @@
+(()=>{
+const c=document.getElementById('wcTitleAtmosphere'),l=document.getElementById('menuLanding'),ctx=c.getContext('2d'),motion=matchMedia('(prefers-reduced-motion: reduce)');if(!ctx)return;
+const W=928,H=1648,rand=(a,b)=>a+Math.random()*(b-a),motes=Array.from({length:19},()=>({x:rand(90,840),y:rand(100,1500),v:rand(5,13),r:rand(.7,1.8),p:rand(0,6.28)}));let raf=0,last=0,entered=false;
+function glow(x,y,r,col,a){const g=ctx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,`rgba(${col},${a})`);g.addColorStop(1,`rgba(${col},0)`);ctx.fillStyle=g;ctx.fillRect(x-r,y-r,2*r,2*r)}
+function visible(){return !l.hidden&&!document.hidden&&document.body.dataset.wcScreen==='menu'&&l.getClientRects().length>0}
+function frame(now){raf=0;if(!visible()||motion.matches)return;raf=requestAnimationFrame(frame);if(now-last<33)return;last=now;const d=Math.min(devicePixelRatio||1,1.5),w=Math.round(l.clientWidth*d),h=Math.round(l.clientHeight*d);if(!w||!h)return;if(c.width!==w||c.height!==h){c.width=w;c.height=h}ctx.setTransform(w/W,0,0,h/H,0,0);ctx.clearRect(0,0,W,H);const t=now/1000;
+for(const [x,y,r,p] of [[56,1110,115,1],[19,797,45,2],[96,659,45,3],[902,875,65,4],[827,560,70,5]])glow(x,y,r,'255,175,70',.10+.035*Math.sin(t*4+p)+.018*Math.sin(t*9+p));
+glow(818,234,140,'148,181,255',.035+.018*Math.sin(t*.35));glow(422,1250,125,'255,197,112',.045+.025*Math.sin(t*.8));
+const phase=t%19;if(phase<2.5)glow(200+phase*210,500,65,'255,226,163',.06*Math.sin(phase/2.5*Math.PI));
+for(const m of motes){const y=100+((m.y-100-t*m.v)%1400+1400)%1400,x=m.x+Math.sin(t*.4+m.p)*15,a=.18+.18*(.5+.5*Math.sin(t*1.1+m.p));ctx.beginPath();ctx.arc(x,y,m.r,0,Math.PI*2);ctx.fillStyle=`rgba(255,220,155,${a})`;ctx.fill()}}
+function sync(){if(raf)cancelAnimationFrame(raf);raf=0;if(visible()){if(!entered){entered=true;l.classList.add('wc208-intro')}if(!motion.matches)raf=requestAnimationFrame(frame)}else l.classList.remove('wc208-intro')}
+new MutationObserver(sync).observe(l,{attributes:true,attributeFilter:['hidden','style']});new MutationObserver(sync).observe(document.body,{attributes:true,attributeFilter:['data-wc-screen']});document.addEventListener('visibilitychange',sync);motion.addEventListener?.('change',sync);sync();})();
