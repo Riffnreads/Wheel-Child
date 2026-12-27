@@ -89,7 +89,7 @@ export async function runTransaction(_db, operation) {
     const reads = [], changes = [];
     const result = await operation({
       async get(ref) {
-        const {version, data} = await window.fixtureStore('read', ref);
+        const {version, data} = await window.fixtureStore('read', {ref, prior: reads.map(read => read[0])});
         reads.push([ref, version]);
         return snapshot(data, ref);
       },

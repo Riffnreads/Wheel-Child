@@ -5,7 +5,7 @@ const {createHash} = require('node:crypto');
 const {initializeTestEnvironment, assertFails, assertSucceeds} = require('@firebase/rules-unit-testing');
 const {
   arrayUnion, collection, deleteField, doc, FieldPath, getDocFromServer, getDocsFromServer,
-  query, runTransaction, serverTimestamp, setDoc, updateDoc, where
+  query, runTransaction, serverTimestamp, setDoc, updateDoc, where, writeBatch
 } = require('firebase/firestore');
 
 const endpoint = /^127\.0\.0\.1:(\d+)$/.exec(process.env.FIRESTORE_EMULATOR_HOST || '');
@@ -165,6 +165,24 @@ const deny=async promise=>{await assertFails(promise);totals.denied++;};
     assert(accepted.filter(result=>result.status==='rejected').every(result=>result.reason.code==='permission-denied'));
     await allow(reply(other,'other','accepted'));
     assert.equal((await getDocFromServer(group(host))).data().memberIds.filter(uid=>uid==='other').length,1);
+    // A legacy hostId can outlive membership on imported data. It grants no roster access.
+    const staleId='host_stale_roster';
+    const staleGroup=db=>doc(db,'wcGroups',staleId);
+    const staleInvite=(db,uid)=>doc(db,'wcBuddyInvites',staleId+'_'+uid);
+    const staleBody=uid=>({fromId:'host',toId:uid,groupId:staleId,groupName:'Stale roster',status:'pending',createdAt:serverTimestamp()});
+    const extra=client('extra');
+    await allow(setDoc(staleGroup(host),{name:'Stale roster',hostId:'host',memberIds:['host']}));
+    await allow(setDoc(staleInvite(host,'extra'),staleBody('extra')));
+    await env.withSecurityRulesDisabled(context=>updateDoc(staleGroup(context.firestore()),{memberIds:['reader']}));
+    await deny(getDocFromServer(staleGroup(host)));
+    await deny(setDoc(staleInvite(host,'admin'),staleBody('admin')));
+    await deny(updateDoc(staleGroup(host),{name:'Edited by old host'}));
+    await deny(updateDoc(staleGroup(host),{memberIds:[]}));
+    const batch=writeBatch(extra);
+    batch.update(staleGroup(extra),{memberIds:arrayUnion('extra')});
+    batch.update(staleInvite(extra,'extra'),{status:'accepted'});
+    await deny(batch.commit());
+
     console.log('Buddy membership rules passed:',totals,'plus concurrent last seat, duplicate send and duplicate acceptance.');
   }finally{
     await env.cleanup();

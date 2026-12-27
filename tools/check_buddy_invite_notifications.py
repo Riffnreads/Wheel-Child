@@ -34,15 +34,17 @@ ids = namespace["ids"]
 preview = os.environ.get("WC_INVITE_SCREENSHOTS")
 
 
-def publish(host, number, mode="send"):
-    host.evaluate("""async ({sdk,to,number,mode})=>{
+def publish(host, *numbers, mode="send"):
+    host.evaluate("""async ({sdk,to,numbers,mode})=>{
       const f=await import(sdk),{auth,db}=window.wcFirebase;
-      const fromId=auth.currentUser.uid, groupId=fromId+'_notice'+number;
-      const ref=f.doc(db,'wcBuddyInvites',groupId+'_'+to);
-      if(mode==='cancel')return f.updateDoc(ref,{status:'cancelled'});
-      return f.setDoc(ref,{groupId,groupName:'Invitation '+number,fromId,toId:to,status:'pending',createdAt:f.serverTimestamp()});
-    }""", {"sdk": sdk+"firestore.js", "to": ids["reader"], "number": number, "mode": mode})
-
+      const fromId=auth.currentUser.uid;
+      await Promise.all(numbers.map(number=>{
+        const groupId=fromId+'_notice'+number;
+        const ref=f.doc(db,'wcBuddyInvites',groupId+'_'+to);
+        if(mode==='cancel')return f.updateDoc(ref,{status:'cancelled'});
+        return f.setDoc(ref,{groupId,groupName:'Invitation '+number,fromId,toId:to,status:'pending',createdAt:f.serverTimestamp()});
+      }));
+    }""", {"sdk": sdk+"firestore.js", "to": ids["reader"], "numbers": numbers, "mode": mode})
 
 def assert_badge(page, selector, count):
     control = page.locator(selector)
@@ -112,7 +114,7 @@ def badge_case(host, page, number, selector, title=None):
     expect(page.locator("#wc291InviteList")).to_contain_text(f"Invitation {number}")
     expect(page.locator("#wc291InviteAnnouncement")).to_be_empty()
     close_inbox(page)
-    publish(host, number, "cancel")
+    publish(host, number, mode="cancel")
     expect(page.locator("#wc291InviteDock")).to_be_hidden()
 
 
@@ -150,7 +152,7 @@ def profile_route(host, page, width):
     expect(page.locator("#wc291InviteDock")).to_be_hidden()
     expect(avatar).not_to_have_attribute("data-wc291-invite-count",re.compile("."))
     expect(page.locator("#wcSettingsProfile .wc291-invite-count")).to_be_empty()
-    publish(host,0,"cancel")
+    publish(host,0,mode="cancel")
 
 
 def return_menu(page):
@@ -228,8 +230,12 @@ with namespace["sync_playwright"]() as playwright:
     badge_case(host,phone,0,"#wc291SocialInvites")
     return_menu(phone)
 
+    # Two concurrent invite writes must surface as two unread invitations.
+    publish(host,1,2)
+    assert_badge(phone,"#wc291InviteDock",2)
+    assert_avatar_badge(phone,2)
     # Opening a long inbox must not acknowledge cards below its viewport.
-    for number in range(1,17):
+    for number in range(3,17):
         publish(host,number)
     assert_avatar_badge(phone,16)
     open_inbox(assert_badge(phone,"#wc291InviteDock",16),phone)
@@ -249,7 +255,7 @@ with namespace["sync_playwright"]() as playwright:
     }""")
     close_inbox(phone)
     for number in range(1,17):
-        publish(host,number,"cancel")
+        publish(host,number,mode="cancel")
     expect(phone.locator("#wc291InviteDock")).to_be_hidden()
 
     # Arrival while this account is disconnected and while another account is open.

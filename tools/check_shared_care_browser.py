@@ -82,9 +82,12 @@ def store(_source, operation, value):
     if operation == "get":
         return docs.get(value)
     if operation == "read":
-        if value in (LEDGER, GROUP_REF + "/companionCare/cat"):
+        ref, prior = value["ref"], value["prior"]
+        # Only publishing reads the legacy presentation before reading the ledger.
+        # Count action reads separately so a background publish cannot mask or mimic a click.
+        if ref in (LEDGER, GROUP_REF + "/companionCare/cat") and CURRENT not in prior:
             care_reads += 1
-        return {"data": docs.get(value), "version": versions.get(value, 0)}
+        return {"data": docs.get(ref), "version": versions.get(ref, 0)}
     if operation == "query":
         ref = value if isinstance(value, str) else value["path"]
         conditions = [] if isinstance(value, str) else value["conditions"]
@@ -174,11 +177,18 @@ def open_list(page, mode):
     click(page, "#show" + mode + "Saves")
 
 
+def open_companion_tab(page):
+    # Buddy Hub initializes on Home after restoring the adventure.
+    expect(page.locator('#gameShell [data-panel="buddyHome"]')).to_be_visible(timeout=15000)
+    page.locator('#gameShell [data-tab="home"]').click(timeout=15000)
+    expect(page.locator('#gameShell [data-panel="home"]')).to_be_visible()
+
+
 def joined_enter(page):
     open_list(page, "Buddy")
     page.locator("#companionList button.wc-save-card", has_text="Fixture Buddy Read").click()
     page.locator(".wc247g-joined-preview button", has_text="Enter").click()
-    click(page, '[data-tab="home"]')
+    open_companion_tab(page)
     page.locator("body[data-wc-joined-hub] #companionName").wait_for(timeout=8000)
 
 
@@ -188,7 +198,7 @@ def loaded_hub(page, mode):
     click(page, "#enterCompanion")
     page.wait_for_function("document.body?.dataset.wcScreen === 'game'", timeout=15000)
     if mode == "Buddy":
-        click(page, '[data-tab="home"]')
+        open_companion_tab(page)
 
 
 def care_events(page):
@@ -409,7 +419,8 @@ with sync_playwright() as playwright:
             expect(sprite).to_have_attribute("srcset", re.compile(r"Kitten-Pet\.png$"))
             expect(other.locator("#petPlaceholder img")).to_have_attribute("data-pose", "idle")
             expect(sprite).to_have_attribute("data-pose", "idle")
-            assert (docs[LEDGER.replace('/otter','/cat')],care_reads,care_commits) == before
+            after = (docs[LEDGER.replace('/otter','/cat')], care_reads, care_commits)
+            assert after == before, (width, before, after)
         assert all(care_events(page)==["pet","pet"] for page in (host,reader))
 
         cat_ledger = LEDGER.replace("/otter","/cat")
