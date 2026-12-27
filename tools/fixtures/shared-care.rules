@@ -1,0 +1,174 @@
+// Local demo fixture. Production rules are assembled from the owner-provided baseline.
+rules_version = '2';
+service cloud.firestore {
+ match /databases/{database}/documents {
+  function logged() { return request.auth != null; }
+  function self() { return request.auth.uid; }
+  match /wcGroups/{groupId} {
+   allow get, list: if logged() && self() in resource.data.memberIds;
+
+   match /companion/current {
+    allow get: if logged() && self() in careGroup().memberIds;
+    allow create, update: if careHost()
+     && request.resource.data.keys().hasAll(['species','name','stage','xp','level','happiness'])
+     && request.resource.data.keys().hasOnly(['species','name','stage','xp','level','happiness']);
+   }
+
+   // 287 shared care. The six-field companion/current snapshot remains a legacy projection.
+   function careGroup() {
+    return get(/databases/$(database)/documents/wcGroups/$(groupId)).data;
+   }
+
+   function careGroupAfter() {
+    return getAfter(/databases/$(database)/documents/wcGroups/$(groupId)).data;
+   }
+
+   function careHost() {
+    return logged() && self() in careGroup().memberIds && self() == careGroup().hostId;
+   }
+
+   function careHostAfter() {
+    return self() in careGroupAfter().memberIds && self() == careGroupAfter().hostId;
+   }
+
+   function careReaderIn(group) {
+    return self() in group.memberIds && (self() == group.hostId || careInvitation());
+   }
+
+   function careReader() {
+    return logged() && careReaderIn(careGroup());
+   }
+
+   function careInvitation() {
+    let key = groupId + '_' + self();
+    let invite = get(/databases/$(database)/documents/wcBuddyInvites/$(key)).data;
+    // The existing invite rules authorize both hosts and eligible admins as senders.
+    return invite.groupId == groupId && invite.toId == self() && invite.status == 'accepted';
+   }
+
+   function careId(id) {
+    return id is string && id.matches('[A-Za-z0-9][A-Za-z0-9_-]{0,99}');
+   }
+
+   function careSelected(id) {
+    return get(/databases/$(database)/documents/wcGroups/$(groupId)/companionCare/_current).data.careId == id;
+   }
+
+   function careSelectedAfter(id) {
+    return getAfter(/databases/$(database)/documents/wcGroups/$(groupId)/companionCare/_current).data.careId == id;
+   }
+
+   function careCheckpoint(data) {
+    let id = data.careId;
+    let selected = getAfter(/databases/$(database)/documents/wcGroups/$(groupId)/companionCare/$(id)).data;
+    return data.careXP is int && data.careXP >= 0 && data.careXP <= selected.earned
+     && (resource == null || resource.data.careId != id || data.careXP >= resource.data.careXP);
+   }
+
+   function carePointer(data) {
+    let keys = ['careId','careXP','tokens','species','name','stage','xp','level','happiness'];
+    return data.keys().hasAll(keys) && data.keys().hasOnly(keys)
+     && careId(data.careId) && careCheckpoint(data)
+     && data.tokens is int && data.tokens >= 0 && data.tokens <= 9007199254740991
+     && data.species is string && data.species.size() <= 40
+     && data.name is string && data.name.size() <= 100
+     && data.stage is int && data.stage >= 0 && data.stage <= 10
+     && data.xp is int && data.xp >= 0 && data.xp <= 1000000
+     && data.level is int && data.level >= 1 && data.level <= 1000001
+     && data.happiness is int && data.happiness >= 0 && data.happiness <= 100;
+   }
+
+   function boundedTime(at) {
+    return at is int && at >= request.time.toMillis() - 30000 && at <= request.time.toMillis() + 10000;
+   }
+   function max(left, right) {
+    return left > right ? left : right;
+   }
+   function min(left, right) {
+    return left < right ? left : right;
+   }
+   function cooldown(action) {
+    return action == 'pet' ? 14400000 : action == 'play' ? 21600000 : 43200000;
+   }
+   function xp(action) {
+    return action == 'pet' ? 5 : action == 'play' ? 10 : 15;
+   }
+   function gain(action, count) {
+    return (action == 'pet' ? (count <= 2 ? 5 : count == 3 ? 4 : 3)
+      : action == 'play' ? (count <= 2 ? 8 : count == 3 ? 6 : 5)
+      : (count <= 2 ? 10 : count == 3 ? 8 : 6)) * 4320000;
+   }
+   function ready(previous, at, action) {
+    return previous == 0 || at - previous >= cooldown(action);
+   }
+   function initialCooldowns(map, at) {
+    return map.keys().hasOnly(['pet', 'play', 'feed'])
+      && map.pet is int && map.play is int && map.feed is int
+      && min(map.pet, min(map.play, map.feed)) >= 0
+      && max(map.pet, max(map.play, map.feed)) <= at;
+   }
+   function ledgerShape(data) {
+    return data.keys().hasOnly(['earned', 'happiness', 'updated', 'xpAt', 'happyAt', 'action', 'at'])
+      && data.earned is int && data.earned >= 0 && data.happiness is int
+      && data.happiness >= 0 && data.happiness <= 864000000 && data.updated is int
+      && data.updated > 0 && data.xpAt is map && data.happyAt is map;
+   }
+   function validSeed(data) {
+    return ledgerShape(data) && data.earned == 0 && data.action == '' && data.at == 0
+      && data.updated <= request.time.toMillis() + 10000
+      && initialCooldowns(data.xpAt, request.time.toMillis() + 10000)
+      && data.happyAt.keys().hasOnly([self()])
+      && initialCooldowns(data.happyAt[self()], request.time.toMillis() + 10000);
+   }
+   function validHappyStamp(old, next, actor, action, at, eligible) {
+    let zero = {'pet': 0, 'play': 0, 'feed': 0};
+    let prior = old.get(actor, zero);
+    let after = next.get(actor, zero);
+    return eligible ? next.keys().hasAll([actor]) && next.diff(old).affectedKeys().hasOnly([actor])
+      && after.diff(prior).affectedKeys().hasOnly([action]) && after[action] == at : next == old;
+   }
+   function validCare(before, after, count) {
+    let actor = self();
+    let action = after.action;
+    let at = after.at;
+    let canXP = ready(before.xpAt.get(action, 0), at, action);
+    let canHappy = ready(before.happyAt.get(actor, {}).get(action, 0), at, action);
+    let decayed = max(0, before.happiness - max(0, at - before.updated));
+    return ledgerShape(after) && action in ['pet', 'play', 'feed'] && boundedTime(at)
+      && count >= 1 && count <= 5 && (canXP || canHappy)
+      && after.updated == max(at, before.updated)
+      && after.earned == before.earned + (canXP ? xp(action) : 0)
+      && after.happiness == min(864000000, decayed + (canHappy ? gain(action, count) : 0))
+      && (canXP ? after.xpAt.diff(before.xpAt).affectedKeys().hasOnly([action]) && after.xpAt[action] == at
+        : after.xpAt == before.xpAt)
+      && validHappyStamp(before.happyAt, after.happyAt, actor, action, at, canHappy);
+   }
+   function validDecay(before, after) {
+    return ledgerShape(after) && after.diff(before).affectedKeys().hasOnly(['updated', 'happiness'])
+      && boundedTime(after.updated) && after.updated > before.updated
+      && after.happiness == max(0, before.happiness - (after.updated - before.updated));
+   }
+
+   match /companionCare/_current {
+    allow get: if careReader();
+    allow create, update: if careHost() && careHostAfter() && carePointer(request.resource.data);
+   }
+
+   match /companionCare/{creature} {
+    allow get: if careId(creature) && careReader();
+    allow create: if careId(creature) && careHost() && careHostAfter() && careGroupAfter().memberIds.size() >= 2
+     && careSelectedAfter(creature) && validSeed(request.resource.data);
+    allow update: if careId(creature) && careReader() && careReaderIn(careGroupAfter())
+     && careSelectedAfter(creature)
+     && (
+      (careSelected(creature) && validCare(resource.data, request.resource.data, careGroupAfter().memberIds.size()))
+      || (careHost() && careHostAfter() && validDecay(resource.data, request.resource.data))
+     );
+   }
+
+  }
+  match /wcBuddyInvites/{inviteId} {
+   allow get, list: if logged() && (resource.data.fromId == self() || resource.data.toId == self());
+  }
+ }
+}

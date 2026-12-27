@@ -1,10 +1,13 @@
-// Deployment 286 offline regression. Executes the production functions from index(1).html
+// Historical Deployment 286 regression. Executes the published 286 functions
 // with independent host/reader contexts and a mock Firestore, never real accounts or network.
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
+const {execFileSync} = require('node:child_process');
 const path = require('node:path');
 const vm = require('node:vm');
-const html = fs.readFileSync(path.join(__dirname, '..', 'index(1).html'), 'utf8');
+// The current entry uses a separate authoritative care ledger. See
+// check_shared_care_browser.py for the equivalent two-role regression on it.
+const html = execFileSync('git', ['show', '8bcb95a97cfbc706d359679b1bc579c0de5dcf04:index(1).html'],
+  {cwd: path.join(__dirname, '..'), encoding: 'utf8'});
 const lines = html.split('\n');
 const line = start => {
   const matches = lines.filter(l => l.startsWith(start));
