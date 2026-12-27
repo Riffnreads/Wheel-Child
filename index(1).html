@@ -821,7 +821,7 @@ function wcRefreshCareCountdowns(){
 }
 setInterval(wcRefreshCareCountdowns,15000);
 wcBuddySelector.addEventListener('change',()=>{s.wcCareParticipant=Number(wcBuddySelector.value);persist();render()});$('wcTestGroupSize').addEventListener('change',()=>{if(document.body.dataset.wcSolo==='true')return;s.wcCareGroupSize=Math.max(2,Math.min(4,Number($('wcTestGroupSize').value)||2));s.wcCareParticipant=Math.min(Number(s.wcCareParticipant)||1,s.wcCareGroupSize);persist();render()});
-for(const id of ['pet','feed','play'])$(id).addEventListener('click',()=>{updateHappiness();const rule=WC_CARE[id],now=Date.now(),groupSize=wcCareGroupSize();const last=wcCareLatest(wcCareLatestXP,id,s.care?.[id]);const canXP=now-last>=rule.ms;const personId=wcCareParticipant();s.careHappiness=s.careHappiness||{};const personalKey=id+':'+personId;const personalLast=wcCareLatest(wcCareLatestHappy,personalKey,s.careHappiness[personalKey]);const canHappy=now-personalLast>=rule.ms;const before=s.happiness;if(canHappy){s.happiness=Math.min(100,s.happiness+rule.happy[groupSize-1]);s.careHappiness[personalKey]=now;wcCareLatestHappy[personalKey]=now}let tokens=0;if(canXP){s.care[id]=now;wcCareLatestXP[id]=now;tokens=awardXP(rule.xp)}persist();render();say('Your companion loved that!'+(canXP?' +'+rule.xp+' XP':'')+(canHappy?' +'+Math.round((s.happiness-before)*10)/10+' happiness':'')+(tokens?' +'+tokens+' tokens!':'')+(!canXP&&!canHappy?' Come back after the cooldown for more rewards.':''))});$('title').value=s.title;$('page').value=s.page;$('total').value=s.total||'';$('readWith').value=s.readWith||'';$('progressMode').value=s.progressMode==='percent'?'percent':'pages';$('progressInput').value=String(s.progressPercent??0);function readingPercent(){return s.progressMode==='percent'?Math.max(0,Math.min(100,Number(s.progressPercent)||0)):s.total>0?Math.min(100,100*s.page/s.total):0}function setProgressFields(){const byPercent=$('progressMode').value==='percent';$('pagesFields').hidden=byPercent;$('percentFields').hidden=!byPercent}setProgressFields();$('progressMode').addEventListener('change',()=>{setProgressFields();updateDirty()});$('title').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('saveBook').click()}});
+for(const id of ['pet','feed','play'])$(id).addEventListener('click',()=>{updateHappiness();const rule=WC_CARE[id],now=Date.now(),groupSize=wcCareGroupSize();const last=wcCareLatest(wcCareLatestXP,id,s.care?.[id]);const canXP=now-last>=rule.ms;const personId=wcCareParticipant();s.careHappiness=s.careHappiness||{};const personalKey=id+':'+personId;const personalLast=wcCareLatest(wcCareLatestHappy,personalKey,s.careHappiness[personalKey]);const canHappy=now-personalLast>=rule.ms;const before=s.happiness;if(canHappy){s.happiness=Math.min(100,s.happiness+rule.happy[groupSize-1]);s.careHappiness[personalKey]=now;wcCareLatestHappy[personalKey]=now}let tokens=0;if(canXP){s.care[id]=now;wcCareLatestXP[id]=now;tokens=awardXP(rule.xp)}persist();render();document.dispatchEvent(new CustomEvent('wc:companion-care',{detail:id}));say('Your companion loved that!'+(canXP?' +'+rule.xp+' XP':'')+(canHappy?' +'+Math.round((s.happiness-before)*10)/10+' happiness':'')+(tokens?' +'+tokens+' tokens!':'')+(!canXP&&!canHappy?' Come back after the cooldown for more rewards.':''))});$('title').value=s.title;$('page').value=s.page;$('total').value=s.total||'';$('readWith').value=s.readWith||'';$('progressMode').value=s.progressMode==='percent'?'percent':'pages';$('progressInput').value=String(s.progressPercent??0);function readingPercent(){return s.progressMode==='percent'?Math.max(0,Math.min(100,Number(s.progressPercent)||0)):s.total>0?Math.min(100,100*s.page/s.total):0}function setProgressFields(){const byPercent=$('progressMode').value==='percent';$('pagesFields').hidden=byPercent;$('percentFields').hidden=!byPercent}setProgressFields();$('progressMode').addEventListener('change',()=>{setProgressFields();updateDirty()});$('title').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('saveBook').click()}});
 // Starting a book is a separate flow; progress edits on an existing book stay inline.
 let pendingWheelStart=null;let wc179StartAuthor="";let wc178ProgressEdited=false;let wc188Adding=false;for(const id of ['page','total','progressInput'])$(id).addEventListener('input',()=>{wc178ProgressEdited=true});$('progressMode').addEventListener('change',()=>{wc178ProgressEdited=true});
 const startDialog=document.createElement('dialog');startDialog.id='wcBookStartDialog';
@@ -1203,6 +1203,7 @@ body[data-wc-species="otter"] .stage #petPlaceholder img.wc-otter-model.wc-otter
   transition:none!important;
 }
 </style>
+<script defer src="scripts/stage-one.js"></script>
 <script id="wc-otter-baby-interactions" src="scripts/otter-interactions.js"></script>
 
 <style id="wc-otter-evolution-style">
@@ -1415,6 +1416,35 @@ body[data-wc-species="griffin"] .stage #petPlaceholder{align-items:flex-end!impo
 }
 </style>
 
+<style id="wc-stage-one-fit">
+/* Stage 1 only. Height and bottom use the scene height. Negative margins
+   follow the width-dependent vertical crop of cover backgrounds. */
+body[data-wc-species] #gameShell .stage #petPlaceholder:has(> img:is(
+  [src*="/Baby_otter_"], [src*="/Kitten-"], [src*="/wolf-pup-" i],
+  [src*="/Griffin-hatchling"], [src*="/Crimson-hatchling-"],
+  [src*="/Leviathan-hatchling-"], [src*="/Stoneborn-calf-behemoth-"]
+)) {
+  position:absolute!important; inset:0!important; padding:0!important;
+  width:100%!important; height:100%!important; min-height:0!important;
+  display:flex!important; justify-content:center!important; align-items:flex-end!important;
+  & > img {
+    width:auto!important; height:var(--stage-one-height,42%)!important;
+    max-width:65%!important; max-height:none!important;
+    position:relative!important; bottom:var(--ground-gap,32%)!important;
+    margin:0 0 var(--crop-shift,0px)!important; object-fit:contain!important;
+  }
+  & > img[src*="/Baby_otter_"] { --stage-one-height:46%; --ground-gap:40%; --crop-shift:-8%; }
+  @media (min-width:601px) {
+    & > img[src*="/Baby_otter_"] { --stage-one-height:62%; --ground-gap:38%; }
+  }
+  & > img[src*="/Kitten-"] { --stage-one-height:49%; --ground-gap:35%; --crop-shift:-7%; }
+  & > img[src*="/wolf-pup-" i] { --stage-one-height:58%; --ground-gap:39%; --crop-shift:max(-19%, -83px); }
+  & > img[src*="/Griffin-hatchling"] { --ground-gap:40%; --crop-shift:-5%; }
+  & > img[src*="/Leviathan-hatchling-"] { --ground-gap:27%; --crop-shift:min(0px, 55px - 11.6%); }
+  & > img[src*="/Stoneborn-calf-behemoth-"] { --stage-one-height:44%; --ground-gap:27%; --crop-shift:min(0px, 29px - 6.1%); }
+}
+</style>
+
 <style id="wc-battle-creature-art">
 body[data-wc-species="dragon"] .stage,body[data-wc-species="phoenix"] .stage{background-position:center center!important;background-size:cover!important;overflow:hidden}
 body[data-wc-species="dragon"] .stage{background-image:linear-gradient(#170d2812,#170d2824),url("./assets/Backgrounds/Dragon-hatchling-background.png")!important}
@@ -1423,9 +1453,7 @@ body[data-wc-species="dragon"] .stage #petPlaceholder,body[data-wc-species="phoe
 body[data-wc-species="dragon"] .stage img.wc-battle-model,body[data-wc-species="phoenix"] .stage img.wc-battle-model{display:block!important;position:relative!important;max-height:245px!important;max-width:95%!important;width:auto!important;height:auto!important;object-fit:contain!important;margin:auto!important;filter:drop-shadow(0 8px 8px #100b1b77)}
 @media(max-width:600px){body[data-wc-species="dragon"] .stage img.wc-battle-model,body[data-wc-species="phoenix"] .stage img.wc-battle-model{max-height:225px!important}}
 </style>
-<script id="wc-dragon-feeding-art">
-(()=>{'use strict';const btn=document.getElementById('feed');if(!btn)return;let timer;btn.addEventListener('click',()=>{if(document.body.dataset.wcSpecies!=='dragon')return;const img=document.querySelector('.stage #petPlaceholder img.wc-battle-model');if(!img||!img.getAttribute('src')?.endsWith('/Crimson-hatchling-idle.png'))return;clearTimeout(timer);img.src='./assets/Creature_models/dragon/Crimson-hatchling-feed.png';timer=setTimeout(()=>{if(img.isConnected&&img.getAttribute('src')?.endsWith('/Crimson-hatchling-feed.png'))img.src='./assets/Creature_models/dragon/Crimson-hatchling-idle.png'},1350);});})();
-</script>
+
 
 <style id="wc-2026-battle-behemoth-layout-fix">
 /* Creature PNGs are transparent overlays; the illustrated ground stays visible. */
@@ -1469,7 +1497,7 @@ body[data-wc-species="leviathan"] .stage #petPlaceholder{position:absolute!impor
 body[data-wc-species="leviathan"] .stage #petPlaceholder img.wc-leviathan-model{display:block!important;position:static!important;width:auto!important;height:auto!important;max-width:64%!important;max-height:65%!important;object-fit:contain!important;object-position:center bottom!important;margin:0 auto!important;transform:none!important;filter:drop-shadow(0 7px 8px #07162b99)!important}
 @media(max-width:600px){body[data-wc-species="leviathan"] .stage #petPlaceholder{padding-bottom:20%!important}body[data-wc-species="leviathan"] .stage #petPlaceholder img.wc-leviathan-model{max-width:62%!important;max-height:62%!important}}
 </style>
-<script id="wc-leviathan-feeding-art">(()=>{'use strict';const btn=document.getElementById('feed');if(!btn)return;let timer;btn.addEventListener('click',()=>{if(document.body.dataset.wcSpecies!=='leviathan')return;const img=document.querySelector('.stage #petPlaceholder img.wc-leviathan-model');if(!img||!img.getAttribute('src')?.endsWith('/Leviathan-hatchling-idle.png'))return;clearTimeout(timer);img.src='./assets/Creature_models/Leviathan/Leviathan-hatchling-feeding.png';timer=setTimeout(()=>{if(img.isConnected&&img.getAttribute('src')?.endsWith('/Leviathan-hatchling-feeding.png'))img.src='./assets/Creature_models/Leviathan/Leviathan-hatchling-idle.png'},1350)});})();</script>
+
 <script type="module" id="wcFirebaseAccountModule">
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js';
 import {getAuth,onAuthStateChanged,createUserWithEmailAndPassword,signInWithEmailAndPassword,GoogleAuthProvider,signInWithPopup,signInWithRedirect,getRedirectResult,sendPasswordResetEmail,updateProfile,signOut} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
