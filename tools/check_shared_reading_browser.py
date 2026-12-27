@@ -7,6 +7,17 @@ if len(sys.argv)!=4:
     raise SystemExit("Usage: python tools/check_shared_reading_browser.py 290_BROWSER_RUNNER NODE_MODULES COMPLETE_292_RULES")
 runner, modules, rules = (Path(arg).resolve() for arg in sys.argv[1:])
 root=Path(__file__).resolve().parents[1]
+parity=root/'tools/check_shared_bookshelf_parity_browser.py'
+if parity.exists():
+    # The historical 292 flow selected existing titles from a bookshelf.
+    # The restored acceptance path starts at an empty Wheel List.
+    import runpy
+    import tempfile
+    with tempfile.TemporaryDirectory(prefix='wc-shared-reading-previews-') as scratch:
+        previews=os.environ.get('WC_SHARED_READING_SCREENSHOTS',scratch)
+        sys.argv=[str(parity),str(runner),str(modules),str(rules),previews]
+        runpy.run_path(str(parity),run_name='__main__')
+    raise SystemExit(0)
 prefix, boundary, _=runner.read_text().partition("with sync_playwright() as p:")
 assert boundary
 prefix=prefix.replace("page.set_default_timeout(8500)","page.set_default_timeout(30000)")

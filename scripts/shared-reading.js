@@ -7,11 +7,21 @@
   const percent = (book, progress) => progress
     ? (progress.mode === 'pages' ? 100 * progress.value / book.pages : progress.value / 10) : 0;
   const amount = (book, mode, value) => value * (mode === 'pages' ? 1000 : book.pages);
+  const titleKey = title => 'title-' + title.toLowerCase().replace(/ +/g,' ').replace(/^ | $/g,'')
+    .replaceAll('%','%25').replaceAll('/','%2f');
+  const rewardEligible = (book, read) => book.rewardEligible===true && (read?.start||0)<=book.pages*750;
+
   const milestones = (peak, pages) => Math.floor(peak / (pages * 250));
   const completionXP = pages => pages < 100 ? 25 : pages < 200 ? 75 : pages < 400 ? 150
     : pages < 600 ? 200 : pages < 800 ? 250 : 300;
   const evolutionUnits = pages => pages <= 250 ? 1 : pages < 600 ? 2 : pages < 800 ? 3 : 4;
   const blankRewards = {xp: 0, completed: 0, units: 0, serial: 0};
+  async function bookIdentity(title,author){
+    const identity=JSON.stringify([title,author].map(text=>text.trim().normalize('NFC').toLowerCase()));
+    const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(identity));
+    return Array.from(new Uint8Array(digest),part=>part.toString(16).padStart(2,'0')).join('');
+  }
+
 
   function rewards(snapshot, ledger, earned, usesReads, evolutionLimit = Infinity) {
     const care = window.wc287SharedCare;
@@ -41,10 +51,12 @@
   }
 
 
-  function connect({db, doc, collection, query, where, onSnapshot, runTransaction, serverTimestamp}, group, uid, isCurrent = () => true) {
+  function connect({db, doc, collection, query, where, onSnapshot, getDocs, runTransaction, serverTimestamp}, group, uid, isCurrent = () => true) {
     const root = ['wcGroups', group];
     const stateRef = doc(db, ...root, 'readingState', 'current');
     const bookRef = id => doc(db, ...root, 'readingBooks', id);
+    const removedTitle = title => doc(db, ...root, 'readingRemovedTitles', titleKey(title));
+    const entryRef = id => doc(db,...root,'readingWheelEntries',id);
     const progressRef = book => doc(db, ...root, 'readingProgress', book + '_' + uid);
     const booksRef = collection(db, ...root, 'readingBooks');
     const progressRefList = collection(db, ...root, 'readingProgress');
@@ -56,7 +68,7 @@
         const state = (await tx.get(stateRef)).data();
         if (state?.revision !== revision) throw changed();
         const next = await update(tx, state);
-        tx.update(stateRef, {...next, revision: revision + 1});
+        if(next)tx.update(stateRef, {...next, revision: revision + 1});
       });
     }
 
@@ -65,26 +77,54 @@
         return onSnapshot(stateRef, snapshot => onData(snapshot.data() || null), onError);
       },
       books: (onData, onError) => watchDocs(booksRef, onData, onError),
+      wheelEntries: (onData,onError)=>watchDocs(collection(db,...root,'readingWheelEntries'),onData,onError),
+      async enterWheel(revision,title,author,replaceId){
+        const id=await bookIdentity(title,author);
+        return change(revision,async (tx,state)=>{
+          if(replaceId&&!state.wheel.includes(replaceId))throw changed();
+          if(state.wheel.includes(id))throw new Error('This title is already on the Wheel List.');
+          if(!replaceId&&state.wheel.length>=30)throw new Error('The Wheel List holds up to 30 books.');
+          const ref=entryRef(id);
+          const existing=await tx.get(ref);
+          const book=await tx.get(bookRef(id));
+          const retired=await tx.get(removedTitle(title));
+          if(retired.exists()||book.data()?.removedAt)throw new Error('Restore this title from Removed books before adding it to the Wheel.');
+          if(!existing.exists()&&!book.exists())tx.set(ref,{title,author});
+          return {wheel:[...state.wheel.filter(book=>book!==replaceId),id],
+            winner:state.winner===replaceId?'':state.winner};
+        });
+      },
       mine: (onData, onError) => watchDocs(query(progressRefList, where('uid', '==', uid)), onData, onError),
       progress: (book, onData, onError) => watchDocs(query(progressRefList, where('book', '==', book)), onData, onError),
+      history: async book => (await getDocs(query(progressRefList,where('book','==',book)))).docs.map(doc=>doc.data()),
+      participation: (book,onData,onError)=>watchDocs(
+        query(collection(db,...root,'readingParticipation'),where('book','==',book)),onData,onError),
+      setParticipation(book,target,active){
+        return runTransaction(db,async tx=>{
+          if(!isCurrent()||(await tx.get(stateRef)).data()?.current!==book)throw changed();
+          tx.set(doc(db,...root,'readingParticipation',book+'_'+target),{book,uid:target,active});
+        });
+      },
       initialize: () => runTransaction(db, async tx => {
         if (!(await tx.get(stateRef)).exists()) tx.set(stateRef, emptyState);
       }),
       async saveBook(book, data) {
-        const identity=JSON.stringify([data.title,data.author].map(text=>text.trim().normalize('NFC').toLowerCase()));
-        const digest=book ? null : await crypto.subtle.digest('SHA-256',new TextEncoder().encode(identity));
-        const id=book?.id||Array.from(new Uint8Array(digest),part=>part.toString(16).padStart(2,'0')).join('');
+        const id=book?.id||await bookIdentity(data.title,data.author);
         const ref = bookRef(id);
-        return runTransaction(db, async tx => {
+        await runTransaction(db, async tx => {
           const old = (await tx.get(ref)).data();
           if (book) {
-            if (!old || old.startedAt || ['title','author','pages'].some(key=>old[key]!==book[key])) throw changed();
+            if (!old || old.startedAt || old.removedAt || ['title','author','pages'].some(key=>old[key]!==book[key])) throw changed();
             tx.update(ref, {...data, rewardEligible: old.rewardEligible === true && data.rewardEligible});
           } else {
+            if(old?.removedAt)throw new Error('Restore this title from Removed books to keep all existing progress.');
             if(old)throw new Error('That book is already on the shelf.');
+            const retired = await tx.get(removedTitle(data.title));
+            if(retired.exists())throw new Error('Restore this title from Removed books to keep all existing progress.');
             tx.set(ref, {...data, startedAt: null, archivedAt: null});
           }
         });
+        return {id,...data};
       },
       toggle(revision, book) {
         return change(revision, (_tx, state) => {
@@ -105,14 +145,24 @@
         });
       },
       clear: revision => change(revision, () => ({winner: ''})),
-      start(revision, book) {
+      start(revision, book, wheelStart=null) {
         return change(revision, async (tx, state) => {
           if (state.current || (state.winner && state.winner !== book)) throw changed();
           const ref = bookRef(book);
           const saved = (await tx.get(ref)).data();
-          if (!saved || (saved.startedAt && !saved.archivedAt)) throw changed();
-          tx.update(ref, {startedAt: saved.startedAt || serverTimestamp(), archivedAt: null});
-          return {current: book, winner: ''};
+          if(wheelStart&&state.winner!==book)throw changed();
+          if(saved){
+            if(saved.removedAt||(saved.startedAt&&!saved.archivedAt)||wheelStart&&wheelStart.pages!==saved.pages)throw changed();
+            tx.update(ref,{startedAt:saved.startedAt||serverTimestamp(),archivedAt:null});
+          }else{
+            if(!wheelStart)throw changed();
+            const entry=(await tx.get(entryRef(book))).data();
+            if(!entry||entry.title!==wheelStart.title||entry.author!==wheelStart.author)throw changed();
+            tx.set(ref,{...entry,pages:wheelStart.pages,rewardEligible:wheelStart.rewardEligible,
+              startedAt:serverTimestamp(),archivedAt:null});
+          }
+          return {current:book,winner:'',
+            wheel:wheelStart?.remove?state.wheel.filter(id=>id!==book):state.wheel};
         });
       },
       archive(revision, book) {
@@ -122,11 +172,50 @@
           return {current: ''};
         });
       },
-      join(book, mode) {
+      remove(revision, id) {
+        return change(revision, async (tx,state) => {
+          const ref = bookRef(id);
+          const book = (await tx.get(ref)).data();
+          if (!book || book.removedAt) throw changed();
+          const marker = removedTitle(book.title);
+          const previous = (await tx.get(marker)).data();
+          if (previous && previous.book!==id) throw new Error('An earlier copy of this title has already been removed.');
+          const current = state.current===id;
+          tx.update(ref,{removedAt:serverTimestamp(),archivedAt:current?serverTimestamp():book.archivedAt});
+          if(!previous)tx.set(marker,{book:id});
+          if(!current&&!state.wheel.includes(id))return null;
+          return {wheel:state.wheel.filter(book=>book!==id),winner:state.winner===id?'':state.winner,
+            current:current?'':state.current};
+        });
+      },
+      restore(id) {
+        return runTransaction(db,async tx=>{
+          const ref=bookRef(id);
+          const book=(await tx.get(ref)).data();
+          if(!book?.removedAt)throw changed();
+          tx.update(ref,{removedAt:null});
+        });
+      },
+      join(book, mode, value, correction=false) {
         return runTransaction(db, async tx => {
-          const ref = progressRef(book);
-          if ((await tx.get(ref)).exists()) return;
-          tx.set(ref, {uid, book, mode, value: 0, peak: 0, startedAt: serverTimestamp(), completedAt: null, revision: 0});
+          if(!isCurrent())throw changed();
+          const current = (await tx.get(stateRef)).data();
+          const shared = (await tx.get(bookRef(book.id))).data();
+          if(current?.current!==book.id||shared?.removedAt||shared?.pages!==book.pages)throw changed();
+          const ref = progressRef(book.id);
+          const previous = (await tx.get(ref)).data();
+          if(!isCurrent())throw changed();
+          const start = amount(book,mode,value);
+          const baseline = {mode,value,start,peak:start,startedAt:serverTimestamp(),
+            completedAt:start===book.pages*1000?serverTimestamp():null};
+          if(correction){
+            if(!previous||previous.revision!==0||previous.value!==0||previous.peak!==0||
+                previous.completedAt||Object.hasOwn(previous,'start'))throw changed();
+            tx.update(ref,{...baseline,revision:1});
+          }else{
+            if(previous)throw changed();
+            tx.set(ref,{...baseline,uid,book:book.id,revision:0});
+          }
         });
       },
       async save(book, revision, mode, value, finish = false) {
@@ -139,14 +228,21 @@
           if (old?.revision !== revision || old.completedAt) throw changed();
           const units = amount(book, mode, value);
           const seconds = Math.max(0, Math.floor((Date.now() - old.startedAt.toMillis()) / 1000));
-          if (units > seconds * 25 || (units === book.pages * 1000 &&
-              (seconds < 3600 || units > (seconds - seconds % 60) * 25))) {
-            throw new Error('This is ahead of the reading-time limit of 90 pages per hour, with at least one hour before completion.');
+          const start=old.start||0;
+          const remaining=Math.max(0,units-start);
+          if (start<=book.pages*750&&(remaining > seconds * 25 || (units === book.pages * 1000 &&
+              (seconds < 3600 || remaining > (seconds - seconds % 60) * 25)))) {
+            const required = units === book.pages * 1000
+              ? Math.max(3600, Math.ceil(remaining / 1500) * 60)
+              : Math.ceil(remaining / 25);
+            const minutes = Math.max(1, Math.ceil((required - seconds) / 60));
+            throw new Error('This is ahead of the reading-time limit. Try again in about ' +
+              minutes + (minutes === 1 ? ' minute.' : ' minutes.') + ' Your saved progress and rewards are unchanged.');
           }
           const currentBook = (await tx.get(bookRef(book.id))).data();
-          if (!currentBook || currentBook.pages !== book.pages) throw changed();
+          if (!currentBook || currentBook.removedAt || currentBook.pages !== book.pages) throw changed();
           const peak = Math.max(old.peak, units);
-          const xp = currentBook.rewardEligible === true
+          const xp = rewardEligible(currentBook,old)
             ? 25 * (milestones(peak, book.pages) - milestones(old.peak, book.pages))
               + (finish ? completionXP(book.pages) : 0)
             : 0;
@@ -199,19 +295,134 @@
     return node;
   };
 
-  window.WheelChildReading = {connect, percent, rewards, mount({wheelPanel, bookPanel, service, can, members, local, localBooks, readerName}) {
-    let closed = false, state, books = [], mine = [], readers = [];
-    let subscribedBook, stopProgress, initPending = false, activeDraft, wheelChoice = '', busy = false;
+  window.WheelChildReading = {connect, percent, rewards, mount({wheelPanel, bookPanel, service, can, members, local, localBooks, readerName, viewer, isHost, resolveReaderName, onCurrent}) {
+    let closed = false, state, books = [], mine = [], readers = [], wheelEntries = [];
+    let subscribedBook, stopProgress, initPending = false, busy = false, loungeKey;
+    const wheelDraft={title:'',author:''};
     const wheel = element('div'), shelf = element('div');
     wheel.className = shelf.className = 'wc292-reading';
     wheelPanel.append(wheel);
     bookPanel.append(shelf);
 
+    let excluded=new Set(), stopParticipation, progressDialog;
+    const expanded=new Map(), historyReaders=new Map();
+    const dialogs=new Set();
+    const libraryLabel=(key,defaultOpen)=>{
+      const details=element('details');
+      details.open=expanded.get(key)??defaultOpen;
+      details.ontoggle=()=>expanded.set(key,details.open);
+      return details;
+    };
+    function openDialog(heading,content){
+      const dialog=element('dialog'), title=element('h3',heading);
+      const previous=document.activeElement;
+      dialog.className='wc178-dialog wc292-modal';
+      title.id='wc292DialogTitle';
+      dialog.setAttribute('aria-labelledby',title.id);
+      dialog.append(title,content);
+      dialogs.add(dialog);
+      document.body.append(dialog);
+      dialog.addEventListener('close',()=>{
+        dialogs.delete(dialog);dialog.remove();
+        if(previous?.isConnected)previous.focus();
+      },{once:true});
+      dialog.showModal();
+      return dialog;
+    }
+    function menu(heading,choices){
+      const content=element('div');
+      const dialog=openDialog(heading,content);
+      for(const [label,callback] of choices){
+        const option=action(label,async()=>{dialog.close();await callback();});
+        content.append(option);
+      }
+      const cancel=element('button','Cancel');
+      cancel.type='button';cancel.onclick=()=>dialog.close();content.append(cancel);
+    }
+    function button(label,handler){
+      const control=element('button',label);
+      control.type='button';control.className='small-btn';control.onclick=handler;
+      return control;
+    }
+    function startPosition(book,correction=false,startBook=null){
+      const content=element('div');
+      content.append(element('p',book.title+(book.pages?' · '+book.pages+' pages':'')));
+      const total=book.pages?null:input(content,'Total pages','number','');
+      if(total){total.min=1;total.max=100000;total.step=1;}
+      const pageCount=()=>book.pages||Number(total?.value);
+      const format=element('label','Progress format'),mode=element('select');
+      mode.add(new Option('Pages read','pages'));mode.add(new Option('Percentage complete','percent'));
+      format.append(mode);content.append(format);
+      const value=input(content,'Pages read','number','0');
+      const label=value.parentElement;
+      label.firstChild.textContent='Pages read';
+      value.step='1';value.min='0';
+      if(book.pages)value.max=String(book.pages);
+      if(total)total.oninput=()=>{if(mode.value==='pages')value.max=total.value;};
+      value.setAttribute('aria-label','Pages read');
+      mode.onchange=()=>{
+        const percentMode=mode.value==='percent';
+        const next=Number(value.value)||0;
+        const pages=pageCount();
+        value.value=String(!pages?0:percentMode?Math.round(next*1000/pages)/10:Math.round(next*pages/100));
+        label.firstChild.textContent=percentMode?'Percentage complete':'Pages read';
+        value.setAttribute('aria-label',label.firstChild.textContent);
+        value.step=percentMode?'0.1':'1';value.max=percentMode?'100':String(pages||'');
+      };
+      const note=element('p','Already read part of this book? Your starting position will be saved without rewards.');
+      note.className='hint';content.append(note);
+      const feedback=element('p');
+      feedback.setAttribute('role','alert');content.append(feedback);
+      const dialog=openDialog('How far are you?',content);
+      let confirmed=false;
+      const save=button('Start Reading',async()=>{
+        const pages=pageCount();
+        const entered=Number(value.value);
+        const scale=mode.value==='pages'?1:10;
+        const measured=Math.round(entered*scale);
+        if(!Number.isSafeInteger(pages)||pages<1||pages>100000||!value.value.trim()||
+           !Number.isFinite(entered)||entered<0||entered>(mode.value==='pages'?pages:100)||
+           Math.abs(entered*scale-measured)>.00001){
+          feedback.textContent='Enter a valid starting position.';return;
+        }
+        const onShelf={...book,pages};
+        const units=amount(onShelf,mode.value,measured);
+        if(units>pages*750&&!confirmed){
+          const finished=units===pages*1000;
+          dialog.querySelector('h3').textContent=finished?'Already finished?':'Over 75% complete';
+          note.textContent=finished?'This will save a completed read without XP, tokens or evolution credit.':
+           'This read starts over 75% and will be tracked without XP, tokens or evolution credit.';
+          format.hidden=true;label.hidden=true;if(total)total.parentElement.hidden=true;
+          save.textContent=finished?'Add to Past Reads':'Add Anyway';
+          confirmed=true;return;
+        }
+        save.disabled=true;feedback.textContent='Saving starting position…';
+        try{
+          if(startBook){await startBook(onShelf);startBook=null;}
+          await service.join(onShelf,mode.value,measured,correction);
+          progressStatus.textContent='Starting position saved · '+percent(onShelf,{mode:mode.value,value:measured}).toFixed(1)+'%. No rewards were awarded.';
+          dialog.close();
+        }catch(error){
+          feedback.textContent=error.code==='permission-denied'
+            ? 'The starting position could not be saved. Check that you are participating in this book.' : error.message;
+        }finally{save.disabled=false;}
+      });
+      const cancel=button('Cancel',()=>dialog.close());
+      content.append(save,cancel);
+    }
+    const manager = (book,options) => {
+      const control=button('⋯',()=>menu(book.title,options));
+      control.setAttribute('aria-label','Manage '+book.title);
+      return control;
+    };
     const controls = [];
     const status = element('p');
     status.setAttribute('role', 'status');
     shelf.before(status);
     status.className = 'wc292-reading wc292-reading-status';
+    const progressStatus = element('p');
+    progressStatus.setAttribute('role', 'status');
+    progressStatus.className = 'wc292-progress-status';
     const wheelStatus = status.cloneNode();
     wheel.before(wheelStatus);
 
@@ -220,7 +431,7 @@
     };
     const unlisten = [];
     const unavailable = () => notify('Shared reading is unavailable. Check your connection or access.');
-    const action = (label, perform) => {
+    const action = (label, perform, feedback) => {
       const button = element('button', label);
       button.type = 'button';
       button.disabled = busy;
@@ -228,10 +439,18 @@
         if (busy || closed) return;
         busy = true;
         controls.forEach(control => {control.disabled = true;});
-        notify('');
-        try { await perform(); }
-        catch (error) {
-          notify(error.code === 'permission-denied' ? 'This update is unavailable. Check your access or reload the latest reading state.' : error.message);
+        const report = feedback ? message => {if (!closed) progressStatus.textContent = message;} : notify;
+        report(feedback ? 'Saving shared progress…' : '');
+        try {
+          const message = await perform();
+          if (feedback) report(message);
+        } catch (error) {
+          const message = error.code === 'permission-denied'
+            ? 'This update was denied. Check that you are still a reader and this is still the current book.'
+            : error.code === 'unavailable'
+              ? 'Your connection dropped. Reconnect and try again. Your last saved progress is still shown.'
+              : error.message;
+          report(message);
         } finally {
           busy = false;
           if (!closed) draw();
@@ -241,6 +460,7 @@
       return button;
     };
     const bookById = id => books.find(book => book.id === id);
+    const wheelEntry = id => bookById(id)||wheelEntries.find(entry=>entry.id===id);
     const mineFor = id => mine.find(entry => entry.book === id);
 
     function hydrate() {
@@ -260,8 +480,11 @@
     }
 
     function wheelView() {
-      const entries = state.wheel.map(bookById).filter(Boolean);
-      const heading = element('h2', 'Buddy Wheel');
+      const entries = state.wheel.map(wheelEntry).filter(Boolean);
+      const heading = element('h2', 'THE WHEEL');
+      heading.className='wc292-wheel-heading';
+      const hint = element('p','Add books to your Wheel List, then let fate choose your next read.');
+      hint.className='muted';
       const wrap = element('div');
       wrap.className = 'wheel-wrap';
       wrap.setAttribute('aria-hidden', 'true');
@@ -305,10 +528,12 @@
       face.style.transform = `rotate(${rotation}deg)`;
       const result = element('p', winnerIndex >= 0 ? 'Selected: '+entries[winnerIndex].title :
         entries.length === 0 ? 'Add books to your Wheel List to get started.' :
-        entries.length === 1 ? 'Add one more book to spin.' : 'Ready to spin.');
+        entries.length === 1 ? 'Add one more book to spin.' : 'READY TO SPIN?');
       result.className = 'wheel-result';
       result.setAttribute('aria-live','polite');
-      wheel.append(heading, wrap, result);
+      wheel.append(heading);
+      if(can('wheelList'))wheel.append(hint);
+      wheel.append(wrap,result);
       if (can('wheel')) {
         const spin = action('Spin the wheel', () => service.spin(state.revision));
         spin.className = 'wc292-spin';
@@ -316,52 +541,96 @@
         wheel.append(spin);
         if (state.winner) wheel.append(action('Clear selection', () => service.clear(state.revision)));
       }
-      if (can('books') && state.winner && !state.current) wheel.append(action('Start selected book', () => service.start(state.revision,state.winner)));
-      const listHeading = element('h2','Wheel List');
+      if(can('books')&&state.winner&&!state.current){
+        const entry=wheelEntry(state.winner);
+        if(entry)wheel.append(button('Start Read',()=>startPosition(entry,false,book=>{
+          const known=local&&localBooks().some(item=>bookTitle(item.title)===bookTitle(book.title));
+          const remove=can('wheelList')&&localStorage.getItem('wc210-remove-on-start')!=='false';
+          return service.start(state.revision,book.id,{...book,remove,rewardEligible:!known});
+        })));
+      }
+      const listHeading = element('h2','WHEEL LIST');
       listHeading.className = 'wc292-wheel-list-heading';
       const count = element('span', ` (${state.wheel.length}/30)`);
       count.className = 'muted';
       listHeading.append(count);
       wheel.append(listHeading);
 
-      if (can('wheelList')) {
-        const label = element('label','Add from the shared bookshelf');
-        label.className = 'wc292-wheel-picker';
-        const select = element('select');
-        select.dataset.wc292Focus = 'wheel-book';
-        select.add(new Option('Choose a book',''));
-        for (const book of books.filter(book => !state.wheel.includes(book.id))) {
-          select.add(new Option(book.title + (book.author ? ' · '+book.author : ''),book.id));
-        }
-        select.value = wheelChoice;
-        if (!select.value) select.value = '';
-        const add = action('Add +', async () => {
-          await service.toggle(state.revision,select.value);
-          wheelChoice = '';
+      if(can('wheelList')){
+        const preference=element('label','Remove selected book when starting a read');
+        preference.className='wc210-pref';
+        const remove=element('input');
+        remove.type='checkbox';remove.checked=localStorage.getItem('wc210-remove-on-start')!=='false';
+        remove.onchange=()=>localStorage.setItem('wc210-remove-on-start',String(remove.checked));
+        preference.prepend(remove);
+        const row=element('form');row.className='add-row wc292-wheel-fields';
+        const label=element('label','Add a book');
+        label.htmlFor='wcSharedWheelTitle';
+        const title=element('input');
+        title.id=label.htmlFor;title.value=wheelDraft.title;
+        const author=element('input');
+        author.setAttribute('aria-label','Author (optional)');author.value=wheelDraft.author;
+        title.maxLength=author.maxLength=120;
+        title.placeholder='Book title';author.placeholder='Author (optional)';
+        title.dataset.wc292Focus='wheel-title';author.dataset.wc292Focus='wheel-author';
+        const add=action('Add +',async()=>{
+          await service.enterWheel(state.revision,title.value.trim(),author.value.trim());
+          wheelDraft.title=wheelDraft.author='';
         });
-        select.disabled = busy || select.options.length < 2 || state.wheel.length >= 30;
-        add.disabled = select.disabled || !select.value;
-        select.onchange = () => {
-          wheelChoice = select.value;
-          add.disabled = busy || !select.value;
+        add.classList.add('wc292-add-title');
+        add.disabled=busy||state.wheel.length>=30;
+        const submitTitle=add.onclick;
+        add.onclick=()=>{
+          if(add.disabled)return;
+          if(!title.value.trim()){
+            result.textContent='Enter a book title first.';
+            title.focus();
+            return;
+          }
+          return submitTitle();
         };
-        label.append(select);
-        const picker = element('div');
-        picker.className = 'add-row';
-        picker.append(label,add);
-        wheel.append(picker);
+        title.oninput=()=>{wheelDraft.title=title.value;};
+        author.oninput=()=>{wheelDraft.author=author.value;};
+        row.onsubmit=event=>{event.preventDefault();if(!add.disabled)add.click();};
+        for(const field of [title,author])field.onkeydown=event=>{
+          if(event.key==='Enter'&&!event.isComposing){event.preventDefault();if(!add.disabled)add.click();}
+        };
+        row.append(title,author,add);wheel.append(preference,label,row);
       }
 
-      const list = element('ol');
-      list.className = 'tbr-list';
+      const list = element('ul');
+      list.className = 'tbr-list wc-wheel-list';
       list.setAttribute('aria-label','Wheel List');
-      for (const book of entries) {
+      for (const [index,book] of entries.entries()) {
         const row = element('li');
-        row.append(element('span',book.title + (book.author ? ' · '+book.author : '')));
-        if (can('wheelList')) row.append(action('Remove from wheel',() => service.toggle(state.revision,book.id)));
+        const name=element('span',(index+1)+'. '+book.title);
+        if(book.author){const author=element('span',book.author);author.className='wc210-author';name.append(author);}
+        row.append(name);
+        const options=[];
+        if(can('wheelList'))options.push(['Edit Book Details',()=>editWheelEntry(book)]);
+        if(can('wheelList'))options.push(['Remove from wheel',()=>service.toggle(state.revision,book.id)]);
+        if(options.length){const dots=manager(book,options);dots.className='wc210-dots';row.append(dots);}
         list.append(row);
       }
       wheel.append(list);
+    }
+
+    function editWheelEntry(entry){
+      const fields=element('div');
+      const title=input(fields,'Book title','text',entry.title),author=input(fields,'Author (optional)','text',entry.author||'');
+      title.maxLength=author.maxLength=120;
+      const dialog=openDialog('Edit Book Details',fields), feedback=element('p');
+      feedback.setAttribute('role','alert');
+      const save=button('Save',async()=>{
+        if(!title.value.trim()){feedback.textContent='Enter a book title.';return;}
+        save.disabled=true;
+        try{
+          await service.enterWheel(state.revision,title.value.trim(),author.value.trim(),entry.id);
+          dialog.close();
+        }catch(error){feedback.textContent=error.message;}
+        finally{save.disabled=false;}
+      });
+      fields.append(feedback,save,button('Cancel',()=>dialog.close()));
     }
 
     // Keep draft fields in place while other readers' snapshots arrive.
@@ -379,18 +648,12 @@
     trackingLabel.className = 'wc292-tracking';
     trackingLabel.prepend(tracking);
 
-    function bookEditor() {
-      const data = () => {
-        const count = Number(pages.value), name = title.value.trim();
-        if (!name || !Number.isSafeInteger(count) || count < 1 || count > 100000) throw new Error('Enter a title and a total of 1–100,000 pages.');
-        const writer = author.value.trim();
-        if (books.some(book=>book.id!==editing?.id && bookTitle(book.title)===bookTitle(name) &&
-          bookTitle(book.author)===bookTitle(writer))) throw new Error('That book is already on the shelf.');
-        const knownLocal = local && localBooks().some(entry => bookTitle(entry.title) === bookTitle(name));
-        return {title:name,author:writer,pages:count,rewardEligible: !tracking.checked && !knownLocal};
-      };
-      editor.querySelectorAll('button').forEach(button=>button.remove());
-      editor.querySelector('.wc292-copy')?.remove();
+    function openBookEditor(book=null){
+      editing=book;
+      title.value=book?.title||'';author.value=book?.author||'';pages.value=book?.pages??'';
+      tracking.checked=!!book&&book.rewardEligible!==true;
+      editor.querySelectorAll('button,.wc292-copy, .wc292-book-editor-status').forEach(node=>node.remove());
+      editor.className='wc292-book-editor';
       const previous = !editing && local && localBooks();
       if (previous?.length) {
         const label=element('label','Copy details from your previous local wheel');
@@ -405,110 +668,282 @@
         };
         label.append(select);editor.prepend(label);
       }
-      tracking.disabled = Boolean(editing && editing.rewardEligible !== true);
+      tracking.disabled=!!editing&&editing.rewardEligible!==true;
       editor.append(trackingLabel);
-      editor.append(action(editing?'Save book details':'Add shared book',async()=>{
-        await service.saveBook(editing,data());
-        editing=null; tracking.checked=false; title.value=author.value=pages.value='';
-      }));
-      if (editing) editor.append(action('Cancel edit',()=>{editing=null; tracking.checked=false; title.value=author.value=pages.value='';}));
-      shelf.append(editor);
+      const feedback=element('p');
+      feedback.className='wc292-book-editor-status';
+      feedback.setAttribute('role','alert');
+      const dialog=openDialog(editing?'Edit Book Details':'Add Book',editor);
+      const save=button(editing?'Save book details':'Add shared book',async()=>{
+        const name=title.value.trim(),writer=author.value.trim(),count=Number(pages.value);
+        if(!name||!Number.isSafeInteger(count)||count<1||count>100000){
+          feedback.textContent='Enter a title and a total of 1–100,000 pages.';return;
+        }
+        if(books.some(item=>item.id!==editing?.id&&bookTitle(item.title)===bookTitle(name)&&bookTitle(item.author)===bookTitle(writer))){
+          feedback.textContent='That book already exists. Restore it from the archive or Removed books.';return;
+        }
+        const knownLocal=local&&localBooks().some(item=>bookTitle(item.title)===bookTitle(name));
+        save.disabled=true;
+        try{
+          const item=await service.saveBook(editing,{title:name,author:writer,pages:count,rewardEligible:!tracking.checked&&!knownLocal});
+          dialog.close();notify(editing?'Book details saved.':'Book added to this adventure.');
+          if(!editing&&!state.current&&!state.winner){
+            await service.start(state.revision,item.id);
+            startPosition(item);
+          }
+        }catch(error){feedback.textContent=error.message;}
+        finally{save.disabled=false;}
+      });
+      editor.append(feedback,save,button('Cancel',()=>dialog.close()));
     }
 
-    function progressEditor(book, own) {
-      const key = book.id + ':'+(own?.revision ?? 'new');
-      if (activeDraft?.key !== key) activeDraft = {key, mode:own?.mode||'pages', value:own ? own.value/(own.mode==='percent'?10:1) : 0};
-      const fieldGroup = element('div');
-      const label = element('label','Progress format');
-      const select = element('select');
-      select.add(new Option('Pages','pages'));
-      select.add(new Option('Percent','percent'));
-      select.value=activeDraft.mode;select.dataset.wc292Focus='format';
-      label.append(select);
-      fieldGroup.append(label);
-      const field = input(fieldGroup,activeDraft.mode==='pages'?'Pages read':'Percentage complete','number',String(activeDraft.value));
-      field.setAttribute('aria-label',activeDraft.mode==='pages'?'Pages read':'Percentage complete');
-      field.dataset.wc292Focus='value';
-      field.min = 0;
-      field.max = activeDraft.mode==='pages' ? book.pages : 100;
-      field.step = activeDraft.mode==='pages' ? 1 : 0.1;
-      field.oninput=()=>{activeDraft.value=field.value;};
-      select.onchange=()=>{
-        const value=Number(activeDraft.value)||0;
-        activeDraft.value=select.value==='pages'?Math.round(value*book.pages/100):Math.round(value*1000/book.pages)/10;
-        activeDraft.mode=select.value;
-        draw();
-      };
-      const save = finish => {
-        const value = finish ? (activeDraft.mode==='pages' ? book.pages : 100) : Number(activeDraft.value);
-        const scaled = activeDraft.mode==='pages' ? value : Math.round(value*10);
-        if ((!finish && String(activeDraft.value).trim()==='') || !Number.isFinite(value) ||
-            value < 0 || value > Number(field.max) || Math.abs(value*(activeDraft.mode==='pages'?1:10)-scaled)>0.00001 || !Number.isInteger(scaled)) {
-          throw new Error('Enter valid progress for this book.');
+    function editReading(book, own) {
+      const form=element('form'), toggle=element('div'), row=element('div');
+      form.className='wc292-edit-reading';
+      toggle.className='wc187-toggle';
+      row.className='wc187-pages';
+      const field=input(row,'Pages read','number','');
+      const label=field.parentElement;
+      field.required=true;
+      const total=element('span','of '+book.pages+' pages');
+      row.append(total);
+      const feedback=element('p');
+      feedback.setAttribute('role','status');
+      const pagesButton=button('#',()=>changeMode('pages'));
+      const percentButton=button('%',()=>changeMode('percent'));
+      pagesButton.setAttribute('aria-label','Use pages');
+      percentButton.setAttribute('aria-label','Use percentage');
+      toggle.append(pagesButton,percentButton);
+      const save=element('button','Save reading progress');
+      save.type='submit';
+      const cancel=button('Cancel',()=>dialog.close());
+      form.append(toggle,row,feedback,save,cancel);
+
+      let mode=own.mode;
+      function render(value){
+        label.firstChild.textContent=mode==='pages'?'Pages read':'Percentage complete';
+        field.min=0;
+        field.max=mode==='pages'?book.pages:100;
+        field.step=mode==='pages'?1:0.1;
+        field.value=value;
+        total.hidden=mode!=='pages';
+        pagesButton.setAttribute('aria-pressed',String(mode==='pages'));
+        percentButton.setAttribute('aria-pressed',String(mode==='percent'));
+      }
+      function changeMode(next){
+        if(mode===next)return;
+        const value=field.value===''?'':Number(field.value);
+        mode=next;
+        render(value===''?'':mode==='pages'?Math.round(value*book.pages/100):Math.round(value*1000/book.pages)/10);
+        feedback.textContent='';
+      }
+      render(own.value/(mode==='percent'?10:1));
+      const dialog=openDialog('Edit reading',form);
+      progressDialog=dialog;
+      dialog.addEventListener('close',()=>{
+        if(progressDialog===dialog)progressDialog=null;
+        shelf.querySelector('[data-wc292-focus="edit-reading"]')?.focus({preventScroll:true});
+      },{once:true});
+      field.focus();
+      form.onsubmit=async event=>{
+        event.preventDefault();
+        if(save.disabled||closed)return;
+        const value=Number(field.value);
+        const scaled=mode==='pages'?value:Math.round(value*10);
+        save.disabled=field.disabled=pagesButton.disabled=percentButton.disabled=true;
+        feedback.textContent='Saving shared progress…';
+        try{
+          await service.save(book,own.revision,mode,scaled,false);
+          if(dialog.open){
+            progressStatus.textContent='Progress saved · '+percent(book,{mode,value:scaled}).toFixed(1)+'%.';
+            dialog.close();
+          }
+        }catch(error){
+          feedback.textContent=error.code==='permission-denied'
+            ? 'This update was denied. Check that you are still a reader and this is still the current book.'
+            : error.code==='unavailable'?'Your connection dropped. Reconnect and try again.':error.message;
+        }finally{
+          save.disabled=field.disabled=pagesButton.disabled=percentButton.disabled=false;
         }
-        return service.save(book,own.revision,activeDraft.mode,scaled,finish);
       };
-      fieldGroup.append(action('Save shared progress',()=>save(false)), action('Finish my read',()=>save(true)));
-      shelf.append(fieldGroup);
+    }
+
+    function removeBook(book){
+      const text='Remove '+book.title+' from this adventure and its Wheel? Reading history and earned rewards will be kept.';
+      return window.wc244Confirm(text).then(async ok=>{
+        if(!ok)return;
+        await service.remove(state.revision,book.id);
+        notify('Book removed. Reading history was kept.');
+      });
+    }
+
+    function bookOptions(item,own){
+      const options=[];
+      if(can('books')){
+        if(item.removedAt)options.push(['Restore book',()=>service.restore(item.id)]);
+        else{
+          if(!item.startedAt)options.push(['Edit Book Details',()=>openBookEditor(item)]);
+          if(!state.current&&(!state.winner||state.winner===item.id))options.push(
+            [item.archivedAt?'Restore shared book':'Start shared book',()=>service.start(state.revision,item.id)]);
+          if(state.current===item.id)options.push(['Archive shared book',()=>service.archive(state.revision,item.id)]);
+          options.push(['Remove Book',()=>removeBook(item)]);
+        }
+      }
+      if(state.current===item.id&&!own?.completedAt){
+        if(own?.revision===0&&own?.value===0&&!Object.hasOwn(own,'start'))options.push(
+          ['Set starting position',()=>startPosition(item,true)]);
+        options.push([excluded.has(viewer)?'Join this read':'Sit out this book',
+          ()=>service.setParticipation(item.id,viewer,excluded.has(viewer))]);
+      }
+      return options;
+    }
+
+    function progressBars(book,own,participants){
+      const roster=element('ul');
+      roster.className='wc292-reader-progress';
+      roster.setAttribute('aria-label','Reader progress');
+      const shown=[viewer,...participants.filter(uid=>uid!==viewer)];
+      for(const uid of shown){
+        const row=element('li'), label=uid===viewer?'Your progress':readerName(uid)+' progress';
+        const entry=uid===viewer?own:readers.find(entry=>entry.uid===uid);
+        const heading=element('div');heading.className='row';
+        heading.append(element('strong',label));
+        const amount=entry?percent(book,entry):0;
+        heading.append(element('span',amount.toFixed(1)+'%'));
+        const bar=element('div'),fill=element('div');
+        bar.className='bar';fill.className='fill';fill.style.width=amount+'%';
+        bar.setAttribute('role','progressbar');
+        bar.setAttribute('aria-label',label);
+        bar.setAttribute('aria-valuenow',String(amount));
+        bar.append(fill);row.append(heading,bar);roster.append(row);
+      }
+      return roster;
+    }
+
+    function readingPartners(book,memberIds){
+      const partners=libraryLabel('partners',false);
+      partners.className='wc292-partners';
+      partners.append(element('summary','Reading Partners'));
+      for(const uid of memberIds.filter(uid=>uid!==viewer)){
+        const row=element('div');
+        const inactive=excluded.has(uid);
+        row.append(element('span',readerName(uid)+(inactive?' · Sitting out':'')));
+        if(can('books'))row.append(action(inactive?'Add reader':'Remove reader',()=>service.setParticipation(book.id,uid,inactive)));
+        partners.append(row);
+      }
+      return partners;
+    }
+
+    function historySection(title,items,kind){
+      const section=libraryLabel(kind,true);
+      section.className='wc292-history';
+      section.append(element('summary',title));
+      const list=element('ul');
+      list.className='tbr-list';
+      list.setAttribute('aria-label',kind==='library'?'Shared catalogue and archive':title);
+      for(const item of items){
+        const own=mineFor(item.id), row=element('li'), info=element('div');
+        info.append(element('strong',item.title));
+        const parts=[item.author];
+        if(own?.completedAt){
+          parts.push(new Date(own.completedAt.toMillis()).toLocaleDateString());
+          const known=historyReaders.get(item.id);
+          if(known?.length)parts.push('Read with '+known.join(', '));
+          if(!historyReaders.has(item.id)){
+            historyReaders.set(item.id,null);
+            service.history(item.id).then(entries=>Promise.all(entries.filter(entry=>entry.uid!==viewer)
+              .map(entry=>resolveReaderName(entry.uid)))).then(names=>{
+                historyReaders.set(item.id,names);draw();
+              }).catch(()=>historyReaders.set(item.id,[]));
+          }
+        }else if(own)parts.push((item.id===state.current?'Your progress: ':'On Hold · ')+percent(item,own).toFixed(1)+'%');
+        else if(item.archivedAt)parts.push('Archived');
+        const meta=element('small',parts.filter(Boolean).join(' · '));
+        meta.className='muted';
+        info.append(meta);row.append(info);
+        const options=bookOptions(item,own);
+        if(options.length)row.append(manager(item,options));
+        list.append(row);
+      }
+      if(!items.length)list.append(element('li','No reads yet.'));
+      section.append(list);shelf.append(section);
     }
 
     function shelfView() {
-      const heading = element('h2','Shared Bookshelf');
+      const heading=element('h2','Currently Reading');
+      heading.className='wc292-current-heading';
       shelf.append(heading);
-      const book = bookById(state.current);
-      if (book) {
-        const own = mineFor(book.id);
-        shelf.append(element('h3',book.title),element('p',(book.author?book.author+' · ':'')+book.pages+' pages'));
-        if (book.rewardEligible !== true) shelf.append(element('p','Tracking only. This book does not award shared companion rewards.'));
-        if (!own) shelf.append(action('Begin my read',()=>service.join(book.id,'pages')));
-        else if (own.completedAt) shelf.append(element('p','You finished this book.'));
-        else if (own.startedAt) progressEditor(book,own);
-        const roster = element('ul');
-        roster.setAttribute('aria-label','Reader progress');
-        for (const entry of readers.filter(entry=>members().includes(entry.uid))) {
-          roster.append(element('li',readerName(entry.uid)+': '+percent(book,entry).toFixed(1)+'%'+(entry.completedAt?' · Finished':'')));
+      const hint=element('p','Start a wheel result or add a book to this Buddy Read.');
+      hint.className='hint';shelf.append(hint);
+      const book=bookById(state.current);
+      const active=element('div'), label=element('label','Active reads ('+(book?1:0)+')');
+      active.className='wc-active-read-row';
+      const select=element('select');
+      select.add(new Option(book?.title||'No active book','current'));
+      label.htmlFor='wcSharedActiveRead';
+      select.id=label.htmlFor;
+      active.append(select);
+      if(can('books'))active.append(button('+ Add book',()=>openBookEditor()));
+      shelf.append(label,active);
+      if(book){
+        const own=mineFor(book.id), memberIds=members(), sittingOut=excluded.has(viewer);
+        const summary=element('div'), details=element('div');
+        summary.className='wc183-read-summary';
+        const title=element('strong',book.title), author=element('small',(book.author?book.author+' · ':'')+book.pages+' pages');
+        title.className='wc292-current-title';
+        author.className='wc292-current-author';
+        details.append(title,author);
+        summary.append(details);
+        if(!sittingOut&&!own?.completedAt){
+          const edit=button(own?'Edit reading':'Begin my read',()=>own?editReading(book,own):startPosition(book));
+          edit.className='wc292-edit-button';
+          edit.dataset.wc292Focus='edit-reading';
+          summary.append(edit);
         }
-        shelf.append(roster);
-        if (can('books')) shelf.append(action('Archive shared book',()=>service.archive(state.revision,book.id)));
-      } else shelf.append(element('p','There is no current shared book.'));
-      if (can('books')) bookEditor();
-      const list = element('ul');
-      list.setAttribute('aria-label','Shared catalogue and archive');
-      for (const item of books) {
-        const own = mineFor(item.id);
-        const row = element('li',item.title+(item.author?' · '+item.author:'') +
-          (item.archivedAt?' · Archived':'')+(own?.completedAt?' · Finished by you':own?' · Your progress: '+percent(item,own).toFixed(1)+'%':''));
-        if (can('wheelList')) row.append(action(state.wheel.includes(item.id)?'Remove from wheel':'Add to wheel',
-          ()=>service.toggle(state.revision,item.id)));
-        if (can('books') && !item.startedAt) row.append(action('Edit book details',()=>{
-          editing=item; title.value=item.title; author.value=item.author; pages.value=item.pages;
-          tracking.checked=item.rewardEligible !== true;
-        }));
-        if (can('books') && !state.current && (!state.winner || state.winner===item.id)) {
-          row.append(action(item.archivedAt?'Restore shared book':'Start shared book',()=>service.start(state.revision,item.id)));
+        const options=bookOptions(book,own);
+        if(options.length)summary.append(manager(book,options));
+        shelf.append(summary);
+        const card=element('section');
+        card.setAttribute('aria-label','Currently reading');
+        if(sittingOut)card.append(element('p','You are sitting out this book.'),action('Join this read',()=>service.setParticipation(book.id,viewer,true)));
+        else if(own?.completedAt)card.append(element('p','You finished this book.'));
+        if(!rewardEligible(book,own))card.append(element('p','Tracking only. This read does not award shared companion rewards.'));
+        card.append(progressStatus);
+        card.append(progressBars(book,own,memberIds.filter(uid=>!excluded.has(uid))));
+        const milestones=element('p','Eligible reading milestones at 25%, 50%, 75% and 100% contribute to the shared token reward bar.');
+        milestones.className='muted';card.append(milestones,readingPartners(book,memberIds));
+        if(own&&!own.completedAt&&!sittingOut){
+          const finish=action("I'm finished!",async()=>{
+            if(!await window.wc244Confirm('Finish '+book.title+'?'))return '';
+            await service.save(book,own.revision,own.mode,own.mode==='pages'?book.pages:1000,true);
+            return 'Read finished and saved.';
+          },true);
+          finish.className='wc187-link';card.append(finish);
         }
-        list.append(row);
+        shelf.append(card);
+      }else shelf.append(element('p','There is no current shared book.'));
+      shelf.append(element('hr'));
+      const visible=books.filter(item=>!item.removedAt||mineFor(item.id)?.completedAt);
+      historySection('Reads for This Adventure',visible.filter(item=>!item.removedAt&&!item.archivedAt&&!mineFor(item.id)?.completedAt),'library');
+      historySection('Past Reads',visible.filter(item=>mineFor(item.id)?.completedAt),'past');
+      historySection('Unfinished Reads',visible.filter(item=>item.archivedAt&&!mineFor(item.id)?.completedAt&&!item.removedAt),'unfinished');
+      if(can('books')&&books.some(item=>item.removedAt))historySection('Removed books',books.filter(item=>item.removedAt),'removed');
+      if(isHost()){
+        const prototype=libraryLabel('developer',false);
+        prototype.append(element('summary','Prototype testing: completion timer'));
+        const note=element('p','For testing the completed-book archive without waiting for the completion timer. Shared reading uses the server timer; use a Solo Adventure or a local emulator for this test.');
+        note.className='hint';
+        const tool=button('Make current book eligible to finish');
+        tool.disabled=true;
+        prototype.append(note,tool);shelf.append(prototype);
       }
-      shelf.append(list);
-    }
-
-    function legacy(parent, tab) {
-      if (!local) return;
-      const control=element('button','Open previous local '+(tab==='wheel'?'wheel':'bookshelf'));
-      control.type='button';
-      control.onclick=()=>{
-        document.body.dataset.wc292LocalTab=tab;
-        const back=element('button','Return to shared reading');
-        back.type='button';
-        back.onclick=()=>{delete document.body.dataset.wc292LocalTab; back.remove();};
-        back.className='wc292-reading wc292-return';
-        (tab==='wheel'?wheelPanel:bookPanel).prepend(back);
-      };
-      parent.append(control);
     }
 
     function draw() {
       if (closed) return;
+      const current=bookById(state?.current);
+      const nextKey=current?.id||'';
+      if(nextKey!==loungeKey){loungeKey=nextKey;onCurrent?.(current||null);}
       const focused=document.activeElement;
       const focusRoot=wheel.contains(focused)?wheel:shelf;
       const restore=focusRoot.contains(focused)&&focused.dataset.wc292Focus;
@@ -524,7 +959,6 @@
         shelfView();
         shelf.append(element('p','Eligible reading earns shared companion XP per reader and one evolution credit per book.'));
       }
-      legacy(wheel,'wheel');legacy(shelf,'library');
       if(restore)focusRoot.querySelector('[data-wc292-focus="'+restore+'"]')?.focus({preventScroll:true});
       else if(editor.contains(focused)&&focused.isConnected)focused.focus({preventScroll:true});
     }
@@ -533,23 +967,29 @@
       if (closed) return;
       state=next;
       if (next?.current !== subscribedBook) {
-        stopProgress?.(); readers=[]; subscribedBook=next?.current;
+        stopProgress?.(); stopParticipation?.(); readers=[]; excluded=new Set(); progressDialog?.close();
+        progressStatus.textContent=''; subscribedBook=next?.current;
         const selected=subscribedBook;
         stopProgress=selected ? service.progress(selected,entries=>{
           if (closed || subscribedBook!==selected) return;
           readers=entries; draw();
         },unavailable) : null;
+        stopParticipation=selected?service.participation(selected,entries=>{
+          if(closed||subscribedBook!==selected)return;
+          excluded=new Set(entries.filter(item=>!item.active).map(item=>item.uid));draw();
+        },unavailable):null;
       }
       hydrate(); draw();
     },unavailable));
     unlisten.push(service.books(entries=>{books=entries;draw();},unavailable));
+    unlisten.push(service.wheelEntries(entries=>{wheelEntries=entries;draw();},unavailable));
     unlisten.push(service.mine(entries=>{mine=entries;draw();},unavailable));
     draw();
 
     return {
       refresh(){hydrate();draw();},
       close(){
-        closed=true; stopProgress?.(); unlisten.forEach(stop=>stop());
+        closed=true; onCurrent?.(null,true); stopProgress?.(); stopParticipation?.(); dialogs.forEach(dialog=>dialog.close()); unlisten.forEach(stop=>stop());
         wheel.remove(); shelf.remove(); status.remove(); wheelStatus.remove();
         wheelPanel.parentElement.querySelectorAll('.wc292-return').forEach(node=>node.remove());
         delete document.body.dataset.wc292LocalTab;

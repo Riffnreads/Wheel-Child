@@ -564,7 +564,13 @@ async function refreshApp(){
 window.addEventListener('DOMContentLoaded',()=>{
  if(!window.__wheelChildDocumentMarkup)window.__wheelChildDocumentMarkup='<!doctype html>'+document.documentElement.outerHTML;
 },{once:true});
-function openProfile(id){saveActive();const p=profiles.find(x=>x.id===id);if(!p)return;DATA.forEach(k=>{const v=p.data?.[k];if(v==null)localStorage.removeItem(k);else localStorage.setItem(k,v)});const state=read(DATA[0],{});const selected=state.creatures?.find(c=>c.id===state.activeCreatureId);if(selected?.species)p.species=selected.species;state.companionName=selected?.name||state.companionName||p.name||'Reading Companion';p.name=state.companionName;localStorage.setItem(DATA[0],JSON.stringify(state));p.data=p.data||{};p.data[DATA[0]]=localStorage.getItem(DATA[0]);localStorage.setItem(REG,JSON.stringify(profiles));localStorage.setItem(ACTIVE,id);active=id;refreshApp()}
+async function openProfile(id){const p=profiles.find(x=>x.id===id);if(!p)return;
+ if(!isSoloAdventure(p)&&window.wcBuddyVerifyOwn){
+  try{if(!await window.wcBuddyVerifyOwn(p))return;}
+  catch(error){window.wc244Alert(error.message);return;}
+ }
+ if(!profiles.includes(p))return;
+ saveActive();DATA.forEach(k=>{const v=p.data?.[k];if(v==null)localStorage.removeItem(k);else localStorage.setItem(k,v)});const state=read(DATA[0],{});const selected=state.creatures?.find(c=>c.id===state.activeCreatureId);if(selected?.species)p.species=selected.species;state.companionName=selected?.name||state.companionName||p.name||'Reading Companion';p.name=state.companionName;localStorage.setItem(DATA[0],JSON.stringify(state));p.data=p.data||{};p.data[DATA[0]]=localStorage.getItem(DATA[0]);localStorage.setItem(REG,JSON.stringify(profiles));localStorage.setItem(ACTIVE,id);active=id;refreshApp()}
 // 247G.3b.2a: allowlisted companion presentation snapshot, never private save data.
 // 286: select only the currently restored, host-owned adventure (never a joined or solo save).
 window.wc286HostedProfile=()=>{if(!active||localStorage.getItem(ACTIVE)!==active)return null;const saved=read(REG,[]),p=Array.isArray(saved)?saved.find(x=>x.id===active):null;return p&&!isSoloAdventure(p)&&!p.sharedGroupId?p:null;};
@@ -599,15 +605,18 @@ let adventureSaveMode='buddy';let adventureSavePage=1;
 window.wc247gRefreshJoined=()=>{if(document.body.dataset.wcScreen==='menu'&&!$('existingPanel').hidden&&adventureSaveMode==='buddy')drawMenu()};
 function isSoloAdventure(p){return p.mode==='solo'||(p.mode!=='buddy'&&p.group===p.name)}
 window.wc247gGroupId=(p,uid)=>p?.sharedGroupId||(p&&uid?uid+'_'+p.id:null);
+window.wcBuddyHasLocalSave=(id,uid)=>profiles.some(p=>!p.buddyDeparted&&!isSoloAdventure(p)&&!p.sharedGroupId&&window.wc247gGroupId(p,uid)===id);
+
 window.wc234OwnAdventures=()=>{
  const uid=window.wcAccountActions?.getUser?.()?.uid;
  const solo=new Map(),buddy=new Map();
  for(const p of profiles){
-  if(!p?.id)continue;
+  if(!p?.id||p.buddyDeparted)continue;
   if(isSoloAdventure(p)){if(!solo.has(p.id))solo.set(p.id,p);continue;}
   // Older clients may have left a local placeholder for a joined group.
   if(p.sharedGroupId&&p.sharedGroupId!==uid+'_'+p.id&&!window.wc234HostedGroup?.(p.sharedGroupId))continue;
   const key=window.wc247gGroupId(p,uid)||p.id;
+  if(window.wcBuddyUsesSharedCard?.(key))continue;
   if(!buddy.has(key)||(!p.sharedGroupId&&buddy.get(key)?.sharedGroupId))buddy.set(key,p);
  }
  return {solo:[...solo.values()],buddy:[...buddy.values()]};
@@ -661,10 +670,72 @@ window.wc247gRenderJoinedPreview=(g,c,wrap,enter)=>{
 };
 function showExistingPreview(p){const box=$('existingPreview'),art=$('existingPreviewArt'),v=wcSavedVisual(p),st=wcSavedStats(p);box.hidden=false;art.replaceChildren();art.classList.add('wc-save-scene');art.dataset.species=p.species;art.dataset.stage=String(wcSavedStage(p));art.style.backgroundImage=v.bg?'linear-gradient(#140d2530,#140d2545),url("'+v.bg+'")':'';if(v.model){const img=document.createElement('img');img.src=v.model;img.alt=wcStageName(p);img.onerror=()=>{art.replaceChildren(wcSavedFallback(p))};art.append(img)}else art.append(wcSavedFallback(p));$('existingPreviewName').textContent=p.group||'Untitled Adventure';$('existingPreviewInfo').replaceChildren(Object.assign(document.createElement('span'),{className:'wc194-preview-pet',textContent:p.name||'Reading Companion'}), ' · '+(species[p.species]?.[0]||'Companion')+' · '+wcStageName(p));let stats=$('wcSaveProgress');if(!stats){stats=document.createElement('div');stats.id='wcSaveProgress';$('existingPreviewInfo').after(stats)}stats.replaceChildren();const heading=document.createElement('div');heading.className='wc-save-level';heading.textContent='Companion Level '+st.level;const row=document.createElement('div');row.className='wc-save-statrow';for(const [label,value] of [['Completed Reads',st.reads],['Lifetime XP',st.lifetime.toLocaleString()],['Tokens',Math.max(0,Number(wcSavedState(p).tokens)||0).toLocaleString()]]){const item=document.createElement('div');const val=document.createElement('strong');val.textContent=value;const cap=document.createElement('small');cap.textContent=label;item.append(val,cap);row.append(item)}const xpLabel=document.createElement('div');xpLabel.className='wc-save-xplabel';xpLabel.textContent='Level '+st.level+' → '+(st.level+1)+'  ·  '+st.xp+' / '+st.target+' XP';const bar=document.createElement('div');bar.className='wc-save-xpbar';const fill=document.createElement('span');fill.style.width=Math.min(100,100*st.xp/st.target)+'%';bar.append(fill);stats.append(heading,row,xpLabel,bar);const state=wcSavedState(p),happiness=Math.max(0,Math.min(100,Number(state.happiness??100)));const care=document.createElement('div');care.className='wc-save-xplabel';const steps=({dragon:[3,5,8],phoenix:[3,5,8],leviathan:[2,5,10,15],behemoth:[2,5,10,15],wolf:[3,6],griffin:[3,6],otter:[2,4],cat:[2,4]})[p.species]||[2,4];const count=['dragon','phoenix','leviathan'].includes(p.species)?(state.battleReadOverride!=null&&Number.isFinite(Number(state.battleReadOverride))?Number(state.battleReadOverride):(state.history||[]).filter(b=>b.earned!==false).length):Number(state.books)||0;const unlocked=wcSavedStage(p);const next=steps[unlocked];const pending=next!==undefined&&count>=next;care.textContent='Happiness: '+Math.round(happiness)+'%'+(pending?(happiness>=90||state.battleReadOverride!=null?' · Ready to evolve!':' · Reach 90% to evolve'):'');stats.append(care);const readiness=document.createElement('div');readiness.className='wc-save-xplabel';const durations={pet:14400000,play:21600000,feed:43200000};const solo=Boolean(p.solo||p.mode==='solo'||p.type==='solo');const buddy='buddy'+Math.max(1,Math.min(4,Number(state.wcCareParticipant)||1));const fmt=ms=>{const m=Math.ceil(ms/60000);return m>=60?Math.floor(m/60)+'h '+String(m%60).padStart(2,'0')+'m':m+'m'};readiness.style.whiteSpace='pre-line';readiness.textContent=Object.entries(durations).map(([key,ms])=>{const xpLeft=Math.max(0,ms-(Date.now()-(Number(state.care?.[key])||0)));const personalLast=Number(state.careHappiness?.[key+':'+buddy])||0;const happyLeft=Math.max(0,ms-(Date.now()-personalLast));return key[0].toUpperCase()+key.slice(1)+': '+(xpLeft?'XP refresh in '+fmt(xpLeft):'XP ready')+' · '+(happyLeft?'Happiness refresh in '+fmt(happyLeft):'Happiness ready')}).join('\n');stats.append(readiness);const reads=[state,...(state.soloParkedReads||[])].filter(x=>x.title);const section=document.createElement('div');section.className='wc180-preview-reads';const h=document.createElement('h4');h.textContent='Currently Reading ('+reads.length+')';section.append(h);for(const book of reads){const n=Math.max(0,Math.min(100,window.wc179.pct(book)));const line=document.createElement('div');line.textContent=book.title+(book.author?' · '+book.author:'')+' · '+Math.round(n*10)/10+'%';const bar=document.createElement('div');bar.className='wc-save-xpbar';const fill=document.createElement('span');fill.style.width=n+'%';bar.append(fill);section.append(line,bar)}if(!reads.length)section.append('No active reads.');stats.append(section);if(st.testReads!==null){const note=document.createElement('div');note.className='wc-save-xplabel';note.textContent='Prototype evolution progress: '+st.testReads+' reads (test override; actual completed reads: '+st.reads+')';stats.append(note)}}
 $('enterCompanion').onclick=()=>{if(selectedProfile)openProfile(selectedProfile)};
-function wc178AdventureMenu(p){window.wc178Menu('Manage adventure',[[isSoloAdventure(p)?'Delete Solo Adventure':'Delete Buddy Read',()=>window.wc178Menu('Delete '+p.group+'? Your reading history and unfinished books will be kept.',[['Delete permanently',()=>{window.wc179.deleteAdventure(p);profiles=profiles.filter(x=>x.id!==p.id);localStorage.setItem(REG,JSON.stringify(profiles));if(active===p.id){localStorage.removeItem(ACTIVE);active=null}if(selectedProfile===p.id){selectedProfile=null;$('existingPreview').hidden=true}drawMenu()}]])]])}
+const deletingAdventures=new Set();
+async function wcDeleteOwnAdventure(p,keepBooks){
+ const owner=window.wcAccountActions?.getUser?.()?.uid;
+ if(!owner||deletingAdventures.has(p.id))return;
+ deletingAdventures.add(p.id);
+ try{
+  const solo=isSoloAdventure(p);
+  const outcome=solo?'private':await window.wcBuddyLeaveOwn(p,owner);
+  if(!outcome||window.wcAccountActions?.getUser?.()?.uid!==owner)return;
+  if(keepBooks||!solo)window.wc179.deleteAdventure(p);
+  if(outcome==='shared')p.buddyDeparted=true;
+  else profiles=profiles.filter(x=>x.id!==p.id);
+  localStorage.setItem(REG,JSON.stringify(profiles));
+  if(active===p.id){localStorage.removeItem(ACTIVE);active=null;}
+  if(selectedProfile===p.id){selectedProfile=null;$('existingPreview').hidden=true;}
+  drawMenu();
+  window.wc234RefreshOwnProfile?.();
+  try{await window.wcCloudSaveNow?.();}
+  catch{window.wc244Alert('Your adventure list could not sync. Try saving again before switching devices.');}
+ }catch(error){if(window.wcAccountActions?.getUser?.()?.uid===owner)window.wc244Alert(error.message);}
+ finally{deletingAdventures.delete(p.id);}
+}
+window.wcForgetDepartedBuddy=groupId=>{
+ const owner=window.wcAccountActions?.getUser?.()?.uid;
+ const p=profiles.find(x=>!isSoloAdventure(x)&&window.wc247gGroupId(x,owner)===groupId);
+ if(!p)return;
+ if(active===p.id)showMenu();
+ if(!p.buddyDeparted){
+  window.wc179.deleteAdventure(p);
+  p.buddyDeparted=true;
+ }
+ localStorage.setItem(REG,JSON.stringify(profiles));
+ drawMenu();
+ window.wc234RefreshOwnProfile?.();
+ window.wcCloudSaveNow?.().catch(()=>window.wc244Alert('Your adventure list could not sync. Try saving again before switching devices.'));
+};
+function wc178AdventureMenu(p){
+ const solo=isSoloAdventure(p);
+ window.wc178Menu('Manage adventure',[[solo?'Delete Solo Adventure':'Leave Buddy Read',()=>{
+  if(!solo){wcDeleteOwnAdventure(p,true);return;}
+  window.wc178Menu('Delete '+p.group+'? Your reading history and unfinished books will be kept.',[
+   ['Delete permanently',()=>wcDeleteOwnAdventure(p,true)]
+  ]);
+ }]]);
+}
 let pendingDelete=null;
-function resetDeleteButton(){pendingDelete=null;const b=$('deleteCompanion');b.textContent=adventureSaveMode==='solo'?'Delete Solo Adventure':'Delete Buddy Read';b.setAttribute('aria-label','Delete selected adventure')}
-$('deleteCompanion').onclick=()=>{const p=profiles.find(x=>x.id===selectedProfile);if(!p)return;if(pendingDelete!==p.id){pendingDelete=p.id;const b=$('deleteCompanion');b.textContent='⚠ Confirm Delete — Cannot Undo';b.setAttribute('aria-label','Confirm permanent deletion of '+p.group);return}resetDeleteButton();profiles=profiles.filter(x=>x.id!==p.id);localStorage.setItem(REG,JSON.stringify(profiles));if(active===p.id){localStorage.removeItem(ACTIVE);active=null}selectedProfile=null;$('existingPreview').hidden=true;drawMenu()};
+function resetDeleteButton(){
+ pendingDelete=null;
+ const control=$('deleteCompanion');
+ control.textContent=adventureSaveMode==='solo'?'Delete Solo Adventure':'Leave Buddy Read';
+ control.setAttribute('aria-label',control.textContent);
+}
+$('deleteCompanion').onclick=()=>{
+ const p=profiles.find(x=>x.id===selectedProfile);
+ if(!p)return;
+ if(!isSoloAdventure(p)){wcDeleteOwnAdventure(p,true);return;}
+ if(pendingDelete!==p.id){
+  pendingDelete=p.id;
+  const control=$('deleteCompanion');
+  control.textContent='⚠ Confirm Delete — Cannot Undo';
+  control.setAttribute('aria-label','Confirm permanent deletion of '+p.group);
+  return;
+ }
+ resetDeleteButton();
+ wcDeleteOwnAdventure(p,false);
+};
 function profileCreatureArt(p){let state={};try{state=JSON.parse(p.data?.[DATA[0]]||'{}')}catch{}const actual=Number(state.actualBooks)||0,points=Number(state.books)||0;const stage=(p.species==='dragon'?[3,5,8].filter(x=>actual>=x):p.species==='leviathan'?[2,5,10,15].filter(x=>actual>=x):p.species==='phoenix'?[3,5,8].filter(x=>points>=x):[2,4].filter(x=>points>=x)).length;return window.WheelChildArt.render(p.species,stage,state.appearance||{});}
 const BEHEMOTH_TEST_KEY='wheel-child-behemoth-prototype-unlocked';
 function behemothUnlocked(){return localStorage.getItem(BEHEMOTH_TEST_KEY)==='true'}
@@ -682,7 +753,7 @@ let creatingSolo=false;function openCreateMode(solo){creatingSolo=solo;document.
   $(origin.tile)?.focus({preventScroll:true});
  }
 };$('cancelCreate').onclick=()=>displayPanel('landing');document.querySelectorAll('[data-menu-back]').forEach(b=>b.onclick=()=>displayPanel('landing'));$('showJoin').onclick=()=>{$('menuNotice').textContent='Invitations, friends and messages will arrive with multiplayer.'};
-$('createCompanion').onclick=()=>{if(chosen==='behemoth'&&!behemothUnlocked()){showBehemothLockNotice();return}const name=$('newPetName').value.trim().slice(0,25)||'Reading Companion',group=creatingSolo?'Solo Adventurer':$('groupName').value.trim().slice(0,25);if(!group){$('createError').textContent='Enter a buddy read name to continue.';return}if(profiles.filter(p=>isSoloAdventure(p)===creatingSolo).length>=(creatingSolo?10:20)){$('createError').textContent=creatingSolo?'You can have up to 10 solo adventures.':'You can have up to 20 buddy reads.';return}const id='pet-'+Date.now()+'-'+Math.random().toString(36).slice(2,7);profiles.push({id,group,name,species:chosen,mode:creatingSolo?'solo':'buddy',data:{[DATA[1]]:'[]',[DATA[0]]:JSON.stringify({companionName:name,title:'',page:0,total:0,progressMode:'pages',progressPercent:0,milestones:[],history:[],xp:0,books:0,tokens:0,rewardCycle:0,happiness:100,happinessUpdated:Date.now(),care:{},careHappiness:{}})}});localStorage.setItem(REG,JSON.stringify(profiles));openProfile(id)};
+$('createCompanion').onclick=()=>{if(chosen==='behemoth'&&!behemothUnlocked()){showBehemothLockNotice();return}const name=$('newPetName').value.trim().slice(0,25)||'Reading Companion',group=creatingSolo?'Solo Adventurer':$('groupName').value.trim().slice(0,25);if(!group){$('createError').textContent='Enter a buddy read name to continue.';return}if(profiles.filter(p=>!p.buddyDeparted&&isSoloAdventure(p)===creatingSolo).length>=(creatingSolo?10:20)){$('createError').textContent=creatingSolo?'You can have up to 10 solo adventures.':'You can have up to 20 buddy reads.';return}const id='pet-'+Date.now()+'-'+Math.random().toString(36).slice(2,7);profiles.push({id,group,name,species:chosen,mode:creatingSolo?'solo':'buddy',data:{[DATA[1]]:'[]',[DATA[0]]:JSON.stringify({companionName:name,title:'',page:0,total:0,progressMode:'pages',progressPercent:0,milestones:[],history:[],xp:0,books:0,tokens:0,rewardCycle:0,happiness:100,happinessUpdated:Date.now(),care:{},careHappiness:{}})}});localStorage.setItem(REG,JSON.stringify(profiles));openProfile(id)};
 
 function creatureArt(kind){
  const colors={cat:['#c9b5dc','#8e77a7'],wolf:['#9ba9bb','#64758b'],dragon:['#8fc5a0','#497c72'],griffin:['#edc68a','#a77b52'],otter:['#bc8d6d','#795a48'],phoenix:['#ffc36d','#e47b58'],leviathan:['#6faec4','#365c82']};
@@ -732,6 +803,13 @@ window.addEventListener('pagehide',saveActive);
 (()=>{'use strict';const KEY='wheel-child-prototype-v01';const today=()=>new Date().toLocaleDateString('en-CA');const WC_CARE=window.wc287SharedCare.rules;const initial={xp:0,books:0,actualBooks:0,tokens:0,rewardCycle:0,happiness:100,happinessUpdated:Date.now(),care:{},careHappiness:{},title:'',page:0,total:0,progressMode:'pages',progressPercent:0,milestones:[],readWith:'',history:[],companionName:''};let s;try{s={...initial,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch{s={...initial}};if(!s.title&&!s.startedAt)s.total=0;if(s.eligibleReads==null)s.eligibleReads=(s.history||[]).filter(book=>book.earned!==false).length; s.carryoverBooks=0;const $=id=>document.getElementById(id);const persist=()=>{try{const stored=JSON.parse(localStorage.getItem(KEY)||'{}');if(stored.activeCreatureId&&stored.activeCreatureId!==s.activeCreatureId)return;if(stored.appearance)s.appearance=stored.appearance;if(Array.isArray(s.creatures)){const c=s.creatures.find(x=>x.id===s.activeCreatureId);if(c){c.books=Number(s.books)||0;c.actualBooks=Number(s.actualBooks)||0;c.happiness=Number(s.happiness??100);c.otterEvolvedStage=Number(s.otterEvolvedStage)||0;c.name=s.companionName||'Reading Companion';c.appearance=s.appearance||c.appearance||{};window.wc196Capture(s,c)}}localStorage.setItem(KEY,JSON.stringify(s))}catch{}};const say=t=>{$('message').textContent=t};const companionName=()=>String(s.companionName||'').trim()||'Reading Companion';const renderCompanionName=()=>{$('companionName').textContent=companionName()};$('editCompanionName').addEventListener('click',()=>{$('companionNameInput').value=String(s.companionName||'');$('companionNameForm').hidden=false;$('companionNameInput').focus()});$('cancelCompanionName').addEventListener('click',()=>{$('companionNameForm').hidden=true});const saveCompanionName=()=>{const name=$('companionNameInput').value.trim();if(!name){$('companionNameInput').focus();return;}s.companionName=name.slice(0,25);persist();renderCompanionName();$('companionNameForm').hidden=true;say('Your companion is now named '+s.companionName+'! 🐾');};$('saveCompanionName').addEventListener('click',saveCompanionName);$('companionNameForm').addEventListener('submit',e=>{e.preventDefault();saveCompanionName();});renderCompanionName();
 const DIFFICULTIES={cat:{label:'Casual',steps:[2,4],forms:['Kitten','Mystic Cat','Nekomata']},otter:{label:'Casual',steps:[2,4],forms:['Otter Pup','Tide Otter','River Guardian']},wolf:{label:'Standard',steps:[3,6],forms:['Wolf Pup','Lunar Wolf','Moon Wolf']},griffin:{label:'Standard',steps:[3,6],forms:['Griffin Hatchling','Storm Griffin','Tempest Griffin']},dragon:{label:'Battle-Hardened',steps:[3,5,8],forms:['Dragon Hatchling','Drake','Wyvern','Elder Dragon']},phoenix:{label:'Battle-Hardened',steps:[3,5,8],forms:['Phoenix Hatchling','Ember Phoenix','Inferno Phoenix','Eternal Phoenix']},leviathan:{label:'Mythic',steps:[2,5,10,15],forms:['Leviathan Hatchling','Sea Serpent Leviathan','Tide Serpent Leviathan','Abyssal Leviathan','Primordial Leviathan']},behemoth:{label:'Mythic',steps:[2,5,10,15],forms:['Stoneborn Calf','Stonehide Behemoth','Earthshaker Behemoth','Worldbreaker Behemoth','World Titan Behemoth']}};
 function currentDifficulty(){const kind=document.body.dataset.wcSpecies;return DIFFICULTIES[kind]||DIFFICULTIES.cat}
+window.wcBuddyInheritedEvolution=(model,manual)=>{
+ const difficulty=DIFFICULTIES[model.species],progress=model.evolution?.progress;
+ if(!difficulty||typeof progress!=='number'||(model.species==='otter')!==manual)return model.stage;
+ if(!manual&&model.happiness<90)return model.stage;
+ const earned=difficulty.steps.filter(threshold=>progress>=threshold).length;
+ return manual&&earned>model.stage?model.stage+1:Math.max(model.stage,earned);
+};
 window.wc289CompanionStage=(species,stage)=>{
  if(!Object.hasOwn(DIFFICULTIES,species))return null;
  const forms=DIFFICULTIES[species].forms;
@@ -1082,15 +1160,38 @@ let threads=[];try{const v=JSON.parse(localStorage.getItem(KEY)||'[]');if(Array.
 let extraBooks=[];try{const v=JSON.parse(localStorage.getItem(EXTRA_KEY)||'[]');if(Array.isArray(v))extraBooks=v.filter(x=>typeof x==='string'&&x.trim())}catch{};
 let archiveBulkMode=false;const selectedArchived=new Set();let activeId=null,bookKey='__general__',replyTarget=null,bulkMode=false;const selectedThreads=new Set();const persist=()=>localStorage.setItem(KEY,JSON.stringify(threads));const bookId=t=>t.trim().toLowerCase();const feedback=t=>$('loungeFeedback').textContent=t;
 function books(){let state={};try{state=JSON.parse(localStorage.getItem(BOOK_KEY)||'{}')}catch{}const names=[];for(const name of [document.getElementById('title')?.value,state.title,...(state.history||[]).map(e=>e.title),...extraBooks])if(typeof name==='string'&&name.trim()&&!names.some(x=>bookId(x)===bookId(name)))names.push(name.trim());return names}
-function refreshBooks(){const sel=$('loungeBook'),available=books(),current=(()=>{try{return JSON.parse(localStorage.getItem(BOOK_KEY)||'{}').title||document.getElementById('title')?.value||''}catch{return document.getElementById('title')?.value||''}})(),old=sel.value||bookKey||bookId(current);sel.replaceChildren();sel.add(new Option('General Chat','__general__'));available.forEach(n=>sel.add(new Option(n,bookId(n))));sel.disabled=false;sel.value=old==='__general__'||available.some(n=>bookId(n)===old)?old:(available.some(n=>bookId(n)===bookId(current))?bookId(current):'__general__');if(bookKey!==sel.value){archiveBulkMode=false;selectedArchived.clear()}bookKey=sel.value;$('finalReviewBox').hidden=bookKey==='__general__';if(activeId&&!threads.some(t=>t.id===activeId&&t.book===bookKey))activeId=null;draw()}
+let sharedSpaceKey='';
+function inDiscussionSpace(thread){
+ const shared=window.wcSharedReadingLounge;
+ return thread.book===bookKey||(shared?.key&&shared.key===bookKey&&thread.book===bookId(shared.title));
+}
+function refreshBooks(){
+ const sel=$('loungeBook'),shared=window.wcSharedReadingLounge;
+ const current=shared?.key||(!shared?bookId(document.getElementById('title')?.value||''):'');
+ const available=books().filter(name=>!shared?.title||bookId(name)!==bookId(shared.title));
+ const old=sharedSpaceKey!==(shared?.key||'')&&shared?.key?shared.key:sel.value||bookKey||current;
+ sharedSpaceKey=shared?.key||'';
+ sel.replaceChildren(new Option('General Chat','__general__'));
+ if(shared?.key)sel.add(new Option(shared.title,shared.key));
+ available.forEach(name=>sel.add(new Option(name,bookId(name))));
+ sel.disabled=false;
+ sel.value=[...sel.options].some(option=>option.value===old)?old:
+  ([...sel.options].some(option=>option.value===current)?current:'__general__');
+ if(bookKey!==sel.value){archiveBulkMode=false;selectedArchived.clear();activeId=null;}
+ bookKey=sel.value;
+ $('finalReviewBox').hidden=bookKey==='__general__';
+ if(activeId&&!threads.some(t=>t.id===activeId&&inDiscussionSpace(t)))activeId=null;
+ draw();
+}
+window.wc292RefreshLounge=refreshBooks;
 function makeButton(label,fn,cls='small-btn'){const b=document.createElement('button');b.type='button';b.textContent=label;b.className=cls;b.addEventListener('click',fn);return b}
 function menu(t,archived=false){const d=document.createElement('details');d.className='dots-menu';const summary=document.createElement('summary');summary.textContent='⋮';summary.setAttribute('aria-label','Options for '+t.title);d.append(summary);const inner=document.createElement('div');inner.className='dots-options';const action=(label,fn)=>{const clean=label.replace(/^[^A-Za-z]+/u,'');const b=makeButton(clean,()=>{d.open=false;fn()});if(clean==='Delete')b.classList.add('wc218-danger');inner.append(b)};if(!archived){if(t.type==='poll'){action('✏️ Edit poll',()=>editPoll(t));action('📊 Review votes',()=>{activeId=t.id;draw();showPollReview(t)});action(t.pollClosed?'▶ Reopen poll':'✓ Close poll',()=>{t.pollClosed=!t.pollClosed;persist();draw();feedback(t.pollClosed?'Poll closed.':'Poll reopened.')})}action(t.locked?'🔓 Unlock':'🔒 Lock',()=>{t.locked=!t.locked;persist();draw();feedback(t.locked?'Discussion locked.':'Discussion unlocked.')});action('📦 Archive',()=>{t.archived=true;persist();if(activeId===t.id)activeId=null;draw();feedback('Discussion archived. You can restore it from the archive folder.')})}else{action('↩ Restore',()=>{t.archived=false;persist();draw();feedback('Discussion restored.')})}action('🗑 Delete',()=>showDeleteConfirmation(t));d.append(inner);return d}
 function updateBulkLabel(){const button=$('bulkDelete');if(button)button.textContent='Delete selected ('+selectedThreads.size+')'}
 function endBulk(){bulkMode=false;selectedThreads.clear();draw()}
 $('bulkToggle').addEventListener('click',()=>{bulkMode=true;selectedThreads.clear();draw()});
 $('bulkCancel').addEventListener('click',endBulk);
-$('bulkSelectAll').addEventListener('click',()=>{threads.filter(t=>t.book===bookKey&&!t.archived).forEach(t=>selectedThreads.add(t.id));draw()});
-function selectedActiveThreads(){return threads.filter(t=>selectedThreads.has(t.id)&&t.book===bookKey&&!t.archived)}
+$('bulkSelectAll').addEventListener('click',()=>{threads.filter(t=>inDiscussionSpace(t)&&!t.archived).forEach(t=>selectedThreads.add(t.id));draw()});
+function selectedActiveThreads(){return threads.filter(t=>selectedThreads.has(t.id)&&inDiscussionSpace(t)&&!t.archived)}
 $('bulkLock').addEventListener('click',()=>{const items=selectedActiveThreads();if(!items.length)return feedback('Select at least one discussion.');items.forEach(t=>t.locked=true);persist();endBulk();feedback('Locked '+items.length+' discussions.')});
 $('bulkUnlock').addEventListener('click',()=>{const items=selectedActiveThreads();if(!items.length)return feedback('Select at least one discussion.');items.forEach(t=>t.locked=false);persist();endBulk();feedback('Unlocked '+items.length+' discussions.')});
 function confirmLoungeAction(title,message,onConfirm,actionLabel='Confirm'){
@@ -1107,9 +1208,9 @@ $('bulkDelete').addEventListener('click',()=>{const ids=selectedActiveThreads().
 function endArchiveBulk(){archiveBulkMode=false;selectedArchived.clear();draw()}
 $('archiveSelectToggle').addEventListener('click',()=>{archiveBulkMode=true;selectedArchived.clear();draw()});
 $('archiveSelectCancel').addEventListener('click',endArchiveBulk);
-$('archiveSelectAll').addEventListener('click',()=>{const items=threads.filter(t=>t.book===bookKey&&t.archived);if(items.every(t=>selectedArchived.has(t.id)))selectedArchived.clear();else items.forEach(t=>selectedArchived.add(t.id));draw()});
-$('archiveRestoreSelected').addEventListener('click',()=>{const ids=new Set(threads.filter(t=>t.book===bookKey&&t.archived&&selectedArchived.has(t.id)).map(t=>t.id));if(!ids.size)return feedback('Select archived discussions first.');ids.forEach(id=>{const t=threads.find(t=>t.id===id);if(t)t.archived=false});persist();endArchiveBulk();feedback('Restored '+ids.size+' discussions.')});
-$('archiveDeleteSelected').addEventListener('click',()=>{const ids=new Set(threads.filter(t=>t.book===bookKey&&t.archived&&selectedArchived.has(t.id)).map(t=>t.id));if(!ids.size)return feedback('Select archived discussions first.');confirmLoungeAction('Permanently delete archived discussions?','Delete '+ids.size+' archived discussion(s) and ALL their replies? This cannot be undone.',()=>{threads=threads.filter(t=>!ids.has(t.id));if(ids.has(activeId))activeId=null;persist();endArchiveBulk();feedback('Permanently deleted '+ids.size+' archived discussions.')},'Yes, permanently delete')});
+$('archiveSelectAll').addEventListener('click',()=>{const items=threads.filter(t=>inDiscussionSpace(t)&&t.archived);if(items.every(t=>selectedArchived.has(t.id)))selectedArchived.clear();else items.forEach(t=>selectedArchived.add(t.id));draw()});
+$('archiveRestoreSelected').addEventListener('click',()=>{const ids=new Set(threads.filter(t=>inDiscussionSpace(t)&&t.archived&&selectedArchived.has(t.id)).map(t=>t.id));if(!ids.size)return feedback('Select archived discussions first.');ids.forEach(id=>{const t=threads.find(t=>t.id===id);if(t)t.archived=false});persist();endArchiveBulk();feedback('Restored '+ids.size+' discussions.')});
+$('archiveDeleteSelected').addEventListener('click',()=>{const ids=new Set(threads.filter(t=>inDiscussionSpace(t)&&t.archived&&selectedArchived.has(t.id)).map(t=>t.id));if(!ids.size)return feedback('Select archived discussions first.');confirmLoungeAction('Permanently delete archived discussions?','Delete '+ids.size+' archived discussion(s) and ALL their replies? This cannot be undone.',()=>{threads=threads.filter(t=>!ids.has(t.id));if(ids.has(activeId))activeId=null;persist();endArchiveBulk();feedback('Permanently deleted '+ids.size+' archived discussions.')},'Yes, permanently delete')});
 function showDeleteConfirmation(t){
  const existing=document.getElementById('wheelDeleteDialog');if(existing)existing.remove();
  const overlay=document.createElement('div');overlay.id='wheelDeleteDialog';overlay.style.cssText='position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.7);display:flex;align-items:center;justify-content:center;padding:20px';
@@ -1122,9 +1223,9 @@ function showDeleteConfirmation(t){
  overlay.addEventListener('click',e=>{if(e.target===overlay)overlay.remove()});overlay.addEventListener('keydown',e=>{if(e.key==='Escape')overlay.remove()});
 }
 function threadRow(t,archived=false){const li=document.createElement('li');li.className='thread-row';if((bulkMode&&!archived)||(archiveBulkMode&&archived)){const selection=archived?selectedArchived:selectedThreads;const check=document.createElement('input');check.type='checkbox';check.checked=selection.has(t.id);check.setAttribute('aria-label','Select '+t.title);check.style.cssText='width:20px;min-width:20px;height:20px;margin-right:8px';check.addEventListener('change',()=>{if(check.checked)selection.add(t.id);else selection.delete(t.id);if(!archived)updateBulkLabel()});li.append(check)}const b=makeButton(t.title+(t.type==='poll'?' · Poll':'')+(t.locked?' · Locked':''),()=>{activeId=t.id;replyTarget=null;feedback('');draw()},'thread-open');const count=document.createElement('span');count.className='thread-count';count.textContent=(t.posts||[]).length+((t.posts||[]).length===1?' reply':' replies');li.append(b,count,menu(t,archived));return li}
-function drawReviews(){const box=$('finalReviewList');if(!box)return;box.replaceChildren();$('finalReviewBox').hidden=bookKey==='__general__';if(bookKey==='__general__')return;const all=threads.filter(t=>t.book===bookKey&&t.type==='reviews').flatMap(t=>t.posts||[]);if(!all.length){const p=document.createElement('p');p.className='hint';p.textContent='No final reviews yet. Be the first!';box.append(p)}for(const post of all){const card=document.createElement('div');card.className='review-card';const head=document.createElement('strong');head.textContent=post.name+' · ⭐ '+(post.rating||'?')+'/5';card.append(head);const content=document.createElement('p');content.textContent=post.text;const hidden=!!post.spoiler;if(hidden)content.className='spoiler-cover';card.append(content);if(hidden){const reveal=document.createElement('button');reveal.type='button';reveal.className='small-btn';reveal.textContent='👁 Reveal spoiler';reveal.onclick=()=>{content.classList.toggle('spoiler-cover');reveal.textContent=content.classList.contains('spoiler-cover')?'👁 Reveal spoiler':'🙈 Hide spoiler'};card.append(reveal)}box.append(card)}}
+function drawReviews(){const box=$('finalReviewList');if(!box)return;box.replaceChildren();$('finalReviewBox').hidden=bookKey==='__general__';if(bookKey==='__general__')return;const all=threads.filter(t=>inDiscussionSpace(t)&&t.type==='reviews').flatMap(t=>t.posts||[]);if(!all.length){const p=document.createElement('p');p.className='hint';p.textContent='No final reviews yet. Be the first!';box.append(p)}for(const post of all){const card=document.createElement('div');card.className='review-card';const head=document.createElement('strong');head.textContent=post.name+' · ⭐ '+(post.rating||'?')+'/5';card.append(head);const content=document.createElement('p');content.textContent=post.text;const hidden=!!post.spoiler;if(hidden)content.className='spoiler-cover';card.append(content);if(hidden){const reveal=document.createElement('button');reveal.type='button';reveal.className='small-btn';reveal.textContent='👁 Reveal spoiler';reveal.onclick=()=>{content.classList.toggle('spoiler-cover');reveal.textContent=content.classList.contains('spoiler-cover')?'👁 Reveal spoiler':'🙈 Hide spoiler'};card.append(reveal)}box.append(card)}}
 function draw(){drawReviews();const list=$('loungeThreads'),arch=$('archivedThreads');list.replaceChildren();arch.replaceChildren();$('loungeThreadsView').hidden=!!activeId;$('loungeConversation').hidden=!activeId;$('threadForm').hidden=!bookKey;$('chapterTools').hidden=bookKey==='__general__';$('bulkControls').hidden=!!activeId;$('bulkActions').hidden=!bulkMode;$('bulkToggle').hidden=bulkMode;$('archiveSelectToggle').hidden=archiveBulkMode;$('archiveBulkActions').hidden=!archiveBulkMode;updateBulkLabel();$('threadsHeading').textContent=bookKey==='__general__'?'General discussions & polls':'Book discussions & polls';$('pollReview').hidden=true;
-const sorted=threads.filter(t=>t.book===bookKey).sort((a,b)=>a.created-b.created);const visible=sorted.filter(t=>!t.archived),hidden=sorted.filter(t=>t.archived);if(!visible.length){const li=document.createElement('li');li.textContent=bookKey?'No discussions yet. Start the first one!':'Choose a discussion space to begin.';list.append(li)}visible.forEach(t=>list.append(threadRow(t)));if(!hidden.length){const li=document.createElement('li');li.textContent='No archived discussions.';arch.append(li)}hidden.forEach(t=>arch.append(threadRow(t,true)));
+const sorted=threads.filter(t=>inDiscussionSpace(t)).sort((a,b)=>a.created-b.created);const visible=sorted.filter(t=>!t.archived),hidden=sorted.filter(t=>t.archived);if(!visible.length){const li=document.createElement('li');li.textContent=bookKey?'No discussions yet. Start the first one!':'Choose a discussion space to begin.';list.append(li)}visible.forEach(t=>list.append(threadRow(t)));if(!hidden.length){const li=document.createElement('li');li.textContent='No archived discussions.';arch.append(li)}hidden.forEach(t=>arch.append(threadRow(t,true)));
 if(!activeId)return;const t=threads.find(x=>x.id===activeId);if(!t){activeId=null;draw();return}$('conversationTitle').textContent=t.title;$('lockedNotice').hidden=!t.locked;$('replyForm').hidden=!!t.locked;$('pollPanel').hidden=t.type!=='poll';const panel=$('pollPanel');panel.replaceChildren();if(t.type==='poll'){
  const choices=t.options||[], votes=t.votes||{}, total=Object.keys(votes).length;
  const heading=document.createElement('p');heading.textContent='Vote for your favorite option';heading.className='wc221-poll-heading';panel.append(heading);
@@ -1157,21 +1258,21 @@ const area=$('conversationMessages');area.replaceChildren();if(!(t.posts||[]).le
 
 function showPollReview(t){const box=$('pollReview');box.replaceChildren();box.hidden=false;const heading=document.createElement('h3');heading.textContent='Poll results';box.append(heading);const votes=t.votes||{};for(let i=0;i<(t.options||[]).length;i++){const names=Object.keys(votes).filter(name=>votes[name]===i);const row=document.createElement('p');row.textContent=t.options[i]+': '+names.length+' vote(s)'+(names.length?' — '+names.join(', '):'');box.append(row)}box.append(makeButton('Close results',()=>box.hidden=true))}
 async function editPoll(t){if(t.type!=='poll')return;const question=await window.wc244Prompt('Edit poll question:',t.title);if(question===null)return;const q=question.trim();if(!q)return feedback('Poll question cannot be empty.');if(threads.some(x=>x!==t&&x.book===t.book&&x.title.toLowerCase()===q.toLowerCase()))return feedback('A discussion with that title already exists.');const choices=await window.wc244Prompt('Edit choices (one per line, 2–10):',t.options.join('\n'));if(choices===null)return;const opts=choices.split('\n').map(x=>x.trim()).filter(Boolean);if(opts.length<2||opts.length>10)return feedback('Polls require 2–10 choices.');const changed=opts.length!==t.options.length||opts.some((x,i)=>x!==t.options[i]);if(changed&&Object.keys(t.votes||{}).length&&!await window.wc244Confirm('Changing choices will reset existing votes. Continue?'))return;t.title=q;t.options=opts;if(changed)t.votes={};persist();draw();feedback('Poll updated'+(changed?' (previous votes reset).':'.'))}
-function createThread(title,extra={}){if(!bookKey||threads.some(t=>t.book===bookKey&&t.title.toLowerCase()===title.toLowerCase()))return false;threads.push({id:crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random(),book:bookKey,title,created:Date.now(),posts:[],...extra});return true}
+function createThread(title,extra={}){if(!bookKey||threads.some(t=>inDiscussionSpace(t)&&t.title.toLowerCase()===title.toLowerCase()))return false;threads.push({id:crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random(),book:bookKey,title,created:Date.now(),posts:[],...extra});return true}
 $('loungeBook').addEventListener('change',()=>{bookKey=$('loungeBook').value;feedback('');activeId=null;bulkMode=false;selectedThreads.clear();$('chapterAdjust').hidden=true;draw()});
 function addThread(){const input=$('threadTitle'),title=input.value.trim();if(!title)return feedback('Enter a thread title.');if(!createThread(title))return feedback('Choose a book or use a unique thread title.');persist();input.value='';activeId=null;draw();feedback('Created: '+title);document.getElementById('wc219Composer').close()}$('threadForm').addEventListener('submit',e=>{e.preventDefault();addThread()});$('threadCreateButton').addEventListener('click',addThread);
 let chapterAdjustCount=0;
 function chapterInfo(t){const m=/^Chapters?\s+(\d+)(?:\s*[-–—]\s*(\d+))?$/i.exec(t.title.trim());if(!m)return null;const first=Number(m[1]),last=m[2]?Number(m[2]):first;return first>=1&&last>=first?{thread:t,first,last,size:last-first+1}:null}
-function chapterThreads(){return threads.filter(t=>t.book===bookKey&&!t.archived).map(chapterInfo).filter(Boolean).sort((a,b)=>b.last-a.last)}
+function chapterThreads(){return threads.filter(t=>inDiscussionSpace(t)&&!t.archived).map(chapterInfo).filter(Boolean).sort((a,b)=>b.last-a.last)}
 function availableChapterCount(){return chapterThreads().reduce((n,c)=>n+c.size,0)}
 function openChapterAdjust(count){if(!bookKey||bookKey==='__general__')return feedback('Choose a book for chapter threads.');chapterAdjustCount=count;const available=availableChapterCount();$('chapterAdjustLabel').textContent='Adjust by '+count+' chapter'+(count===1?'':'s')+'. '+available+' chapter'+(available===1?'':'s')+' available to remove.';$('chapterAdd').textContent='+ Add '+count;$('chapterRemove').textContent='− Remove '+count;$('chapterRemove').disabled=available<count;$('chapterRemove').title=available<count?'Not enough chapters to remove':'';$('chapterAdjust').hidden=false}
 document.querySelectorAll('[data-chapters]').forEach(b=>b.addEventListener('click',async()=>{let count=b.dataset.chapters;if(count==='custom'){const raw=await window.wc244Prompt('How many chapters would you like to add or remove? (1–100)');if(raw===null)return;if(!/^\d+$/.test(raw.trim())||Number(raw)<1||Number(raw)>100)return feedback('Enter a whole number from 1 to 100.');count=Number(raw)}else count=Number(count);openChapterAdjust(count)}));
 $('chapterCancel').addEventListener('click',()=>{$('chapterAdjust').hidden=true});
-$('chapterAdd').addEventListener('click',()=>{const existing=new Set(threads.filter(t=>t.book===bookKey).map(t=>t.title.toLowerCase()));const ranges=threads.filter(t=>t.book===bookKey).map(chapterInfo).filter(Boolean);let n=ranges.length?Math.max(...ranges.map(r=>r.last))+1:1,added=0;while(added<chapterAdjustCount&&n<=10000){const title='Chapter '+n;if(!existing.has(title.toLowerCase())){if(createThread(title))added++;existing.add(title.toLowerCase())}n++}persist();draw();$('chapterAdjust').hidden=true;feedback('✓ Added '+added+' chapter discussions.')});
+$('chapterAdd').addEventListener('click',()=>{const existing=new Set(threads.filter(t=>inDiscussionSpace(t)).map(t=>t.title.toLowerCase()));const ranges=threads.filter(t=>inDiscussionSpace(t)).map(chapterInfo).filter(Boolean);let n=ranges.length?Math.max(...ranges.map(r=>r.last))+1:1,added=0;while(added<chapterAdjustCount&&n<=10000){const title='Chapter '+n;if(!existing.has(title.toLowerCase())){if(createThread(title))added++;existing.add(title.toLowerCase())}n++}persist();draw();$('chapterAdjust').hidden=true;feedback('✓ Added '+added+' chapter discussions.')});
 $('chapterRemove').addEventListener('click',()=>{if(availableChapterCount()<chapterAdjustCount)return openChapterAdjust(chapterAdjustCount);let remaining=chapterAdjustCount;const changes=[];for(const c of chapterThreads()){if(remaining<=0)break;const take=Math.min(c.size,remaining);changes.push({c,take});remaining-=take}const descriptions=changes.map(({c,take})=>take===c.size?c.thread.title:c.thread.title+' (remove last '+take+')').join(', ');confirmLoungeAction('Remove latest chapters?','Remove '+chapterAdjustCount+' chapter(s): '+descriptions+'? Fully removed discussions will lose their replies.',()=>{const ids=new Set();for(const {c,take} of changes){if(take===c.size){ids.add(c.thread.id)}else{const last=c.last-take;c.thread.title=last===c.first?'Chapter '+c.first:'Chapters '+c.first+'–'+last}}threads=threads.filter(t=>!ids.has(t.id));if(ids.has(activeId))activeId=null;persist();draw();$('chapterAdjust').hidden=true;feedback('Removed '+chapterAdjustCount+' chapters.')},'Remove chapters')});
 $('createPoll').addEventListener('click',()=>{const q=$('pollQuestion').value.trim(),opts=$('pollOptions').value.split('\n').map(x=>x.trim()).filter(Boolean);if(!q||opts.length<2||opts.length>10)return feedback('Enter a question and 2–10 choices (one per line).');if(!createThread(q,{type:'poll',options:opts,votes:{}}))return feedback('Choose a book or use a unique poll question.');$('pollQuestion').value='';$('pollOptions').value='';persist();draw();feedback('Poll created!');document.getElementById('wc219Composer').close()});
 $('backToThreads').addEventListener('click',()=>{activeId=null;replyTarget=null;feedback('');draw()});$('replyForm').addEventListener('submit',e=>{e.preventDefault();const t=threads.find(x=>x.id===activeId),account=window.wcAccountActions?.getUser?.(),name=account?.uid?$('wcSignedInAs')?.dataset.username:'',message=$('replyText').value.trim();if(!name)return feedback('Wait for your account to finish loading.');if(!t||t.locked||!message)return;t.posts=t.posts||[];t.posts.push({name,uid:account.uid,text:message,created:Date.now(),replyTo:replyTarget});replyTarget=null;$('replyingTo').hidden=true;$('replyText').value='';persist();draw();feedback('Reply posted!')});
-$('openFinalReview').addEventListener('click',()=>{$('finalReviewForm').hidden=false;document.getElementById('wc219Review').showModal()});$('submitFinalReview').addEventListener('click',()=>{if(bookKey==='__general__')return feedback('Choose a book before posting a review.');const account=window.wcAccountActions?.getUser?.(),name=account?.uid?$('wcSignedInAs')?.dataset.username:'',rating=Number($('finalReviewStars').value),review=$('finalReviewText').value.trim(),spoiler=$('finalReviewSpoiler').checked;if(!name)return feedback('Wait for your account to finish loading.');if(!rating||!review)return feedback('Choose a star rating and enter your final thoughts.');let t=threads.find(t=>t.book===bookKey&&t.type==='reviews');if(!t){createThread('Completed / Final Thoughts',{type:'reviews'});t=threads.find(t=>t.book===bookKey&&t.type==='reviews')}t.posts=t.posts||[];t.posts.push({name,uid:account.uid,text:review,rating,spoiler,created:Date.now()});persist();$('finalReviewForm').hidden=true;$('finalReviewText').value='';$('finalReviewSpoiler').checked=false;activeId=null;draw();feedback('Your review has been posted!');document.getElementById('wc219Review').close()});for(const tab of ['lounge','library'])document.querySelector('[data-tab="'+tab+'"]').addEventListener('click',refreshBooks);for(const id of ['saveBook','finish'])$(id).addEventListener('click',()=>setTimeout(refreshBooks,0));$('historyList').addEventListener('click',()=>setTimeout(refreshBooks,0));refreshBooks();
+$('openFinalReview').addEventListener('click',()=>{$('finalReviewForm').hidden=false;document.getElementById('wc219Review').showModal()});$('submitFinalReview').addEventListener('click',()=>{if(bookKey==='__general__')return feedback('Choose a book before posting a review.');const account=window.wcAccountActions?.getUser?.(),name=account?.uid?$('wcSignedInAs')?.dataset.username:'',rating=Number($('finalReviewStars').value),review=$('finalReviewText').value.trim(),spoiler=$('finalReviewSpoiler').checked;if(!name)return feedback('Wait for your account to finish loading.');if(!rating||!review)return feedback('Choose a star rating and enter your final thoughts.');let t=threads.find(t=>inDiscussionSpace(t)&&t.type==='reviews');if(!t){createThread('Completed / Final Thoughts',{type:'reviews'});t=threads.find(t=>inDiscussionSpace(t)&&t.type==='reviews')}t.posts=t.posts||[];t.posts.push({name,uid:account.uid,text:review,rating,spoiler,created:Date.now()});persist();$('finalReviewForm').hidden=true;$('finalReviewText').value='';$('finalReviewSpoiler').checked=false;activeId=null;draw();feedback('Your review has been posted!');document.getElementById('wc219Review').close()});for(const tab of ['lounge','library'])document.querySelector('[data-tab="'+tab+'"]').addEventListener('click',refreshBooks);for(const id of ['saveBook','finish'])$(id).addEventListener('click',()=>setTimeout(refreshBooks,0));$('historyList').addEventListener('click',()=>setTimeout(refreshBooks,0));refreshBooks();
 })();
 </script><script>
 /* Ensure navigation and creature rendering are consistent after document.write rehydration. */
@@ -1887,11 +1988,33 @@ function wc220Name(id){if(wc220Pending.has(id))return wc220Pending.get(id);const
 let friendTab='friends';
 function renderFriends(root){const nav=document.createElement('div');nav.className='wc-tabs';const list=document.createElement('div');root.append(nav,list);const draw=()=>{nav.replaceChildren();list.replaceChildren();for(const [key,label] of [['friends','Friends'],['add','Add Friends'],['incoming','Added You']]){const b=button(label+(key==='incoming'&&incoming.some(x=>!friends.includes(x))?' ('+incoming.filter(x=>!friends.includes(x)).length+')':''),()=>{friendTab=key;badges();draw()});b.setAttribute('aria-pressed',String(friendTab===key));nav.append(b)}if(friendTab==='add'){const input=document.createElement('input');input.placeholder='Search username';const result=document.createElement('div');list.append(input,button('Search',async()=>{try{const u=await lookup(input.value);result.replaceChildren();row(result,u.username,friends.includes(u.uid)?'Already added':'Registered reader',friends.includes(u.uid)?[]:[['Add Friend',async()=>{try{await addFriend(u);status('Added '+u.username);friendTab='friends';draw()}catch(e){status(e.message)}}]],u.uid)}catch(e){status(e.message)}}),result);return}const ids=friendTab==='friends'?friends:incoming.filter(x=>!friends.includes(x));if(!ids.length)list.textContent=friendTab==='friends'?'No friends added yet.':'Nobody waiting to be added back.';for(const id of ids){const holder=document.createElement('div');list.append(holder);const own=friends.includes(id);const remove=()=>confirmAction(own?'Remove Friend?':'Remove Reader?',own?'Remove this friendship from both friends lists and clear your private conversation? The other reader keeps their history.':'Remove yourself from this reader’s friends list?',async()=>{const uid=me.uid;const batch=writeBatch(db);if(own)batch.delete(doc(db,'wcFriendEdges',uid+'_'+id));if(incoming.includes(id))batch.delete(doc(db,'wcFriendEdges',id+'_'+uid));if(own){const chatId='dm_'+[uid,id].sort().join('_');const ref=doc(db,'wcChats',chatId);const existing=await getDoc(ref);if(existing.exists()){const token=crypto.randomUUID();batch.update(ref,{acceptanceEpoch:token});batch.set(prefRef(chatId),{accepted:false,acceptedEpoch:'',hiddenAt:Math.max(stamp(existing.data()),1),clearedAt:serverTimestamp()},{merge:true})}}await batch.commit();show('friends')});const actions=own?[['Message',()=>openDirect(id)],['Remove Friend',remove]]:[['Add Back',async()=>{try{await addFriend({uid:id})}catch(e){status(e.message)}}],['Remove',remove]];row(holder,wc220Names.get(id)||'Loading…',own?(incoming.includes(id)?'Mutual friend':'Not added back yet'):'Added you',actions,id);if(own){const card=holder.firstElementChild;card.classList.add('wc216-friend');const controls=card.lastElementChild;controls.className='wc216-actions';controls.replaceChildren();const message=button('',async()=>{message.disabled=true;try{await openDirect(id)}finally{message.disabled=false}});message.className='wc216-icon';message.setAttribute('aria-label','Message');message.title='Message';message.innerHTML='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M20 11.5a8 8 0 0 1-8 8H4l1.8-4A8 8 0 1 1 20 11.5Z"/></svg>';const more=button('',()=>{const open=menu.hidden;list.querySelectorAll('.wc216-menu').forEach(m=>m.hidden=true);list.querySelectorAll('.wc216-more').forEach(b=>b.setAttribute('aria-expanded','false'));menu.hidden=!open;more.setAttribute('aria-expanded',String(open))});more.className='wc216-icon wc216-more';more.setAttribute('aria-label','Friend options');more.setAttribute('aria-expanded','false');more.innerHTML='<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><circle cx="12" cy="5" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="12" cy="19" r="1.7"/></svg>';const menu=document.createElement('div');menu.className='wc216-menu';menu.hidden=true;menu.append(button('Remove Friend',()=>{menu.hidden=true;more.setAttribute('aria-expanded','false');remove()}),button('Cancel',()=>{menu.hidden=true;more.setAttribute('aria-expanded','false');more.focus()}));controls.append(message,more);card.append(menu)}wc220Name(id).then(name=>{if(holder.isConnected)holder.querySelector('strong').textContent=name}).catch(e=>{if(holder.isConnected){holder.querySelector('strong').textContent=wc220Names.get(id)||'Name unavailable';status(e.message)}})}};draw()}
 let groups=[],incoming=[],wc247gAcceptedGroups=new Set();
+const wcBuddyDeparted=new Set();
+window.wcBuddyUsesSharedCard=id=>wcBuddyDeparted.has(id)||groups.some(g=>g.id===id&&!!g.ownershipTransferredAt);
+window.wcBuddyVerifyOwn=async p=>{
+ const uid=wc287UID();
+ if(!uid)return false;
+ const id=wc247gGroupId(p,uid);
+ try{
+  const data=(await getDocFromServer(doc(db,'wcGroups',id))).data();
+  if(wc287UID()!==uid)return false;
+  if(!data || (data.hostId===uid&&!data.closedAt&&!data.ownershipTransferredAt))return true;
+ }catch(error){
+  if(wc287UID()!==uid)return false;
+  if(error.code!=='permission-denied')throw error;
+ }
+ wcBuddyDeparted.add(id);
+ window.wc234RefreshOwnProfile?.();
+ window.wc247gRefreshJoined?.();
+ throw Error('This Buddy Read has moved to a new host or is closed. Your private history is preserved.');
+};
 let wc234RosterReady=false,wc234InvitesReady=false;
 const wc234JoinedCompanions=new Map();
 const wc234JoinedGroups=()=>wc287UID()&&wc234RosterReady&&wc234InvitesReady
- ? groups.filter(g=>g.hostId!==me.uid&&g.memberIds.includes(me.uid)&&wc247gAcceptedGroups.has(g.id)) : [];
-window.wc234HostedGroup=id=>groups.some(g=>g.id===id&&g.hostId===wc287UID());
+ ? groups.filter(g=>g.memberIds.includes(me.uid)
+  &&(g.hostId===me.uid
+   ?!!g.ownershipTransferredAt||!window.wcBuddyHasLocalSave(g.id,me.uid)
+   :wc247gAcceptedGroups.has(g.id))) : [];
+window.wc234HostedGroup=id=>groups.some(g=>g.id===id&&g.hostId===wc287UID()&&!g.ownershipTransferredAt);
 window.wc234JoinedStats=()=>{
  if(!wc287UID()||!wc234RosterReady||!wc234InvitesReady)return {buddy:null,companions:null};
  const joined=wc234JoinedGroups();
@@ -1945,7 +2068,7 @@ async function wc247gOpenShared(g){
  try{
  const snap=await getDoc(doc(db,'wcGroups',g.id));
  if(!current())return;
- if(!snap.exists()||!snap.data().memberIds.includes(uid)||!wc247gAcceptedGroups.has(g.id))throw Error('Membership unavailable');
+ if(!snap.exists()||!snap.data().memberIds.includes(uid)||(snap.data().hostId!==uid&&!wc247gAcceptedGroups.has(g.id)))throw Error('Membership unavailable');
  const data=snap.data();
  const pet=await getDoc(doc(db,'wcGroups',g.id,'companion','current'));
  if(!current())return;
@@ -1972,9 +2095,15 @@ window.wc247gJoinedCards=(list)=>{
   const wrap=document.createElement('div');wrap.className='wc178-save-wrap';wrap.append(b);list.append(wrap);
   const uid=me.uid;
   b.dataset.wc234Joined=g.id;
+  if(g.hostId===uid){
+   const more=button('⋯',()=>wc290OpenReaders(g.id,g,'members'));
+   more.className='wc178-more';
+   more.setAttribute('aria-label','Manage '+g.name);
+   wrap.append(more);
+  }
   wc234PaintJoinedCard(b,wc234JoinedCompanions.get(g.id)?.data);
   b.setAttribute('aria-pressed','false');
-  b.onclick=async()=>{const existing=wrap.querySelector('.wc247g-joined-preview');if(existing){existing.remove();b.setAttribute('aria-pressed','false');return;}for(const other of list.querySelectorAll('.wc247g-joined-preview')){other.parentElement.querySelector('button')?.setAttribute('aria-pressed','false');other.remove();}const preview=document.createElement('section');preview.className='wc247g-joined-preview';preview.style.padding='16px';wrap.append(preview);b.setAttribute('aria-pressed','true');preview.textContent='Loading companion…';try{const snap=await getDoc(doc(db,'wcGroups',g.id));if(me?.uid!==uid||!preview.isConnected)return;if(!snap.exists()||!snap.data().memberIds.includes(uid)||!wc247gAcceptedGroups.has(g.id))throw Error('Membership unavailable');const petSnap=await getDoc(doc(db,'wcGroups',g.id,'companion','current'));if(!preview.isConnected||me?.uid!==uid)return;preview.replaceChildren();if(petSnap.exists()){window.wc247gRenderJoinedPreview({id:g.id,...snap.data()},petSnap.data(),preview,()=>wc247gOpenShared({id:g.id,...snap.data()}));preview.style.padding='0';}else{preview.append(document.createTextNode('Companion snapshot not yet available.'));preview.append(button('Enter',()=>wc247gOpenShared({id:g.id,...snap.data()})));}}catch(e){if(preview.isConnected)preview.textContent='Shared adventure unavailable. Please try again.';}};
+  b.onclick=async()=>{const existing=wrap.querySelector('.wc247g-joined-preview');if(existing){existing.remove();b.setAttribute('aria-pressed','false');return;}for(const other of list.querySelectorAll('.wc247g-joined-preview')){other.parentElement.querySelector('button')?.setAttribute('aria-pressed','false');other.remove();}const preview=document.createElement('section');preview.className='wc247g-joined-preview';preview.style.padding='16px';wrap.append(preview);b.setAttribute('aria-pressed','true');preview.textContent='Loading companion…';try{const snap=await getDoc(doc(db,'wcGroups',g.id));if(me?.uid!==uid||!preview.isConnected)return;if(!snap.exists()||!snap.data().memberIds.includes(uid)||(snap.data().hostId!==uid&&!wc247gAcceptedGroups.has(g.id)))throw Error('Membership unavailable');const petSnap=await getDoc(doc(db,'wcGroups',g.id,'companion','current'));if(!preview.isConnected||me?.uid!==uid)return;preview.replaceChildren();if(petSnap.exists()){window.wc247gRenderJoinedPreview({id:g.id,...snap.data()},petSnap.data(),preview,()=>wc247gOpenShared({id:g.id,...snap.data()}));preview.style.padding='0';}else{preview.append(document.createTextNode('Companion snapshot not yet available.'));preview.append(button('Enter',()=>wc247gOpenShared({id:g.id,...snap.data()})));}}catch(e){if(preview.isConnected)preview.textContent='Shared adventure unavailable. Please try again.';}};
  }return joined.length;
 };const seenKey=id=>"wcSeen:"+me?.uid+":"+id;const stamp=c=>c.updatedAt?.toMillis?.()||0;const isUnread=c=>!!c.lastText&&stamp(c)>Number(localStorage.getItem(seenKey(c.id))||0);function markRead(id){const c=chats.find(x=>x.id===id);if(c)localStorage.setItem(seenKey(id),String(stamp(c)));badges()}
 function renderGroups(root){
@@ -2010,8 +2139,50 @@ function wc291ReadSeen(uid){
 function wc291Pending(uid){
  return wc290Incoming?.filter(item=>{
   const invite=item.data();
-  return invite.toId===uid&&invite.status==='pending'&&!item.metadata?.hasPendingWrites;
+  return invite.toId===uid&&invite.status==='pending'&&!item.metadata?.hasPendingWrites
+   &&wcBuddyInviteIsOpen(invite);
  })||[];
+}
+const wcBuddyClosures=new Map();
+function wcBuddyInviteIsOpen(invite){
+ const watch=wcBuddyClosures.get(invite.groupId);
+ return watch?.open===true&&watch.departed!==null
+  &&(watch.departed===false||watch.departed<(invite.createdAt?.toMillis?.()||0));
+}
+function wcBuddyStopClosureWatches(){
+ for(const watch of wcBuddyClosures.values())watch.off.forEach(stop=>stop());
+ wcBuddyClosures.clear();
+}
+function wcBuddyWatchPendingClosures(uid,items){
+ const pending=new Map();
+ for(const item of items||[]){
+  const invite=item.data();
+  if(invite.status==='pending'&&invite.toId===uid&&typeof invite.groupId==='string'&&typeof invite.fromId==='string')
+   pending.set(invite.groupId,invite.fromId);
+ }
+ for(const [id,watch] of wcBuddyClosures){
+  if(pending.get(id)===watch.sender)continue;
+  watch.off.forEach(stop=>stop());
+  wcBuddyClosures.delete(id);
+ }
+ for(const [id,sender] of pending){
+  if(wcBuddyClosures.has(id))continue;
+  const watch={sender,open:null,departed:null,off:[]};
+  wcBuddyClosures.set(id,watch);
+  const update=(field,value)=>{
+   if(wc287UID()!==uid||wcBuddyClosures.get(id)!==watch||watch[field]===value)return;
+   watch[field]=value;
+   wc291UpdateInvites();
+   if(view==='buddyInvites'&&!$('wcSocialOverlay').hidden)wc247gRenderIncoming($('wcSocialBody'));
+  };
+  const watchServer=(ref,field,value,fallback)=>onSnapshot(ref,{includeMetadataChanges:true},
+   snap=>{if(!snap.metadata?.fromCache)update(field,value(snap));},
+   // Keep legacy invites usable during an older-rules rollout.
+   error=>{if(error.code==='permission-denied')update(field,fallback);});
+  watch.off.push(watchServer(doc(db,'wcGroups',id,'lifecycle','closed'),'open',snap=>!snap.exists(),true));
+  watch.off.push(watchServer(doc(db,'wcGroups',id,'hostDepartures',sender),'departed',
+   snap=>snap.data()?.departedAt?.toMillis?.()??false,false));
+ }
 }
 const wc291InviteToken=item=>item.id+':'+(item.data().createdAt?.toMillis?.()||0);
 function wc291UpdateInvites(){
@@ -2115,7 +2286,11 @@ function wc247gRenderIncoming(root){
  if(wc290IncomingError){list.textContent='Unable to load invitations.';return;}
  if(!wc290Incoming){list.textContent='Loading invitations…';return;}
  const pending=wc291Pending(uid);
- if(!pending.length){list.textContent='No pending Buddy Read invitations.';return;}
+ if(!pending.length){
+  list.textContent=[...wcBuddyClosures.values()].some(watch=>watch.open===null||watch.departed===null)
+   ?'Checking Buddy Read invitations…':'No pending Buddy Read invitations.';
+  return;
+ }
  for(const item of pending){
   const invite=item.data(),title=invite.groupName||'Buddy Read invitation';
   const respond=async accept=>{
@@ -2178,13 +2353,105 @@ async function wc247gRespondInvite(inviteId,accept){
   throw error;
  }
 }
+function wcBuddyRosterChange(group,owner,successor){
+ const keep=roles=>Object.fromEntries(Object.entries(roles||{}).filter(([uid])=>uid!==owner&&uid!==successor));
+ return {memberIds:group.memberIds.filter(uid=>uid!==owner),roles:keep(group.roles),adminPermissions:keep(group.adminPermissions)};
+}
+async function wcBuddySuccessors(read,id,group){
+ const eligible=[];
+ for(const uid of group.memberIds){
+  if(uid===group.hostId)continue;
+  try{
+   const invite=(await read(doc(db,'wcBuddyInvites',id+'_'+uid))).data();
+   if(invite?.groupId===id&&invite.toId===uid&&invite.status==='accepted')eligible.push(uid);
+  }catch(error){
+   if(error.code!=='permission-denied')throw error;
+  }
+ }
+ return eligible;
+}
+async function wcBuddyCommitDeparture(id,owner,explicit,expectEmpty=false){
+ const ref=doc(db,'wcGroups',id);
+ await runTransaction(db,async tx=>{
+  const data=(await tx.get(ref)).data();
+  if(wc287UID()!==owner||data?.hostId!==owner)throw Error('You no longer host this Buddy Read.');
+  if(data.closedAt)return;
+  if(!data.memberIds.includes(owner))throw Error('Membership is no longer active.');
+  const eligible=await wcBuddySuccessors(ref=>tx.get(ref),id,data);
+  if(wc287UID()!==owner)throw Error('Sign in again.');
+  if(expectEmpty&&data.memberIds.length!==1)throw Error('A reader joined. Open Leave Buddy Read again to confirm a transfer.');
+  const successor=explicit||eligible.find(uid=>data.roles?.[uid]==='admin')||eligible[0];
+  if(successor){
+   if(!eligible.includes(successor))throw Error('That reader is no longer eligible. Open the roster and choose again.');
+   tx.update(ref,{...wcBuddyRosterChange(data,owner,successor),hostId:successor,ownershipTransferredAt:serverTimestamp()});
+   tx.set(doc(db,'wcGroups',id,'hostDepartures',owner),{departedAt:serverTimestamp()});
+  }else if(data.memberIds.length===1){
+   tx.update(ref,{memberIds:[],roles:{},adminPermissions:{},closedAt:serverTimestamp()});
+   tx.set(doc(db,'wcGroups',id,'lifecycle','closed'),{closedAt:serverTimestamp()});
+  }else{
+   throw Error('The roster has readers whose acceptance could not be confirmed. Review the roster before leaving.');
+  }
+ });
+}
+async function wcBuddyRequestDeparture(id,owner,allowPrivate=false){
+ if(wc287UID()!==owner)throw Error('Sign in again.');
+ const snap=await getDocFromServer(doc(db,'wcGroups',id));
+ if(wc287UID()!==owner)throw Error('Sign in again.');
+ const group=snap.data();
+ if(!group){
+  if(!allowPrivate)throw Error('That Buddy Read is unavailable.');
+  return await window.wc244Confirm('Delete this unshared Buddy Read? Your reading history and unfinished books will be kept.')?'private':false;
+ }
+ if(group.hostId!==owner)throw Error('Only the current host can transfer this Buddy Read.');
+ if(group.closedAt)return 'shared';
+ if(group.memberIds.length===1){
+  if(!await window.wc244Confirm('Close this Buddy Read? Pending invitations will expire and the shared history will be kept.'))return false;
+  // A reader may have joined while the confirmation was open. Do not turn an
+  // empty-group confirmation into an unconfirmed ownership transfer.
+  await wcBuddyCommitDeparture(id,owner,null,true);
+  return 'shared';
+ }
+ const eligible=await wcBuddySuccessors(getDocFromServer,id,group);
+ if(!eligible.length)throw Error('No accepted successor is available. Review the roster before leaving.');
+ const names=await Promise.all(eligible.map(uid=>wc220Name(uid).catch(()=>uid)));
+ if(wc287UID()!==owner)return false;
+ const dialog=document.createElement('dialog');
+ dialog.className='wc210-dialog';
+ const heading=document.createElement('h2');
+ heading.id='wcBuddyDepartureTitle';
+ dialog.setAttribute('aria-labelledby',heading.id);
+ heading.textContent='Leave '+(group.name||'Buddy Read')+'?';
+ const note=document.createElement('p');
+ note.textContent='The next host can manage the group and its shared books. Your membership ends and the shared history stays.';
+ const label=document.createElement('label');
+ label.textContent='Next host';
+ const select=document.createElement('select');
+ select.add(new Option('Choose automatically (admin first)',''));
+ eligible.forEach((uid,index)=>select.add(new Option(names[index]+(group.roles?.[uid]==='admin'?' · Admin':''),uid)));
+ label.append(select);
+ dialog.append(heading,note,label,button('Cancel',()=>dialog.close()),button('Transfer and leave',()=>dialog.close('leave')));
+ document.body.append(dialog);
+ const chosen=await new Promise(resolve=>{
+  dialog.addEventListener('close',()=>{resolve(dialog.returnValue==='leave'?select.value:null);dialog.remove();},{once:true});
+  dialog.showModal();
+ });
+ if(chosen===null)return false;
+ await wcBuddyCommitDeparture(id,owner,chosen);
+ return 'shared';
+}
+window.wcBuddyLeaveOwn=(p,owner)=>wcBuddyRequestDeparture(wc247gGroupId(p,owner),owner,true);
+
 async function wc290EnsureGroup(p,owner){
  const id=wc247gGroupId(p,owner);
  const ref=doc(db,'wcGroups',id);
  return runTransaction(db,async tx=>{
   const snap=await tx.get(ref);
   if(me?.uid!==owner||auth.currentUser?.uid!==owner)throw Error('Sign in again');
-  if(snap.exists())return {id,...snap.data()};
+  if(snap.exists()){
+   const data=snap.data();
+   if(data.closedAt||!data.memberIds.includes(owner))throw Error('This Buddy Read is no longer available.');
+   return {id,...data};
+  }
   if(p.sharedGroupId)throw Error('Shared adventure unavailable');
   const data={name:p.name,hostId:owner,memberIds:[owner]};
   tx.set(ref,data);
@@ -2204,7 +2471,7 @@ function wc287HostGroup(){
  const uid=wc287UID(),p=window.wc247bActiveBuddy?.();
  if(!uid||!p||p.sharedGroupId)return null;
  const id=wc247gGroupId(p,uid);
- return groups.find(g=>g.id===id&&g.hostId===uid&&g.memberIds?.includes(uid)&&(g.memberIds.length>=2||wc287Source()?.wc287CareXP!=null))||null;
+ return groups.find(g=>g.id===id&&g.hostId===uid&&!g.ownershipTransferredAt&&g.memberIds?.includes(uid)&&(g.memberIds.length>=2||wc287Source()?.wc287CareXP!=null))||null;
 }
 function wc287WaitingForRoster(){
  const p=window.wc247bActiveBuddy?.();
@@ -2408,7 +2675,7 @@ window.wc289JoinedCareView={
  draw:wc289DrawCare,play:wc289PlayCare,preview:wc289PreviewMessage,
  ready(g,uid){
   return !!(uid&&wc287UID()===uid&&window.wc247gHubGroup===g
-   &&wc247gAcceptedGroups.has(g.id)&&groups.some(item=>item.id===g.id&&item.memberIds?.includes(uid)));
+   &&groups.some(item=>item.id===g.id&&item.memberIds?.includes(uid)&&(item.hostId===uid||wc247gAcceptedGroups.has(g.id))));
  },
  uid:wc287UID
 };
@@ -2453,6 +2720,30 @@ window.wc247gWatchCompanion=(g,draw,fail)=>{
  },legacy);
  return ()=>{closed=true;stop();stopLegacy?.();stopLedger?.();stopReading?.();};
 };
+window.wcBuddyEvolveInherited=async(g,creature,manual)=>{
+ const uid=wc287UID();
+ if(!uid||g.hostId!==uid||!g.ownershipTransferredAt)return;
+ return runTransaction(db,async tx=>{
+  const group=(await tx.get(doc(db,'wcGroups',g.id))).data();
+  if(wc287UID()!==uid||group?.hostId!==uid||!group.memberIds.includes(uid)||!group.ownershipTransferredAt)return;
+  const pointerRef=wc287Store.pointer(g.id);
+  const pointer=(await tx.get(pointerRef)).data();
+  if(pointer?.careId!==creature)return;
+  const ledger=(await tx.get(wc287Store.care(g.id,creature))).data();
+  if(!ledger)return;
+  const rewards=(await tx.get(wc292RewardDoc(g.id,creature))).data();
+  const legacyRef=wc287Store.current(g.id);
+  const legacy=await tx.get(legacyRef);
+  if(wc287UID()!==uid||window.wc247gHubGroup!==g)return;
+  const model=wc292SharedProjection(pointer,ledger,rewards);
+  const stage=window.wcBuddyInheritedEvolution(model,manual);
+  if(stage<=model.stage)return;
+  // Change only the stage. The inherited companion keeps its identity, care,
+  // XP checkpoint and reading reward provenance.
+  tx.update(pointerRef,{stage});
+  if(legacy.exists())tx.update(legacyRef,{stage});
+ });
+};
 window.wc287JoinedCare=(g,creature,action)=>wc287Store.mutate(g.id,creature,action);
 window.wc287JoinedStatus=(state,action,count)=>wc287.availability(state,wc287UID(),action,Date.now(),count);
 window.wc287CareText=wc287CareText;
@@ -2461,8 +2752,11 @@ function wc287CheckJoined(){
  const hub=window.wc247gHubGroup;
  if(!hub)return;
  const group=groups.find(g=>g.id===hub.id);
- if(!group||!group.memberIds?.includes(wc287UID())||!wc247gAcceptedGroups.has(hub.id))window.wc287LeaveJoined?.();
- else Object.assign(hub,group);
+ if(!group||!group.memberIds?.includes(wc287UID())||(group.hostId!==wc287UID()&&!wc247gAcceptedGroups.has(hub.id)))window.wc287LeaveJoined?.();
+ else{
+  Object.assign(hub,group);
+  $('activeBuddyGroupName').textContent=group.name||'Buddy Read';
+ }
 }
 function wc247cGroup(){const p=window.wc247bActiveBuddy?.();return p&&me?groups.find(x=>x.id===wc247gGroupId(p,me.uid)&&x.memberIds.includes(me.uid)):null}
 let wc292Reading=null;
@@ -2490,7 +2784,7 @@ function wc292SyncReading(){
   return;
  }
  const session={id:group.id,uid,group,names:new Set()};
- const local=group.hostId===uid;
+ const local=group.hostId===uid&&!window.wc247gHubGroup;
  const can=flag=>wc287UID()===uid&&session.group.memberIds.includes(uid)
   &&(session.group.hostId===uid||(session.group.roles?.[uid]==='admin'&&session.group.adminPermissions?.[uid]?.[flag]===true));
  const localBooks=()=>{
@@ -2513,12 +2807,19 @@ function wc292SyncReading(){
    return entries;
   }catch{return [];}
  };
- const service=window.WheelChildReading.connect({db,doc,collection,query,where,onSnapshot,runTransaction,serverTimestamp},group.id,uid,
+ const service=window.WheelChildReading.connect({db,doc,collection,query,where,onSnapshot,getDocs,runTransaction,serverTimestamp},group.id,uid,
   ()=>wc292Reading===session&&wc287UID()===uid&&!document.body.inert);
  session.view=window.WheelChildReading.mount({
   wheelPanel:document.querySelector('#gameShell [data-panel="wheel"]'),
   bookPanel:document.querySelector('#gameShell [data-panel="library"]'),
-  service,can,members:()=>session.group.memberIds,local,localBooks,readerName:reader=>reader===uid?'You':wc220Names.get(reader)||'Reader'
+  service,can,members:()=>session.group.memberIds,local,localBooks,viewer:uid,isHost:()=>session.group.hostId===uid,
+  resolveReaderName:wc220Name,readerName:reader=>wc220Names.get(reader)||'Reader',
+  onCurrent(book,closed){
+   if(closed)delete window.wcSharedReadingLounge;
+   else window.wcSharedReadingLounge={key:book?'buddy:'+group.id+':'+book.id:'',title:book?.title||''};
+   window.wc292RefreshLounge?.();
+   window.wc292RefreshJoinedLounge?.();
+  }
  });
  wc292Reading=session;
  document.body.dataset.wcSharedReading='true';
@@ -2592,6 +2893,29 @@ function wc290OpenReaders(id,initial,tab='members'){
      card.append(control);
     }
    }
+   if(isHost()){
+    const leaveHost=button('Leave this Buddy Read',async()=>{
+     if(!current())return;
+     leaveHost.disabled=true;
+     try{
+      if(await wcBuddyRequestDeparture(id,owner)){
+       window.wcForgetDepartedBuddy(id);
+       if(current())close();
+      }
+     }catch(error){if(current())status(error.message);}
+     finally{leaveHost.disabled=false;}
+    });
+    if(g.ownershipTransferredAt){
+     list.append(button('Rename Buddy Read',async()=>{
+      const name=(await window.wc244Prompt('Buddy Read name',g.name))?.trim();
+      if(!name||!current())return;
+      if(name.length>100){status('Use a name of up to 100 characters.');return;}
+      try{await updateDoc(doc(db,'wcGroups',id),{name});}
+      catch(error){if(current())status(error.message);}
+     }));
+    }
+    list.append(leaveHost);
+   }
    return;
   }
   const note=document.createElement('p');note.className='wc-muted';note.textContent='Invite mutual friends. The roster has room for up to five readers.';
@@ -2600,7 +2924,8 @@ function wc290OpenReaders(id,initial,tab='members'){
   const selected=new Set();
   let people=[],outgoing=[],ready=false,busy=false;
   const live=()=>current()&&v===version;
-  const pendingIds=()=>new Set(outgoing.filter(item=>item.data().status==='pending').map(item=>item.data().toId));
+  const pendingIds=()=>new Set(outgoing.filter(item=>item.data().status==='pending'
+   &&g.memberIds.includes(item.data().fromId)).map(item=>item.data().toId));
   const render=()=>{
    if(!live())return;
    results.replaceChildren();
@@ -2644,7 +2969,7 @@ function wc290OpenReaders(id,initial,tab='members'){
    if(!records.length)pending.append(document.createTextNode('No pending invitations.'));
    for(const item of records){
     const uid=item.data().toId;
-    row(pending,wc220Names.get(uid)||'Reader','Pending',[['Cancel',async()=>{
+    row(pending,wc220Names.get(uid)||'Reader',g.memberIds.includes(item.data().fromId)?'Pending':'Expired · sender left',[['Cancel',async()=>{
      if(!live())return;
      try{await updateDoc(item.ref,{status:'cancelled'});if(live())status('Invitation cancelled.');}
      catch(e){if(live())status(e.message);}
@@ -2743,6 +3068,7 @@ function wc291SubscribeInvites(uid){
   const readyChanged=wc234InvitesReady!==fresh;
   wc234InvitesReady=fresh;
   wc290Incoming=items;wc290IncomingError=error;
+  wcBuddyWatchPendingClosures(uid,items);
   const accepted=new Set((items||[]).filter(item=>item.data().toId===uid&&item.data().status==='accepted').map(item=>item.data().groupId));
   const changed=accepted.size!==wc247gAcceptedGroups.size||[...accepted].some(id=>!wc247gAcceptedGroups.has(id));
   wc247gAcceptedGroups=accepted;
@@ -2753,7 +3079,15 @@ function wc291SubscribeInvites(uid){
  wc291InvitesOff=onSnapshot(query(collection(db,'wcBuddyInvites'),where('toId','==',uid)),
   {includeMetadataChanges:true},snap=>{if(!snap.metadata?.hasPendingWrites)update(snap.docs,'',!snap.metadata?.fromCache);},error=>update(null,error.message));
 }
-function subscribe(){acceptanceReady=0;accepting.clear();if(prefsOff)prefsOff();chatPrefs={};prefsOff=onSnapshot(collection(db,'users',me.uid,'chatPreferences'),snap=>{chatPrefs=Object.fromEntries(snap.docs.map(d=>[d.id,d.data()]));acceptanceLoaded(1);badges();if(['chats','groupchats','requests'].includes(view)&&!$('wcSocialOverlay').hidden)show(view)});offs.forEach(f=>f());offs=[];const joinedUid=me.uid;offs.push(onSnapshot(query(collection(db,'wcFriendEdges'),where('friend','==',me.uid)),snap=>{incoming=snap.docs.map(d=>d.data().owner);wc234Refresh();acceptanceLoaded(2);badges();if(view==='friends'&&!$('wcSocialOverlay').hidden)show(view);},e=>status(e.message)));offs.push(onSnapshot(query(collection(db,'wcGroups'),where('memberIds','array-contains',me.uid)),{includeMetadataChanges:true},snap=>{if(wc287UID()!==joinedUid||snap.metadata?.hasPendingWrites)return;wc287GroupsReady=true;wc234RosterReady=!snap.metadata?.fromCache;groups=snap.docs.map(d=>({...d.data(),id:d.id}));wc234SyncJoinedStats();wc287CheckJoined();wc287RefreshHost();window.wc287HostedControls?.();window.wc247gRefreshJoined?.();window.wc247bRenderRoster?.();window.wc247cSync?.();wc292SyncReading();},e=>{if(wc287UID()!==joinedUid)return;wc234RosterReady=false;wc234SyncJoinedStats();status(e.message)}));offs.push(onSnapshot(query(collection(db,'wcFriendEdges'),where('owner','==',me.uid),limit(150)),snap=>{friends=snap.docs.map(d=>d.data().friend);wc234Refresh();acceptanceLoaded(4);badges();if(view==='friends'&&!$('wcSocialOverlay').hidden)show('friends')},e=>status(e.message)));offs.push(onSnapshot(query(collection(db,'wcChats'),where('memberIds','array-contains',me.uid),limit(50)),snap=>{const oldEpoch=chats.find(x=>x.id===activeChat)?.acceptanceEpoch;chats=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.updatedAt?.seconds||0)-(a.updatedAt?.seconds||0));acceptanceLoaded(8);if(activeChat&&oldEpoch!==chats.find(x=>x.id===activeChat)?.acceptanceEpoch){openChat(activeChat)}if(activeChat)markRead(activeChat);badges();if(['chats','groupchats','requests'].includes(view)&&!$('wcSocialOverlay').hidden)show(view)},e=>status(e.message)))}
+function subscribe(){acceptanceReady=0;accepting.clear();if(prefsOff)prefsOff();chatPrefs={};prefsOff=onSnapshot(collection(db,'users',me.uid,'chatPreferences'),snap=>{chatPrefs=Object.fromEntries(snap.docs.map(d=>[d.id,d.data()]));acceptanceLoaded(1);badges();if(['chats','groupchats','requests'].includes(view)&&!$('wcSocialOverlay').hidden)show(view)});offs.forEach(f=>f());offs=[];const joinedUid=me.uid;offs.push(onSnapshot(query(collection(db,'wcFriendEdges'),where('friend','==',me.uid)),snap=>{incoming=snap.docs.map(d=>d.data().owner);wc234Refresh();acceptanceLoaded(2);badges();if(view==='friends'&&!$('wcSocialOverlay').hidden)show(view);},e=>status(e.message)));offs.push(onSnapshot(query(collection(db,'wcGroups'),where('memberIds','array-contains',me.uid)),{includeMetadataChanges:true},snap=>{if(wc287UID()!==joinedUid||snap.metadata?.hasPendingWrites)return;wc287GroupsReady=true;wc234RosterReady=!snap.metadata?.fromCache;
+ const nextGroups=snap.docs.map(d=>({...d.data(),id:d.id}));
+ if(wc234RosterReady){
+  const lost=groups.filter(g=>g.hostId===joinedUid&&!nextGroups.some(next=>next.id===g.id&&next.hostId===joinedUid));
+  for(const group of lost)wcBuddyDeparted.add(group.id);
+  const active=window.wc286HostedProfile?.();
+  if(active&&lost.some(g=>g.id===wc247gGroupId(active,joinedUid)))$('returnMenu').click();
+ }
+ groups=nextGroups;wc234SyncJoinedStats();wc287CheckJoined();wc287RefreshHost();window.wc287HostedControls?.();window.wc247gRefreshJoined?.();window.wc247bRenderRoster?.();window.wc247cSync?.();wc292SyncReading();},e=>{if(wc287UID()!==joinedUid)return;wc234RosterReady=false;wc234SyncJoinedStats();status(e.message)}));offs.push(onSnapshot(query(collection(db,'wcFriendEdges'),where('owner','==',me.uid),limit(150)),snap=>{friends=snap.docs.map(d=>d.data().friend);wc234Refresh();acceptanceLoaded(4);badges();if(view==='friends'&&!$('wcSocialOverlay').hidden)show('friends')},e=>status(e.message)));offs.push(onSnapshot(query(collection(db,'wcChats'),where('memberIds','array-contains',me.uid),limit(50)),snap=>{const oldEpoch=chats.find(x=>x.id===activeChat)?.acceptanceEpoch;chats=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.updatedAt?.seconds||0)-(a.updatedAt?.seconds||0));acceptanceLoaded(8);if(activeChat&&oldEpoch!==chats.find(x=>x.id===activeChat)?.acceptanceEpoch){openChat(activeChat)}if(activeChat)markRead(activeChat);badges();if(['chats','groupchats','requests'].includes(view)&&!$('wcSocialOverlay').hidden)show(view)},e=>status(e.message)))}
 function register(u){
  const generation=++profileGeneration;let pending=Promise.resolve();
  const current=()=>generation===profileGeneration&&auth.currentUser?.uid===u.uid;
@@ -2781,7 +3115,7 @@ function register(u){
   }).catch(fail);
  },fail);
 }
-initButtons();if($('showJoin'))$('showJoin').onclick=null;onAuthStateChanged(auth,async u=>{wc291InvitesOff?.();wc291InvitesOff=null;wc291StopReadingInvites();wc291InviteReturn=null;wc290CloseReaders();wc287GroupsReady=false;wc287StopHost();window.wc287LeaveJoined?.();wc234Close();profileGeneration++;wc231Cache.clear();wc220Names.clear();wc220Pending.clear();if(profileOff){profileOff();profileOff=null}profileReady=false;profileError='';username='';offs.forEach(f=>f());offs=[];if(prefsOff){prefsOff();prefsOff=null}chatPrefs={};me=u;friends=[];incoming=[];chats=[];groups=[];wc290Incoming=null;wc290IncomingError='';wc290Responding=new Set();wc247gAcceptedGroups.clear();wc234RosterReady=wc234InvitesReady=false;wc234SyncJoinedStats();wc292SyncReading();wc291Seen=new Set(u?wc291ReadSeen(u.uid):[]);wc291UpdateInvites();badges();$('wcGameInbox').hidden=!u;if(!u){close();return}wc291SubscribeInvites(u.uid);try{await register(u)}catch(e){status(e.message)}});$('wcSocialOverlay').addEventListener('click',e=>{if(e.target===$('wcSocialOverlay'))close()});
+initButtons();if($('showJoin'))$('showJoin').onclick=null;onAuthStateChanged(auth,async u=>{wc291InvitesOff?.();wc291InvitesOff=null;wc291StopReadingInvites();wcBuddyStopClosureWatches();wcBuddyDeparted.clear();wc291InviteReturn=null;wc290CloseReaders();wc287GroupsReady=false;wc287StopHost();window.wc287LeaveJoined?.();wc234Close();profileGeneration++;wc231Cache.clear();wc220Names.clear();wc220Pending.clear();if(profileOff){profileOff();profileOff=null}profileReady=false;profileError='';username='';offs.forEach(f=>f());offs=[];if(prefsOff){prefsOff();prefsOff=null}chatPrefs={};me=u;friends=[];incoming=[];chats=[];groups=[];wc290Incoming=null;wc290IncomingError='';wc290Responding=new Set();wc247gAcceptedGroups.clear();wc234RosterReady=wc234InvitesReady=false;wc234SyncJoinedStats();wc292SyncReading();wc291Seen=new Set(u?wc291ReadSeen(u.uid):[]);wc291UpdateInvites();badges();$('wcGameInbox').hidden=!u;if(!u){close();return}wc291SubscribeInvites(u.uid);try{await register(u)}catch(e){status(e.message)}});$('wcSocialOverlay').addEventListener('click',e=>{if(e.target===$('wcSocialOverlay'))close()});
 </script><style>body[data-wc-screen="menu"] #menuLanding .menu-buttons{top:53%}#wcSocialNav[hidden]{display:none!important}#wcSocialNav button{flex:1}#wcSocialNav .wc-wide{flex-basis:100%}#wcSocialWindow button{font-size:15px;min-height:42px}#wcSocialBody{font-size:16px;scrollbar-color:#967047 #21142e}#wcSocialBody.wc-flex{display:flex;flex-direction:column;overflow:hidden;gap:8px}#wcSocialWindow .wc-wide{width:100%}#wcSocialWindow .wc-social-card{display:flex;flex-direction:column;text-align:left;align-items:flex-start;width:100%;padding:15px;margin:0 0 9px;background:#30223e;border:1px solid #95775b;border-radius:13px;font-size:17px}#wcSocialWindow .wc-social-card span{font:14px system-ui;color:#d7c8df;overflow-wrap:anywhere}#wcSocialWindow [aria-pressed=true]{background:#59336e;border-color:#ffe0a0}#wcSocialWindow .wc-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}#wcSocialWindow .wc-scroll{flex:1;min-height:0;overflow:auto;scrollbar-color:#967047 #21142e}#wcSocialWindow .wc-chathead{display:flex;align-items:center;justify-content:space-between;gap:8px}#wcSocialWindow #wcChatMessages{flex:1;min-height:0;max-height:none;height:auto;overflow-y:auto;display:flex;flex-direction:column;gap:9px;scrollbar-color:#967047 #21142e}#wcSocialWindow .wc-chatline{border:0;border-radius:15px;padding:10px 13px;max-width:85%;font:16px system-ui;overflow-wrap:anywhere;flex-shrink:0;background:#38274a;align-self:flex-start}#wcSocialWindow .wc-mine{align-self:flex-end;background:#57316e}#wcSocialWindow .wc-send{flex-shrink:0;margin-top:auto}#wcSocialWindow .wc-row{border:1px solid #95775b;border-radius:12px;padding:12px;margin:8px 0}#wcManageFriends{position:relative}#wcFriendBadge:not(:empty){position:absolute;right:-5px;top:-6px;background:#b92852;color:white;border-radius:20px;padding:3px 6px;font:12px system-ui}#wcSocialWindow input[hidden]{display:none!important}</style><style>#wcSocialWindow .wc-chatline{width:fit-content;color:#ffe0a0;border:1px solid #625965;background:#343239;white-space:pre-wrap}#wcSocialWindow .wc-mine{background:linear-gradient(145deg,#613581,#3c2057);border-color:#a58352}#wcSocialWindow .wc-msgstamp{text-align:center;color:#bca57f;font:12px system-ui;margin:12px 0 4px;flex-shrink:0}#wcSocialWindow .wc-msgsender{color:#e4c68d;font:12px system-ui;margin:4px 0 -6px;flex-shrink:0}#wcSocialWindow .wc-unread{border-color:#e7b96a;background:#473054}#wcChatMessages{padding:8px;overscroll-behavior:contain}#wcChatMessages:before{content:'';flex:1 0 0}#wcSocialWindow .wc-social-card span{display:block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}</style><style>
 #wcSocialWindow button.wc-recipient-row{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;gap:14px!important;text-align:left!important;font:500 19px system-ui,sans-serif!important;color:#ded0e5!important;min-height:64px;padding:14px 16px!important}
 #wcSocialWindow button.wc-recipient-row[aria-pressed="true"]{color:#ffe6b2!important}
@@ -2907,6 +3241,22 @@ function mountCompanion(g,initial){
  let latest,ledger,activeArt,pending=false,closed=false;
  allowed.forEach(el=>el.dataset.wcSharedField='');
  const current=()=>!closed&&view.ready(g,uid);
+ const sharedEvolve=document.createElement('button');
+ sharedEvolve.type='button';sharedEvolve.className='small-btn';
+ sharedEvolve.dataset.wcSharedField='';
+ sharedEvolve.dataset.wcInheritedEvolve='';
+ sharedEvolve.hidden=true;
+ evolutionStatus.insertAdjacentElement('afterend',sharedEvolve);
+ let evolving=false;
+ function advance(manual){
+  if(evolving||!current()||!latest?.careId||g.hostId!==uid||!g.ownershipTransferredAt)return;
+  evolving=true;
+  sharedEvolve.disabled=true;
+  window.wcBuddyEvolveInherited(g,latest.careId,manual)
+   .catch(error=>{if(current())feedback.textContent=error.message;})
+   .finally(()=>{evolving=false;sharedEvolve.disabled=false;});
+ }
+ sharedEvolve.onclick=()=>advance(true);
  function drawCare(){
   view.draw(current()&&ledger?ledger:null,g.memberIds.length,pending);
  }
@@ -2930,6 +3280,17 @@ function mountCompanion(g,initial){
    if(!form){cat.hidden=true;holder.hidden=true;holder.replaceChildren();}
   }
   window.wc289RenderEvolution(data.species,form?.index??0,data.evolution,true);
+  sharedEvolve.hidden=true;
+  if(state&&current()&&g.hostId===uid&&g.ownershipTransferredAt){
+   const manual=data.species==='otter';
+   const target=window.wcBuddyInheritedEvolution(data,manual);
+   if(target>data.stage){
+    if(manual){
+     sharedEvolve.textContent='Evolve into '+window.wc289CompanionStage(data.species,target).label.split(' · ')[0];
+     sharedEvolve.hidden=false;
+    }else advance(false);
+   }
+  }
   const cycle=Math.max(0,(Number(data.level)||1)-1),target=window.wc287SharedCare.target(cycle);
   const xp=Math.max(0,Number(data.xp)||0),happiness=Math.max(0,Math.min(100,Number(data.happiness)||0));
   xpText.textContent=xp+' / '+target+' XP'+(state?' · Next: '+window.wc287SharedCare.tokenReward(cycle+1)+' tokens':'');
@@ -2971,7 +3332,7 @@ function mountCompanion(g,initial){
    finally{pending=false;if(current())drawCare();}
   },
   close(){
-   closed=true;clearInterval(tick);off();art.renderShared(null);
+   closed=true;clearInterval(tick);off();sharedEvolve.remove();art.renderShared(null);
    allowed.forEach(el=>delete el.dataset.wcSharedField);
    statusIds.filter(id=>!hadStatus.includes(id)).forEach(id=>$(id)?.remove());
    restore.forEach(undo=>undo());
@@ -2993,10 +3354,26 @@ window.wc247gEnterHub=(g,c)=>{
  $('companionMenu').hidden=true;shell.hidden=false;
  $('activeBuddyGroupName').textContent=g.name||'Buddy Read';
  joined={previous,companion:mountCompanion(g,c)};
- const message=document.createElement('p');
- message.className='wc247g-unavailable muted';
- message.textContent='Shared reading lounge is not connected yet.';
- shell.querySelector('[data-panel="lounge"]').append(message);
+ const space=document.createElement('section');
+ space.className='wc247g-unavailable wc292-reading';
+ const heading=document.createElement('h2'),label=document.createElement('label'),spaceSelect=document.createElement('select'),info=document.createElement('p');
+ heading.textContent='Reading Lounge';
+ label.textContent='Discussion space';
+ label.append(spaceSelect);
+ info.className='muted';
+ info.textContent='Shared discussions are not synchronized yet.';
+ space.append(heading,label,info);
+ shell.querySelector('[data-panel="lounge"]').append(space);
+ window.wc292RefreshJoinedLounge=()=>{
+  const previous=spaceSelect.value,previousBook=spaceSelect.dataset.book,book=window.wcSharedReadingLounge;
+  spaceSelect.replaceChildren(new Option('General Chat','__general__'));
+  if(book?.key){
+   spaceSelect.add(new Option(book.title,book.key));
+   spaceSelect.dataset.book=book.key;
+   spaceSelect.value=previousBook===book.key&&previous==='__general__'?'__general__':book.key;
+  }else delete spaceSelect.dataset.book;
+ };
+ window.wc292RefreshJoinedLounge();
  select('buddyHome');window.wc247bRenderRoster?.();window.scrollTo(0,0);return true;
 };
 function leave(){
@@ -3011,6 +3388,7 @@ function leave(){
  }
  $('activeBuddyGroupName').textContent=previous.title;
  shell.querySelectorAll('.wc247g-unavailable').forEach(el=>el.remove());
+ delete window.wc292RefreshJoinedLounge;
  $('companionMenu').hidden=false;$('returnMenu').click();window.scrollTo(0,0);
 }
 window.wc287LeaveJoined=leave;
@@ -3037,33 +3415,60 @@ body[data-wc292-local-tab="library"] #gameShell [data-panel="library"] > .wc292-
 .wc292-reading form,.wc292-reading label{display:grid;gap:6px;margin-block:8px}
 .wc292-reading li{margin-block:8px}
 #gameShell [data-panel="library"] .wc292-reading:last-child,#gameShell [data-panel="wheel"] .wc292-reading:last-child{padding-bottom:72px}
-#gameShell :is(.wc292-reading button,button.wc292-return){
+#gameShell :is(.wc292-reading button:not(.wc210-dots,.wc187-link,.wc292-add-title),button.wc292-return){
   margin:4px 6px 4px 0;max-width:100%;min-height:44px;padding:8px 14px;white-space:normal;
   background:#392a46!important;border:1px solid #a88a65!important;border-radius:9px!important;
   color:#f0d6ac!important;box-shadow:none!important;text-shadow:none!important;font-size:14px;
 }
-#gameShell :is(.wc292-reading button,button.wc292-return):enabled:hover{
+#gameShell :is(.wc292-reading button:not(.wc210-dots,.wc187-link,.wc292-add-title),button.wc292-return):enabled:hover{
   background:#493559!important;border-color:#d4b77d!important;filter:none;transform:none;
 }
-#gameShell :is(.wc292-reading button,button.wc292-return):focus-visible{
+#gameShell :is(.wc292-reading button:not(.wc210-dots,.wc187-link),button.wc292-return):focus-visible{
   outline:2px solid #e5c18b!important;outline-offset:3px;
 }
-#gameShell :is(.wc292-reading button,button.wc292-return):disabled{opacity:.45!important;cursor:not-allowed}
+#gameShell :is(.wc292-reading button:not(.wc210-dots,.wc187-link),button.wc292-return):disabled{opacity:.45!important;cursor:not-allowed}
 #gameShell .wc292-reading .wc292-spin{display:block;width:100%;margin-inline:0}
-#gameShell [data-panel="wheel"] .wc292-reading>h2{font:400 clamp(20px,4vw,25px) "Cinzel Decorative",Georgia,serif;letter-spacing:.065em}
-#gameShell [data-panel="wheel"] .wc292-reading>h2:first-child{text-align:center}
-#gameShell .wc292-reading .wc292-wheel-list-heading{margin-top:24px}
-#gameShell [data-panel="wheel"] .wc292-reading .wheel-result{font:400 clamp(16px,3vw,20px) "Cinzel Decorative",Georgia,serif;letter-spacing:.065em}
+#gameShell .wc292-wheel-heading{text-align:center}
+#gameShell .wc292-wheel-list-heading{margin-top:24px}
 .wc292-reading .wheel-label{transform-origin:center;width:34%;text-overflow:ellipsis}
-.wc292-reading .tbr-list li{border-bottom-color:#b99a6533}
 .wc292-reading .tbr-list li>span{min-width:0;overflow-wrap:anywhere}
-.wc292-reading .add-row{align-items:end}
+#gameShell .wc292-reading label.wc210-pref{display:flex;gap:9px;margin:8px 0 16px}
+#gameShell .wc292-reading .wc292-wheel-fields{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+#gameShell .wc292-wheel-fields>input{width:100%;min-width:0;box-sizing:border-box}
+#gameShell .wc292-wheel-fields>input:first-child{grid-column:1/-1}
+#gameShell .wc292-wheel-fields>button{margin:0}
+
 .wc292-reading .wc292-wheel-picker select{width:100%;padding-inline:10px}
 .wc292-reading .add-row button{margin:0 0 8px}
 .wc292-reading label.wc292-tracking{display:flex;align-items:center;gap:8px}
 .wc292-tracking input{accent-color:#d4b77d;width:18px;height:18px;margin:0}
 .wc292-reading :is(select,input):focus-visible{outline:2px solid #e5c18b;outline-offset:2px}
 .wc292-reading li button{margin-inline-start:8px}
+#gameShell .wc292-progress-status{margin:8px 0;color:#f1d5a6}
+#gameShell .wc292-progress-status:empty{display:none}
+#gameShell .wc292-reading .wc183-read-summary strong{display:block;font:600 21px Georgia,serif;color:#efd6aa;overflow-wrap:anywhere}
+#gameShell .wc292-reading .wc183-read-summary small,#gameShell .wc292-history li small{display:block;color:#d4c4da}
+#gameShell .wc292-reader-progress{list-style:none;margin:16px 0;padding:0}
+#gameShell .wc292-reader-progress li{margin:12px 0}
+#gameShell .wc292-history li>div{min-width:0;overflow-wrap:anywhere}
+#gameShell .wc292-history>summary,#gameShell .wc292-partners>summary{
+ font-family:"Cinzel Decorative",Georgia,serif;color:#efd6aa;letter-spacing:.045em;
+}
+#gameShell .wc292-partners>div{display:flex;gap:8px;justify-content:space-between;align-items:center}
+#gameShell .wc292-reading .wc187-link{display:block;min-height:0;text-align:left}
+#gameShell .wc292-reading .wc187-link:disabled{opacity:.45;cursor:not-allowed}
+.wc292-modal :is(label,select,input){display:block;width:100%;box-sizing:border-box}
+.wc292-modal [hidden]{display:none!important}
+.wc292-modal label{margin-block:8px}
+.wc292-edit-reading .wc187-pages{display:flex;align-items:end;gap:8px}
+.wc292-edit-reading .wc187-pages label{flex:1;min-width:0}
+.wc292-edit-reading .wc187-pages span{margin-bottom:12px;white-space:nowrap}
+.wc292-edit-reading [role="status"]:empty{display:none}
+.wc292-modal .wc292-edit-reading .wc187-toggle button{
+ width:auto!important;margin:0!important;padding:8px 12px!important;border:0!important;border-radius:0!important;
+}
+.wc292-modal .wc292-edit-reading .wc187-toggle button[aria-pressed="true"]{background:#60496b!important;color:#f4d6a1!important}
+.wc292-modal .wc292-edit-reading .wc187-toggle button[aria-pressed="false"]{background:#21192e!important;color:#a99ab8!important}
 .wc292-reading-status:empty{display:none}
 @media(prefers-reduced-motion:reduce){.wc292-reading .wheel-face{transition:none}}
 </style>
@@ -3091,7 +3496,7 @@ body[data-wc292-local-tab="library"] #gameShell [data-panel="library"] > .wc292-
 #gameShell [data-panel="wheel"] .wheel-frame{border:7px double #d5b27b!important;box-shadow:0 0 0 3px #35243e,0 0 0 4px #b08a5866,0 0 32px #a77bce55,inset 0 0 15px #0008!important}
 #gameShell [data-panel="wheel"] .wheel-center{background:radial-gradient(circle,#694b79,#24192f)!important;border:2px solid #d9b47d!important;box-shadow:0 0 12px #e6bb7666!important}
 #gameShell [data-panel="wheel"] .wheel-result{background:none!important;border:0!important;text-align:center;font:600 18px Georgia,serif;color:#efd6aa;box-shadow:none!important}
-#gameShell :is([data-panel="wheel"],[data-panel="library"]) :is(.bookbtn,.small-btn,#addBookButton){background:#392a46!important;color:#f0d6ac!important;border:1px solid #a88a6566!important;box-shadow:none!important;border-radius:9px!important;min-height:38px}
+#gameShell :is([data-panel="wheel"],[data-panel="library"]) :is(.bookbtn,.small-btn,#addBookButton,.wc292-add-title){background:#392a46!important;color:#f0d6ac!important;border:1px solid #a88a6566!important;box-shadow:none!important;border-radius:9px!important;min-height:38px}
 #gameShell :is([data-panel="wheel"],[data-panel="library"]) button:disabled{opacity:.45!important}
 #gameShell :is([data-panel="wheel"],[data-panel="library"]) :is(input,select){background:#21192d!important;border:1px solid #9475a355!important;color:#ead9ed!important;border-radius:8px!important;box-shadow:none!important;min-width:0}
 #gameShell [data-panel="wheel"] .add-row{display:grid!important;grid-template-columns:minmax(0,1fr) auto;gap:8px}#gameShell #newBook{grid-column:1/-1}#gameShell #tbrList li{border-bottom:1px solid #b99a6533;padding:13px 0}
@@ -3199,7 +3604,7 @@ html body[data-wc189-keyboard="true"] #gameShell .tabbar button:focus-visible {o
 </style>
 
 <style id="wc206-polish">
-html body #gameShell [data-panel="wheel"] > h2,html body #gameShell #wc206CurrentHeading,html body #gameShell #wc183Readers > summary,html body #gameShell :is(#wc179This,#wc179Past,#wc179Unfinished){font-family:'Cinzel Decorative',Georgia,serif!important;font-weight:700!important;letter-spacing:.075em!important;font-kerning:none!important;font-variant-ligatures:none!important;font-feature-settings:'kern' 0,'liga' 0,'clig' 0,'calt' 0!important}
+html body #gameShell [data-panel="wheel"] > h2,html body #gameShell [data-panel="wheel"] :is(.wc292-wheel-heading,.wc292-wheel-list-heading),html body #gameShell #wc206CurrentHeading,html body #gameShell .wc292-current-heading,html body #gameShell #wc183Readers > summary,html body #gameShell .wc292-partners > summary,html body #gameShell :is(#wc179This,#wc179Past,#wc179Unfinished),html body #gameShell .wc292-history > summary{font-family:'Cinzel Decorative',Georgia,serif!important;font-weight:700!important;letter-spacing:.075em!important;font-kerning:none!important;font-variant-ligatures:none!important;font-feature-settings:'kern' 0,'liga' 0,'clig' 0,'calt' 0!important}
 html body #menuLanding .menu-action,html body #menuLanding #wcMyProfile,html body #menuLanding button[id*="Profile"],html body #wcAccountGate :is(#wcAuthSubmit,#wcAuthGoogle),html body #wcSettingsOverlay .wc-settings-panel button{background:#30233f!important;background-image:none!important;border:1px solid #92764f!important;border-radius:9px!important;box-shadow:none!important;text-shadow:none!important;color:#f0d5a3!important;transform:none!important}
 html body #menuLanding .menu-action:disabled{opacity:.55!important;cursor:default}
 html body #wcAccountGate :is(#wcAuthSwitch,#wcAuthReset){background:transparent!important;border:0!important;box-shadow:none!important;text-shadow:none!important;color:#e5c78f!important}
@@ -3221,10 +3626,10 @@ html body #wcSettingsOverlay .wc-audio-mute[aria-pressed="true"]{color:#a99ab5!i
 html body #wcSettingsOverlay label{display:flex!important;justify-content:space-between!important;color:#e4d6e9!important}
 </style><script id="wc206-settings-tabs">(()=>{const a=document.getElementById('wc206SettingsTab'),b=document.getElementById('wc206AudioTab'),x=document.getElementById('wc206Settings'),y=document.getElementById('wc206Audio'),o=document.getElementById('wcSettingsOverlay');function select(audio){a.setAttribute('aria-selected',String(!audio));b.setAttribute('aria-selected',String(audio));a.tabIndex=audio?-1:0;b.tabIndex=audio?0:-1;x.hidden=audio;y.hidden=!audio}a.onclick=()=>select(false);b.onclick=()=>select(true);for(const t of [a,b])t.addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight','Home','End'].includes(e.key)){e.preventDefault();const audio=e.key==='End'||(e.key!=='Home'&&t===a);select(audio);(audio?b:a).focus()}});new MutationObserver(()=>{if(!o.hidden)select(false)}).observe(o,{attributes:true,attributeFilter:['hidden']});})();</script><style>html body #gameShell section.card[data-panel="library"] h2#wc206CurrentHeading{font-family:"Cinzel Decorative",Georgia,serif!important;font-weight:700!important;letter-spacing:.075em!important}</style>
 <style id="wc207-navigation-polish">
-html body #companionMenu .menu-subview :is(.menu-section-title,.reader-question),html body #wcProfileOverlay :is(#wcProfileHeading,#wcProfileName,.wc-profile-stat strong),html body #gameShell [data-panel="wheel"] > h2,html body #gameShell [data-panel="wheel"] #wheelResult,html body #gameShell [data-panel="library"] #wc183Title{font-family:"Cinzel Decorative",Georgia,serif!important;font-weight:700!important;letter-spacing:.095em!important;font-kerning:none!important;font-variant-ligatures:none!important;font-feature-settings:"kern" 0,"liga" 0,"clig" 0,"calt" 0!important}
-html body #gameShell [data-panel="wheel"] > h2{font-size:clamp(20px,4vw,25px)!important}
-html body #gameShell [data-panel="wheel"] #wheelResult{font-size:clamp(16px,3vw,20px)!important;overflow-wrap:anywhere}
-html body #gameShell [data-panel="library"] #wc183Title{font-size:clamp(17px,3vw,21px)!important}
+html body #companionMenu .menu-subview :is(.menu-section-title,.reader-question),html body #wcProfileOverlay :is(#wcProfileHeading,#wcProfileName,.wc-profile-stat strong),html body #gameShell [data-panel="wheel"] > h2,html body #gameShell [data-panel="wheel"] :is(.wc292-wheel-heading,.wc292-wheel-list-heading),html body #gameShell [data-panel="wheel"] #wheelResult,html body #gameShell [data-panel="wheel"] .wc292-reading .wheel-result,html body #gameShell [data-panel="library"] #wc183Title,html body #gameShell [data-panel="library"] .wc292-current-title{font-family:"Cinzel Decorative",Georgia,serif!important;font-weight:700!important;letter-spacing:.095em!important;font-kerning:none!important;font-variant-ligatures:none!important;font-feature-settings:"kern" 0,"liga" 0,"clig" 0,"calt" 0!important}
+html body #gameShell [data-panel="wheel"] > h2,html body #gameShell [data-panel="wheel"] :is(.wc292-wheel-heading,.wc292-wheel-list-heading){font-size:clamp(20px,4vw,25px)!important}
+html body #gameShell [data-panel="wheel"] #wheelResult,html body #gameShell [data-panel="wheel"] .wc292-reading .wheel-result{font-size:clamp(16px,3vw,20px)!important;overflow-wrap:anywhere}
+html body #gameShell [data-panel="library"] #wc183Title,html body #gameShell [data-panel="library"] .wc292-current-title{font-size:clamp(17px,3vw,21px)!important}
 html body #companionMenu :is(#startAdventurePanel,#adventuresPanel) .menu-buttons{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:12px!important;position:static!important;width:100%!important;margin:20px 0 0!important;transform:none!important}
 html body #companionMenu .menu-subview .menu-action,html body #wcProfileOverlay .wc-profile-actions button{background:#30233f!important;background-image:none!important;border:1px solid #92764f!important;border-radius:9px!important;box-shadow:none!important;text-shadow:none!important;color:#f0d5a3!important;transform:none!important;min-height:44px!important;padding:12px 15px!important;font-family:"Cinzel Decorative",Georgia,serif!important;font-weight:700!important;letter-spacing:.045em!important}
 html body #companionMenu :is(#startAdventurePanel,#adventuresPanel) .menu-action{display:flex!important;align-items:center;justify-content:center;gap:10px;width:100%!important;margin:0!important}
@@ -3237,8 +3642,9 @@ html body #companionMenu .menu-subview button:focus:not(:focus-visible),html bod
 html body #companionMenu .menu-subview button:focus-visible,html body #wcProfileOverlay button:focus-visible{outline:2px solid #e5bd78!important;outline-offset:3px!important}
 </style>
 <style id="wc208-polish">
-html body #gameShell section.card[data-panel="wheel"] > h2{font-weight:900!important;letter-spacing:.145em!important;font-kerning:none!important;font-feature-settings:"kern" 0,"liga" 0,"clig" 0,"calt" 0!important}
-html body #gameShell section.card[data-panel="wheel"] #wheelResult{font-weight:400!important;letter-spacing:.065em!important}
+html body #gameShell section.card[data-panel="wheel"] > h2,html body #gameShell section.card[data-panel="wheel"] :is(.wc292-wheel-heading,.wc292-wheel-list-heading){font-weight:900!important;letter-spacing:.145em!important;font-kerning:none!important;font-feature-settings:"kern" 0,"liga" 0,"clig" 0,"calt" 0!important}
+html body #gameShell section.card[data-panel="wheel"] h2:is(:has(> #tbrCount),.wc292-wheel-list-heading){font-family:Cinzel,Georgia,serif!important;font-weight:700!important;letter-spacing:.075em!important}
+html body #gameShell section.card[data-panel="wheel"] #wheelResult,html body #gameShell section.card[data-panel="wheel"] .wc292-reading .wheel-result{font-weight:400!important;letter-spacing:.065em!important}
 html body #wcProfileOverlay .wc-profile-card #wcProfileHeading{margin-bottom:2px!important}
 html body #wcProfileOverlay #wcProfileName{margin-top:0!important;line-height:1.2!important}
 html body[data-wc-screen="menu"] #menuLanding.menu-landing{aspect-ratio:9/16;overflow:hidden;background-size:100% 100%;container-type:inline-size}
