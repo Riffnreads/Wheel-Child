@@ -2,12 +2,16 @@
 // Usage: FIRESTORE_EMULATOR_HOST=127.0.0.1:8080 node tools/check_shared_care_rules.cjs <merged.rules>
 const fs = require('node:fs');
 const assert = require('node:assert/strict');
+const {createHash} = require('node:crypto');
 const endpoint = /^(127\.0\.0\.1|localhost):(\d+)$/.exec(process.env.FIRESTORE_EMULATOR_HOST || '');
 if (!endpoint || !process.argv[2]) {
   console.error('Requires a loopback Firestore emulator and the complete merged rules file.');
   process.exit(2);
 }
 
+const rules = fs.readFileSync(process.argv[2], 'utf8');
+const requiresAcceptedLegacyRead = createHash('sha256').update(rules).digest('hex') ===
+  '3de89d8c0e26d3839ad564510df5b622317783684026e07c2901416a16b31e7d';
 const {initializeTestEnvironment, assertSucceeds, assertFails} = require('@firebase/rules-unit-testing');
 const {doc, getDoc, setDoc, getDocs, collection, updateDoc, deleteDoc, runTransaction} = require('firebase/firestore');
 const care = require('../scripts/shared-companion-care.js');
@@ -25,7 +29,7 @@ const factory = (db, uid) => care.service({doc, db, runTransaction, user: () => 
 (async () => {
   const env = await initializeTestEnvironment({
     projectId: 'demo-wheel-child-287',
-    firestore: {host: endpoint[1], port: Number(endpoint[2]), rules: fs.readFileSync(process.argv[2], 'utf8')}
+    firestore: {host: endpoint[1], port: Number(endpoint[2]), rules}
   });
   try {
     await env.clearFirestore();
@@ -46,7 +50,8 @@ const factory = (db, uid) => care.service({doc, db, runTransaction, user: () => 
     const write = (db, path, data) => setDoc(doc(db, path), data);
     await assertSucceeds(write(host, current, prototype));
     await assertSucceeds(read(reader, current));
-    await assertSucceeds(read(noinvite, current)); // Existing member read grant.
+    if (requiresAcceptedLegacyRead) await assertFails(read(noinvite, current));
+    else await assertSucceeds(read(noinvite, current));
     await assertFails(write(reader, current, prototype));
     await assertFails(write(host, current, projection)); // Legacy schema is still exact.
     const source = {id: 'otter', happiness: 93, happinessUpdated: Date.now()};

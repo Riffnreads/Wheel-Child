@@ -1,4 +1,4 @@
-// Run only against a loopback emulator with the full 289 rules candidate.
+// Run only against a loopback emulator with the full 289 or 290 rules candidate.
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const {createHash} = require('node:crypto');
@@ -7,10 +7,12 @@ const {doc, getDocFromServer, setDoc, updateDoc, runTransaction} = require('fire
 const care = require('../scripts/shared-companion-care.js');
 
 const endpoint = /^127\.0\.0\.1:(\d+)$/.exec(process.env.FIRESTORE_EMULATOR_HOST || '');
-assert(endpoint && process.argv[2], 'Use a loopback emulator and pass the complete Deployment 289 rules.');
+assert(endpoint && process.argv[2], 'Use a loopback emulator and pass the complete Deployment 289 or 290 rules.');
 const rules = fs.readFileSync(process.argv[2], 'utf8');
-assert.equal(createHash('sha256').update(rules).digest('hex'),
-  '8a3443e686339fe5487021a68747d51d3ab66c042b022896aa8bff011a714d63');
+assert([
+  '8a3443e686339fe5487021a68747d51d3ab66c042b022896aa8bff011a714d63',
+  '3de89d8c0e26d3839ad564510df5b622317783684026e07c2901416a16b31e7d'
+].includes(createHash('sha256').update(rules).digest('hex')), 'Use a complete reviewed rules file.');
 const id = 'host_evolution';
 const group = 'wcGroups/' + id;
 const pointer = group + '/companionCare/_current';

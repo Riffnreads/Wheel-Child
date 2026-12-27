@@ -99,3 +99,8 @@ export async function runTransaction(_db, operation) {
   }
   throw Error('Fixture transaction exhausted its retries.');
 }
+
+// Invitation transactions are exercised in the official browser emulator test.
+export class FieldPath {}
+export const deleteField = () => undefined;
+export const getDocFromServer = getDoc;
