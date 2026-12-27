@@ -97,9 +97,16 @@ Test entry: [index(1).html](https://riffnreads.github.io/Wheel-Child/index%281%2
 - **Rollout:** the production entry from 289 was tested with the 290 rules in the emulator. The host could publish progression. Both roles could reopen the shared companion, use care and cooldown previews, and switch accounts. The 289 invitation payloads still work for ordinary readers. Direct add is denied. Refresh to 290 for delegated roster controls, for an admin leaving, or for accepting an invitation when an old role entry needs cleanup.
 
 
+### Deployment 291 — Buddy Read notification correction
+
+- Signed-in 290 evidence from Chris: an invitation was sent, found by opening the inbox manually, accepted, and reflected in a 2/5 roster. Visible invite notifications failed acceptance. This does not establish the remaining signed-in removal, leave, delegated role, or rejoin checks.
+- The correction gives unread invitations a dedicated button on the menu, adventure list and Solo, host and joined hubs. Settings, Profile and social dialogs have their own direct route to the same inbox. The existing authenticated Firestore listener drives every indicator. Local acknowledgements follow cards actually visible in the inbox.
+- Local QA on the production entry used signed-in Chromium contexts against official Auth and Firestore emulators. Visible badges and direct routes passed at 1280px and 390px. Tests covered an open Settings or Profile overlay, Solo and Buddy Hub tabs, below-the-fold invitations, cancellation, decline, acceptance, reconnect, reissue and account switching. The 290 lifecycle browser and rules suites also passed. Firestore rules remain at the owner-confirmed 290 revision. The correction is unpublished and awaits signed-in acceptance.
+
+
 ## 3. Buddy Wheel, bookshelf, reading progress, and audiobook tracking
 
-**Proposed larger batch: Deployment 291 — shared reading loop.** Audio-format support may be its own next sequential batch (provisional 292) if conversion/reward changes need an independent data-model and compatibility gate. The goal is one coherent reading adventure, not one release per tab.
+**Proposed larger batch: Deployment 292 — shared reading loop.** Audio-format support may be its own next sequential batch (provisional 293) if conversion/reward changes need an independent data-model and compatibility gate. The goal is one coherent reading adventure, not one release per tab.
 
 - Existing local/solo wheel, pages/percent reading, book history/restore, multiple simultaneous solo reads, book reward XP/tokens and adventure-specific lists (`wc179` and wheel logic) are implemented. Joined Hub currently explicitly marks shared wheel, bookshelf and lounge as **not connected yet**. Existing social messaging and local lounge are not proof of a working shared reading lounge.
 - **Shared wheel and selection:** same adventure wheel/list/current selection for all authorized readers; host and permitted admins manage list and spin, ordinary members view it. Resolve simultaneous spins/list edits, one authoritative winner and starting the book without duplicate reads. Preserve solo wheels, authors, TBR history and independent adventures.
@@ -132,4 +139,4 @@ Generic Solo and host developer controls were observed during beta QA. Their vis
 
 The eight-file extraction is already merged; much of account/Buddy Read, gameplay and style logic remains inline. Do not launch another wholesale refactor while stabilizing Buddy Read. Extract small cohesive modules only as justified by a verified regression baseline and independently testable boundary (companion display/evolution, buddy synchronization, wheel/bookshelf, tutorial). Preserve entry point, script timing/order, relative asset paths and existing desktop/mobile differences. No rewrite or new hosted expenses.
 
-**Next step:** complete signed-in acceptance of Deployment 290 on the Pages test build before the Deployment 291 shared reading milestone. Artwork and animation remain deferred while Chris works on them separately. Live account and rules changes require separate authorization.
+**Next step:** review the Deployment 291 notification correction and finish signed-in invitation acceptance before the Deployment 292 shared reading milestone. Artwork and animation remain deferred while Chris works on them separately. Live account and rules changes require separate authorization.
