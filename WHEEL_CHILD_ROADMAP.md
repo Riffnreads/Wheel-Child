@@ -120,6 +120,14 @@ Chris confirmed manually publishing the complete 294 Firestore candidate, SHA-25
 
 Official emulator QA verified the 293 app against the 294 rules, including a legacy replacement-ID edit with the active book, both readers' progress and earned XP preserved. Shared reading and host departure suites passed 28 allowed operations, 32 expected denials and 37 state assertions. Paired Chromium verified visible rotation, one aligned winner, a read-only joined view, and the existing Start Read flow at 1280px and 390px. Rendering checks covered 4, 11 and 30 titles.
 
+### Deployment 295 — Joined reading diagnostics and host management
+
+Chris confirmed the host could use the Wheel on 294 while the joined account saw the waiting screen in the same adventure. The same symptom appeared in a new group. The exact production cause is still unverified. The test build distinguishes slow connections, confirmed missing setup, and access failures, and offers a retry. Initialization still requires an authorized host or eligible admin and confirmed absence of shared state.
+
+Both kinds of host card now open the same Manage adventure menu with Readers & Invitations and Leave Buddy Read. The transfer form puts the successor label above the field, gives the dropdown readable colors, and puts the primary action first. Host role checks and existing transfer transactions still apply.
+
+Local Auth and Firestore emulator checks on the 294 rules covered actual create, invite, accept, admin grant, joined reopen, missing state, explicit transfer, revoked access, and retry after a simulated listener error and delay. Production diagnosis and signed-in acceptance are pending. The 294 rules remain unchanged. Companion sprites, Library Home, Professor Atlas and brighter Wheel sparks are queued separately.
+
 ## 3. Buddy Wheel, bookshelf, reading progress, and audiobook tracking
 
 Deployment 291 hosted entry, all ten direct dependencies, and the older public entry matched release 2bdfa4d byte for byte in the independent hosted check.
@@ -166,4 +174,4 @@ Generic Solo and host developer controls were observed during beta QA. Their vis
 
 The eight-file extraction is already merged; much of account/Buddy Read, gameplay and style logic remains inline. Do not launch another wholesale refactor while stabilizing Buddy Read. Extract small cohesive modules only as justified by a verified regression baseline and independently testable boundary (companion display/evolution, buddy synchronization, wheel/bookshelf, tutorial). Preserve entry point, script timing/order, relative asset paths and existing desktop/mobile differences. No rewrite or new hosted expenses.
 
-**Next step:** check Deployment 294 with two signed-in readers using an existing populated Wheel. Confirm the shared winner, the start modal and current-book switch, a capitalization-only edit, and independent progress. Companion sprites, Library Home and Atlas remain separate and held until the core repair is accepted.
+**Next step:** open the same existing Buddy Read on the joined and host accounts. Check Wheel, use Retry shared reading if offered, and record the exact status if the joined Wheel still fails to load. The visual batch remains queued until core acceptance.

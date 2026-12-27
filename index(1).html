@@ -673,7 +673,7 @@ window.wc247gCardCompanion=(c)=>{const p={species:String(c.species||''),data:{[D
 function wcSavedPortrait(p){const img=document.createElement('img');img.alt=(species[p.species]?.[0]||'Companion')+' portrait';img.loading='lazy';img.src='./assets/Creatureportraits/'+({dragon:'Dragon-portrait.png',phoenix:'Pheonix-portrait.png',leviathan:'Leviathan-portrait.png',otter:'Otter-portrait.png',wolf:'Moonboundwolf-portrait.png',griffin:'Stormgriffin-portrait.png',behemoth:'Behemoth-portrait.png',cat:'Cat-portrait.png'}[p.species]||'');img.onerror=()=>{const v=wcSavedVisual(p);if(v.model&&img.src!==new URL(v.model,location.href).href){img.src=v.model}else{img.replaceWith(wcSavedFallback(p))}};return img}
 function wcSavedFallback(p){const el=document.createElement('span');el.innerHTML=profileCreatureArt(p);return el}
 function wcSavedStats(p){const st=wcSavedState(p),cycles=Math.max(0,Number(st.rewardCycle)||0),xp=Math.max(0,Number(st.xp)||0),target=Math.min(200,100+25*cycles);let earned=0;for(let i=0;i<cycles;i++)earned+=Math.min(200,100+25*i);return {level:cycles+1,xp,target,lifetime:earned+xp,reads:Math.max(0,Number(st.actualBooks)||0),testReads:['dragon','phoenix','leviathan'].includes(p.species)&&st.battleReadOverride!=null?Math.max(0,Number(st.battleReadOverride)||0):null}}
-function drawMenu(){const list=$('companionList');const preview=$('existingPreview');$('existingPanel').append(preview);preview.hidden=true;list.replaceChildren();const oldPager=document.getElementById('wcSavePagination');if(oldPager)oldPager.remove();const entries=window.wc234OwnAdventures()[adventureSaveMode];const joinedCount=adventureSaveMode==='buddy'?(window.wc247gJoinedCards?.(list)||0):0;if(!entries.length&&joinedCount)return;if(!entries.length){const empty=document.createElement('div');empty.className='wc-saves-empty';empty.innerHTML='<span aria-hidden="true">✧</span><strong>No saved adventures yet</strong><p>Your next story is waiting to be written.</p>';list.append(empty);return}const pageCount=adventureSaveMode==='buddy'?Math.ceil(entries.length/10):1;adventureSavePage=Math.min(Math.max(1,adventureSavePage),Math.max(1,pageCount));const visibleEntries=adventureSaveMode==='buddy'?entries.slice((adventureSavePage-1)*10,adventureSavePage*10):entries;visibleEntries.forEach(p=>{const b=document.createElement('button');b.type='button';b.className='companion-tile wc-save-card';b.setAttribute('aria-pressed',String(selectedProfile===p.id));const icon=document.createElement('span');icon.className='creature-icon wc-save-art';icon.append(wcSavedPortrait(p));const info=document.createElement('span');info.className='wc-save-details';const kicker=document.createElement('span');kicker.className='wc-save-kicker';kicker.textContent=isSoloAdventure(p)?'✦ SOLO ADVENTURE':'✦ BUDDY READ';const strong=document.createElement('strong');strong.textContent=p.group||'Untitled Adventure';const pet=document.createElement('span');pet.className='wc-save-pet';pet.textContent=p.name||'Reading Companion';const small=document.createElement('small');small.textContent=(species[p.species]?.[0]||'Companion')+' · '+wcStageName(p)+' · Level '+wcSavedStats(p).level;const arrow=document.createElement('span');arrow.className='wc-save-arrow';arrow.textContent='›';arrow.setAttribute('aria-hidden','true');info.append(kicker,strong,pet,small);b.append(icon,info,arrow);b.addEventListener('click',()=>{selectedProfile=selectedProfile===p.id?null:p.id;drawMenu()});const wrap=document.createElement('div');wrap.className='wc178-save-wrap';const more=document.createElement('button');more.type='button';more.className='wc178-more';more.textContent='⋯';more.setAttribute('aria-label','Manage '+p.group);more.onclick=()=>wc178AdventureMenu(p);wrap.append(b,more);list.append(wrap);if(selectedProfile===p.id){wrap.append(preview);showExistingPreview(p)}});if(adventureSaveMode==='buddy'&&pageCount>1){const pager=document.createElement('nav');pager.id='wcSavePagination';pager.setAttribute('aria-label','Buddy read saved pages');for(let page=1;page<=pageCount;page++){const button=document.createElement('button');button.type='button';button.textContent='Page '+page;button.className='wc-save-page-button';button.setAttribute('aria-current',String(page===adventureSavePage));button.disabled=page===adventureSavePage;button.addEventListener('click',()=>{adventureSavePage=page;selectedProfile=null;$('existingPreview').hidden=true;resetDeleteButton();drawMenu();$('existingPanel').scrollIntoView({behavior:'smooth',block:'start'})});pager.append(button)}list.after(pager)}}
+function drawMenu(){const list=$('companionList');const preview=$('existingPreview');$('existingPanel').append(preview);preview.hidden=true;list.replaceChildren();const oldPager=document.getElementById('wcSavePagination');if(oldPager)oldPager.remove();const entries=window.wc234OwnAdventures()[adventureSaveMode];const joinedCount=adventureSaveMode==='buddy'?(window.wc247gJoinedCards?.(list)||0):0;if(!entries.length&&joinedCount)return;if(!entries.length){const empty=document.createElement('div');empty.className='wc-saves-empty';empty.innerHTML='<span aria-hidden="true">✧</span><strong>No saved adventures yet</strong><p>Your next story is waiting to be written.</p>';list.append(empty);return}const pageCount=adventureSaveMode==='buddy'?Math.ceil(entries.length/10):1;adventureSavePage=Math.min(Math.max(1,adventureSavePage),Math.max(1,pageCount));const visibleEntries=adventureSaveMode==='buddy'?entries.slice((adventureSavePage-1)*10,adventureSavePage*10):entries;visibleEntries.forEach(p=>{const b=document.createElement('button');b.type='button';b.className='companion-tile wc-save-card';b.setAttribute('aria-pressed',String(selectedProfile===p.id));const icon=document.createElement('span');icon.className='creature-icon wc-save-art';icon.append(wcSavedPortrait(p));const info=document.createElement('span');info.className='wc-save-details';const kicker=document.createElement('span');kicker.className='wc-save-kicker';kicker.textContent=isSoloAdventure(p)?'✦ SOLO ADVENTURE':'✦ BUDDY READ';const strong=document.createElement('strong');strong.textContent=p.group||'Untitled Adventure';const pet=document.createElement('span');pet.className='wc-save-pet';pet.textContent=p.name||'Reading Companion';const small=document.createElement('small');small.textContent=(species[p.species]?.[0]||'Companion')+' · '+wcStageName(p)+' · Level '+wcSavedStats(p).level;const arrow=document.createElement('span');arrow.className='wc-save-arrow';arrow.textContent='›';arrow.setAttribute('aria-hidden','true');info.append(kicker,strong,pet,small);b.append(icon,info,arrow);b.addEventListener('click',()=>{selectedProfile=selectedProfile===p.id?null:p.id;drawMenu()});const wrap=document.createElement('div');wrap.className='wc178-save-wrap';const more=document.createElement('button');more.type='button';more.className='wc178-more';more.textContent='⋯';more.setAttribute('aria-label','Manage '+p.group);more.onclick=async()=>{more.disabled=true;try{await wc178AdventureMenu(p);}finally{more.disabled=false;}};wrap.append(b,more);list.append(wrap);if(selectedProfile===p.id){wrap.append(preview);showExistingPreview(p)}});if(adventureSaveMode==='buddy'&&pageCount>1){const pager=document.createElement('nav');pager.id='wcSavePagination';pager.setAttribute('aria-label','Buddy read saved pages');for(let page=1;page<=pageCount;page++){const button=document.createElement('button');button.type='button';button.textContent='Page '+page;button.className='wc-save-page-button';button.setAttribute('aria-current',String(page===adventureSavePage));button.disabled=page===adventureSavePage;button.addEventListener('click',()=>{adventureSavePage=page;selectedProfile=null;$('existingPreview').hidden=true;resetDeleteButton();drawMenu();$('existingPanel').scrollIntoView({behavior:'smooth',block:'start'})});pager.append(button)}list.after(pager)}}
 // 247G.5b.2a: reuse the existing preview renderer without creating a save.
 window.wc247gRenderJoinedPreview=(g,c,wrap,enter)=>{
  const original=$('existingPreview');
@@ -732,9 +732,12 @@ window.wcForgetDepartedBuddy=groupId=>{
  window.wcCloudSaveNow?.().catch(()=>window.wc244Alert('Your adventure list could not sync. Try saving again before switching devices.'));
 };
 function wc178AdventureMenu(p){
- const solo=isSoloAdventure(p);
- window.wc178Menu('Manage adventure',[[solo?'Delete Solo Adventure':'Leave Buddy Read',()=>{
-  if(!solo){wcDeleteOwnAdventure(p,true);return;}
+ if(!isSoloAdventure(p)){
+  const owner=window.wcAccountActions?.getUser?.()?.uid;
+  const profile={id:p.id,name:p.group,sharedGroupId:p.sharedGroupId||null};
+  return window.wcBuddyManageCard?.(window.wc247gGroupId(profile,owner),owner,profile,()=>wcDeleteOwnAdventure(p,true));
+ }
+ window.wc178Menu('Manage adventure',[['Delete Solo Adventure',()=>{
   window.wc178Menu('Delete '+p.group+'? Your reading history and unfinished books will be kept.',[
    ['Delete permanently',()=>wcDeleteOwnAdventure(p,true)]
   ]);
@@ -2144,7 +2147,11 @@ window.wc247gJoinedCards=(list)=>{
   const uid=me.uid;
   b.dataset.wc234Joined=g.id;
   if(g.hostId===uid){
-   const more=button('⋯',()=>wc290OpenReaders(g.id,g,'members'));
+   const more=button('⋯',async()=>{
+    more.disabled=true;
+    try{await window.wcBuddyManageCard(g.id,uid);}
+    finally{more.disabled=false;}
+   });
    more.className='wc178-more';
    more.setAttribute('aria-label','Manage '+g.name);
    wrap.append(more);
@@ -2464,7 +2471,7 @@ async function wcBuddyRequestDeparture(id,owner,allowPrivate=false){
  const names=await Promise.all(eligible.map(uid=>wc220Name(uid).catch(()=>uid)));
  if(wc287UID()!==owner)return false;
  const dialog=document.createElement('dialog');
- dialog.className='wc210-dialog';
+ dialog.className='wc210-dialog wc-buddy-departure';
  const heading=document.createElement('h2');
  heading.id='wcBuddyDepartureTitle';
  dialog.setAttribute('aria-labelledby',heading.id);
@@ -2474,10 +2481,13 @@ async function wcBuddyRequestDeparture(id,owner,allowPrivate=false){
  const label=document.createElement('label');
  label.textContent='Next host';
  const select=document.createElement('select');
+ select.autofocus=true;
  select.add(new Option('Choose automatically (admin first)',''));
  eligible.forEach((uid,index)=>select.add(new Option(names[index]+(group.roles?.[uid]==='admin'?' · Admin':''),uid)));
  label.append(select);
- dialog.append(heading,note,label,button('Cancel',()=>dialog.close()),button('Transfer and leave',()=>dialog.close('leave')));
+ const cancel=button('Cancel',()=>dialog.close());
+ cancel.className='wc-buddy-departure-cancel';
+ dialog.append(heading,note,label,button('Transfer and leave',()=>dialog.close('leave')),cancel);
  document.body.append(dialog);
  const chosen=await new Promise(resolve=>{
   dialog.addEventListener('close',()=>{resolve(dialog.returnValue==='leave'?select.value:null);dialog.remove();},{once:true});
@@ -2488,6 +2498,47 @@ async function wcBuddyRequestDeparture(id,owner,allowPrivate=false){
  return 'shared';
 }
 window.wcBuddyLeaveOwn=(p,owner)=>wcBuddyRequestDeparture(wc247gGroupId(p,owner),owner,true);
+
+// Both local-save and shared-only host cards use the same management routes.
+window.wcBuddyManageCard=async(id,owner,profile,leaveLocal)=>{
+ if(!id||!owner||wc287UID()!==owner)return;
+ const ref=doc(db,'wcGroups',id);
+ const readHost=async()=>{
+  const snap=await getDocFromServer(ref);
+  if(wc287UID()!==owner)return null;
+  const group=snap.data();
+  if(!group&&profile&&!profile.sharedGroupId)return {unshared:true};
+  if(!group||group.hostId!==owner||!group.memberIds.includes(owner)||group.closedAt){
+   throw Error('This Buddy Read is no longer managed by this account.');
+  }
+  return {...group,id};
+ };
+ const report=error=>{if(wc287UID()===owner)window.wc244Alert(error.message);};
+ try{
+  if(!await readHost())return;
+  window.wc178Menu('Manage adventure',[
+   ['Readers & Invitations',async()=>{
+    try{
+     let group=await readHost();
+     if(!group)return;
+     if(group.unshared)group=await wc290EnsureGroup(profile,owner);
+     if(wc287UID()===owner&&group.hostId===owner&&group.memberIds.includes(owner))wc290OpenReaders(id,group);
+    }catch(error){report(error);}
+   }],
+   ['Leave Buddy Read',async()=>{
+    if(wc287UID()!==owner)return;
+    try{
+     if(leaveLocal){await leaveLocal();return;}
+     const outcome=await wcBuddyRequestDeparture(id,owner);
+     if(outcome==='shared'&&wc287UID()===owner){
+      window.wcForgetDepartedBuddy(id);
+      window.wc247gRefreshJoined?.();
+     }
+    }catch(error){report(error);}
+   }]
+  ]);
+ }catch(error){report(error);}
+};
 
 async function wc290EnsureGroup(p,owner){
  const id=wc247gGroupId(p,owner);
@@ -3507,6 +3558,16 @@ body[data-wc292-local-tab="library"] #gameShell [data-panel="library"] > .wc292-
 #gameShell .wc292-partners>div{display:flex;gap:8px;justify-content:space-between;align-items:center}
 #gameShell .wc292-reading .wc187-link{display:block;min-height:0;text-align:left}
 #gameShell .wc292-reading .wc187-link:disabled{opacity:.45;cursor:not-allowed}
+dialog.wc-buddy-departure label{display:block;margin:14px 0;color:#f0d3a1}
+dialog.wc-buddy-departure select{
+  display:block;width:100%;max-width:100%;box-sizing:border-box;margin-top:6px;min-height:44px;
+  padding:8px 30px 8px 12px;border:1px solid #9d805b;border-radius:9px;
+  color:#f5dfb5;background-color:#21192e;color-scheme:dark;font:inherit;
+}
+dialog.wc-buddy-departure select option{color:#f5dfb5;background-color:#21192e}
+dialog.wc-buddy-departure select:focus-visible{outline:2px solid #e5c18b;outline-offset:2px}
+dialog.wc-buddy-departure button{min-height:44px}
+dialog.wc-buddy-departure .wc-buddy-departure-cancel{background:#21192e;border-color:#786483;color:#e0d1e6}
 .wc292-modal :is(label,select,input){display:block;width:100%;box-sizing:border-box}
 .wc292-modal [hidden]{display:none!important}
 .wc292-modal label{margin-block:8px}

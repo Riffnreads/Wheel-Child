@@ -75,7 +75,8 @@
 
     return {
       state(onData, onError) {
-        return onSnapshot(stateRef, snapshot => onData(snapshot.data() || null), onError);
+        return onSnapshot(stateRef, {includeMetadataChanges: true}, snapshot =>
+          onData(snapshot.data() || null, snapshot.metadata?.fromCache === true), onError);
       },
       books: (onData, onError) => watchDocs(booksRef, onData, onError),
       wheelEntries: (onData,onError)=>watchDocs(collection(db,...root,'readingWheelEntries'),onData,onError),
@@ -383,6 +384,7 @@
   window.WheelChildReading = {connect, percent, rewards, showWheelResult, paintWheelFace, mount({wheelPanel, bookPanel, service, can, members, local, localBooks, readerName, viewer, isHost, resolveReaderName, onCurrent}) {
     let closed = false, state, books = [], mine = [], readers = [], wheelEntries = [];
     let subscribedBook, stopProgress, initPending = false, busy = false, loungeKey;
+    let readingLoad = 'connecting', readingTimer, stopState;
     const wheelDraft={title:'',author:''};
     let rotation=0, wheelMotion, wheelTween, wheelTimer, winnerDialog, winnerRights, revealWinner=false, pendingWinnerPopup=false;
     const reduceMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -556,10 +558,16 @@
     };
     const mineFor = id => mine.find(entry => entry.book === id);
 
+    const canInitialize = () => ['books', 'wheelList', 'wheel'].some(can);
     function hydrate() {
-      if (state !== null || initPending || !['books','wheel','wheelList'].some(can)) return;
+      if (readingLoad !== 'missing' || initPending || !canInitialize()) return;
       initPending = true;
-      service.initialize().catch(()=>{initPending=false;unavailable();});
+      service.initialize().catch(error => {
+        if (closed || readingLoad === 'ready') return;
+        initPending = false;
+        readingLoad = error.code === 'permission-denied' ? 'setup-denied' : 'setup-failed';
+        draw();
+      });
     }
 
     function input(parent, text, type, value) {
@@ -1119,8 +1127,8 @@
       shelf.replaceChildren();
       if (!document.body.dataset.wc292LocalTab) wheelPanel.parentElement.querySelectorAll('.wc292-return').forEach(node=>node.remove());
       if (!state) {
-        wheel.append(element('p','Waiting for the shared Wheel List.'));
-        shelf.append(element('p','Waiting for the shared bookshelf.'));
+        readingPlaceholder(wheel, 'Wheel List');
+        readingPlaceholder(shelf, 'bookshelf');
       } else {
         wheelView();
         shelfView();
@@ -1134,11 +1142,42 @@
       }
     }
 
-    unlisten.push(service.state(next=>{
-      if (closed) return;
-      if(next?.revision!==state?.revision)winnerDialog?.close();
-      settleWheel(next);
-      state=next;
+    function readingPlaceholder(panel, feature) {
+      const text = {
+        connecting: 'Connecting to the shared ' + feature + '…',
+        slow: 'The shared ' + feature + ' is taking longer to load. Check your connection and try again.',
+        missing: initPending ? 'Setting up this Buddy Read’s shared ' + feature + '…'
+          : 'This Buddy Read’s shared ' + feature + ' hasn’t been set up yet. Ask the host to open this same Buddy Read from My Adventures.',
+        denied: 'This account can’t access the shared ' + feature + '. Check that the Buddy Read invitation is still accepted.',
+        failed: 'The shared ' + feature + ' could not load. Check your connection and try again.',
+        'setup-denied': 'This account doesn’t have permission to set up the shared ' + feature + '. Ask the host to open this same Buddy Read.',
+        'setup-failed': 'The shared ' + feature + ' could not be set up. Check your connection and try again.'
+      };
+      const status = element('p', text[readingLoad] || text.connecting);
+      status.setAttribute('role', 'status');
+      panel.append(status);
+      if (['slow', 'denied', 'failed', 'setup-denied', 'setup-failed'].includes(readingLoad)) {
+        const retry = button('Retry shared reading', watchSharedReading);
+        retry.dataset.wc292Focus = 'retry-reading';
+        panel.append(retry);
+      }
+    }
+
+    function receiveReadingState(next, fromCache) {
+      if (closed || (!next && fromCache)) return;
+      clearTimeout(readingTimer);
+      readingLoad = next ? 'ready' : 'missing';
+      if (next?.revision !== state?.revision) {
+        winnerDialog?.close();
+        settleWheel(next);
+      }
+      state = next;
+      subscribeToCurrentBook(next);
+      hydrate();
+      draw();
+    }
+
+    function subscribeToCurrentBook(next) {
       if (next?.current !== subscribedBook) {
         stopProgress?.(); stopParticipation?.(); readers=[]; excluded=new Set(); progressDialog?.close();
         progressStatus.textContent=''; subscribedBook=next?.current;
@@ -1152,17 +1191,47 @@
           excluded=new Set(entries.filter(item=>!item.active).map(item=>item.uid));draw();
         },unavailable):null;
       }
-      hydrate(); draw();
-    },unavailable));
-    unlisten.push(service.books(entries=>{books=entries;draw();},unavailable));
-    unlisten.push(service.wheelEntries(entries=>{wheelEntries=entries;draw();},unavailable));
-    unlisten.push(service.mine(entries=>{mine=entries;mineReady=true;draw();},unavailable));
-    draw();
+    }
+
+    function watchReadingState() {
+      stopState?.();
+      clearTimeout(readingTimer);
+      readingLoad = 'connecting';
+      initPending = false;
+      readingTimer = setTimeout(() => {
+        if (closed || readingLoad !== 'connecting' || state) return;
+        readingLoad = 'slow';
+        draw();
+      }, 8000);
+      stopState = service.state(receiveReadingState, error => {
+        if (closed) return;
+        clearTimeout(readingTimer);
+        readingLoad = error.code === 'permission-denied' ? 'denied' : 'failed';
+        winnerDialog?.close();
+        settleWheel(null);
+        state = undefined;
+        subscribeToCurrentBook(null);
+        draw();
+      });
+      draw();
+    }
+
+    function watchSharedReading() {
+      unlisten.splice(0).forEach(stop => stop());
+      subscribeToCurrentBook(null);
+      notify('');
+      watchReadingState();
+      unlisten.push(service.books(entries=>{books=entries;draw();},unavailable));
+      unlisten.push(service.wheelEntries(entries=>{wheelEntries=entries;draw();},unavailable));
+      unlisten.push(service.mine(entries=>{mine=entries;mineReady=true;draw();},unavailable));
+    }
+
+    watchSharedReading();
 
     return {
       refresh(){if(winnerDialog?.open&&winnerRights!==[can('wheel'),can('books')].join())winnerDialog.close();hydrate();draw();},
       close(){
-        closed=true; clearTimeout(wheelTimer); wheelTween?.cancel(); winnerDialog?.close(); onCurrent?.(null,true); stopProgress?.(); stopParticipation?.(); dialogs.forEach(dialog=>dialog.close()); unlisten.forEach(stop=>stop());
+        closed=true; clearTimeout(readingTimer); stopState?.(); clearTimeout(wheelTimer); wheelTween?.cancel(); winnerDialog?.close(); onCurrent?.(null,true); stopProgress?.(); stopParticipation?.(); dialogs.forEach(dialog=>dialog.close()); unlisten.forEach(stop=>stop());
         wheel.remove(); shelf.remove(); status.remove(); wheelStatus.remove();
         wheelPanel.parentElement.querySelectorAll('.wc292-return').forEach(node=>node.remove());
         delete document.body.dataset.wc292LocalTab;
