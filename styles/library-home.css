@@ -24,20 +24,20 @@ html body[data-wc-screen="menu"] #companionMenu #menuLanding:not([hidden]) {
   display: grid;
   place-items: center;
   position: relative;
-  margin: 0 0 clamp(18px, 4dvh, 54px);
+  margin: 0 0 clamp(16px, 2.8dvh, 36px);
   padding: 0;
-  font-size: min(9dvh, 12vw, 90px);
-  height: 3.1em;
+  font-size: min(11.8dvh, 16.6vw, 108px);
+  height: 2.94em;
   flex: none;
 }
 #menuLanding .menu-brand p { display: none }
 #menuLanding .menu-brand::before {
   content: "";
   position: absolute;
-  width: 3.1em;
-  height: 3.1em;
+  width: 2.94em;
+  height: 2.94em;
   background: url('../assets/Backgrounds/library-compass.svg') center / contain no-repeat;
-  opacity: .76;
+  opacity: .87;
 }
 #companionMenu #menuLanding .menu-title {
   position: relative;
@@ -45,53 +45,70 @@ html body[data-wc-screen="menu"] #companionMenu #menuLanding:not([hidden]) {
   font: bold 1em/.86 Georgia, 'Times New Roman', serif;
   text-align: center;
   letter-spacing: .025em;
-  background: linear-gradient(#fff1ba, #da9b4e 48%, #fff3bf 53%, #eab569);
-  background-clip: text;
-  color: transparent;
+  background: linear-gradient(#fff2c7 10%, #e2ae61 21%, #ffdf91 29%, #b57436 44%,
+    #ffecad 55%, #dfa452 67%, #ffdc8e 74%, #b77637 90%) !important;
+  -webkit-text-stroke: .007em #ffdf9d;
+  background-clip: text !important;
+  -webkit-text-fill-color: transparent;
+  color: transparent !important;
   text-shadow: none;
-  filter: drop-shadow(0 3px 3px #100718) drop-shadow(0 0 9px #120916);
+  filter: drop-shadow(0 .025em #613413) drop-shadow(0 3px 3px #100718) drop-shadow(0 0 9px #120916);
   padding: .1em;
 }
 #menuLanding .menu-title em { font: inherit; color: inherit; letter-spacing: inherit }
 html body[data-wc-screen="menu"] #companionMenu #menuLanding .menu-buttons {
   position: static;
-  width: min(316px, 78vw);
+  width: min(342px, 79vw);
   transform: none;
   gap: clamp(9px, 1.6dvh, 16px);
 }
 html body[data-wc-screen="menu"] #companionMenu #menuLanding .menu-buttons .menu-action {
-  box-sizing: border-box !important;
-  min-height: clamp(48px, 6.6dvh, 62px) !important;
-  padding: 9px 12px !important;
-  border: 1px solid #ddaf71 !important;
-  border-radius: 12px !important;
-  background: linear-gradient(#492e50, #291b36) !important;
-  color: #fff0cf !important;
-  font: bold clamp(18px, 2.4dvh, 23px)/1.15 Georgia, serif !important;
-  letter-spacing: .015em !important;
-  text-shadow: 0 1px 2px #170d22 !important;
-  box-shadow: inset 0 0 0 3px #230f282b, 0 4px 10px #0b04196b !important;
+  --rim: #b28a56;
+  --velvet: #301d39;
+  box-sizing: border-box;
+  min-height: clamp(48px, 6.8dvh, 64px) !important;
+  padding: 7px 18px !important;
+  border: 1px solid var(--rim) !important;
+  border-radius: 5px !important;
+  background: radial-gradient(ellipse at top, var(--velvet), #170f21 90%) !important;
+  color: #f7dca6 !important;
+  font: small-caps bold clamp(18px, 2.55dvh, 24px)/1.1 Georgia, 'Times New Roman', serif !important;
+  letter-spacing: .065em;
+  text-shadow: 0 2px 2px #100616 !important;
+  box-shadow: inset 0 0 0 3px #170e1e, inset 0 0 0 4px #e9bd7438,
+    inset 0 4px 10px #c58c4826, 0 4px 9px #0b041997 !important;
 }
-html body[data-wc-screen="menu"] #companionMenu #menuLanding .menu-buttons #showStartReading {
-  color: #30192a !important;
-  background: linear-gradient(#ffe6a0, #ecb45e) !important;
-  text-shadow: none !important;
-  border-color: #ffeec4 !important;
+#companionMenu #menuLanding #showStartReading {
+  --velvet: #573050;
+  --rim: #efc778;
 }
-html body[data-wc-screen="menu"] #companionMenu #menuLanding .menu-buttons #showJoin {
-  color: #e0d4c9 !important;
-  background: #211928e8 !important;
+#menuLanding #showStartReading::before,
+#menuLanding #showStartReading::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  width: 7px;
+  height: 7px;
+  background: linear-gradient(135deg, #ffe4a3, #af7436);
+  transform: translateY(-50%) rotate(45deg);
+}
+#menuLanding #showStartReading::before { left: 7% }
+#menuLanding #showStartReading::after { right: 7% }
+html body #companionMenu #menuLanding .menu-buttons #showJoin {
+  --velvet: #241c2b;
+  --rim: #8e755a;
+  color: #d9cbb9 !important;
   opacity: 1 !important;
-  border-color: #99816e !important;
-  font-size: 17px !important;
-  cursor: default !important;
+  cursor: default;
 }
 #menuLanding #showJoin br { display: none }
 #menuLanding #showJoin small {
-  display: inline-block;
-  margin: 0 0 0 10px;
-  font: 600 11px system-ui;
-  color: #ebc490;
+  display: block;
+  margin: 3px 0 0;
+  font: bold 11px/1 Georgia, serif;
+  text-transform: uppercase;
+  letter-spacing: .15em;
+  color: #d6ae78;
 }
 #menuLanding .menu-action:enabled:hover { filter: brightness(1.1) }
 #menuLanding .menu-action:focus-visible { outline: 3px solid white; outline-offset: 4px }
@@ -168,5 +185,12 @@ body[data-wc-screen="menu"]:has(#menuLanding:not([hidden])) #wcGameInbox:not([hi
   }
   html body[data-wc-screen="menu"] #companionMenu #menuLanding .menu-buttons {
     width: min(48vw, 300px);
+  }
+}
+@media (forced-colors: active) {
+  #companionMenu #menuLanding .menu-title {
+    -webkit-text-fill-color: CanvasText;
+    -webkit-text-stroke: 0;
+    filter: none;
   }
 }
