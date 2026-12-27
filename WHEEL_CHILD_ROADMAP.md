@@ -83,7 +83,7 @@ Test entry: [index(1).html](https://riffnreads.github.io/Wheel-Child/index%281%2
 
 ## 2. Invitations, member management, and permissions
 
-**Deployment 290 — invitation and membership lifecycle.** Local candidate. Publication and any live Firestore rules upload require owner authorization.
+**Deployment 290 — invitation and membership lifecycle.** Chris approved the Pages test release on confirmation of the rules upload at 04:56 UTC. Signed-in acceptance is pending.
 
 - The Readers panel handles participation, invitations, host permission settings, delegated invite/remove, and leaving. Accepting uses one atomic membership append and invitation update. The five-reader limit applies to accepted readers. Pending invitations do not reserve seats. A stale invitation cannot be accepted if its sender loses membership, delegated invite authority, or mutual friendship. The host can cancel it. No age-based expiry policy was introduced.
 - An accepted record remains as history after removal or leave. An authorized sender can reopen it while the reader is absent. Removal and acceptance clear that reader's obsolete role and permission entries. Only the host can assign roles. Delegated removal applies to ordinary members. Transfer and host departure remain outside this milestone.
@@ -93,7 +93,9 @@ Test entry: [index(1).html](https://riffnreads.github.io/Wheel-Child/index%281%2
 - Roles retain the configured wheel, book, announcement and poll flags for the shared reading milestone. Deployment 290 enables the existing invite/remove permissions in the shared roster. Ordinary members retain shared companion care and their own personal reading data.
 
 - **Local QA:** the official Auth and Firestore emulator browser test covered the real entry at 1280px and 390px. It exercised the unread badge, live inbox, decline, cancel, acceptance, delegated sending, removal from an open Hub, rejoin without the old role, and leave. The Firestore rules matrix checked the role boundaries, concurrent last seat, duplicate send and acceptance, stale authority, and revoked access. The 289 paired care, evolution, Solo Otter, and account-switch regressions passed with Firebase fixtures. The real signed-in acceptance for 290 is still pending.
-- **Rules review:** candidate SHA-256 `3de89d8c0e26d3839ad564510df5b622317783684026e07c2901416a16b31e7d`. The byte-identical rollback is the owner-confirmed 289 rules, SHA-256 `8a3443e686339fe5487021a68747d51d3ab66c042b022896aa8bff011a714d63`. No live rules or app deployment were made.
+- **Rules review:** candidate SHA-256 `3de89d8c0e26d3839ad564510df5b622317783684026e07c2901416a16b31e7d`. Chris confirmed manually publishing that complete file. Production rule contents were not independently read back. The byte-identical rollback is the owner-confirmed 289 rules, SHA-256 `8a3443e686339fe5487021a68747d51d3ab66c042b022896aa8bff011a714d63`.
+- **Rollout:** the production entry from 289 was tested with the 290 rules in the emulator. The host could publish progression. Both roles could reopen the shared companion, use care and cooldown previews, and switch accounts. The 289 invitation payloads still work for ordinary readers. Direct add is denied. Refresh to 290 for delegated roster controls, for an admin leaving, or for accepting an invitation when an old role entry needs cleanup.
+
 
 ## 3. Buddy Wheel, bookshelf, reading progress, and audiobook tracking
 
@@ -130,4 +132,4 @@ Generic Solo and host developer controls were observed during beta QA. Their vis
 
 The eight-file extraction is already merged; much of account/Buddy Read, gameplay and style logic remains inline. Do not launch another wholesale refactor while stabilizing Buddy Read. Extract small cohesive modules only as justified by a verified regression baseline and independently testable boundary (companion display/evolution, buddy synchronization, wheel/bookshelf, tutorial). Preserve entry point, script timing/order, relative asset paths and existing desktop/mobile differences. No rewrite or new hosted expenses.
 
-**Next step:** review the Deployment 290 invitation and membership candidate. Deployment 289 was accepted on the Pages test build. Artwork and animation remain deferred while Chris works on them separately. Live account and rules changes require separate authorization.
+**Next step:** complete signed-in acceptance of Deployment 290 on the Pages test build before the Deployment 291 shared reading milestone. Artwork and animation remain deferred while Chris works on them separately. Live account and rules changes require separate authorization.
