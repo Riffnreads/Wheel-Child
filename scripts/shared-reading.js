@@ -201,7 +201,7 @@
 
   window.WheelChildReading = {connect, percent, rewards, mount({wheelPanel, bookPanel, service, can, members, local, localBooks, readerName}) {
     let closed = false, state, books = [], mine = [], readers = [];
-    let subscribedBook, stopProgress, initPending = false, activeDraft, busy = false;
+    let subscribedBook, stopProgress, initPending = false, activeDraft, wheelChoice = '', busy = false;
     const wheel = element('div'), shelf = element('div');
     wheel.className = shelf.className = 'wc292-reading';
     wheelPanel.append(wheel);
@@ -262,46 +262,102 @@
     function wheelView() {
       const entries = state.wheel.map(bookById).filter(Boolean);
       const heading = element('h2', 'Buddy Wheel');
-      const figure = element('div');
-      figure.setAttribute('aria-hidden', 'true');
-      figure.className = 'wheel-frame wc292-wheel';
+      const wrap = element('div');
+      wrap.className = 'wheel-wrap';
+      wrap.setAttribute('aria-hidden', 'true');
+      const frame = element('div');
+      frame.className = 'wheel-frame';
       const face = element('div');
       face.className = 'wheel-face';
       const pointer = element('div');
       pointer.className = 'wheel-pointer';
-      const center = element('div');
-      center.className = 'wheel-center';
-      figure.append(face, pointer, center);
+      const center = wheelPanel.querySelector('#wheelFace .wheel-center').cloneNode(true);
+      frame.append(face, pointer, center);
+      wrap.append(frame);
       const colors = ['#48265f','#271b43','#59366d','#34234f','#4e3064','#30203e'];
       const segment = 360 / entries.length;
       const winnerIndex = entries.findIndex(book => book.id === state.winner);
       const rotation = winnerIndex >= 0 ? 360 - segment * (winnerIndex + 0.5) : 0;
-      if (entries.length) {
-        face.style.background = `conic-gradient(${entries.map((_, index) => `${colors[index%colors.length]} ${segment*index}deg ${segment*(index+1)}deg`).join(',')})`;
-        entries.forEach((book, index) => {
-          const label = element('span', book.title.length > 25 ? book.title.slice(0,23)+'…' : book.title);
-          label.className = 'wheel-label';
-          const angle = (index + 0.5) * 2 * Math.PI / entries.length;
-          label.style.left = 50+29*Math.sin(angle)+'%';
-          label.style.top = 50-29*Math.cos(angle)+'%';
-          label.style.transform = `translate(-50%,-50%) rotate(${-rotation}deg)`;
-          face.append(label);
-        });
-        face.style.transform = `rotate(${rotation}deg)`;
-      }
+      const slices = entries.flatMap((_, index) => {
+        const start = index * segment;
+        return [`#b99a65 ${start}deg ${start + 0.45}deg`,
+          `${colors[index % colors.length]} ${start + 0.45}deg ${(index + 1) * segment}deg`];
+      });
+      face.style.background = slices.length
+        ? `radial-gradient(circle,#100b2088,transparent 58%,#100b2088), repeating-radial-gradient(circle,#e8c58a0b 0px,transparent 1px,transparent 5px), conic-gradient(${slices.join(',')})`
+        : 'radial-gradient(circle,#51336a,#251832)';
+      entries.forEach((book, index) => {
+        const limit = entries.length <= 4 ? 24 : entries.length <= 10 ? 19 : entries.length <= 20 ? 15 : 12;
+        const characters = Array.from(book.title);
+        const label = element('span', characters.length > limit ? characters.slice(0,limit-1).join('')+'…' : book.title);
+        label.className = 'wheel-label';
+        label.title = book.title;
+        const angle = (index + 0.5) * segment;
+        const radians = angle * Math.PI / 180;
+        const tilt = (angle - 90 + rotation) % 360;
+        label.style.left = 50 + 30 * Math.sin(radians) + '%';
+        label.style.top = 50 - 30 * Math.cos(radians) + '%';
+        label.style.transform = `translate(-50%,-50%) rotate(${angle - 90 + (tilt > 90 && tilt < 270 ? 180 : 0)}deg)`;
+        label.style.fontSize = entries.length > 20 ? 'clamp(7px,1.8vw,10px)' :
+          entries.length > 10 ? 'clamp(9px,2vw,12px)' : 'clamp(11px,2.5vw,15px)';
+        face.append(label);
+      });
+      face.style.transform = `rotate(${rotation}deg)`;
       const result = element('p', winnerIndex >= 0 ? 'Selected: '+entries[winnerIndex].title :
-        entries.length < 2 ? 'Add at least two books from the Shared Bookshelf to spin.' : 'Ready to spin.');
+        entries.length === 0 ? 'Add books to your Wheel List to get started.' :
+        entries.length === 1 ? 'Add one more book to spin.' : 'Ready to spin.');
+      result.className = 'wheel-result';
       result.setAttribute('aria-live','polite');
-      wheel.append(heading, figure, result);
+      wheel.append(heading, wrap, result);
       if (can('wheel')) {
-        if (!state.winner && entries.length >= 2) wheel.append(action('Spin the wheel', () => service.spin(state.revision)));
+        const spin = action('Spin the wheel', () => service.spin(state.revision));
+        spin.className = 'wc292-spin';
+        spin.disabled = busy || entries.length < 2 || Boolean(state.winner);
+        wheel.append(spin);
         if (state.winner) wheel.append(action('Clear selection', () => service.clear(state.revision)));
       }
       if (can('books') && state.winner && !state.current) wheel.append(action('Start selected book', () => service.start(state.revision,state.winner)));
+      const listHeading = element('h2','Wheel List');
+      listHeading.className = 'wc292-wheel-list-heading';
+      const count = element('span', ` (${state.wheel.length}/30)`);
+      count.className = 'muted';
+      listHeading.append(count);
+      wheel.append(listHeading);
+
+      if (can('wheelList')) {
+        const label = element('label','Add from the shared bookshelf');
+        label.className = 'wc292-wheel-picker';
+        const select = element('select');
+        select.dataset.wc292Focus = 'wheel-book';
+        select.add(new Option('Choose a book',''));
+        for (const book of books.filter(book => !state.wheel.includes(book.id))) {
+          select.add(new Option(book.title + (book.author ? ' · '+book.author : ''),book.id));
+        }
+        select.value = wheelChoice;
+        if (!select.value) select.value = '';
+        const add = action('Add +', async () => {
+          await service.toggle(state.revision,select.value);
+          wheelChoice = '';
+        });
+        select.disabled = busy || select.options.length < 2 || state.wheel.length >= 30;
+        add.disabled = select.disabled || !select.value;
+        select.onchange = () => {
+          wheelChoice = select.value;
+          add.disabled = busy || !select.value;
+        };
+        label.append(select);
+        const picker = element('div');
+        picker.className = 'add-row';
+        picker.append(label,add);
+        wheel.append(picker);
+      }
+
       const list = element('ol');
+      list.className = 'tbr-list';
       list.setAttribute('aria-label','Wheel List');
       for (const book of entries) {
-        const row = element('li', book.title + (book.author ? ' · '+book.author : ''));
+        const row = element('li');
+        row.append(element('span',book.title + (book.author ? ' · '+book.author : '')));
         if (can('wheelList')) row.append(action('Remove from wheel',() => service.toggle(state.revision,book.id)));
         list.append(row);
       }
@@ -320,6 +376,7 @@
     const tracking = element('input');
     tracking.type = 'checkbox';
     const trackingLabel = element('label', 'Track only (already read or reward history unknown)');
+    trackingLabel.className = 'wc292-tracking';
     trackingLabel.prepend(tracking);
 
     function bookEditor() {
@@ -453,7 +510,8 @@
     function draw() {
       if (closed) return;
       const focused=document.activeElement;
-      const restore=shelf.contains(focused)&&focused.dataset.wc292Focus;
+      const focusRoot=wheel.contains(focused)?wheel:shelf;
+      const restore=focusRoot.contains(focused)&&focused.dataset.wc292Focus;
       controls.length=0;
       wheel.replaceChildren();
       shelf.replaceChildren();
@@ -467,7 +525,7 @@
         shelf.append(element('p','Eligible reading earns shared companion XP per reader and one evolution credit per book.'));
       }
       legacy(wheel,'wheel');legacy(shelf,'library');
-      if(restore)shelf.querySelector('[data-wc292-focus="'+restore+'"]')?.focus({preventScroll:true});
+      if(restore)focusRoot.querySelector('[data-wc292-focus="'+restore+'"]')?.focus({preventScroll:true});
       else if(editor.contains(focused)&&focused.isConnected)focused.focus({preventScroll:true});
     }
 

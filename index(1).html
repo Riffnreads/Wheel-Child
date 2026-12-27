@@ -2949,12 +2949,35 @@ body[data-wc292-local-tab="library"] #gameShell [data-panel="library"] > .wc292-
 .wc292-reading form,.wc292-reading label{display:grid;gap:6px;margin-block:8px}
 .wc292-reading li{margin-block:8px}
 #gameShell [data-panel="library"] .wc292-reading:last-child,#gameShell [data-panel="wheel"] .wc292-reading:last-child{padding-bottom:72px}
-.wc292-reading button{margin:4px 6px 4px 0;max-width:100%;white-space:normal}
+#gameShell :is(.wc292-reading button,button.wc292-return){
+  margin:4px 6px 4px 0;max-width:100%;min-height:44px;padding:8px 14px;white-space:normal;
+  background:#392a46!important;border:1px solid #a88a65!important;border-radius:9px!important;
+  color:#f0d6ac!important;box-shadow:none!important;text-shadow:none!important;font-size:14px;
+}
+#gameShell :is(.wc292-reading button,button.wc292-return):enabled:hover{
+  background:#493559!important;border-color:#d4b77d!important;filter:none;transform:none;
+}
+#gameShell :is(.wc292-reading button,button.wc292-return):focus-visible{
+  outline:2px solid #e5c18b!important;outline-offset:3px;
+}
+#gameShell :is(.wc292-reading button,button.wc292-return):disabled{opacity:.45!important;cursor:not-allowed}
+#gameShell .wc292-reading .wc292-spin{display:block;width:100%;margin-inline:0}
+#gameShell [data-panel="wheel"] .wc292-reading>h2{font:400 clamp(20px,4vw,25px) "Cinzel Decorative",Georgia,serif;letter-spacing:.065em}
+#gameShell [data-panel="wheel"] .wc292-reading>h2:first-child{text-align:center}
+#gameShell .wc292-reading .wc292-wheel-list-heading{margin-top:24px}
+#gameShell [data-panel="wheel"] .wc292-reading .wheel-result{font:400 clamp(16px,3vw,20px) "Cinzel Decorative",Georgia,serif;letter-spacing:.065em}
+.wc292-reading .wheel-label{transform-origin:center;width:34%;text-overflow:ellipsis}
+.wc292-reading .tbr-list li{border-bottom-color:#b99a6533}
+.wc292-reading .tbr-list li>span{min-width:0;overflow-wrap:anywhere}
+.wc292-reading .add-row{align-items:end}
+.wc292-reading .wc292-wheel-picker select{width:100%;padding-inline:10px}
+.wc292-reading .add-row button{margin:0 0 8px}
+.wc292-reading label.wc292-tracking{display:flex;align-items:center;gap:8px}
+.wc292-tracking input{accent-color:#d4b77d;width:18px;height:18px;margin:0}
+.wc292-reading :is(select,input):focus-visible{outline:2px solid #e5c18b;outline-offset:2px}
 .wc292-reading li button{margin-inline-start:8px}
-.wc292-wheel .wheel-label{transform-origin:center;width:32%;text-overflow:ellipsis}
 .wc292-reading-status:empty{display:none}
-.wc292-reading .wc292-wheel{margin:25px auto;width:min(260px,83vw);height:auto;aspect-ratio:1}
-@media(prefers-reduced-motion:reduce){.wc292-wheel .wheel-face{transition:none}}
+@media(prefers-reduced-motion:reduce){.wc292-reading .wheel-face{transition:none}}
 </style>
 </body></html>
 

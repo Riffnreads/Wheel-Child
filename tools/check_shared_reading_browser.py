@@ -43,6 +43,22 @@ def button(panel, name):
     return panel.get_by_role("button",name=name,exact=True)
 
 
+
+def expect_hub_button(control, disabled=False):
+    control.page.mouse.move(0,0)
+    expect(control).to_be_visible()
+    expect(control).to_have_css("background-color", "rgb(57, 42, 70)")
+    expect(control).to_have_css("background-image", "none")
+    expect(control).to_have_css("border-top-color", "rgb(168, 138, 101)")
+    expect(control).to_have_css("color", "rgb(240, 214, 172)")
+    expect(control).to_have_css("font-weight", "500")
+    expect(control).to_have_css("box-shadow", "none")
+    if disabled:
+        expect(control).to_be_disabled()
+        expect(control).to_have_css("opacity", "0.45")
+    else:
+        expect(control).to_be_enabled()
+
 def add_book(panel, title):
     panel.get_by_label("Book title").fill(title)
     panel.get_by_label("Author").fill("Fixture author")
@@ -83,8 +99,16 @@ with namespace["sync_playwright"]() as playwright:
     namespace["ns"]["joined_enter"](reader)
     expect(host.locator("#xpText")).to_contain_text("60 / 100 XP")
     expect(reader.locator("#xpText")).to_contain_text("60 / 100 XP")
+    empty_wheel=tab(host,"wheel")
+    empty_reader_wheel=tab(reader,"wheel")
+    expect(empty_wheel.get_by_text("Add books to your Wheel List to get started.",exact=True)).to_be_visible()
+    expect(empty_wheel.locator(".wheel-frame .wheel-center svg")).to_be_visible()
+    expect_hub_button(button(empty_wheel,"Spin the wheel"),disabled=True)
+    expect_hub_button(button(empty_wheel,"Add +"),disabled=True)
+    expect(button(empty_reader_wheel,"Add +")).to_have_count(0)
     host_shelf=tab(host,"library")
     reader_shelf=tab(reader,"library")
+    expect_hub_button(button(host_shelf,"Add shared book"))
     expect(reader_shelf.get_by_text("Private legacy title",exact=False)).to_have_count(0)
     host_shelf.get_by_label("Copy details from your previous local wheel").select_option("0")
     expect(host_shelf.get_by_label("Book title")).to_have_value("Private legacy title")
@@ -92,23 +116,43 @@ with namespace["sync_playwright"]() as playwright:
     expect(reader_shelf.get_by_text("Private legacy title",exact=False)).to_have_count(0)
     add_book(host_shelf,"The Clockwork Library")
     add_book(host_shelf,"The Midnight Train")
+    add_book(host_shelf,"The Ember Archive")
     for title in ("The Clockwork Library","The Midnight Train"):
         expect(catalogue_slot(reader_shelf,title)).to_be_visible()
         expect(button(catalogue_slot(reader_shelf,title),"Add to wheel")).to_have_count(0)
-        button(catalogue_slot(host_shelf,title),"Add to wheel").click()
     expect(button(reader_shelf,"Add shared book")).to_have_count(0)
 
     host_wheel=tab(host,"wheel")
     reader_wheel=tab(reader,"wheel")
+    picker=host_wheel.get_by_label("Add from the shared bookshelf")
+    for title in ("The Clockwork Library","The Midnight Train"):
+        picker.select_option(label=title+" · Fixture author")
+        expect_hub_button(button(host_wheel,"Add +"))
+        button(host_wheel,"Add +").click()
+        expect(host_wheel.get_by_role("list",name="Wheel List")).to_contain_text(title)
     expect(reader_wheel.get_by_role("list",name="Wheel List").locator("li")).to_have_count(2)
     expect(button(reader_wheel,"Spin the wheel")).to_have_count(0)
-    button(host_wheel,"Spin the wheel").click()
+    spin=button(host_wheel,"Spin the wheel")
+    expect_hub_button(spin)
+    spin.hover()
+    expect(spin).to_have_css("background-color", "rgb(73, 53, 89)")
+    spin.focus()
+    host.keyboard.press("Tab")
+    host.keyboard.press("Shift+Tab")
+    expect(spin).to_be_focused()
+    expect(spin).to_have_css("outline-color", "rgb(229, 193, 139)")
+    expect(spin).to_have_css("outline-style", "solid")
+    spin.click()
     result=host_wheel.get_by_text("Selected: ",exact=False)
     expect(result).to_be_visible()
     selected=result.inner_text().removeprefix("Selected: ")
     expect(reader_wheel.get_by_text("Selected: "+selected,exact=True)).to_be_visible()
+    expect_hub_button(button(host_wheel,"Start selected book"))
+    expect_hub_button(button(host_wheel,"Spin the wheel"),disabled=True)
     if preview:
-        host.screenshot(path=str(Path(preview)/"shared-wheel-desktop.png"),animations="disabled")
+        picker.select_option(label="The Ember Archive · Fixture author")
+        host.mouse.move(0,0)
+        host_wheel.screenshot(path=str(Path(preview)/"shared-wheel-desktop.png"),animations="disabled")
     expect(button(reader_wheel,"Start selected book")).to_have_count(0)
     button(host_wheel,"Start selected book").click()
     for page in (host,reader):
@@ -131,7 +175,10 @@ with namespace["sync_playwright"]() as playwright:
     for shelf in (host_shelf,reader_shelf):
         expect(shelf.get_by_role("list",name="Reader progress")).to_contain_text("25.0%")
         expect(shelf.get_by_role("list",name="Reader progress")).to_contain_text("50.0%")
+    expect_hub_button(button(reader_shelf,"Save shared progress"))
+    expect_hub_button(button(reader_shelf,"Finish my read"))
     if preview:
+        reader.evaluate("window.scrollTo(0,0)")
         reader.screenshot(path=str(Path(preview)/"shared-progress-mobile.png"),animations="disabled")
     # Recipient earns completion and evolution credit while the host is away.
     host.locator("#returnMenu").click()
@@ -170,9 +217,11 @@ with namespace["sync_playwright"]() as playwright:
     assert reader.evaluate("window.readingTestCareEvents") == ["pet","pet"]
     reader_shelf=tab(reader,"library")
 
+    expect_hub_button(button(host_shelf,"Archive shared book"))
     button(host_shelf,"Archive shared book").click()
     expect(reader_shelf.get_by_text("There is no current shared book.")).to_be_visible()
     expect(catalogue_slot(reader_shelf,selected)).to_contain_text("Archived · Finished by you")
+    expect_hub_button(button(catalogue_slot(host_shelf,selected),"Restore shared book"))
     button(catalogue_slot(host_shelf,selected),"Restore shared book").click()
     expect(reader_shelf.get_by_text("You finished this book.")).to_be_visible()
     reader.locator("#returnMenu").click()
@@ -219,5 +268,5 @@ with namespace["sync_playwright"]() as playwright:
     }""")==[65,0,1.5,3,2,5]
     assert namespace["seen"]=={"127.0.0.1:9099","127.0.0.1:8787"}
     assert not namespace["page_errors"],namespace["page_errors"]
-    print("Paired official Auth + Firestore Chromium: private legacy hydration, wheel, authoritative winner, pages/percent, pacing, finish once, archive, restore, reopen, live granular role boundaries, account isolation, host-away rewards, two distinct XP awards, one evolution credit, token rollover, simultaneous care and completion, cooldown preview, host-authorized Stage 2 and untouched private reading counters passed.")
+    print("Paired official Auth + Firestore Chromium: private legacy hydration, wheel, authoritative winner, pages/percent, pacing, finish once, archive, restore, reopen, live granular role boundaries, account isolation, host-away rewards, two distinct XP awards, one evolution credit, token rollover, simultaneous care and completion, cooldown preview, host-authorized Stage 2 and untouched private reading counters passed. Dark wheel/bookshelf buttons, disabled/hover/keyboard focus, permissions and mobile reading controls passed.")
     browser.close()
