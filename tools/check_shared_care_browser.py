@@ -431,6 +431,25 @@ with sync_playwright() as playwright:
             expect(page.locator("#bookCountNote")).to_have_text("3 books completed · 2 reward-eligible")
             expect(page.locator("#evolution")).to_have_text("2 more evolution points needed to evolve Nekomata.")
             expect(page.locator("#petPlaceholder img")).to_have_attribute("src",re.compile(r"Mysticcat-idle\.png$"))
+        if width == 390:
+            # Raw auth changes also occur across tabs without using the in-app sign-out button.
+            sign_out = "async () => (await import(" + json.dumps(SDK + "auth.js") + ")).signOut()"
+            before = care_events(reader)
+            reader.evaluate(sign_out)
+            expect(reader.locator("#wcAccountGate")).to_be_visible()
+            expect(reader.locator("body[data-wc-joined-hub]")).to_have_count(0)
+            reader.locator("#pet").dispatch_event("click", {"bubbles": True})
+            assert care_events(reader) == before
+            put("users/outsider", {"username": "outsider"})
+            signin(reader, "outsider")
+            open_list(reader, "Buddy")
+            expect(reader.locator("#companionList .wc-save-card")).to_have_count(0)
+            reader.evaluate(sign_out)
+            expect(reader.locator("#wcAccountGate")).to_be_visible()
+            signin(reader, "reader")
+            joined_enter(reader)
+            expect(reader.locator("#booksText")).to_have_text("2 / 4")
+            assert care_events(reader) == []
         assert not host_errors and not reader_errors,(host_errors,reader_errors)
         host.context.close()
         reader.context.close()
@@ -439,3 +458,4 @@ print("Hosted and joined Hub entry, automatic happiness, all care actions, XP/to
 print("One event per successful care or authorized cooldown preview; rejected, removed and remote interactions emitted none.")
 print("Paired Kitten scene, care cards, idle breathing, real pet frame and cooldown-only frame passed at 1280px and 390px.")
 print("Legacy evolution shows unknown; nonzero progress, counts, Stage 2, and both reopen paths matched at 1280px and 390px.")
+print("Joined sign-out, outsider isolation, and returning reader account hydration passed.")
