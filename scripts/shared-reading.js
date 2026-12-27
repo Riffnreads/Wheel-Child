@@ -1,4 +1,4 @@
-/* Shared reading uses a separate ledger. It never writes personal saves or companion rewards. */
+/* Reading rewards are derived from committed progress and kept out of personal saves. */
 (function () {
   'use strict';
 
@@ -7,8 +7,41 @@
   const percent = (book, progress) => progress
     ? (progress.mode === 'pages' ? 100 * progress.value / book.pages : progress.value / 10) : 0;
   const amount = (book, mode, value) => value * (mode === 'pages' ? 1000 : book.pages);
+  const milestones = (peak, pages) => Math.floor(peak / (pages * 250));
+  const completionXP = pages => pages < 100 ? 25 : pages < 200 ? 75 : pages < 400 ? 150
+    : pages < 600 ? 200 : pages < 800 ? 250 : 300;
+  const evolutionUnits = pages => pages <= 250 ? 1 : pages < 600 ? 2 : pages < 800 ? 3 : 4;
+  const blankRewards = {xp: 0, completed: 0, units: 0, serial: 0};
 
-  function connect({db, doc, collection, query, where, onSnapshot, runTransaction, serverTimestamp}, group, uid) {
+  function rewards(snapshot, ledger, earned, usesReads, evolutionLimit = Infinity) {
+    const care = window.wc287SharedCare;
+    const current = care.project(snapshot, ledger);
+    if (!earned) return current;
+    const floor = care.project(earned.baseline, ledger);
+    const higher = floor.level > current.level || (floor.level === current.level && floor.xp > current.xp);
+    const balance = higher ? floor : current;
+    const baseEvolution = current.evolution || floor.evolution;
+    const evolutionFloor = floor.evolution || baseEvolution;
+    const known = (field, increment) => {
+      const values = [baseEvolution?.[field], evolutionFloor?.[field]].filter(Number.isFinite);
+      return values.length ? {[field]: Math.max(...values) + increment} : {};
+    };
+    const total = window.wc287SharedCare.addReward({
+      xp: balance.xp, cycle: balance.level - 1, tokens: Math.max(current.tokens, floor.tokens)
+    }, earned.xp);
+    const evolution = baseEvolution && {
+      ...known('progress', usesReads ? earned.completed : earned.units / 2),
+      ...known('completed', earned.completed),
+      ...known('eligible', earned.completed)
+    };
+    if (evolution) evolution.progress = Math.min(evolution.progress, evolutionLimit);
+    return {...current, xp: total.xp, level: total.cycle + 1, tokens: total.tokens,
+      evolution, stage: Math.max(current.stage, floor.stage)};
+
+  }
+
+
+  function connect({db, doc, collection, query, where, onSnapshot, runTransaction, serverTimestamp}, group, uid, isCurrent = () => true) {
     const root = ['wcGroups', group];
     const stateRef = doc(db, ...root, 'readingState', 'current');
     const bookRef = id => doc(db, ...root, 'readingBooks', id);
@@ -46,7 +79,7 @@
           const old = (await tx.get(ref)).data();
           if (book) {
             if (!old || old.startedAt || ['title','author','pages'].some(key=>old[key]!==book[key])) throw changed();
-            tx.update(ref, data);
+            tx.update(ref, {...data, rewardEligible: old.rewardEligible === true && data.rewardEligible});
           } else {
             if(old)throw new Error('That book is already on the shelf.');
             tx.set(ref, {...data, startedAt: null, archivedAt: null});
@@ -96,8 +129,11 @@
           tx.set(ref, {uid, book, mode, value: 0, peak: 0, startedAt: serverTimestamp(), completedAt: null, revision: 0});
         });
       },
-      save(book, revision, mode, value, finish = false) {
-        return runTransaction(db, async tx => {
+      async save(book, revision, mode, value, finish = false) {
+        let attempted, creature;
+        const transact = (denied, previous) => runTransaction(db, async tx => {
+          attempted = undefined;
+          if (!isCurrent()) throw changed();
           const ref = progressRef(book.id);
           const old = (await tx.get(ref)).data();
           if (old?.revision !== revision || old.completedAt) throw changed();
@@ -107,11 +143,52 @@
               (seconds < 3600 || units > (seconds - seconds % 60) * 25))) {
             throw new Error('This is ahead of the reading-time limit of 90 pages per hour, with at least one hour before completion.');
           }
+          const currentBook = (await tx.get(bookRef(book.id))).data();
+          if (!currentBook || currentBook.pages !== book.pages) throw changed();
+          const peak = Math.max(old.peak, units);
+          const xp = currentBook.rewardEligible === true
+            ? 25 * (milestones(peak, book.pages) - milestones(old.peak, book.pages))
+              + (finish ? completionXP(book.pages) : 0)
+            : 0;
+          if (xp) {
+            const pointer = (await tx.get(doc(db, ...root, 'companionCare', '_current'))).data();
+            if (!pointer?.careId) throw new Error('The host needs to open this Buddy Read once to connect the shared companion before rewards can be earned.');
+            if (creature && creature !== pointer.careId) throw changed();
+            creature = pointer.careId;
+            const summaryRef = doc(db, ...root, 'readingRewards', creature);
+            const markerRef = doc(db, ...root, 'readingEvolution', book.id);
+            const before = (await tx.get(summaryRef)).data() || blankRewards;
+            const first = finish && !(await tx.get(markerRef)).exists();
+            const {xp: baseXP, level, tokens, careXP, stage, evolution} = pointer;
+            const baseline = before.baseline || {xp:baseXP, level, tokens, careXP, stage, evolution:evolution || null};
+            attempted = JSON.stringify([before.serial, baseline]);
+            if (denied && attempted === previous) throw denied;
+            if (!isCurrent()) throw changed();
+            tx.set(summaryRef, {
+              baseline,
+              xp: before.xp + xp,
+              completed: before.completed + Number(first),
+              units: before.units + (first ? evolutionUnits(book.pages) : 0),
+              serial: before.serial + 1,
+              book: book.id
+            });
+            if (first) tx.set(markerRef, {uid, creature: pointer.careId});
+          }
+          if (!isCurrent()) throw changed();
           tx.update(ref, {
-            mode, value, peak: Math.max(old.peak, units), revision: revision + 1,
+            mode, value, peak, revision: revision + 1,
             completedAt: finish ? serverTimestamp() : null
           });
         });
+        try {
+          return await transact();
+        } catch (error) {
+          // A concurrent write can fail the state-dependent rules before the SDK
+          // reports a version conflict. Only retry against a changed ledger
+          // or a newer shared companion checkpoint during the first award.
+          if (error.code !== 'permission-denied' || attempted === undefined || !isCurrent()) throw error;
+          return transact(error, attempted);
+        }
       }
     };
   }
@@ -122,7 +199,7 @@
     return node;
   };
 
-  window.WheelChildReading = {connect, percent, mount({wheelPanel, bookPanel, service, can, members, local, localBooks, readerName}) {
+  window.WheelChildReading = {connect, percent, rewards, mount({wheelPanel, bookPanel, service, can, members, local, localBooks, readerName}) {
     let closed = false, state, books = [], mine = [], readers = [];
     let subscribedBook, stopProgress, initPending = false, activeDraft, busy = false;
     const wheel = element('div'), shelf = element('div');
@@ -239,14 +316,21 @@
     let editing = null;
     editor.addEventListener('submit', event => event.preventDefault());
 
+    const bookTitle = title => title.trim().normalize('NFC').toLowerCase().replace(/\s+/g, ' ');
+    const tracking = element('input');
+    tracking.type = 'checkbox';
+    const trackingLabel = element('label', 'Track only (already read or reward history unknown)');
+    trackingLabel.prepend(tracking);
+
     function bookEditor() {
       const data = () => {
         const count = Number(pages.value), name = title.value.trim();
         if (!name || !Number.isSafeInteger(count) || count < 1 || count > 100000) throw new Error('Enter a title and a total of 1–100,000 pages.');
         const writer = author.value.trim();
-        if (books.some(book=>book.id!==editing?.id && book.title.toLowerCase()===name.toLowerCase() &&
-          book.author.toLowerCase()===writer.toLowerCase())) throw new Error('That book is already on the shelf.');
-        return {title:name,author:writer,pages:count};
+        if (books.some(book=>book.id!==editing?.id && bookTitle(book.title)===bookTitle(name) &&
+          bookTitle(book.author)===bookTitle(writer))) throw new Error('That book is already on the shelf.');
+        const knownLocal = local && localBooks().some(entry => bookTitle(entry.title) === bookTitle(name));
+        return {title:name,author:writer,pages:count,rewardEligible: !tracking.checked && !knownLocal};
       };
       editor.querySelectorAll('button').forEach(button=>button.remove());
       editor.querySelector('.wc292-copy')?.remove();
@@ -260,15 +344,17 @@
         select.onchange=()=>{
           if(select.value==='')return;
           const entry=previous[Number(select.value)];
-          title.value=entry.title;author.value=entry.author;pages.value='';pages.focus();
+          title.value=entry.title;author.value=entry.author;pages.value='';tracking.checked=true;pages.focus();
         };
         label.append(select);editor.prepend(label);
       }
+      tracking.disabled = Boolean(editing && editing.rewardEligible !== true);
+      editor.append(trackingLabel);
       editor.append(action(editing?'Save book details':'Add shared book',async()=>{
         await service.saveBook(editing,data());
-        editing=null; title.value=author.value=pages.value='';
+        editing=null; tracking.checked=false; title.value=author.value=pages.value='';
       }));
-      if (editing) editor.append(action('Cancel edit',()=>{editing=null; title.value=author.value=pages.value='';}));
+      if (editing) editor.append(action('Cancel edit',()=>{editing=null; tracking.checked=false; title.value=author.value=pages.value='';}));
       shelf.append(editor);
     }
 
@@ -316,6 +402,7 @@
       if (book) {
         const own = mineFor(book.id);
         shelf.append(element('h3',book.title),element('p',(book.author?book.author+' · ':'')+book.pages+' pages'));
+        if (book.rewardEligible !== true) shelf.append(element('p','Tracking only. This book does not award shared companion rewards.'));
         if (!own) shelf.append(action('Begin my read',()=>service.join(book.id,'pages')));
         else if (own.completedAt) shelf.append(element('p','You finished this book.'));
         else if (own.startedAt) progressEditor(book,own);
@@ -338,6 +425,7 @@
           ()=>service.toggle(state.revision,item.id)));
         if (can('books') && !item.startedAt) row.append(action('Edit book details',()=>{
           editing=item; title.value=item.title; author.value=item.author; pages.value=item.pages;
+          tracking.checked=item.rewardEligible !== true;
         }));
         if (can('books') && !state.current && (!state.winner || state.winner===item.id)) {
           row.append(action(item.archivedAt?'Restore shared book':'Start shared book',()=>service.start(state.revision,item.id)));
@@ -376,7 +464,7 @@
       } else {
         wheelView();
         shelfView();
-        shelf.append(element('p','Shared reading rewards are pending. Progress and completions are recorded separately from companion XP.'));
+        shelf.append(element('p','Eligible reading earns shared companion XP per reader and one evolution credit per book.'));
       }
       legacy(wheel,'wheel');legacy(shelf,'library');
       if(restore)shelf.querySelector('[data-wc292-focus="'+restore+'"]')?.focus({preventScroll:true});

@@ -3,7 +3,11 @@ const KEY='wheel-child-prototype-v01';const read=()=>{try{return JSON.parse(loca
 const status=document.getElementById('evolution');if(!status)return;
 const button=document.createElement('button');button.type='button';button.id='wcOtterEvolveButton';button.textContent='Evolve into Tide Otter';status.insertAdjacentElement('afterend',button);
 let busy=false;
-function sync(){if(window.wc247gHubGroup)return;const state=read();const otter=document.body.dataset.wcSpecies==='otter';const points=Number(state.books)||0;const evolved=Math.max(Number(state.otterEvolvedStage)||0,Number(state.happinessEvolutionUnlocked)||0);const next=evolved<1?1:evolved<2?2:0;const ready=otter&&next>0&&points>=(next===1?2:4)&&!busy;button.textContent=next===2?'Evolve into River Guardian':'Evolve into Tide Otter';button.classList.toggle('wc-ready',ready);button.disabled=!ready;if(ready)status.textContent=next===2?'River Guardian evolution ready! Tap Evolve when you are ready.':'Tide Otter evolution ready! Tap Evolve when you are ready.';}
+const evolutionPoints=state=>{
+ const local=Number(state.books)||0;
+ return local+(window.wc292HostedEvolution?.('otter',local)||0);
+};
+function sync(){if(window.wc247gHubGroup)return;const state=read();const otter=document.body.dataset.wcSpecies==='otter';const points=evolutionPoints(state);const evolved=Math.max(Number(state.otterEvolvedStage)||0,Number(state.happinessEvolutionUnlocked)||0);const next=evolved<1?1:evolved<2?2:0;const ready=otter&&next>0&&points>=(next===1?2:4)&&!busy;button.textContent=next===2?'Evolve into River Guardian':'Evolve into Tide Otter';button.classList.toggle('wc-ready',ready);button.disabled=!ready;if(ready)status.textContent=next===2?'River Guardian evolution ready! Tap Evolve when you are ready.':'Tide Otter evolution ready! Tap Evolve when you are ready.';}
 
 function runGuardianCinema(panel,target){
  const scene=document.createElement('div');scene.id='wcGuardianCinema';scene.setAttribute('role','img');scene.setAttribute('aria-label','The river surges and parts as Tide Otter awakens as River Guardian');
@@ -16,7 +20,7 @@ function runGuardianCinema(panel,target){
  if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){finish();return}
  setTimeout(commit,7400);setTimeout(finish,9500);
 }
-button.addEventListener('click',()=>{if(window.wc247gHubGroup)return;const state=read();const current=Math.max(Number(state.otterEvolvedStage)||0,Number(state.happinessEvolutionUnlocked)||0);const target=current+1;if(busy||document.body.dataset.wcSpecies!=='otter'||target>2||Number(state.books)<(target===1?2:4))return;
+button.addEventListener('click',()=>{if(window.wc247gHubGroup)return;const state=read();const current=Math.max(Number(state.otterEvolvedStage)||0,Number(state.happinessEvolutionUnlocked)||0);const target=current+1;if(busy||document.body.dataset.wcSpecies!=='otter'||target>2||evolutionPoints(state)<(target===1?2:4))return;
 const panel=document.querySelector('.stage');if(!panel)return;busy=true;sync();if(target===2){runGuardianCinema(panel,target);return;}
 const scene=document.createElement('div');scene.id='wcOtterEvolveScene';scene.setAttribute('aria-label',target===2?'Ancient river currents surround Tide Otter as it evolves into River Guardian':'Water gathers around your otter as it evolves into Tide Otter');
 for(let i=0;i<3;i++){const ripple=document.createElement('span');ripple.className='wc-water-ripple';ripple.style.setProperty('--delay',(i*.43)+'s');scene.appendChild(ripple)}

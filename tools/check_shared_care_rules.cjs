@@ -12,7 +12,7 @@ if (!endpoint || !process.argv[2]) {
 const rules = fs.readFileSync(process.argv[2], 'utf8');
 const requiresAcceptedLegacyRead = [
   '3de89d8c0e26d3839ad564510df5b622317783684026e07c2901416a16b31e7d',
-  '2de10c925e656032ca9ea3a4ea48f8d9c35c5f41df6b5e29266716ad6f6bfac9'
+  'e6dc966cf16dbe5766c5a4ff51a56c503e523a0d1409b64b820f499c9a2074a6'
 ].includes(createHash('sha256').update(rules).digest('hex'));
 const {initializeTestEnvironment, assertSucceeds, assertFails} = require('@firebase/rules-unit-testing');
 const {doc, getDoc, setDoc, getDocs, collection, updateDoc, deleteDoc, runTransaction} = require('firebase/firestore');

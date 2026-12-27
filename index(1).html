@@ -709,7 +709,14 @@ function evolutionProgress(kind,state){
  if(override!=null&&Number.isFinite(Number(override)))return override;
  return state.eligibleReads??(Array.isArray(state.history)?state.history.filter(book=>book.earned!==false).length:undefined);
 }
-function evolutionCounter(){return Number(evolutionProgress(document.body.dataset.wcSpecies,s))||0}
+function evolutionCounter(){
+ const kind=document.body.dataset.wcSpecies;
+ const local=Number(evolutionProgress(kind,s))||0;
+ return local+(window.wc292HostedEvolution?.(kind,local)||0);
+}
+window.wc292EvolutionUsesReads=evolutionUsesReads;
+window.wc292EvolutionLimit=kind=>evolutionUsesReads(kind)?Infinity:DIFFICULTIES[kind]?.steps?.at(-1)??Infinity;
+window.wc292RenderHosted=()=>render();
 
 window.wc289EvolutionProjection=(kind,state)=>{
  if(!Object.hasOwn(DIFFICULTIES,kind))return null;
@@ -760,9 +767,9 @@ window.wc289RenderEvolution=(kind,stage,projection,shared=false)=>{
  counts.textContent=Number.isInteger(completed)||Number.isInteger(eligible)
   ? (completed??'—')+' books completed · '+(eligible??'—')+' reward-eligible' : 'Book counts unavailable';
 };
-function evolutionStage(){const difficulty=currentDifficulty();const earned=difficulty.steps.filter(threshold=>evolutionCounter()>=threshold).length;const old=Math.max(0,Number(s.happinessEvolutionUnlocked)||0);const otter=document.body.dataset.wcSpecies==='otter';// A completed manual evolution is permanent, even below the automatic evolution happiness threshold.
+function evolutionStage(){const difficulty=currentDifficulty();const earned=difficulty.steps.filter(threshold=>evolutionCounter()>=threshold).length;const old=Math.max(0,Number(s.happinessEvolutionUnlocked)||0);const shared=window.wc292HostedStage?.(document.body.dataset.wcSpecies)||0;const otter=document.body.dataset.wcSpecies==='otter';// A completed manual evolution is permanent, even below the automatic evolution happiness threshold.
 const manual=otter?Math.min(difficulty.steps.length,Math.max(0,Math.floor(Number(s.otterEvolvedStage)||0),Math.floor(old))):0;
-const unlocked=Math.min(difficulty.steps.length,Math.max(old,otter?manual:((Number(s.happiness)>=90||s.battleReadOverride!=null)?earned:0)));const changed=unlocked!==old||(otter&&Number(s.otterEvolvedStage||0)!==unlocked);if(changed){s.happinessEvolutionUnlocked=unlocked;if(otter)s.otterEvolvedStage=unlocked;persist()}return unlocked}
+const unlocked=Math.min(difficulty.steps.length,Math.max(old,shared,otter?manual:((Number(s.happiness)>=90||s.battleReadOverride!=null)?earned:0)));const changed=unlocked!==old||(otter&&Number(s.otterEvolvedStage||0)!==unlocked);if(changed){s.happinessEvolutionUnlocked=unlocked;if(otter)s.otterEvolvedStage=unlocked;persist()}return unlocked}
 window.addEventListener('wheelchild:otter-evolved',()=>{try{const latest=JSON.parse(localStorage.getItem(KEY)||'{}');if(document.body.dataset.wcSpecies!=='otter'||latest.activeCreatureId!==s.activeCreatureId)return;s.otterEvolvedStage=Math.max(Number(s.otterEvolvedStage)||0,Number(latest.otterEvolvedStage)||0);evolutionStage();persist()}catch{}render()});
 function rewardTarget(){return window.wc287SharedCare.target(Number(s.rewardCycle)||0)}
 const tokenRewardForBar=window.wc287SharedCare.tokenReward;
@@ -842,6 +849,10 @@ function wcRenderCompanionMeters(model){
  wc286RenderHappiness(happiness);
  $('tokensText').textContent=String(model.tokens||0);
 }
+window.wc292RenderRewardMeters=model=>wcRenderCompanionMeters({
+ xp:model.xp,target:window.wc287SharedCare.target(model.level-1),
+ nextTokens:window.wc287SharedCare.tokenReward(model.level),happiness:model.happiness,tokens:model.tokens
+});
 // 286: the account module restores the saved snapshot after classic startup has drawn decay.
 // Reapply the existing decay once to the authoritative save, without replacing unrelated fields.
 function wc286RenderHappiness(happiness){$('happyText').textContent=Math.round(happiness)+'%';$('happyFill').style.width=happiness+'%';}
@@ -2126,8 +2137,14 @@ function wc287Source(){
 function wc287StopHost(){
  wc287Host?.off?.();
  wc287Host?.offPointer?.();
+ wc287Host?.offReading?.();
  wc287Host=null;
  wcSharedLast='';
+}
+function wc292RewardDoc(group,creature){return doc(db,'wcGroups',group,'readingRewards',creature);}
+function wc292SharedProjection(snapshot,ledger,reading){
+ return window.WheelChildReading.rewards(snapshot,ledger,reading,
+  window.wc292EvolutionUsesReads(snapshot.species),window.wc292EvolutionLimit(snapshot.species));
 }
 function wc287ListenHost(g,uid,source){
  if(wc287Host?.id===g.id&&wc287Host.uid===uid&&wc287Host.creature===source.id)return;
@@ -2139,13 +2156,24 @@ function wc287ListenHost(g,uid,source){
  session.offPointer=onSnapshot(wc287Store.pointer(g.id),{includeMetadataChanges:true},snap=>{
   if(!current())return;
   session.selected=!snap.metadata.fromCache&&snap.data()?.careId===source.id;
-  window.wc287HostedControls?.();
+  session.snapshot=session.selected?snap.data():null;
+  if(session.reading)window.wc292RenderHosted();
+  else window.wc287HostedControls?.();
  },()=>{if(current()){session.selected=false;window.wc287HostedControls?.();}});
+ session.offReading=onSnapshot(wc292RewardDoc(g.id,source.id),{includeMetadataChanges:true},snap=>{
+  if(!current())return;
+  const next=snap.metadata.fromCache?null:snap.data();
+  if(!session.reading&&!next)return;
+  session.reading=next;
+  window.wc292RenderHosted();
+  if(session.reading)wc287RefreshHost();
+ },()=>{if(current()){session.reading=null;window.wc292RenderHosted();}});
  session.off=onSnapshot(wc287Store.care(g.id,source.id),{includeMetadataChanges:true},snap=>{
   if(!current())return;
   session.ledger=snap.metadata.fromCache?null:snap.data();
   if(session.ledger)window.wc287ApplyHostedCare(source.id,session.ledger);
-  window.wc287HostedControls?.();
+  if(session.reading)window.wc292RenderHosted();
+  else window.wc287HostedControls?.();
  },()=>{
   if(!current())return;
   wc287StopHost();
@@ -2192,6 +2220,7 @@ setInterval(wc287RefreshHost,15000);
 document.addEventListener('visibilitychange',wc287RefreshHost);
 window.addEventListener('wheelchild:account-hydrated',wc287RefreshHost);
 window.addEventListener('wheelchild:creature-changed',wc287RefreshHost);
+window.addEventListener('wheelchild:otter-evolved',wc287RefreshHost);
 $('returnMenu').addEventListener('click',wc287StopHost);
 function wc289DrawCare(ledger,count,pending){
  for(const [action,label] of Object.entries(wc287.labels)){
@@ -2224,12 +2253,30 @@ function wc289HostedSharedMode(){
  const active=window.wc247bActiveBuddy?.();
  return wc287WaitingForRoster()||!!(active&&!active.sharedGroupId&&wc287Source()?.wc287CareXP!=null);
 }
+function wc292HostedRewards(species){
+ const session=wc287Host;
+ return wc289HostReady(wc287HostGroup(),session)&&session.snapshot?.species===species?session.reading:null;
+}
+window.wc292HostedStage=species=>wc292HostedRewards(species)?.baseline.stage||0;
+window.wc292HostedEvolution=(species,local)=>{
+ const reading=wc292HostedRewards(species);
+ if(!reading)return 0;
+ const floor=Math.max(0,(reading.baseline.evolution?.progress??local)-local);
+ return floor+(window.wc292EvolutionUsesReads(species)?reading.completed:reading.units/2);
+};
 window.wc287HostedControls=()=>{
  const g=wc287HostGroup();
  if(!g&&!wc289HostedSharedMode())return false;
  $('wcTestBuddyBox').hidden=true;
  const ready=wc289HostReady(g,wc287Host);
  wc289DrawCare(ready?wc287Host.ledger:null,g?.memberIds.length,!!wc287Host?.pending);
+ if(ready&&wc287Host.reading&&wc287Host.snapshot){
+  const {snapshot,ledger,reading}=wc287Host;
+  const model=wc292SharedProjection(snapshot,ledger,reading);
+  window.wc292RenderRewardMeters(model);
+  const stage=Number(wc287Source()?.happinessEvolutionUnlocked)||0;
+  window.wc289RenderEvolution(snapshot.species,stage,model.evolution,true);
+ }
  return true;
 };
 function wc287CareText(wait){
@@ -2281,11 +2328,12 @@ window.wc289JoinedCareView={
 };
 window.wc247gWatchCompanion=(g,draw,fail)=>{
  const uid=wc287UID();
- let active, activeLedger, stopLedger, stopLegacy, pointerFresh=false, closed=false;
+ let active, activeLedger, activeReading, stopLedger, stopReading, stopLegacy, pointerFresh=false, closed=false;
+ const project=()=>{if(activeLedger&&pointerFresh)draw(wc292SharedProjection(active,activeLedger,activeReading),activeLedger);};
  const valid=()=>!closed&&wc287UID()===uid;
  const legacy=()=>{
   if(!valid()||stopLegacy)return;
-  stopLedger?.();stopLedger=null;active=null;activeLedger=null;
+  stopLedger?.();stopReading?.();stopLedger=null;stopReading=null;active=null;activeLedger=null;activeReading=null;
   stopLegacy=onSnapshot(wc287Store.current(g.id),snap=>{
    if(!valid()||active)return;
    if(snap.exists())draw(snap.data());else fail();
@@ -2302,19 +2350,22 @@ window.wc247gWatchCompanion=(g,draw,fail)=>{
   active=next;
   stopLegacy?.();stopLegacy=null;
   if(changed){
-   stopLedger?.();activeLedger=null;fail();
+   stopLedger?.();stopReading?.();activeLedger=null;activeReading=null;fail();
    const creature=next.careId;
+   stopReading=onSnapshot(wc292RewardDoc(g.id,creature),{includeMetadataChanges:true},item=>{
+    if(!valid()||active?.careId!==creature||item.metadata.fromCache)return;
+    activeReading=item.data();
+    project();
+   },()=>{if(valid()&&active?.careId===creature){activeReading=null;project();}});
    stopLedger=onSnapshot(wc287Store.care(g.id,creature),{includeMetadataChanges:true},item=>{
     if(!valid()||active?.careId!==creature)return;
     if(!item.exists()||item.metadata.fromCache){activeLedger=null;fail();return;}
     activeLedger=item.data();
-    if(pointerFresh)draw(wc287.project(active,activeLedger),activeLedger);
+    project();
    },()=>{if(valid()&&active?.careId===creature){activeLedger=null;fail();}});
-  }else if(activeLedger){
-   draw(wc287.project(active,activeLedger),activeLedger);
-  }
+  }else project();
  },legacy);
- return ()=>{closed=true;stop();stopLegacy?.();stopLedger?.();};
+ return ()=>{closed=true;stop();stopLegacy?.();stopLedger?.();stopReading?.();};
 };
 window.wc287JoinedCare=(g,creature,action)=>wc287Store.mutate(g.id,creature,action);
 window.wc287JoinedStatus=(state,action,count)=>wc287.availability(state,wc287UID(),action,Date.now(),count);
@@ -2361,10 +2412,23 @@ function wc292SyncReading(){
   try{
    const titles=JSON.parse(localStorage.getItem('wheel-child-tbr-v02')||'[]');
    const authors=JSON.parse(localStorage.getItem('wc179-wheel-authors')||'{}');
-   return Array.isArray(titles)?titles.filter(title=>typeof title==='string'&&title.trim()).map(title=>({title,author:authors[title]||''})):[];
+   const state=wc287Source(), entries=(Array.isArray(titles)?titles:[])
+    .filter(title=>typeof title==='string'&&title.trim()).map(title=>({title,author:authors[title]||''}));
+   const library=window.wc179.get(),adventure=window.wc179.active();
+   const archived=[...Object.values(library.history||{}),...Object.values(library.unfinished||{})]
+    .filter(entry=>entry.adventure===adventure);
+   const history=Array.isArray(state?.history)?state.history:[];
+   const retired=(Array.isArray(state?.wc178Retired)?state.wc178Retired:[]).map(entry=>({title:entry.key}));
+   const previous=[...history,...archived,...retired,state];
+   for(const entry of previous){
+    if(typeof entry?.title==='string'&&entry.title.trim()&&!entries.some(book=>book.title===entry.title))
+     entries.push({title:entry.title,author:entry.author||''});
+   }
+   return entries;
   }catch{return [];}
  };
- const service=window.WheelChildReading.connect({db,doc,collection,query,where,onSnapshot,runTransaction,serverTimestamp},group.id,uid);
+ const service=window.WheelChildReading.connect({db,doc,collection,query,where,onSnapshot,runTransaction,serverTimestamp},group.id,uid,
+  ()=>wc292Reading===session&&wc287UID()===uid&&!document.body.inert);
  session.view=window.WheelChildReading.mount({
   wheelPanel:document.querySelector('#gameShell [data-panel="wheel"]'),
   bookPanel:document.querySelector('#gameShell [data-panel="library"]'),

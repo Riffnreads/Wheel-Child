@@ -11,12 +11,16 @@ prefix, boundary, _=runner.read_text().partition("with sync_playwright() as p:")
 assert boundary
 source='seed_script = Path(__file__).with_name("seed_buddy_membership_emulators.cjs")'
 assert prefix.count(source)==1
-prefix=prefix.replace(source,'''saves[0]["data"]["wheel-child-tbr-v02"]=json.dumps(["Private legacy title"])
+prefix=prefix.replace(source,'''saved_buddy=json.loads(saves[0]["data"][ns["KEY"]])
+saved_buddy["happiness"]=97
+saved_buddy["creatures"][0]["happiness"]=97
+saves[0]["data"][ns["KEY"]]=json.dumps(saved_buddy)
+saves[0]["data"]["wheel-child-tbr-v02"]=json.dumps(["Private legacy title"])
 saves[0]["data"]["wc179-wheel-authors"]=json.dumps({"Private legacy title":"Legacy author"})
 seed["host"][ns["REG"]]=json.dumps(saves)
 seed_script=root/"tools/seed_shared_reading_emulators.cjs"''')
 prefix=prefix.replace('3de89d8c0e26d3839ad564510df5b622317783684026e07c2901416a16b31e7d',
-                      '2de10c925e656032ca9ea3a4ea48f8d9c35c5f41df6b5e29266716ad6f6bfac9')
+                      'e6dc966cf16dbe5766c5a4ff51a56c503e523a0d1409b64b820f499c9a2074a6')
 namespace={"__file__":str(runner)}
 original=sys.argv
 try:
@@ -42,6 +46,7 @@ def button(panel, name):
 def add_book(panel, title):
     panel.get_by_label("Book title").fill(title)
     panel.get_by_label("Author").fill("Fixture author")
+    panel.get_by_label("Track only",exact=False).uncheck()
     panel.get_by_label("Total pages").fill("100")
     button(panel,"Add shared book").click()
     expect(panel.get_by_role("list",name="Shared catalogue and archive")).to_contain_text(title)
@@ -55,6 +60,14 @@ def get_state(page):
     return page.evaluate("""async ({sdk,group})=>{
       const f=await import(sdk),{db}=window.wcFirebase;
       return (await f.getDocFromServer(f.doc(db,'wcGroups',group,'readingState','current'))).data();
+    }""",{"sdk":namespace["sdk"]+"firestore.js","group":namespace["group"]})
+
+
+def get_care(page):
+    return page.evaluate("""async ({sdk,group})=>{
+      const f=await import(sdk),{db}=window.wcFirebase;
+      const pointer=(await f.getDocFromServer(f.doc(db,'wcGroups',group,'companionCare','_current'))).data();
+      return (await f.getDocFromServer(f.doc(db,'wcGroups',group,'companionCare',pointer.careId))).data();
     }""",{"sdk":namespace["sdk"]+"firestore.js","group":namespace["group"]})
 
 
@@ -75,6 +88,7 @@ with namespace["sync_playwright"]() as playwright:
     expect(reader_shelf.get_by_text("Private legacy title",exact=False)).to_have_count(0)
     host_shelf.get_by_label("Copy details from your previous local wheel").select_option("0")
     expect(host_shelf.get_by_label("Book title")).to_have_value("Private legacy title")
+    expect(host_shelf.get_by_label("Track only",exact=False)).to_be_checked()
     expect(reader_shelf.get_by_text("Private legacy title",exact=False)).to_have_count(0)
     add_book(host_shelf,"The Clockwork Library")
     add_book(host_shelf,"The Midnight Train")
@@ -119,10 +133,42 @@ with namespace["sync_playwright"]() as playwright:
         expect(shelf.get_by_role("list",name="Reader progress")).to_contain_text("50.0%")
     if preview:
         reader.screenshot(path=str(Path(preview)/"shared-progress-mobile.png"),animations="disabled")
-    for shelf in (host_shelf,reader_shelf):
-        button(shelf,"Finish my read").click()
-        expect(shelf.get_by_text("You finished this book.")).to_be_visible()
-        expect(button(shelf,"Finish my read")).to_have_count(0)
+    # Recipient earns completion and evolution credit while the host is away.
+    host.locator("#returnMenu").click()
+    button(reader_shelf,"Finish my read").click()
+    expect(reader_shelf.get_by_text("You finished this book.")).to_be_visible()
+    expect(button(reader_shelf,"Finish my read")).to_have_count(0)
+    reader.locator('#gameShell [data-tab="home"]').click()
+    expect(reader.locator("#xpText")).to_contain_text("35 / 150 XP")
+    expect(reader.locator("#tokensText")).to_have_text("25")
+    expect(reader.locator("#booksText")).to_have_text("2 / 2")
+    expect(reader.locator("#bookCountNote")).to_have_text("4 books completed · 3 reward-eligible")
+    namespace["ns"]["loaded_hub"](host,"Buddy")
+    expect(host.locator("#xpText")).to_contain_text("35 / 150 XP")
+    expect(host.locator("#booksText")).to_have_text("2 / 4")
+    expect(host.locator("#speciesDisplay")).to_contain_text("Stage 2")
+    expect(reader.locator("#speciesDisplay")).to_contain_text("Stage 2",timeout=20000)
+    host_shelf=tab(host,"library")
+    reader.locator('#gameShell [data-tab="home"]').click()
+    reader.evaluate("""() => {
+      window.readingTestCareEvents = [];
+      document.addEventListener('wc:companion-care', event => window.readingTestCareEvents.push(event.detail));
+    }""")
+    expect(reader.locator("#pet")).to_be_enabled()
+    button(host_shelf,"Finish my read").evaluate("button => button.click()")
+    reader.locator("#pet").click()
+    expect(host_shelf.get_by_text("You finished this book.")).to_be_visible()
+    expect(button(host_shelf,"Finish my read")).to_have_count(0)
+    expect(reader.locator("#xpText")).to_contain_text("40 / 175 XP")
+    expect(reader.locator("#message")).to_contain_text("+5 XP")
+    assert reader.evaluate("window.readingTestCareEvents") == ["pet"]
+    ledger=get_care(reader)
+    assert ledger["earned"] == 5
+    reader.locator("#pet").click()
+    expect(reader.locator("#message")).to_contain_text("animation only")
+    assert get_care(reader) == ledger
+    assert reader.evaluate("window.readingTestCareEvents") == ["pet","pet"]
+    reader_shelf=tab(reader,"library")
 
     button(host_shelf,"Archive shared book").click()
     expect(reader_shelf.get_by_text("There is no current shared book.")).to_be_visible()
@@ -163,8 +209,15 @@ with namespace["sync_playwright"]() as playwright:
     expect(tab(reader,"library").get_by_text("You finished this book.")).to_be_visible()
     for page in (host,reader):
         page.locator('#gameShell [data-tab="home"]').click()
-        expect(page.locator("#xpText")).to_contain_text("60 / 100 XP")
+        expect(page.locator("#xpText")).to_contain_text("40 / 175 XP")
+        expect(page.locator("#tokensText")).to_have_text("50")
+        expect(page.locator("#booksText")).to_have_text("2 / 4")
+        expect(page.locator("#bookCountNote")).to_have_text("4 books completed · 3 reward-eligible")
+    assert host.evaluate("""() => {
+      const state=JSON.parse(localStorage.getItem('wheel-child-prototype-v01'));
+      return [state.xp,state.tokens,state.books,state.actualBooks,state.eligibleReads,state.wc287CareXP];
+    }""")==[65,0,1.5,3,2,5]
     assert namespace["seen"]=={"127.0.0.1:9099","127.0.0.1:8787"}
     assert not namespace["page_errors"],namespace["page_errors"]
-    print("Paired official Auth + Firestore Chromium: private legacy hydration, wheel, authoritative winner, pages/percent, pacing, finish once, archive, restore, reopen, live granular role boundaries, account isolation and unchanged XP passed.")
+    print("Paired official Auth + Firestore Chromium: private legacy hydration, wheel, authoritative winner, pages/percent, pacing, finish once, archive, restore, reopen, live granular role boundaries, account isolation, host-away rewards, two distinct XP awards, one evolution credit, token rollover, simultaneous care and completion, cooldown preview, host-authorized Stage 2 and untouched private reading counters passed.")
     browser.close()

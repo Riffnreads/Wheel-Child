@@ -172,6 +172,25 @@ def click(page, selector):
     page.locator(selector).click(timeout=8000)
 
 
+def expect_kitten_pet_frame(page):
+    # Observe before clicking so a loaded browser can still verify a short pose
+    # after the input and renderer have already returned to idle.
+    page.evaluate("""() => {
+      const holder = document.querySelector('#petPlaceholder');
+      window.fixtureKittenFrame = false;
+      const observer = new MutationObserver(() => {
+        const image = holder.querySelector('img');
+        if (image?.dataset.pose === 'pet' && image.srcset.endsWith('/Kitten-Pet.png')) {
+          window.fixtureKittenFrame = true;
+          observer.disconnect();
+        }
+      });
+      observer.observe(holder,{subtree:true,childList:true,attributes:true,attributeFilter:['data-pose','srcset']});
+    }""")
+    click(page, "#pet")
+    page.wait_for_function("window.fixtureKittenFrame", timeout=6000)
+
+
 def open_list(page, mode):
     click(page, "#showExisting")
     click(page, "#show" + mode + "Saves")
@@ -403,9 +422,7 @@ with sync_playwright() as playwright:
             other_sprite = other.locator("#petPlaceholder img.wc-cat-model")
             page.wait_for_function("""() => performance.getEntriesByType('resource')
                 .some(entry => entry.name.endsWith('/Kitten-Pet.png') && entry.responseEnd > 0)""")
-            click(page, "#pet")
-            expect(sprite).to_have_attribute("data-pose", "pet")
-            expect(sprite).to_have_attribute("srcset", re.compile(r"Kitten-Pet\.png$"))
+            expect_kitten_pet_frame(page)
             expect(other_sprite).to_have_attribute("data-pose", "idle")
             expect(sprite).to_have_attribute("data-pose", "idle")
             expect(sprite).not_to_have_attribute("srcset", re.compile(r".+"))
@@ -414,9 +431,8 @@ with sync_playwright() as playwright:
         for page, other in ((host, reader), (reader, host)):
             sprite = page.locator("#petPlaceholder img.wc-cat-model")
             before = (deepcopy(docs[LEDGER.replace('/otter','/cat')]), care_reads, care_commits)
-            click(page, "#pet")
+            expect_kitten_pet_frame(page)
             expect(page.locator("#message")).to_have_text("Care animation only while rewards are on cooldown.")
-            expect(sprite).to_have_attribute("srcset", re.compile(r"Kitten-Pet\.png$"))
             expect(other.locator("#petPlaceholder img")).to_have_attribute("data-pose", "idle")
             expect(sprite).to_have_attribute("data-pose", "idle")
             after = (docs[LEDGER.replace('/otter','/cat')], care_reads, care_commits)
