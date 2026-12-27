@@ -690,7 +690,7 @@ window.addEventListener('load',()=>{try{const pending=JSON.parse(sessionStorage.
 document.addEventListener('click',e=>{if(!e.target.closest('.wc197-more,.wc197-menu'))document.querySelectorAll('.wc197-menu').forEach(m=>m.hidden=true)});
 window.addEventListener('pagehide',saveActive);
 })();
-</script><script id="wc287-shared-care" src="scripts/shared-companion-care.js"></script><script>
+</script><script id="wc287-shared-care" src="scripts/shared-companion-care.js"></script><script src="scripts/shared-reading.js"></script><script>
 (()=>{'use strict';const KEY='wheel-child-prototype-v01';const today=()=>new Date().toLocaleDateString('en-CA');const WC_CARE=window.wc287SharedCare.rules;const initial={xp:0,books:0,actualBooks:0,tokens:0,rewardCycle:0,happiness:100,happinessUpdated:Date.now(),care:{},careHappiness:{},title:'',page:0,total:0,progressMode:'pages',progressPercent:0,milestones:[],readWith:'',history:[],companionName:''};let s;try{s={...initial,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch{s={...initial}};if(!s.title&&!s.startedAt)s.total=0;if(s.eligibleReads==null)s.eligibleReads=(s.history||[]).filter(book=>book.earned!==false).length; s.carryoverBooks=0;const $=id=>document.getElementById(id);const persist=()=>{try{const stored=JSON.parse(localStorage.getItem(KEY)||'{}');if(stored.activeCreatureId&&stored.activeCreatureId!==s.activeCreatureId)return;if(stored.appearance)s.appearance=stored.appearance;if(Array.isArray(s.creatures)){const c=s.creatures.find(x=>x.id===s.activeCreatureId);if(c){c.books=Number(s.books)||0;c.actualBooks=Number(s.actualBooks)||0;c.happiness=Number(s.happiness??100);c.otterEvolvedStage=Number(s.otterEvolvedStage)||0;c.name=s.companionName||'Reading Companion';c.appearance=s.appearance||c.appearance||{};window.wc196Capture(s,c)}}localStorage.setItem(KEY,JSON.stringify(s))}catch{}};const say=t=>{$('message').textContent=t};const companionName=()=>String(s.companionName||'').trim()||'Reading Companion';const renderCompanionName=()=>{$('companionName').textContent=companionName()};$('editCompanionName').addEventListener('click',()=>{$('companionNameInput').value=String(s.companionName||'');$('companionNameForm').hidden=false;$('companionNameInput').focus()});$('cancelCompanionName').addEventListener('click',()=>{$('companionNameForm').hidden=true});const saveCompanionName=()=>{const name=$('companionNameInput').value.trim();if(!name){$('companionNameInput').focus();return;}s.companionName=name.slice(0,25);persist();renderCompanionName();$('companionNameForm').hidden=true;say('Your companion is now named '+s.companionName+'! 🐾');};$('saveCompanionName').addEventListener('click',saveCompanionName);$('companionNameForm').addEventListener('submit',e=>{e.preventDefault();saveCompanionName();});renderCompanionName();
 const DIFFICULTIES={cat:{label:'Casual',steps:[2,4],forms:['Kitten','Mystic Cat','Nekomata']},otter:{label:'Casual',steps:[2,4],forms:['Otter Pup','Tide Otter','River Guardian']},wolf:{label:'Standard',steps:[3,6],forms:['Wolf Pup','Lunar Wolf','Moon Wolf']},griffin:{label:'Standard',steps:[3,6],forms:['Griffin Hatchling','Storm Griffin','Tempest Griffin']},dragon:{label:'Battle-Hardened',steps:[3,5,8],forms:['Dragon Hatchling','Drake','Wyvern','Elder Dragon']},phoenix:{label:'Battle-Hardened',steps:[3,5,8],forms:['Phoenix Hatchling','Ember Phoenix','Inferno Phoenix','Eternal Phoenix']},leviathan:{label:'Mythic',steps:[2,5,10,15],forms:['Leviathan Hatchling','Sea Serpent Leviathan','Tide Serpent Leviathan','Abyssal Leviathan','Primordial Leviathan']},behemoth:{label:'Mythic',steps:[2,5,10,15],forms:['Stoneborn Calf','Stonehide Behemoth','Earthshaker Behemoth','Worldbreaker Behemoth','World Titan Behemoth']}};
 function currentDifficulty(){const kind=document.body.dataset.wcSpecies;return DIFFICULTIES[kind]||DIFFICULTIES.cat}
@@ -2328,6 +2328,53 @@ function wc287CheckJoined(){
  else Object.assign(hub,group);
 }
 function wc247cGroup(){const p=window.wc247bActiveBuddy?.();return p&&me?groups.find(x=>x.id===wc247gGroupId(p,me.uid)&&x.memberIds.includes(me.uid)):null}
+let wc292Reading=null;
+function wc292ResolveReadingNames(session){
+ for(const id of session.group.memberIds){
+  if(id===session.uid||session.names.has(id))continue;
+  session.names.add(id);
+  wc220Name(id).then(()=>{if(wc292Reading===session)session.view.refresh();}).catch(()=>{});
+ }
+}
+function wc292SyncReading(){
+ const uid=wc287UID(),group=wc247cGroup();
+ const available=uid&&group&&document.body.dataset.wcScreen==='game'
+  &&(group.hostId===uid||wc247gAcceptedGroups.has(group.id));
+ if(!available||wc292Reading?.id!==group.id||wc292Reading?.uid!==uid){
+  wc292Reading?.view.close();
+  wc292Reading=null;
+  delete document.body.dataset.wcSharedReading;
+ }
+ if(!available||!window.WheelChildReading)return;
+ if(wc292Reading){
+  wc292Reading.group=group;
+  wc292Reading.view.refresh();
+  wc292ResolveReadingNames(wc292Reading);
+  return;
+ }
+ const session={id:group.id,uid,group,names:new Set()};
+ const local=group.hostId===uid;
+ const can=flag=>wc287UID()===uid&&session.group.memberIds.includes(uid)
+  &&(session.group.hostId===uid||(session.group.roles?.[uid]==='admin'&&session.group.adminPermissions?.[uid]?.[flag]===true));
+ const localBooks=()=>{
+  if(!local)return [];
+  try{
+   const titles=JSON.parse(localStorage.getItem('wheel-child-tbr-v02')||'[]');
+   const authors=JSON.parse(localStorage.getItem('wc179-wheel-authors')||'{}');
+   return Array.isArray(titles)?titles.filter(title=>typeof title==='string'&&title.trim()).map(title=>({title,author:authors[title]||''})):[];
+  }catch{return [];}
+ };
+ const service=window.WheelChildReading.connect({db,doc,collection,query,where,onSnapshot,runTransaction,serverTimestamp},group.id,uid);
+ session.view=window.WheelChildReading.mount({
+  wheelPanel:document.querySelector('#gameShell [data-panel="wheel"]'),
+  bookPanel:document.querySelector('#gameShell [data-panel="library"]'),
+  service,can,members:()=>session.group.memberIds,local,localBooks,readerName:reader=>reader===uid?'You':wc220Names.get(reader)||'Reader'
+ });
+ wc292Reading=session;
+ document.body.dataset.wcSharedReading='true';
+ wc292ResolveReadingNames(session);
+}
+new MutationObserver(wc292SyncReading).observe(document.body,{attributes:true,attributeFilter:['data-wc-screen','data-wc-solo','data-wc-joined-hub']});
 function wc247cRole(){const g=wc247cGroup();return !me?'':g?(g.hostId===me.uid?'host':g.roles?.[me.uid]||'member'):(window.wc247bActiveBuddy?.()?.sharedGroupId?'member':'host')}
 window.wc247cRole=wc247cRole;
 let wc290ReaderCleanup=null;
@@ -2547,14 +2594,14 @@ function wc291SubscribeInvites(uid){
   const accepted=new Set((items||[]).filter(item=>item.data().toId===uid&&item.data().status==='accepted').map(item=>item.data().groupId));
   const changed=accepted.size!==wc247gAcceptedGroups.size||[...accepted].some(id=>!wc247gAcceptedGroups.has(id));
   wc247gAcceptedGroups=accepted;
-  if(changed){wc287CheckJoined();window.wc247gRefreshJoined?.();}
+  if(changed){wc287CheckJoined();window.wc247gRefreshJoined?.();wc292SyncReading();}
   wc291UpdateInvites();
   if(view==='buddyInvites'&&!$('wcSocialOverlay').hidden)wc247gRenderIncoming($('wcSocialBody'));
  };
  wc291InvitesOff=onSnapshot(query(collection(db,'wcBuddyInvites'),where('toId','==',uid)),
   snap=>update(snap.docs),error=>update(null,error.message));
 }
-function subscribe(){acceptanceReady=0;accepting.clear();if(prefsOff)prefsOff();chatPrefs={};prefsOff=onSnapshot(collection(db,'users',me.uid,'chatPreferences'),snap=>{chatPrefs=Object.fromEntries(snap.docs.map(d=>[d.id,d.data()]));acceptanceLoaded(1);badges();if(['chats','groupchats','requests'].includes(view)&&!$('wcSocialOverlay').hidden)show(view)});offs.forEach(f=>f());offs=[];const joinedUid=me.uid;offs.push(onSnapshot(query(collection(db,'wcFriendEdges'),where('friend','==',me.uid)),snap=>{incoming=snap.docs.map(d=>d.data().owner);wc234Refresh();acceptanceLoaded(2);badges();if(view==='friends'&&!$('wcSocialOverlay').hidden)show(view);},e=>status(e.message)));offs.push(onSnapshot(query(collection(db,'wcGroups'),where('memberIds','array-contains',me.uid)),snap=>{if(wc287UID()!==joinedUid)return;wc287GroupsReady=true;groups=snap.docs.map(d=>({id:d.id,...d.data()}));wc287CheckJoined();wc287RefreshHost();window.wc287HostedControls?.();window.wc247gRefreshJoined?.();window.wc247bRenderRoster?.();window.wc247cSync?.();},e=>status(e.message)));offs.push(onSnapshot(query(collection(db,'wcFriendEdges'),where('owner','==',me.uid),limit(150)),snap=>{friends=snap.docs.map(d=>d.data().friend);wc234Refresh();acceptanceLoaded(4);badges();if(view==='friends'&&!$('wcSocialOverlay').hidden)show('friends')},e=>status(e.message)));offs.push(onSnapshot(query(collection(db,'wcChats'),where('memberIds','array-contains',me.uid),limit(50)),snap=>{const oldEpoch=chats.find(x=>x.id===activeChat)?.acceptanceEpoch;chats=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.updatedAt?.seconds||0)-(a.updatedAt?.seconds||0));acceptanceLoaded(8);if(activeChat&&oldEpoch!==chats.find(x=>x.id===activeChat)?.acceptanceEpoch){openChat(activeChat)}if(activeChat)markRead(activeChat);badges();if(['chats','groupchats','requests'].includes(view)&&!$('wcSocialOverlay').hidden)show(view)},e=>status(e.message)))}
+function subscribe(){acceptanceReady=0;accepting.clear();if(prefsOff)prefsOff();chatPrefs={};prefsOff=onSnapshot(collection(db,'users',me.uid,'chatPreferences'),snap=>{chatPrefs=Object.fromEntries(snap.docs.map(d=>[d.id,d.data()]));acceptanceLoaded(1);badges();if(['chats','groupchats','requests'].includes(view)&&!$('wcSocialOverlay').hidden)show(view)});offs.forEach(f=>f());offs=[];const joinedUid=me.uid;offs.push(onSnapshot(query(collection(db,'wcFriendEdges'),where('friend','==',me.uid)),snap=>{incoming=snap.docs.map(d=>d.data().owner);wc234Refresh();acceptanceLoaded(2);badges();if(view==='friends'&&!$('wcSocialOverlay').hidden)show(view);},e=>status(e.message)));offs.push(onSnapshot(query(collection(db,'wcGroups'),where('memberIds','array-contains',me.uid)),snap=>{if(wc287UID()!==joinedUid)return;wc287GroupsReady=true;groups=snap.docs.map(d=>({id:d.id,...d.data()}));wc287CheckJoined();wc287RefreshHost();window.wc287HostedControls?.();window.wc247gRefreshJoined?.();window.wc247bRenderRoster?.();window.wc247cSync?.();wc292SyncReading();},e=>status(e.message)));offs.push(onSnapshot(query(collection(db,'wcFriendEdges'),where('owner','==',me.uid),limit(150)),snap=>{friends=snap.docs.map(d=>d.data().friend);wc234Refresh();acceptanceLoaded(4);badges();if(view==='friends'&&!$('wcSocialOverlay').hidden)show('friends')},e=>status(e.message)));offs.push(onSnapshot(query(collection(db,'wcChats'),where('memberIds','array-contains',me.uid),limit(50)),snap=>{const oldEpoch=chats.find(x=>x.id===activeChat)?.acceptanceEpoch;chats=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.updatedAt?.seconds||0)-(a.updatedAt?.seconds||0));acceptanceLoaded(8);if(activeChat&&oldEpoch!==chats.find(x=>x.id===activeChat)?.acceptanceEpoch){openChat(activeChat)}if(activeChat)markRead(activeChat);badges();if(['chats','groupchats','requests'].includes(view)&&!$('wcSocialOverlay').hidden)show(view)},e=>status(e.message)))}
 function register(u){
  const generation=++profileGeneration;let pending=Promise.resolve();
  const current=()=>generation===profileGeneration&&auth.currentUser?.uid===u.uid;
@@ -2582,7 +2629,7 @@ function register(u){
   }).catch(fail);
  },fail);
 }
-initButtons();if($('showJoin'))$('showJoin').onclick=null;onAuthStateChanged(auth,async u=>{wc291InvitesOff?.();wc291InvitesOff=null;wc291StopReadingInvites();wc291InviteReturn=null;wc290CloseReaders();wc287GroupsReady=false;wc287StopHost();window.wc287LeaveJoined?.();wc234Close();profileGeneration++;wc231Cache.clear();wc220Names.clear();wc220Pending.clear();if(profileOff){profileOff();profileOff=null}profileReady=false;profileError='';username='';offs.forEach(f=>f());offs=[];if(prefsOff){prefsOff();prefsOff=null}chatPrefs={};me=u;friends=[];incoming=[];chats=[];groups=[];wc290Incoming=null;wc290IncomingError='';wc290Responding=new Set();wc247gAcceptedGroups.clear();wc291Seen=new Set(u?wc291ReadSeen(u.uid):[]);wc291UpdateInvites();badges();$('wcGameInbox').hidden=!u;if(!u){close();return}wc291SubscribeInvites(u.uid);try{await register(u)}catch(e){status(e.message)}});$('wcSocialOverlay').addEventListener('click',e=>{if(e.target===$('wcSocialOverlay'))close()});
+initButtons();if($('showJoin'))$('showJoin').onclick=null;onAuthStateChanged(auth,async u=>{wc291InvitesOff?.();wc291InvitesOff=null;wc291StopReadingInvites();wc291InviteReturn=null;wc290CloseReaders();wc287GroupsReady=false;wc287StopHost();window.wc287LeaveJoined?.();wc234Close();profileGeneration++;wc231Cache.clear();wc220Names.clear();wc220Pending.clear();if(profileOff){profileOff();profileOff=null}profileReady=false;profileError='';username='';offs.forEach(f=>f());offs=[];if(prefsOff){prefsOff();prefsOff=null}chatPrefs={};me=u;friends=[];incoming=[];chats=[];groups=[];wc290Incoming=null;wc290IncomingError='';wc290Responding=new Set();wc247gAcceptedGroups.clear();wc292SyncReading();wc291Seen=new Set(u?wc291ReadSeen(u.uid):[]);wc291UpdateInvites();badges();$('wcGameInbox').hidden=!u;if(!u){close();return}wc291SubscribeInvites(u.uid);try{await register(u)}catch(e){status(e.message)}});$('wcSocialOverlay').addEventListener('click',e=>{if(e.target===$('wcSocialOverlay'))close()});
 </script><style>body[data-wc-screen="menu"] #menuLanding .menu-buttons{top:53%}#wcSocialNav[hidden]{display:none!important}#wcSocialNav button{flex:1}#wcSocialNav .wc-wide{flex-basis:100%}#wcSocialWindow button{font-size:15px;min-height:42px}#wcSocialBody{font-size:16px;scrollbar-color:#967047 #21142e}#wcSocialBody.wc-flex{display:flex;flex-direction:column;overflow:hidden;gap:8px}#wcSocialWindow .wc-wide{width:100%}#wcSocialWindow .wc-social-card{display:flex;flex-direction:column;text-align:left;align-items:flex-start;width:100%;padding:15px;margin:0 0 9px;background:#30223e;border:1px solid #95775b;border-radius:13px;font-size:17px}#wcSocialWindow .wc-social-card span{font:14px system-ui;color:#d7c8df;overflow-wrap:anywhere}#wcSocialWindow [aria-pressed=true]{background:#59336e;border-color:#ffe0a0}#wcSocialWindow .wc-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}#wcSocialWindow .wc-scroll{flex:1;min-height:0;overflow:auto;scrollbar-color:#967047 #21142e}#wcSocialWindow .wc-chathead{display:flex;align-items:center;justify-content:space-between;gap:8px}#wcSocialWindow #wcChatMessages{flex:1;min-height:0;max-height:none;height:auto;overflow-y:auto;display:flex;flex-direction:column;gap:9px;scrollbar-color:#967047 #21142e}#wcSocialWindow .wc-chatline{border:0;border-radius:15px;padding:10px 13px;max-width:85%;font:16px system-ui;overflow-wrap:anywhere;flex-shrink:0;background:#38274a;align-self:flex-start}#wcSocialWindow .wc-mine{align-self:flex-end;background:#57316e}#wcSocialWindow .wc-send{flex-shrink:0;margin-top:auto}#wcSocialWindow .wc-row{border:1px solid #95775b;border-radius:12px;padding:12px;margin:8px 0}#wcManageFriends{position:relative}#wcFriendBadge:not(:empty){position:absolute;right:-5px;top:-6px;background:#b92852;color:white;border-radius:20px;padding:3px 6px;font:12px system-ui}#wcSocialWindow input[hidden]{display:none!important}</style><style>#wcSocialWindow .wc-chatline{width:fit-content;color:#ffe0a0;border:1px solid #625965;background:#343239;white-space:pre-wrap}#wcSocialWindow .wc-mine{background:linear-gradient(145deg,#613581,#3c2057);border-color:#a58352}#wcSocialWindow .wc-msgstamp{text-align:center;color:#bca57f;font:12px system-ui;margin:12px 0 4px;flex-shrink:0}#wcSocialWindow .wc-msgsender{color:#e4c68d;font:12px system-ui;margin:4px 0 -6px;flex-shrink:0}#wcSocialWindow .wc-unread{border-color:#e7b96a;background:#473054}#wcChatMessages{padding:8px;overscroll-behavior:contain}#wcChatMessages:before{content:'';flex:1 0 0}#wcSocialWindow .wc-social-card span{display:block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}</style><style>
 #wcSocialWindow button.wc-recipient-row{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;gap:14px!important;text-align:left!important;font:500 19px system-ui,sans-serif!important;color:#ded0e5!important;min-height:64px;padding:14px 16px!important}
 #wcSocialWindow button.wc-recipient-row[aria-pressed="true"]{color:#ffe6b2!important}
@@ -2666,7 +2713,7 @@ html body #wcProfileOverlay #wc225Avatar{padding:0!important;min-height:0!import
 #wcProfileOverlay .wc233-clear:disabled{visibility:hidden}
 #wcProfileOverlay .wc233-editor>button{min-height:44px;border-color:#b89a61!important;background:#30233d!important}
 #wcProfileOverlay .wc233-editor>button:last-child{background:transparent!important;border-color:#79628b!important}
-</style><style id="wc234Style">#wc234Reader .wc234-card{max-height:85dvh;overflow:auto;text-align:center;width:min(92%,420px)}#wc234Reader .wc231-avatar{width:96px;height:96px;margin:12px auto;display:flex;font-size:40px}#wc234Reader h3{overflow-wrap:anywhere;margin:8px 0;font-family:"Cinzel Decorative",serif}#wc234Reader p{overflow-wrap:anywhere}#wc234Reader .wc234-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0}#wc234Reader .wc-profile-stat{padding:12px 4px;border:1px solid #92764f;border-radius:10px;background:#30233f;font-size:13px}#wc234Reader .wc-profile-stat strong{display:block;font-size:25px;color:#f0d5a3}#wc234Reader button{margin:5px 0;width:100%}.wc234-link{cursor:pointer}</style><style id="wc239-tap">#wc236Scene{cursor:pointer;touch-action:manipulation}#wc236Scene:focus-visible{outline:2px solid #ffe19b;outline-offset:3px}#wc236Continue{display:block;margin-top:5px;font:600 11px/1.2 system-ui,sans-serif;color:#765321;text-align:right;animation:wc239Hint 1.8s ease-in-out infinite alternate}@keyframes wc239Hint{to{opacity:.6}}@media(prefers-reduced-motion:reduce){#wc236Continue{animation:none}}#wc236Nav{justify-content:space-between}#wc236Nav button{flex:0 1 32%}#wc236Count{flex:1}</style><style id="wc247f-style">.wc247f-friend{display:flex!important;align-items:center;gap:10px;width:100%;margin:8px 0;padding:10px!important;text-align:left;background:#30243d!important;color:#f0d8aa!important;border:1px solid #806644!important;box-shadow:none!important;border-radius:12px!important}.wc247f-friend[aria-pressed="true"]{border-color:#f4cf80!important}.wc247f-friend .wc231-avatar{width:36px!important;height:36px!important;flex:0 0 36px}.wc247f-mark{width:20px;height:20px;border:1px solid #b99a61;border-radius:50%;display:grid;place-items:center;flex:none}.wc247f-friend:disabled{opacity:.65}</style><style id="wc247g-unified-hub">body[data-wc-joined-hub] #gameShell [data-panel="home"] > :not([data-wc-shared-field]),html body[data-wc-joined-hub] #gameShell [data-panel="home"] :is(#editCompanionName,#companionNameForm,#companionShop,#creatureCollectionControls,#companionEditOpen),body[data-wc-joined-hub] #buddyGroupForm,body[data-wc-joined-hub] #gameShell [data-panel="wheel"] > :not(.wc247g-unavailable),body[data-wc-joined-hub] #gameShell [data-panel="library"] > :not(.wc247g-unavailable),body[data-wc-joined-hub] #gameShell [data-panel="lounge"] > :not(.wc247g-unavailable),body[data-wc-joined-hub] #gameShell [data-panel="buddyHome"] > .wc247b-block:first-child,body[data-wc-joined-hub] #editBuddyGroup,body[data-wc-joined-hub] #wcHubSettings,body[data-wc-joined-hub] #gameShell [data-tab="buddySettings"]{display:none!important}</style>
+</style><style id="wc234Style">#wc234Reader .wc234-card{max-height:85dvh;overflow:auto;text-align:center;width:min(92%,420px)}#wc234Reader .wc231-avatar{width:96px;height:96px;margin:12px auto;display:flex;font-size:40px}#wc234Reader h3{overflow-wrap:anywhere;margin:8px 0;font-family:"Cinzel Decorative",serif}#wc234Reader p{overflow-wrap:anywhere}#wc234Reader .wc234-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0}#wc234Reader .wc-profile-stat{padding:12px 4px;border:1px solid #92764f;border-radius:10px;background:#30233f;font-size:13px}#wc234Reader .wc-profile-stat strong{display:block;font-size:25px;color:#f0d5a3}#wc234Reader button{margin:5px 0;width:100%}.wc234-link{cursor:pointer}</style><style id="wc239-tap">#wc236Scene{cursor:pointer;touch-action:manipulation}#wc236Scene:focus-visible{outline:2px solid #ffe19b;outline-offset:3px}#wc236Continue{display:block;margin-top:5px;font:600 11px/1.2 system-ui,sans-serif;color:#765321;text-align:right;animation:wc239Hint 1.8s ease-in-out infinite alternate}@keyframes wc239Hint{to{opacity:.6}}@media(prefers-reduced-motion:reduce){#wc236Continue{animation:none}}#wc236Nav{justify-content:space-between}#wc236Nav button{flex:0 1 32%}#wc236Count{flex:1}</style><style id="wc247f-style">.wc247f-friend{display:flex!important;align-items:center;gap:10px;width:100%;margin:8px 0;padding:10px!important;text-align:left;background:#30243d!important;color:#f0d8aa!important;border:1px solid #806644!important;box-shadow:none!important;border-radius:12px!important}.wc247f-friend[aria-pressed="true"]{border-color:#f4cf80!important}.wc247f-friend .wc231-avatar{width:36px!important;height:36px!important;flex:0 0 36px}.wc247f-mark{width:20px;height:20px;border:1px solid #b99a61;border-radius:50%;display:grid;place-items:center;flex:none}.wc247f-friend:disabled{opacity:.65}</style><style id="wc247g-unified-hub">body[data-wc-joined-hub] #gameShell [data-panel="home"] > :not([data-wc-shared-field]),html body[data-wc-joined-hub] #gameShell [data-panel="home"] :is(#editCompanionName,#companionNameForm,#companionShop,#creatureCollectionControls,#companionEditOpen),body[data-wc-joined-hub] #buddyGroupForm,body[data-wc-joined-hub] #gameShell [data-panel="wheel"] > :not(.wc247g-unavailable,.wc292-reading),body[data-wc-joined-hub] #gameShell [data-panel="library"] > :not(.wc247g-unavailable,.wc292-reading),body[data-wc-joined-hub] #gameShell [data-panel="lounge"] > :not(.wc247g-unavailable),body[data-wc-joined-hub] #gameShell [data-panel="buddyHome"] > .wc247b-block:first-child,body[data-wc-joined-hub] #editBuddyGroup,body[data-wc-joined-hub] #wcHubSettings,body[data-wc-joined-hub] #gameShell [data-tab="buddySettings"]{display:none!important}</style>
 <script id="wc247g-unified-hub-script">(()=>{
 const $=id=>document.getElementById(id),shell=$('gameShell');
 const home=shell.querySelector('[data-panel="home"]');
@@ -2794,11 +2841,10 @@ window.wc247gEnterHub=(g,c)=>{
  $('companionMenu').hidden=true;shell.hidden=false;
  $('activeBuddyGroupName').textContent=g.name||'Buddy Read';
  joined={previous,companion:mountCompanion(g,c)};
- for(const tab of ['wheel','library','lounge']){
-  const msg=document.createElement('p');msg.className='wc247g-unavailable muted';
-  msg.textContent='Shared '+({wheel:'wheel',library:'bookshelf',lounge:'reading lounge'}[tab])+' is not connected yet.';
-  shell.querySelector('[data-panel="'+tab+'"]').append(msg);
- }
+ const message=document.createElement('p');
+ message.className='wc247g-unavailable muted';
+ message.textContent='Shared reading lounge is not connected yet.';
+ shell.querySelector('[data-panel="lounge"]').append(message);
  select('buddyHome');window.wc247bRenderRoster?.();window.scrollTo(0,0);return true;
 };
 function leave(){
@@ -2817,7 +2863,7 @@ function leave(){
 }
 window.wc287LeaveJoined=leave;
 for(const event of ['click','submit','change','input','keydown'])shell.addEventListener(event,e=>{
- if(!joined)return;
+ if(!joined||e.target.closest?.('.wc292-reading'))return;
  const button=e.target.closest?.('button');
  const care=button?.closest('.wc-care-actions')&&Object.hasOwn(window.wc287SharedCare.labels,button.id);
  if((event==='click'||event==='keydown')&&e.target.closest?.('.wc181-info > summary'))return;
@@ -2831,7 +2877,21 @@ for(const event of ['click','submit','change','input','keydown'])shell.addEventL
   else if(button?.dataset.tab&&button.dataset.tab!=='buddySettings')select(button.dataset.tab);
  }
 },true);
-})();</script>
+})();</script><style id="wc292-shared-reading">
+body[data-wc-shared-reading]:not([data-wc292-local-tab="wheel"]) #gameShell [data-panel="wheel"] > :not(.wc292-reading),
+body[data-wc-shared-reading]:not([data-wc292-local-tab="library"]) #gameShell [data-panel="library"] > :not(.wc292-reading),
+body[data-wc292-local-tab="wheel"] #gameShell [data-panel="wheel"] > .wc292-reading:not(.wc292-return),
+body[data-wc292-local-tab="library"] #gameShell [data-panel="library"] > .wc292-reading:not(.wc292-return){display:none!important}
+.wc292-reading form,.wc292-reading label{display:grid;gap:6px;margin-block:8px}
+.wc292-reading li{margin-block:8px}
+#gameShell [data-panel="library"] .wc292-reading:last-child,#gameShell [data-panel="wheel"] .wc292-reading:last-child{padding-bottom:72px}
+.wc292-reading button{margin:4px 6px 4px 0;max-width:100%;white-space:normal}
+.wc292-reading li button{margin-inline-start:8px}
+.wc292-wheel .wheel-label{transform-origin:center;width:32%;text-overflow:ellipsis}
+.wc292-reading-status:empty{display:none}
+.wc292-reading .wc292-wheel{margin:25px auto;width:min(260px,83vw);height:auto;aspect-ratio:1}
+@media(prefers-reduced-motion:reduce){.wc292-wheel .wheel-face{transition:none}}
+</style>
 </body></html>
 
 <style>#wcSocialWindow .wc-chatline{position:relative}#wcSocialWindow .wc-message-actions{display:none;position:absolute;top:0;z-index:2;gap:3px;white-space:nowrap}#wcSocialWindow .wc-mine .wc-message-actions{right:100%}#wcSocialWindow .wc-theirs .wc-message-actions{left:100%}#wcSocialWindow .wc-chatline:hover .wc-message-actions,#wcSocialWindow .wc-chatline:focus-within .wc-message-actions{display:flex}#wcSocialWindow .wc-message-actions button,#wcSocialWindow .wc-reaction-count button{min-height:28px;padding:3px 6px;font-size:12px}#wcSocialWindow .wc-action-pop{position:absolute;z-index:10;left:50%;top:50%;transform:translate(-50%,-50%);background:#291a39;border:1px solid #c59c60;border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:5px;box-shadow:0 0 0 100vmax #0008;max-width:95%}#wcSocialWindow{position:relative}#wcSocialWindow .wc-reaction-picker{display:flex;gap:4px}#wcSocialWindow .wc-reaction-picker button{font-size:20px;padding:5px}#wcSocialWindow .wc-quote{border-left:2px solid #c59c60;padding:4px 7px;margin-bottom:5px;opacity:.8;font-size:12px}#wcSocialWindow .wc-chatline small{display:block;opacity:.7;font-size:10px}#wcSocialWindow .wc-reaction-count{display:flex;gap:3px;flex-wrap:wrap}@media(pointer:coarse){#wcSocialWindow .wc-message-actions{display:none!important}}</style><style>#wcSocialWindow .wc-link,#wcSocialWindow .wc-message-actions button,#wcSocialWindow .wc-inbox-x{background:none;border:0;box-shadow:none;color:#e4c68d;padding:4px;min-height:24px;font:14px system-ui}#wcSocialWindow .wc-message-actions{top:50%;transform:translateY(-50%);gap:2px}#wcSocialWindow .wc-chatline{max-width:calc(100% - 85px)}#wcSocialWindow .wc-message-actions button{font-size:17px;width:25px}#wcSocialWindow .wc-reaction-count{position:absolute;right:4px;bottom:-13px}#wcSocialWindow .wc-reaction-count button{background:#302d35;border:0;border-radius:20px;box-shadow:none;min-height:22px;padding:2px 7px;font:13px system-ui}#wcSocialWindow .wc-has-reaction{margin-bottom:14px}#wcSocialWindow .wc-replybar:not([hidden]){display:flex;align-items:center;justify-content:space-between;border-top:1px solid #967047;padding:7px;gap:8px}#wcSocialWindow .wc-replybar>div{min-width:0;flex:1}#wcSocialWindow .wc-replybar strong,#wcSocialWindow .wc-replybar span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:13px system-ui}#wcSocialWindow .wc-replybar span{color:#cdbdd5}#wcSocialWindow .wc-detail-title{text-align:center;margin:24px 0 6px}#wcSocialWindow .wc-center{display:block;margin:auto}#wcSocialWindow .wc-detail-actions{display:flex;justify-content:space-evenly;margin:22px 0;border-bottom:1px solid #75537a;padding-bottom:20px}#wcSocialWindow .wc-detail-actions button{display:flex;flex-direction:column;align-items:center;gap:6px}#wcSocialWindow .wc-inbox-wrap{position:relative}#wcSocialWindow .wc-inbox-x{position:absolute;right:8px;top:8px;opacity:0;font-size:22px}#wcSocialWindow .wc-inbox-wrap:hover .wc-inbox-x,#wcSocialWindow .wc-inbox-wrap:focus-within .wc-inbox-x{opacity:1}#wcSocialWindow .wc-inbox-wrap .wc-social-card{padding-right:38px}#wcSocialWindow .wc-modal-shade{position:absolute;inset:0;z-index:30;background:#0008}#wcSocialWindow .wc-modal-shade .wc-action-pop{box-shadow:none;width:min(320px,90%)}@media(pointer:coarse){#wcSocialWindow .wc-inbox-x{display:none}#wcSocialWindow .wc-chatline{max-width:85%}}</style>

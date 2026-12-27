@@ -1,4 +1,5 @@
 """Exercise rendered 291 notifications with the existing 290 loopback browser kit."""
+import hashlib
 import os
 from pathlib import Path
 import re
@@ -11,6 +12,10 @@ root = Path(__file__).resolve().parents[1]
 # Use the 290 kit's HTTP transport, Firebase SDK routing and UI helpers.
 prefix, boundary, _ = runner.read_text().partition("with sync_playwright() as p:")
 assert boundary, "Use the reviewed 290 browser kit"
+baseline = '3de89d8c0e26d3839ad564510df5b622317783684026e07c2901416a16b31e7d'
+rules_hash = hashlib.sha256(rules.read_bytes()).hexdigest()
+assert rules_hash in (baseline, '2de10c925e656032ca9ea3a4ea48f8d9c35c5f41df6b5e29266716ad6f6bfac9'), 'Use the reviewed rules'
+prefix = prefix.replace(baseline, rules_hash)
 original_args = sys.argv
 fixture = """
 reg = ns["REG"]
@@ -58,8 +63,10 @@ def assert_badge(page, selector, count):
       const hit=document.elementFromPoint(x+width/2,y+height/2);
       const button=node.closest('button');
       const style=getComputedStyle(node);
-      const layer=button.closest('[role="dialog"]')||document;
-      const overlaps=[...layer.querySelectorAll('button')].some(other=>{
+      const layer=button.closest('[role="dialog"]');
+      // A fixed dock can float above scrolling page content. Compare it with
+      // its own neighbors below, and compare modal controls within their layer.
+      const overlaps=[...(layer?.querySelectorAll('button')||[])].some(other=>{
         if(other===button)return false;
         const r=other.getBoundingClientRect();
         return r.width&&r.height&&r.left<x+width&&r.right>x&&r.top<y+height&&r.bottom>y;

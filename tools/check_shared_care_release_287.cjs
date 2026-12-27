@@ -6,17 +6,18 @@ const f = require('firebase/firestore');
 const care = require(process.env.WC_QA_MODULE || '../scripts/shared-companion-care.js');
 
 const projectId = 'demo-wheel-child-287';
-// Run only against a loopback emulator, with the exact 287, 289 or 290 rules candidate.
+// Run only against a loopback emulator, with the exact 287, 289, 290 or 292 rules candidate.
 // Set WC_QA_RELEASE_CONFLICT=1 and WC_QA_MODULE to the release module to reproduce the original race.
-assert(process.argv[2], 'Pass the exact Deployment 287, 289 or 290 rules candidate.');
+assert(process.argv[2], 'Pass the exact Deployment 287, 289, 290 or 292 rules candidate.');
 const rules = fs.readFileSync(process.argv[2], 'utf8');
 const checksum = crypto.createHash('sha256').update(rules).digest('hex');
 assert([
   '9121675a422b1ffb5131025c37f75cca44acbc65a860a1ef5a324dd234a27d93',
   '8a3443e686339fe5487021a68747d51d3ab66c042b022896aa8bff011a714d63',
-  '3de89d8c0e26d3839ad564510df5b622317783684026e07c2901416a16b31e7d'
+  '3de89d8c0e26d3839ad564510df5b622317783684026e07c2901416a16b31e7d',
+  '2de10c925e656032ca9ea3a4ea48f8d9c35c5f41df6b5e29266716ad6f6bfac9'
 ].includes(checksum), 'Use the complete, reviewed rules file.');
-const scopedMembership = checksum === '3de89d8c0e26d3839ad564510df5b622317783684026e07c2901416a16b31e7d';
+const scopedMembership = ['3de89d8c0e26d3839ad564510df5b622317783684026e07c2901416a16b31e7d','2de10c925e656032ca9ea3a4ea48f8d9c35c5f41df6b5e29266716ad6f6bfac9'].includes(checksum);
 const endpoint = /^(127\.0\.0\.1):(\d+)$/.exec(process.env.FIRESTORE_EMULATOR_HOST || '');
 assert(endpoint, 'Requires a loopback Firestore emulator.');
 const unit = 8640000;
