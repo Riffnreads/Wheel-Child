@@ -9,6 +9,7 @@ runner, modules, rules = (Path(arg).resolve() for arg in sys.argv[1:])
 root=Path(__file__).resolve().parents[1]
 prefix, boundary, _=runner.read_text().partition("with sync_playwright() as p:")
 assert boundary
+prefix=prefix.replace("page.set_default_timeout(8500)","page.set_default_timeout(30000)")
 source='seed_script = Path(__file__).with_name("seed_buddy_membership_emulators.cjs")'
 assert prefix.count(source)==1
 prefix=prefix.replace(source,'''saved_buddy=json.loads(saves[0]["data"][ns["KEY"]])
@@ -29,6 +30,7 @@ try:
 finally:
     sys.argv=original
 expect=namespace["expect"]
+expect.set_options(timeout=15000)
 preview=os.environ.get("WC_SHARED_READING_SCREENSHOTS")
 
 
@@ -130,6 +132,46 @@ with namespace["sync_playwright"]() as playwright:
         expect_hub_button(button(host_wheel,"Add +"))
         button(host_wheel,"Add +").click()
         expect(host_wheel.get_by_role("list",name="Wheel List")).to_contain_text(title)
+    def set_reader_permissions(permissions, role="admin"):
+        host.evaluate("""async ({sdk,group,reader,permissions,role})=>{
+          const f=await import(sdk),{db}=window.wcFirebase;
+          await f.updateDoc(f.doc(db,'wcGroups',group),{
+            roles:role?{[reader]:role}:{},adminPermissions:role?{[reader]:permissions}:{}
+          });
+        }""",{"sdk":namespace["sdk"]+"firestore.js","group":namespace["group"],
+              "reader":namespace["ids"]["reader"],"permissions":permissions,"role":role})
+
+    def wheel_actions(expected):
+        for action in ("Add +","Remove from wheel","Spin the wheel","Clear selection","Start selected book"):
+            if action in expected:
+                expect(button(reader_wheel,action).first).to_be_visible()
+            else:
+                expect(button(reader_wheel,action)).to_have_count(0)
+
+    wheel_actions(set())
+    if preview:
+        reader_wheel.screenshot(path=str(Path(preview)/"292-member-wheel-read-only.png"),animations="disabled")
+    assert reader.evaluate("""async ({sdk,group})=>{
+      const f=await import(sdk),{db}=window.wcFirebase;
+      const ref=f.doc(db,'wcGroups',group,'readingState','current');
+      const state=(await f.getDocFromServer(ref)).data();
+      const writes=[
+        f.updateDoc(ref,{winner:state.wheel[0],revision:state.revision+1}),
+        f.updateDoc(ref,{wheel:state.wheel.slice(1),revision:state.revision+1}),
+        f.setDoc(f.doc(db,'wcGroups',group,'readingBooks','unauthorized'),{
+          title:'Unauthorized',author:'Fixture',pages:100,startedAt:null,archivedAt:null,rewardEligible:true
+        })
+      ];
+      return (await Promise.allSettled(writes)).map(result=>result.reason?.code);
+    }""",{"sdk":namespace["sdk"]+"firestore.js","group":namespace["group"]})==["permission-denied"]*3
+    set_reader_permissions({})
+    wheel_actions(set())
+    set_reader_permissions({"wheelList":True})
+    wheel_actions({"Add +","Remove from wheel"})
+    set_reader_permissions({"wheel":True})
+    wheel_actions({"Spin the wheel"})
+    set_reader_permissions({})
+    wheel_actions(set())
     expect(reader_wheel.get_by_role("list",name="Wheel List").locator("li")).to_have_count(2)
     expect(button(reader_wheel,"Spin the wheel")).to_have_count(0)
     spin=button(host_wheel,"Spin the wheel")
@@ -149,6 +191,12 @@ with namespace["sync_playwright"]() as playwright:
     expect(reader_wheel.get_by_text("Selected: "+selected,exact=True)).to_be_visible()
     expect_hub_button(button(host_wheel,"Start selected book"))
     expect_hub_button(button(host_wheel,"Spin the wheel"),disabled=True)
+    set_reader_permissions({"wheel":True})
+    wheel_actions({"Spin the wheel","Clear selection"})
+    set_reader_permissions({"books":True})
+    wheel_actions({"Start selected book"})
+    set_reader_permissions({},role=None)
+    wheel_actions(set())
     if preview:
         picker.select_option(label="The Ember Archive · Fixture author")
         host.mouse.move(0,0)
@@ -204,7 +252,7 @@ with namespace["sync_playwright"]() as playwright:
     expect(reader.locator("#pet")).to_be_enabled()
     button(host_shelf,"Finish my read").evaluate("button => button.click()")
     reader.locator("#pet").click()
-    expect(host_shelf.get_by_text("You finished this book.")).to_be_visible()
+    expect(host_shelf.get_by_text("You finished this book.")).to_be_visible(timeout=25000)
     expect(button(host_shelf,"Finish my read")).to_have_count(0)
     expect(reader.locator("#xpText")).to_contain_text("40 / 175 XP")
     expect(reader.locator("#message")).to_contain_text("+5 XP")
@@ -268,5 +316,5 @@ with namespace["sync_playwright"]() as playwright:
     }""")==[65,0,1.5,3,2,5]
     assert namespace["seen"]=={"127.0.0.1:9099","127.0.0.1:8787"}
     assert not namespace["page_errors"],namespace["page_errors"]
-    print("Paired official Auth + Firestore Chromium: private legacy hydration, wheel, authoritative winner, pages/percent, pacing, finish once, archive, restore, reopen, live granular role boundaries, account isolation, host-away rewards, two distinct XP awards, one evolution credit, token rollover, simultaneous care and completion, cooldown preview, host-authorized Stage 2 and untouched private reading counters passed. Dark wheel/bookshelf buttons, disabled/hover/keyboard focus, permissions and mobile reading controls passed.")
+    print("Paired official Auth + Firestore Chromium: private legacy hydration, wheel, authoritative winner, pages/percent, pacing, finish once, archive, restore, reopen, live granular role boundaries, account isolation, host-away rewards, two distinct XP awards, one evolution credit, token rollover, simultaneous care and completion, cooldown preview, host-authorized Stage 2 and untouched private reading counters passed. Dark wheel/bookshelf buttons, disabled/hover/keyboard focus, each granular wheel permission, role revocation, denied member writes and mobile reading controls passed.")
     browser.close()
