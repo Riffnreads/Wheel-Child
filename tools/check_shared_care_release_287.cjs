@@ -6,17 +6,24 @@ const f = require('firebase/firestore');
 const care = require(process.env.WC_QA_MODULE || '../scripts/shared-companion-care.js');
 
 const projectId = 'demo-wheel-child-287';
-// Run only against a loopback emulator and with the exact 287 rules candidate.
+// Run only against a loopback emulator, with the exact 287 or 289 rules candidate.
 // Set WC_QA_RELEASE_CONFLICT=1 and WC_QA_MODULE to the release module to reproduce the original race.
-assert(process.argv[2], 'Pass the exact Deployment 287 rules candidate.');
+assert(process.argv[2], 'Pass the exact Deployment 287 or 289 rules candidate.');
 const rules = fs.readFileSync(process.argv[2], 'utf8');
 const checksum = crypto.createHash('sha256').update(rules).digest('hex');
-assert.equal(checksum, '9121675a422b1ffb5131025c37f75cca44acbc65a860a1ef5a324dd234a27d93');
+assert([
+  '9121675a422b1ffb5131025c37f75cca44acbc65a860a1ef5a324dd234a27d93',
+  '8a3443e686339fe5487021a68747d51d3ab66c042b022896aa8bff011a714d63'
+].includes(checksum), 'Use the complete, reviewed rules file.');
 const endpoint = /^(127\.0\.0\.1):(\d+)$/.exec(process.env.FIRESTORE_EMULATOR_HOST || '');
 assert(endpoint, 'Requires a loopback Firestore emulator.');
 const unit = 8640000;
 const presentation = {species:'otter', name:'Tide', stage:1, xp:97, level:1, happiness:60};
 const initial = {...presentation, careId:'otter', careXP:0, tokens:7};
+// Exercise the care rules with the new projection present as well as the old schema.
+if (checksum === '8a3443e686339fe5487021a68747d51d3ab66c042b022896aa8bff011a714d63') {
+  initial.evolution = {progress:2.5, completed:4, eligible:3};
+}
 const counts = {};
 let section;
 function record(kind) { counts[section] ??= {allowed:0, denied:0, state:0}; counts[section][kind]++; }

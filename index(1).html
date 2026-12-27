@@ -701,7 +701,65 @@ window.wc289CompanionStage=(species,stage)=>{
 };
 function bookProgress(pages){return pages<=250?.5:pages<600?1:pages<800?1.5:2}
 function completionXP(pages){return pages<100?25:pages<200?75:pages<400?150:pages<600?200:pages<800?250:300}
-function evolutionCounter(){return ['dragon','phoenix','leviathan'].includes(document.body.dataset.wcSpecies)?(Number.isFinite(Number(s.battleReadOverride))&&s.battleReadOverride!==null?Number(s.battleReadOverride):Number(s.eligibleReads)||0):Number(s.books)||0}function evolutionStage(){const difficulty=currentDifficulty();const earned=difficulty.steps.filter(threshold=>evolutionCounter()>=threshold).length;const old=Math.max(0,Number(s.happinessEvolutionUnlocked)||0);const otter=document.body.dataset.wcSpecies==='otter';// A completed manual evolution is permanent, even below the automatic evolution happiness threshold.
+const evolutionUsesReads=kind=>['dragon','phoenix','leviathan'].includes(kind);
+function evolutionProgress(kind,state){
+ if(!evolutionUsesReads(kind))return state.books;
+ const override=state.battleReadOverride;
+ if(override!=null&&Number.isFinite(Number(override)))return override;
+ return state.eligibleReads??(Array.isArray(state.history)?state.history.filter(book=>book.earned!==false).length:undefined);
+}
+function evolutionCounter(){return Number(evolutionProgress(document.body.dataset.wcSpecies,s))||0}
+
+window.wc289EvolutionProjection=(kind,state)=>{
+ if(!Object.hasOwn(DIFFICULTIES,kind))return null;
+ const bounded=(value,integer=false)=>{
+  if(value==null||value==='')return undefined;
+  const number=Number(value);
+  return Number.isFinite(number)&&number>=0&&number<=1000000&&(!integer||Number.isInteger(number))?number:undefined;
+ };
+ const progress=bounded(evolutionProgress(kind,state));
+ if(progress===undefined)return null;
+ const history=Array.isArray(state.history)?state.history:null;
+ const completed=bounded(state.actualBooks??history?.length,true);
+ const eligible=bounded(state.eligibleReads??history?.filter(book=>book.earned!==false).length,true);
+ return {progress,...(completed===undefined?{}:{completed}),...(eligible===undefined?{}:{eligible})};
+};
+
+window.wc289RenderEvolution=(kind,stage,projection,shared=false)=>{
+ const difficulty=Object.hasOwn(DIFFICULTIES,kind)?DIFFICULTIES[kind]:null;
+ const details=document.querySelector('#gameShell [data-panel="home"] .wc181-info .hint');
+ const label=$('booksText'),status=$('evolution'),counts=$('bookCountNote');
+ if(!difficulty){
+  label.textContent='—';
+  status.textContent='Shared evolution progress is unavailable.';
+  counts.textContent='Book counts unavailable';
+  details.textContent='Evolution requirements depend on your companion.';
+  return;
+ }
+ const reads=evolutionUsesReads(kind);
+ details.textContent=difficulty.forms[0]+' evolution milestones: '+difficulty.steps.join(' / ')+' '+
+  (reads?'eligible completed reads (one per book, regardless of length).':'evolution points. Eligible books earn 0.5 points up to 250 pages, 1 point for 251–599, 1.5 for 600–799, and 2 for 800 or more.')+
+  ' Evolution requires 90% happiness.'+(kind==='otter'?(shared?' The host can use Evolve when available.':' Use the Evolve action when available.'):'');
+ const complete=stage>=difficulty.steps.length;
+ const next=difficulty.steps[complete?difficulty.steps.length-1:stage];
+ const progress=projection?.progress;
+ if(!Number.isFinite(progress)){
+  label.textContent='— / '+next+(reads?' reads':'');
+  status.textContent='Waiting for the host to share evolution progress.';
+ }else{
+  label.textContent=progress+' / '+next+(complete?' reads · Complete':reads?' reads':'');
+  const form=difficulty.forms[Math.min(stage+1,difficulty.forms.length-1)];
+  const left=Math.round((next-progress)*10)/10;
+  if(complete)status.textContent='✨ '+difficulty.forms[stage]+' — final evolution unlocked!';
+  else if(shared&&kind==='otter'&&left<=0)status.textContent=form+' evolution ready! The host can evolve when ready.';
+  else if(reads)status.textContent=left+' more completed '+(left===1?'read':'reads')+' until '+form+'.';
+  else status.textContent=left+' more evolution '+(Math.abs(left)===1?'point':'points')+' needed to evolve '+form+'.';
+ }
+ const completed=projection?.completed,eligible=projection?.eligible;
+ counts.textContent=Number.isInteger(completed)||Number.isInteger(eligible)
+  ? (completed??'—')+' books completed · '+(eligible??'—')+' reward-eligible' : 'Book counts unavailable';
+};
+function evolutionStage(){const difficulty=currentDifficulty();const earned=difficulty.steps.filter(threshold=>evolutionCounter()>=threshold).length;const old=Math.max(0,Number(s.happinessEvolutionUnlocked)||0);const otter=document.body.dataset.wcSpecies==='otter';// A completed manual evolution is permanent, even below the automatic evolution happiness threshold.
 const manual=otter?Math.min(difficulty.steps.length,Math.max(0,Math.floor(Number(s.otterEvolvedStage)||0),Math.floor(old))):0;
 const unlocked=Math.min(difficulty.steps.length,Math.max(old,otter?manual:((Number(s.happiness)>=90||s.battleReadOverride!=null)?earned:0)));const changed=unlocked!==old||(otter&&Number(s.otterEvolvedStage||0)!==unlocked);if(changed){s.happinessEvolutionUnlocked=unlocked;if(otter)s.otterEvolvedStage=unlocked;persist()}return unlocked}
 window.addEventListener('wheelchild:otter-evolved',()=>{try{const latest=JSON.parse(localStorage.getItem(KEY)||'{}');if(document.body.dataset.wcSpecies!=='otter'||latest.activeCreatureId!==s.activeCreatureId)return;s.otterEvolvedStage=Math.max(Number(s.otterEvolvedStage)||0,Number(latest.otterEvolvedStage)||0);evolutionStage();persist()}catch{}render()});
@@ -810,7 +868,7 @@ window.wc287ApplyHostedCare=(creature,ledger)=>{
  persist();render();window.wcCloudQueueSave?.();
 };
 function wcRefreshPersonalCompanionState(){try{const latest=JSON.parse(localStorage.getItem(KEY)||'null');if(latest&&typeof latest==='object'){const current=Number(s.happiness);const saved=Number(latest.happiness);if(Number.isFinite(saved)&&Number.isFinite(current)&&saved!==current){s.happiness=saved;s.happinessUpdated=latest.happinessUpdated||s.happinessUpdated}if(Number.isFinite(Number(latest.xp)))s.xp=Number(latest.xp);if(Number.isFinite(Number(latest.rewardCycle)))s.rewardCycle=Number(latest.rewardCycle);if(Number.isFinite(Number(latest.tokens)))s.tokens=Number(latest.tokens);}}catch{}}
-function render(){if(window.wc247gHubGroup)return;wc185Readers();renderReadSelector();$('wc179TokenLabel').textContent=soloReads()?'Tokens':'Shared tokens';$('wc178BookMore').hidden=!s.title;$('wc178SaveReaders').hidden=!soloReads();wcRefreshPersonalCompanionState();wcRenderCompanionMeters({xp:s.xp,target:rewardTarget(),nextTokens:tokenRewardForBar((Number(s.rewardCycle)||0)+1),happiness:s.happiness,tokens:s.tokens});const difficulty=currentDifficulty();const info=document.querySelector('.wc181-info .hint');if(info){const kind=document.body.dataset.wcSpecies;const reads=['dragon','phoenix','leviathan'].includes(kind);info.textContent=difficulty.forms[0]+' evolution milestones: '+difficulty.steps.join(' / ')+' '+(reads?'eligible completed reads (one per book, regardless of length).':'evolution points. Eligible books earn 0.5 points up to 250 pages, 1 point for 251–599, 1.5 for 600–799, and 2 for 800 or more.')+' Evolution requires 90% happiness.'+(kind==='otter'?' Use the Evolve action when available.':'');}const stage=evolutionStage(),complete=stage>=difficulty.steps.length,next=complete?difficulty.steps[difficulty.steps.length-1]:difficulty.steps[stage];$('booksText').textContent=complete?`${evolutionCounter()} / ${next} reads · Complete`:`${evolutionCounter()} / ${next}${['dragon','phoenix','leviathan'].includes(document.body.dataset.wcSpecies)?' reads':''}`;$('bookCountNote').textContent=`${s.actualBooks??s.history.length} books completed · ${Number(s.eligibleReads)||0} reward-eligible`;const stageName=difficulty.forms[stage]||difficulty.forms[0];$('speciesDisplay').textContent=stageName+' · Stage '+(stage+1);window.WheelChildArt?.renderCurrent();const pct=readingPercent();$('percent').textContent=(Math.round(pct*10)/10)+'%';$('readFill').style.width=pct+'%';const ready=Boolean(s.title.trim())&&readingPercent()>=100;$('finish').disabled=!ready;$('finishHint').textContent=ready?'✓ Reading progress saved at 100%. Ready to archive!':'Reach 100% and save your reading progress to unlock archiving.';for(const [id,label] of [['pet','Pet'],['feed','Feed'],['play','Play']]){const rule=WC_CARE[id],now=Date.now(),last=wcCareLatest(wcCareLatestXP,id,s.care?.[id]),remaining=Math.max(0,rule.ms-(now-last));const player=wcCareGroupSize();const happy=rule.happy[player-1];const personId=wcCareParticipant();const personalLast=wcCareLatest(wcCareLatestHappy,id+':'+personId,s.careHappiness?.[id+':'+personId]);const happyRemaining=Math.max(0,rule.ms-(now-personalLast));const xpReady=remaining===0,happyReady=happyRemaining===0;const button=$(id);button.disabled=false;button.innerHTML='<span class="wc-care-name">'+label+'</span>'+'<span class="wc-care-reward '+(xpReady?'':'wc182-cooling')+'">+'+rule.xp+' XP</span><span class="wc-care-reward '+(happyReady?'':'wc182-cooling')+'">+'+happy+'% Happiness</span>';let status=document.getElementById('wc-care-status-'+id);if(!status){status=document.createElement('div');status.id='wc-care-status-'+id;status.className='wc-care-status';button.after(status)}status.innerHTML=(xpReady?'':'<span>XP refresh in '+wcCareTime(remaining)+'</span>')+(happyReady?'':'<span>Happiness refresh in '+wcCareTime(happyRemaining)+'</span>');}wcSyncBuddySelector();window.wc287HostedControls?.();renderHistory();updateDirty();syncDebugStats();$('evolution').textContent=complete?'✨ '+stageName+' — final evolution unlocked!':(Math.round((next-evolutionCounter())*10)/10)+(['dragon','phoenix','leviathan'].includes(document.body.dataset.wcSpecies)?' more completed '+(next-evolutionCounter()===1?'read':'reads')+' until '+difficulty.forms[Math.min(stage+1,difficulty.forms.length-1)]+'.':' more evolution '+(Math.abs(next-evolutionCounter())===1?'point':'points')+' needed to evolve '+difficulty.forms[Math.min(stage+1,difficulty.forms.length-1)]+'.')}function wcCareGroupSize(){return document.body.dataset.wcSolo==='true'?1:Math.max(2,Math.min(4,Number(s.wcCareGroupSize)||2))}
+function render(){if(window.wc247gHubGroup)return;wc185Readers();renderReadSelector();$('wc179TokenLabel').textContent=soloReads()?'Tokens':'Shared tokens';$('wc178BookMore').hidden=!s.title;$('wc178SaveReaders').hidden=!soloReads();wcRefreshPersonalCompanionState();wcRenderCompanionMeters({xp:s.xp,target:rewardTarget(),nextTokens:tokenRewardForBar((Number(s.rewardCycle)||0)+1),happiness:s.happiness,tokens:s.tokens});const difficulty=currentDifficulty();const stage=evolutionStage();window.wc289RenderEvolution(document.body.dataset.wcSpecies||'cat',stage,{progress:evolutionCounter(),completed:s.actualBooks??s.history.length,eligible:Number(s.eligibleReads)||0});const stageName=difficulty.forms[stage]||difficulty.forms[0];$('speciesDisplay').textContent=stageName+' · Stage '+(stage+1);window.WheelChildArt?.renderCurrent();const pct=readingPercent();$('percent').textContent=(Math.round(pct*10)/10)+'%';$('readFill').style.width=pct+'%';const ready=Boolean(s.title.trim())&&readingPercent()>=100;$('finish').disabled=!ready;$('finishHint').textContent=ready?'✓ Reading progress saved at 100%. Ready to archive!':'Reach 100% and save your reading progress to unlock archiving.';for(const [id,label] of [['pet','Pet'],['feed','Feed'],['play','Play']]){const rule=WC_CARE[id],now=Date.now(),last=wcCareLatest(wcCareLatestXP,id,s.care?.[id]),remaining=Math.max(0,rule.ms-(now-last));const player=wcCareGroupSize();const happy=rule.happy[player-1];const personId=wcCareParticipant();const personalLast=wcCareLatest(wcCareLatestHappy,id+':'+personId,s.careHappiness?.[id+':'+personId]);const happyRemaining=Math.max(0,rule.ms-(now-personalLast));const xpReady=remaining===0,happyReady=happyRemaining===0;const button=$(id);button.disabled=false;button.innerHTML='<span class="wc-care-name">'+label+'</span>'+'<span class="wc-care-reward '+(xpReady?'':'wc182-cooling')+'">+'+rule.xp+' XP</span><span class="wc-care-reward '+(happyReady?'':'wc182-cooling')+'">+'+happy+'% Happiness</span>';let status=document.getElementById('wc-care-status-'+id);if(!status){status=document.createElement('div');status.id='wc-care-status-'+id;status.className='wc-care-status';button.after(status)}status.innerHTML=(xpReady?'':'<span>XP refresh in '+wcCareTime(remaining)+'</span>')+(happyReady?'':'<span>Happiness refresh in '+wcCareTime(happyRemaining)+'</span>');}wcSyncBuddySelector();window.wc287HostedControls?.();renderHistory();updateDirty();syncDebugStats();}function wcCareGroupSize(){return document.body.dataset.wcSolo==='true'?1:Math.max(2,Math.min(4,Number(s.wcCareGroupSize)||2))}
 function wcCareParticipant(){return 'buddy'+(Number(s.wcCareParticipant)||1)}
 // Keep the newest interaction timestamps in memory so delayed cloud/local refreshes
 // cannot briefly make a reward appear available again during an active cooldown.
@@ -1918,7 +1976,11 @@ async function wcPublishActiveCompanion(manualGroup){
  if(!source||!data)return;
  const shared=g.memberIds.length>=2||source.wc287CareXP!=null;
  // A host's local reward balance includes only care already applied to this creature.
- if(shared)Object.assign(data,{careId:source.id,careXP:source.wc287CareXP||0,tokens:Math.floor(source.tokens||0)});
+ if(shared){
+  Object.assign(data,{careId:source.id,careXP:source.wc287CareXP||0,tokens:Math.floor(source.tokens||0)});
+  const evolution=window.wc289EvolutionProjection(data.species,source);
+  if(evolution)data.evolution=evolution;
+ }
  const key=id+JSON.stringify(data);
  if(wcSharedBusy)return;
  if(shared)wc287ListenHost(g,uid,source);
@@ -2245,16 +2307,18 @@ function mountCompanion(g,initial){
  const view=window.wc289JoinedCareView,uid=view.uid();
  const stage=home.querySelector('.stage'),holder=$('petPlaceholder'),cat=stage.querySelector('svg.cat');
  const feedback=$('message'), name=$('companionName'), speciesIcon=$('companionSpeciesIcon');
- const speciesLabel=$('speciesDisplay'), creatureStage=$('booksText');
+ const speciesLabel=$('speciesDisplay'),creatureStage=$('booksText');
+ const evolutionStatus=$('evolution'),bookCount=$('bookCountNote'),evolutionInfo=home.querySelector('.wc181-info');
+ const evolutionHint=evolutionInfo.querySelector('.hint'),wasEvolutionOpen=evolutionInfo.open;
  const xpText=$('xpText'),xpFill=$('xpFill'),happyText=$('happyText'),happyFill=$('happyFill');
  const tokens=$('tokensText'),tokenLabel=$('wc179TokenLabel');
  const care=home.querySelector('.wc-care-actions');
  const allowed=[home.querySelector('.wc246-shared-kicker'),name.closest('.row'),stage,
   home.querySelector('.stage + p.muted'),xpText.parentElement,
-  xpFill.parentElement,creatureStage.parentElement,happyText.parentElement,happyFill.parentElement,
+  xpFill.parentElement,creatureStage.parentElement,evolutionStatus,bookCount,evolutionInfo,happyText.parentElement,happyFill.parentElement,
   tokens.parentElement,home.querySelector('.wc181-care-heading'),care,feedback];
  const restore=Array.from(new Set([stage,holder,cat,name,speciesIcon,speciesLabel,creatureStage,xpText,xpFill,
-  happyText,happyFill,tokens,tokenLabel,feedback,...care.children])).map(el=>{
+  happyText,happyFill,tokens,tokenLabel,feedback,evolutionStatus,bookCount,evolutionHint,...care.children])).map(el=>{
   const {hidden,disabled}=el;
   const css=el.getAttribute('style'),description=el.getAttribute('aria-describedby');
   // Keep the established scene nodes and any bindings on the care buttons.
@@ -2294,7 +2358,7 @@ function mountCompanion(g,initial){
    art.renderShared({id:data.careId||data.species,stage:form?.index||0});
    if(!form){cat.hidden=true;holder.hidden=true;holder.replaceChildren();}
   }
-  creatureStage.textContent='Host view only';
+  window.wc289RenderEvolution(data.species,form?.index??0,data.evolution,true);
   const cycle=Math.max(0,(Number(data.level)||1)-1),target=window.wc287SharedCare.target(cycle);
   const xp=Math.max(0,Number(data.xp)||0),happiness=Math.max(0,Math.min(100,Number(data.happiness)||0));
   xpText.textContent=xp+' / '+target+' XP'+(state?' · Next: '+window.wc287SharedCare.tokenReward(cycle+1)+' tokens':'');
@@ -2340,6 +2404,7 @@ function mountCompanion(g,initial){
    allowed.forEach(el=>delete el.dataset.wcSharedField);
    statusIds.filter(id=>!hadStatus.includes(id)).forEach(id=>$(id)?.remove());
    restore.forEach(undo=>undo());
+   evolutionInfo.open=wasEvolutionOpen;
    for(const key of ['wcWolfBackground','wcGriffinBackground']){
     if(backgrounds[key]===undefined)delete stage.dataset[key];else stage.dataset[key]=backgrounds[key];
    }
@@ -2383,6 +2448,7 @@ for(const event of ['click','submit','change','input','keydown'])shell.addEventL
  if(!joined)return;
  const button=e.target.closest?.('button');
  const care=button?.closest('.wc-care-actions')&&Object.hasOwn(window.wc287SharedCare.labels,button.id);
+ if((event==='click'||event==='keydown')&&e.target.closest?.('.wc181-info > summary'))return;
  if(event==='keydown'&&(e.key==='Tab'||care))return;
  if(button?.dataset.wcSharedRefresh==='true'&&(event==='click'||event==='keydown'))return;
  e.preventDefault();e.stopImmediatePropagation();

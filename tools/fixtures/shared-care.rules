@@ -65,9 +65,22 @@ service cloud.firestore {
      && (resource == null || resource.data.careId != id || data.careXP >= resource.data.careXP);
    }
 
+   function validSharedEvolution(evolution) {
+    return evolution is map
+     && evolution.keys().hasAll(['progress'])
+     && evolution.keys().hasOnly(['progress','completed','eligible'])
+     && evolution.progress is number
+     && evolution.progress >= 0 && evolution.progress <= 1000000
+     && (!('completed' in evolution) || (evolution.completed is int
+      && evolution.completed >= 0 && evolution.completed <= 1000000))
+     && (!('eligible' in evolution) || (evolution.eligible is int
+      && evolution.eligible >= 0 && evolution.eligible <= 1000000));
+   }
+
    function carePointer(data) {
     let keys = ['careId','careXP','tokens','species','name','stage','xp','level','happiness'];
-    return data.keys().hasAll(keys) && data.keys().hasOnly(keys)
+    return data.keys().hasAll(keys) && data.keys().hasOnly(keys.concat(['evolution']))
+     && (!('evolution' in data) || validSharedEvolution(data.evolution))
      && careId(data.careId) && careCheckpoint(data)
      && data.tokens is int && data.tokens >= 0 && data.tokens <= 9007199254740991
      && data.species is string && data.species.size() <= 40

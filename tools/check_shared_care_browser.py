@@ -44,7 +44,7 @@ for path in re.findall(r'rel="stylesheet" href="(styles/[^"]+)"', HTML):
     LOCAL[path] = ((ROOT / path).read_text(), "text/css")
 
 creature = {"id": "otter", "name": "Tide", "species": "otter", "otterEvolvedStage": 1,
-            "happinessEvolutionUnlocked": 1, "books": 2, "happiness": 100,
+            "happinessEvolutionUnlocked": 1, "books": 2, "actualBooks": 3, "eligibleReads": 2, "happiness": 100,
             "happinessUpdated": NOW - 60_480_000, "xp": 97, "tokens": 7}
 original = {**creature, "activeCreatureId": "otter", "companionName": "Tide", "title": "Fixture book",
             "page": 18, "total": 150, "creatures": [creature, {"id": "cat", "name": "Una",
@@ -212,11 +212,16 @@ with sync_playwright() as playwright:
     signin(reader, "reader")
     joined_enter(reader)
     expect(reader.locator("#happyText")).to_have_text("100%")
+    expect(reader.locator("#booksText")).to_have_text("— / 4")
+    expect(reader.locator("#bookCountNote")).to_have_text("Book counts unavailable")
     private_before = state(reader)
     signin(host, "host")
     loaded_hub(host, "Buddy")
     expect(reader.locator("#happyText")).to_have_text("93%",timeout=25000)
     assert "97 / 100 XP" in host.locator("#xpText").inner_text()
+    expect(reader.locator("#booksText")).to_have_text("2 / 4")
+    expect(reader.locator("#bookCountNote")).to_have_text("3 books completed · 2 reward-eligible")
+    assert docs[POINTER]["evolution"] == {"progress":2,"completed":3,"eligible":2}
     assert docs[POINTER]["careId"] == "otter"
     assert set(docs[CURRENT]) == {"species", "name", "stage", "xp", "level", "happiness"}
     put(CURRENT, {**docs[CURRENT], "happiness": 100})
@@ -334,7 +339,7 @@ with sync_playwright() as playwright:
         versions.clear()
         kitten = dict(original, species="cat", id="cat", activeCreatureId="cat",
                       name="Princess Donut", companionName="Princess Donut", xp=60, tokens=0,
-                      happiness=0, happinessUpdated=NOW, happinessEvolutionUnlocked=0, books=0,
+                      happiness=0, happinessUpdated=NOW, happinessEvolutionUnlocked=0, books=1.5,
                       creatures=[{"id":"cat","species":"cat","name":"Princess Donut","happiness":0}])
         saves = json.loads(docs["users/host/adventures/main"]["snapshot"][REG])
         saves[0].update({"species":"cat","name":"Princess Donut","data":{KEY:json.dumps(kitten)}})
@@ -355,11 +360,17 @@ with sync_playwright() as playwright:
             expect(page.locator("#pet")).to_be_enabled()
             page.wait_for_function("document.querySelector('#petPlaceholder img')?.naturalWidth > 0")
         for selector in ("#companionShop","#creatureCollectionControls","#companionEditOpen",
-                         "#editCompanionName","#wcOtterEvolveButton","#wc184Developer","#bookCountNote"):
+                         "#editCompanionName","#wcOtterEvolveButton","#wc184Developer"):
             expect(reader.locator(selector)).to_be_hidden()
-        expect(reader.locator("#booksText")).to_have_text("Host view only")
-        expect(host.locator("#booksText")).to_have_text("0 / 2")
-        for selector in (".stage","#petPlaceholder img","#pet","#play","#feed"):
+        for page in (host, reader):
+            expect(page.locator("#booksText")).to_have_text("1.5 / 2")
+            expect(page.locator("#bookCountNote")).to_have_text("3 books completed · 2 reward-eligible")
+            expect(page.locator("#evolution")).to_have_text("0.5 more evolution points needed to evolve Mystic Cat.")
+            click(page, ".wc181-info summary")
+            expect(page.locator(".wc181-info .hint")).to_contain_text("Evolution requires 90% happiness.")
+            click(page, ".wc181-info summary")
+        assert docs[POINTER]["evolution"] == {"progress":1.5,"completed":3,"eligible":2}
+        for selector in (".stage","#petPlaceholder img","#booksText","#bookCountNote","#evolution","#pet","#play","#feed"):
             first,second=(page.locator(selector).bounding_box() for page in (host,reader))
             assert all(abs(first[axis]-second[axis])<1 for axis in ("width","height")), (width,selector,first,second)
         appearances=[page.locator(".stage").evaluate("e=>getComputedStyle(e).backgroundImage") for page in (host,reader)]
@@ -400,6 +411,26 @@ with sync_playwright() as playwright:
             expect(sprite).to_have_attribute("data-pose", "idle")
             assert (docs[LEDGER.replace('/otter','/cat')],care_reads,care_commits) == before
         assert all(care_events(page)==["pet","pet"] for page in (host,reader))
+
+        cat_ledger = LEDGER.replace("/otter","/cat")
+        put(cat_ledger, {**docs[cat_ledger], "happiness":95 * 8640000})
+        expect(host.locator("#happyText")).to_have_text("95%")
+        click(host, "#wc184Developer summary")
+        host.locator("#debugBooks").fill("2")
+        click(host, "#applyDebugBooks")
+        expect(host.locator("#speciesDisplay")).to_have_text("Mystic Cat · Stage 2")
+        expect(reader.locator("#speciesDisplay")).to_have_text("Mystic Cat · Stage 2",timeout=25000)
+        assert docs[POINTER]["evolution"] == {"progress":2,"completed":3,"eligible":2}
+        click(host, "#returnMenu")
+        loaded_hub(host, "Buddy")
+        click(reader, "#returnMenu")
+        joined_enter(reader)
+        for page in (host,reader):
+            expect(page.locator("#speciesDisplay")).to_have_text("Mystic Cat · Stage 2")
+            expect(page.locator("#booksText")).to_have_text("2 / 4")
+            expect(page.locator("#bookCountNote")).to_have_text("3 books completed · 2 reward-eligible")
+            expect(page.locator("#evolution")).to_have_text("2 more evolution points needed to evolve Nekomata.")
+            expect(page.locator("#petPlaceholder img")).to_have_attribute("src",re.compile(r"Mysticcat-idle\.png$"))
         assert not host_errors and not reader_errors,(host_errors,reader_errors)
         host.context.close()
         reader.context.close()
@@ -407,3 +438,4 @@ with sync_playwright() as playwright:
 print("Hosted and joined Hub entry, automatic happiness, all care actions, XP/tokens, reopen/removal and Solo Otter passed with Firebase fixtures.")
 print("One event per successful care or authorized cooldown preview; rejected, removed and remote interactions emitted none.")
 print("Paired Kitten scene, care cards, idle breathing, real pet frame and cooldown-only frame passed at 1280px and 390px.")
+print("Legacy evolution shows unknown; nonzero progress, counts, Stage 2, and both reopen paths matched at 1280px and 390px.")

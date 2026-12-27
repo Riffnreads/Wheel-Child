@@ -165,7 +165,10 @@
         if (nextState !== state) tx.set(ref, nextState);
         // Keep the six-field 286 snapshot writable by older hosts. The new pointer
         // carries the host checkpoint so an old client cannot detach the care ledger.
-        if (Object.entries(snapshot).some(([key, value]) => active?.[key] !== value)) {
+        const evolutionChanged = ['progress', 'completed', 'eligible'].some(
+          key => active?.evolution?.[key] !== snapshot.evolution?.[key]
+        );
+        if (evolutionChanged || Object.entries(snapshot).some(([key, value]) => key !== 'evolution' && active?.[key] !== value)) {
           tx.set(activeRef, snapshot);
         }
         const {species, name, stage, xp, level, happiness} = project(snapshot, nextState);
