@@ -120,6 +120,58 @@ function same(left,right){assert.deepEqual(left,right);counts.checked++;}
     same((await state()).current,'legacy-linked');
     same((await state()).wheel.includes('legacy-linked'),false);
     same((await data(target(host,'readingBooks','legacy-linked'))).rewardEligible,false);
+    // Keep the legacy current book while two independently authorized readers race.
+    await seed(async db=>{
+      await updateDoc(target(db),{adminPermissions:{admin:{books:true,wheel:true},legacy:{wheelList:true}}});
+      await setDoc(target(db,'readingWheelEntries','wheel-a'),{title:'The hunger of the Gods',author:''});
+      await setDoc(target(db,'readingWheelEntries','wheel-b'),{title:'Another title',author:''});
+      await updateDoc(target(db,'readingState','current'),{wheel:['wheel-a','wheel-b'],winner:''});
+    });
+    const beforeSpin=await state();
+    const spins=await Promise.allSettled([hs.spin(beforeSpin.revision),as.spin(beforeSpin.revision)]);
+    same(spins.filter(result=>result.status==='fulfilled').length,1);
+    const first=await state();
+    same(first.revision,beforeSpin.revision+1);
+    await denied(gs.spin(first.revision,true));
+    same(await state(),first);
+    await ok(as.spin(first.revision,true));
+    const second=await state();
+    same(second.winner,second.wheel.find(key=>key!==first.winner));
+    same(second.current,beforeSpin.current);
+    const selected=await data(target(host,'readingWheelEntries',second.winner));
+    const badStart={...selected,pages:0,remove:false,replace:second.current,rewardEligible:true};
+    await denied(hs.start(second.revision,second.winner,badStart));
+    same(await state(),second);
+    same((await data(target(host,'readingBooks',second.current))).archivedAt,null);
+    await ok(as.start(second.revision,second.winner,{...badStart,pages:120}));
+    const switched=await state();
+    same(switched.current,second.winner);
+    assert((await data(target(host,'readingBooks',second.current))).archivedAt);
+    counts.checked++;
+
+    const edits=await Promise.allSettled([
+      hs.enterWheel(switched.revision,'Duplicate target','A','wheel-a'),
+      ls.enterWheel(switched.revision,' duplicate TARGET ','B','wheel-b')
+    ]);
+    same(edits.filter(result=>result.status==='fulfilled').length,1);
+    const edited=await state();
+    const unchanged=edits[0].status==='fulfilled'?'wheel-b':'wheel-a';
+    await assert.rejects(hs.enterWheel(edited.revision,'DuPlicate target','',unchanged),/already on the Wheel/);
+    const forged=writeBatch(admin);
+    forged.update(target(admin,'readingState','current'),{revision:edited.revision+1});
+    forged.update(target(admin,'readingWheelEntries',unchanged),{title:'Duplicate target'});
+    await denied(forged.commit());
+    same(await state(),edited);
+    await seed(async db=>{
+      const wheel=Array.from({length:30},(_,i)=>'cap-'+i);
+      await updateDoc(target(db,'readingState','current'),{wheel,winner:''});
+    });
+    const capped=await state();
+    await assert.rejects(hs.enterWheel(capped.revision,'31st title',''),/holds up to 30/);
+    await denied(updateDoc(target(host,'readingState','current'),{
+      wheel:[...capped.wheel,'cap-31'],revision:capped.revision+1
+    }));
+    same(await state(),capped);
     await seed(db=>updateDoc(target(db),{memberIds:['host','admin','legacy']}));
     await denied(getDocFromServer(guestRef));
     await denied(gs.setParticipation(id,'guest',true));

@@ -15,6 +15,7 @@
   const completionXP = pages => pages < 100 ? 25 : pages < 200 ? 75 : pages < 400 ? 150
     : pages < 600 ? 200 : pages < 800 ? 250 : 300;
   const evolutionUnits = pages => pages <= 250 ? 1 : pages < 600 ? 2 : pages < 800 ? 3 : 4;
+  const bookTitle = title => title.trim().normalize('NFC').toLowerCase().replace(/\s+/g, ' ');
   const blankRewards = {xp: 0, completed: 0, units: 0, serial: 0};
   async function bookIdentity(title,author){
     const identity=JSON.stringify([title,author].map(text=>text.trim().normalize('NFC').toLowerCase()));
@@ -78,20 +79,35 @@
       },
       books: (onData, onError) => watchDocs(booksRef, onData, onError),
       wheelEntries: (onData,onError)=>watchDocs(collection(db,...root,'readingWheelEntries'),onData,onError),
-      async enterWheel(revision,title,author,replaceId){
-        const id=await bookIdentity(title,author);
+      async enterWheel(revision,title,author,editId) {
+        const normalized=bookTitle(title);
+        if(!normalized)throw new Error('Enter a book title.');
+        const id=editId||await bookIdentity(title,author);
         return change(revision,async (tx,state)=>{
-          if(replaceId&&!state.wheel.includes(replaceId))throw changed();
-          if(state.wheel.includes(id))throw new Error('This title is already on the Wheel List.');
-          if(!replaceId&&state.wheel.length>=30)throw new Error('The Wheel List holds up to 30 books.');
+          if(editId&&!state.wheel.includes(editId))throw changed();
+          if(!editId&&state.wheel.length>=30)throw new Error('The Wheel List holds up to 30 books.');
+          const load=id=>tx.get(entryRef(id)).then(entry=>entry.data()||
+            tx.get(bookRef(id)).then(book=>book.data()));
+          const entries=await Promise.all(state.wheel.filter(id=>id!==editId).map(load));
+          if(entries.some(entry=>entry&&bookTitle(entry.title)===normalized))
+            throw new Error('This title is already on the Wheel List.');
           const ref=entryRef(id);
-          const existing=await tx.get(ref);
-          const book=await tx.get(bookRef(id));
+          const existing=(await tx.get(ref)).data();
+          const linked=(await tx.get(bookRef(id))).data();
           const retired=await tx.get(removedTitle(title));
-          if(retired.exists()||book.data()?.removedAt)throw new Error('Restore this title from Removed books before adding it to the Wheel.');
-          if(!existing.exists()&&!book.exists())tx.set(ref,{title,author});
-          return {wheel:[...state.wheel.filter(book=>book!==replaceId),id],
-            winner:state.winner===replaceId?'':state.winner};
+          if(retired.exists()||linked?.removedAt)throw new Error('Restore this title from Removed books before adding it to the Wheel.');
+          if(editId){
+            if(!existing&&!linked)throw changed();
+            tx.set(ref,{title,author});
+            // Advance the list revision without dropping the winner or changing its identity.
+            return {};
+          }
+          if(state.wheel.includes(id))throw new Error('This title is already on the Wheel List.');
+          // An off-wheel entry may have been renamed without changing its original ID.
+          const prior=existing||linked;
+          const target=prior&&bookTitle(prior.title)!==normalized?crypto.randomUUID():id;
+          if(!prior||target!==id)tx.set(entryRef(target),{title,author});
+          return {wheel:[...state.wheel,target]};
         });
       },
       mine: (onData, onError) => watchDocs(query(progressRefList, where('uid', '==', uid)), onData, onError),
@@ -136,18 +152,21 @@
           };
         });
       },
-      spin(revision) {
-        // Keep the client's draw fixed across Firestore transaction retries.
+      spin(revision, again = false) {
+        // Draw once for this transaction, including Firestore retries.
         const draw = Math.random();
         return change(revision, (_tx, state) => {
-          if (state.winner || state.wheel.length < 2) throw changed();
-          return {winner: state.wheel[Math.floor(draw * state.wheel.length)]};
+          if (Boolean(state.winner) !== again || state.wheel.length < 2) throw changed();
+          const choices = again ? state.wheel.filter(id => id !== state.winner) : state.wheel;
+          return {winner: choices[Math.floor(draw * choices.length)]};
         });
       },
       clear: revision => change(revision, () => ({winner: ''})),
       start(revision, book, wheelStart=null) {
         return change(revision, async (tx, state) => {
-          if (state.current || (state.winner && state.winner !== book)) throw changed();
+          const replace = wheelStart?.replace || '';
+          if (state.current !== replace || replace === book ||
+              (state.winner && state.winner !== book)) throw changed();
           const ref = bookRef(book);
           const saved = (await tx.get(ref)).data();
           if(wheelStart&&state.winner!==book)throw changed();
@@ -161,6 +180,7 @@
             tx.set(ref,{...entry,pages:wheelStart.pages,rewardEligible:wheelStart.rewardEligible,
               startedAt:serverTimestamp(),archivedAt:null});
           }
+          if(replace)tx.update(bookRef(replace),{archivedAt:serverTimestamp()});
           return {current:book,winner:'',
             wheel:wheelStart?.remove?state.wheel.filter(id=>id!==book):state.wheel};
         });
@@ -295,10 +315,78 @@
     return node;
   };
 
-  window.WheelChildReading = {connect, percent, rewards, mount({wheelPanel, bookPanel, service, can, members, local, localBooks, readerName, viewer, isHost, resolveReaderName, onCurrent}) {
+  function showWheelResult(book, actions, returnFocus, wheelFrame) {
+    if(document.querySelector('dialog[open]'))return null;
+    const dialog=element('dialog');
+    dialog.className='wc210-dialog wc-wheel-result-dialog';
+    dialog.setAttribute('aria-label','Wheel result');
+    const close=element('button','×');
+    close.type='button';
+    close.className='wc-wheel-result-close';
+    close.setAttribute('aria-label','Close wheel result');
+    close.onclick=()=>dialog.close();
+    const heading=element('h2','Your next read');
+    dialog.append(close,heading,element('p',book.title));
+    if(book.author)dialog.append(element('small',book.author));
+    const buttons=element('div');
+    buttons.className='wc-wheel-result-actions';
+    for(const [label,run] of actions){
+      const control=element('button',label);
+      control.type='button';
+      control.onclick=()=>{dialog.close();run();};
+      buttons.append(control);
+    }
+    dialog.append(buttons);
+    document.body.append(dialog);
+    dialog.addEventListener('close',()=>{
+      // A following start-position dialog keeps its own focus.
+      dialog.remove();
+      if(!document.querySelector('dialog[open]'))returnFocus?.()?.focus({preventScroll:true});
+    },{once:true});
+    dialog.showModal();
+    if(wheelFrame){
+      function position(){
+        const radius=dialog.getBoundingClientRect().height/2;
+        const wheel=wheelFrame.getBoundingClientRect();
+        const center=wheel.top+wheel.height/2;
+        dialog.style.top=`${Math.max(radius+8,Math.min(innerHeight-radius-8,center))}px`;
+      }
+      const wheel=wheelFrame.getBoundingClientRect();
+      if(wheel.top<0||wheel.bottom>innerHeight)wheelFrame.scrollIntoView({block:'center',behavior:'instant'});
+      position();
+      window.addEventListener('resize',position);
+      dialog.addEventListener('close',()=>window.removeEventListener('resize',position),{once:true});
+    }
+    return dialog;
+  }
+
+  // Solo and Buddy use the same painted face. Rotation and winner selection stay with each mode.
+  function paintWheelFace(count, winningIndex = -1) {
+    if (!count) return 'radial-gradient(circle, #673d71, #2a193d 72%)';
+    const colors = ['#66336f', '#30234d', '#632e50', '#292947', '#584075', '#492749'];
+    const slices = [];
+    for (let index = 0; index < count; index += 1) {
+      const start = index * 360 / count;
+      const end = (index + 1) * 360 / count;
+      const divider = start + .65;
+      const chosen = index === winningIndex;
+      const color = colors[index % colors.length];
+      const edge = chosen ? '#f4d28e' : '#ba9765';
+      slices.push(chosen
+        ? `${edge} ${start}deg ${divider}deg, #a36967 ${divider}deg, #79505e ${(start + end) / 2}deg, #a36967 ${end}deg`
+        : `${edge} ${start}deg ${divider}deg, ${color} ${divider}deg ${end}deg`);
+    }
+    return 'radial-gradient(circle closest-side, #160d2ac7, #180d2900 52%, #efd29515 88%, #100818a8), ' +
+      `conic-gradient(${slices.join(', ')})`;
+  }
+
+  window.WheelChildReading = {connect, percent, rewards, showWheelResult, paintWheelFace, mount({wheelPanel, bookPanel, service, can, members, local, localBooks, readerName, viewer, isHost, resolveReaderName, onCurrent}) {
     let closed = false, state, books = [], mine = [], readers = [], wheelEntries = [];
     let subscribedBook, stopProgress, initPending = false, busy = false, loungeKey;
     const wheelDraft={title:'',author:''};
+    let rotation=0, wheelMotion, wheelTween, wheelTimer, winnerDialog, winnerRights, revealWinner=false, pendingWinnerPopup=false;
+    const reduceMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
+    let mineReady=false;
     const wheel = element('div'), shelf = element('div');
     wheel.className = shelf.className = 'wc292-reading';
     wheelPanel.append(wheel);
@@ -344,9 +432,10 @@
       control.type='button';control.className='small-btn';control.onclick=handler;
       return control;
     }
-    function startPosition(book,correction=false,startBook=null){
+    function startPosition(book,correction=false,startBook=null,switching='',afterStart=null){
       const content=element('div');
       content.append(element('p',book.title+(book.pages?' · '+book.pages+' pages':'')));
+      if(switching)content.append(element('p',switching+' will move to Unfinished Reads with everyone’s progress saved.'));
       const total=book.pages?null:input(content,'Total pages','number','');
       if(total){total.min=1;total.max=100000;total.step=1;}
       const pageCount=()=>book.pages||Number(total?.value);
@@ -402,6 +491,7 @@
           await service.join(onShelf,mode.value,measured,correction);
           progressStatus.textContent='Starting position saved · '+percent(onShelf,{mode:mode.value,value:measured}).toFixed(1)+'%. No rewards were awarded.';
           dialog.close();
+          afterStart?.();
         }catch(error){
           feedback.textContent=error.code==='permission-denied'
             ? 'The starting position could not be saved. Check that you are participating in this book.' : error.message;
@@ -431,36 +521,39 @@
     };
     const unlisten = [];
     const unavailable = () => notify('Shared reading is unavailable. Check your connection or access.');
+    async function performAction(perform, feedback) {
+      if(busy||closed)return;
+      busy=true;
+      controls.forEach(control=>{control.disabled=true;});
+      const report=feedback ? message=>{if(!closed)progressStatus.textContent=message;} : notify;
+      report(feedback?'Saving shared progress…':'');
+      try {
+        const message=await perform();
+        if(feedback)report(message);
+      } catch(error) {
+        report(error.code==='permission-denied'
+          ? 'This update was denied. Check that you still have permission.'
+          : error.code==='unavailable'
+            ? 'Your connection dropped. Reconnect and try again. Your last saved progress is still shown.'
+            : error.message);
+      } finally {
+        busy=false;
+        if(!closed)draw();
+      }
+    }
     const action = (label, perform, feedback) => {
-      const button = element('button', label);
-      button.type = 'button';
-      button.disabled = busy;
-      button.onclick = async () => {
-        if (busy || closed) return;
-        busy = true;
-        controls.forEach(control => {control.disabled = true;});
-        const report = feedback ? message => {if (!closed) progressStatus.textContent = message;} : notify;
-        report(feedback ? 'Saving shared progress…' : '');
-        try {
-          const message = await perform();
-          if (feedback) report(message);
-        } catch (error) {
-          const message = error.code === 'permission-denied'
-            ? 'This update was denied. Check that you are still a reader and this is still the current book.'
-            : error.code === 'unavailable'
-              ? 'Your connection dropped. Reconnect and try again. Your last saved progress is still shown.'
-              : error.message;
-          report(message);
-        } finally {
-          busy = false;
-          if (!closed) draw();
-        }
-      };
+      const button=element('button',label);
+      button.type='button';
+      button.disabled=busy;
+      button.onclick=()=>performAction(perform,feedback);
       controls.push(button);
       return button;
     };
     const bookById = id => books.find(book => book.id === id);
-    const wheelEntry = id => bookById(id)||wheelEntries.find(entry=>entry.id===id);
+    const wheelEntry = id => {
+      const saved=bookById(id),entry=wheelEntries.find(entry=>entry.id===id);
+      return saved&&entry ? {...saved,...entry} : saved||entry;
+    };
     const mineFor = id => mine.find(entry => entry.book === id);
 
     function hydrate() {
@@ -477,6 +570,73 @@
       label.append(field);
       parent.append(label);
       return field;
+    }
+
+    const openBookshelf=()=>wheelPanel.parentElement.querySelector('[data-tab="library"]')?.click();
+    function spinWheel(again, revision=state?.revision) {
+      if(closed||!can('wheel')||wheelMotion||revision!==state?.revision)throw changed();
+      return service.spin(revision,again);
+    }
+    function startWinner(id,revision) {
+      if(closed||busy||!can('books')||!mineReady||state?.winner!==id||state.revision!==revision)return;
+      const entry=wheelEntry(id);
+      if(!entry||entry.removedAt)return;
+      const current=state.current;
+      if(current===id){openBookshelf();return;}
+      const replacing=current?(bookById(current)?.title||'The current book'):'';
+      const start=book=>{
+        if(closed||!can('books'))throw changed();
+        const known=local&&localBooks().some(item=>bookTitle(item.title)===bookTitle(book.title));
+        const remove=can('wheelList')&&localStorage.getItem('wc210-remove-on-start')!=='false';
+        return service.start(revision,id,{...book,remove,replace:current,rewardEligible:!known});
+      };
+      if(mineFor(id)) {
+        return performAction(async()=>{
+          const message='Resume '+entry.title+'?'+(replacing?' '+replacing+' will move to Unfinished Reads with progress saved.':'');
+          if(!await window.wc244Confirm(message))return;
+          await start(entry);
+          openBookshelf();
+        });
+      }
+      startPosition(entry,false,start,replacing,openBookshelf);
+    }
+    function presentWheelWinner() {
+      const id=state?.winner, entry=wheelEntry(id);
+      if(closed||wheelPanel.hidden||!entry||wheelMotion)return;
+      const revision=state.revision;
+      const actions=[];
+      if(can('wheel')&&state.wheel.length>=2)actions.push(['Spin Again',()=>performAction(()=>spinWheel(true,revision))]);
+      if(can('books')&&mineReady&&!entry.removedAt)actions.push([
+        state.current===id?'Open Current Read':'Start Buddy Read',()=>startWinner(id,revision)]);
+      winnerRights=[can('wheel'),can('books')].join();
+      winnerDialog=showWheelResult(entry,actions,()=>wheel.querySelector('[data-wc292-focus="wheel-result"]'),wheel.querySelector('.wheel-frame'));
+    }
+    function settleWheel(next) {
+      // Initial hydration restores the result without replaying a spin.
+      if(!state&&next?.winner){
+        rotation=360-(next.wheel.indexOf(next.winner)+.5)*360/next.wheel.length;
+      }
+      if(!state||!next?.winner||state.winner===next.winner||
+         !next.wheel.every((id,index)=>id===state.wheel[index])||next.wheel.length!==state.wheel.length){
+        if(wheelMotion?.winner!==next?.winner||state?.wheel.join()!==next?.wheel.join()){
+          clearTimeout(wheelTimer);wheelMotion=null;pendingWinnerPopup=false;
+        }
+        return;
+      }
+      clearTimeout(wheelTimer);
+      const index=next.wheel.indexOf(next.winner);
+      const center=(index+.5)*360/next.wheel.length;
+      const offset=((360-center-rotation%360)%360+360)%360;
+      const duration=reduceMotion.matches?50:5100;
+      wheelMotion={winner:next.winner,from:rotation,to:rotation+2160+offset,started:performance.now(),duration};
+      rotation=wheelMotion.to;
+      wheelTimer=setTimeout(()=>{
+        wheelMotion=null;
+        if(closed)return;
+        revealWinner=true;
+        pendingWinnerPopup=!wheelPanel.hidden;
+        draw();
+      },duration);
     }
 
     function wheelView() {
@@ -497,18 +657,11 @@
       const center = wheelPanel.querySelector('#wheelFace .wheel-center').cloneNode(true);
       frame.append(face, pointer, center);
       wrap.append(frame);
-      const colors = ['#48265f','#271b43','#59366d','#34234f','#4e3064','#30203e'];
       const segment = 360 / entries.length;
       const winnerIndex = entries.findIndex(book => book.id === state.winner);
-      const rotation = winnerIndex >= 0 ? 360 - segment * (winnerIndex + 0.5) : 0;
-      const slices = entries.flatMap((_, index) => {
-        const start = index * segment;
-        return [`#b99a65 ${start}deg ${start + 0.45}deg`,
-          `${colors[index % colors.length]} ${start + 0.45}deg ${(index + 1) * segment}deg`];
-      });
-      face.style.background = slices.length
-        ? `radial-gradient(circle,#100b2088,transparent 58%,#100b2088), repeating-radial-gradient(circle,#e8c58a0b 0px,transparent 1px,transparent 5px), conic-gradient(${slices.join(',')})`
-        : 'radial-gradient(circle,#51336a,#251832)';
+      const angleAtRest=winnerIndex>=0?360-segment*(winnerIndex+.5):rotation;
+      const animating=wheelMotion&&entries.length===state.wheel.length;
+      face.style.background = paintWheelFace(entries.length, wheelMotion ? -1 : winnerIndex);
       entries.forEach((book, index) => {
         const limit = entries.length <= 4 ? 24 : entries.length <= 10 ? 19 : entries.length <= 20 ? 15 : 12;
         const characters = Array.from(book.title);
@@ -517,7 +670,8 @@
         label.title = book.title;
         const angle = (index + 0.5) * segment;
         const radians = angle * Math.PI / 180;
-        const tilt = (angle - 90 + rotation) % 360;
+        const tilt = ((angle - 90 + angleAtRest) % 360 + 360) % 360;
+        label.style.width=entries.length>20?'27%':entries.length>10?'31%':'34%';
         label.style.left = 50 + 30 * Math.sin(radians) + '%';
         label.style.top = 50 - 30 * Math.cos(radians) + '%';
         label.style.transform = `translate(-50%,-50%) rotate(${angle - 90 + (tilt > 90 && tilt < 270 ? 180 : 0)}deg)`;
@@ -525,29 +679,41 @@
           entries.length > 10 ? 'clamp(9px,2vw,12px)' : 'clamp(11px,2.5vw,15px)';
         face.append(label);
       });
-      face.style.transform = `rotate(${rotation}deg)`;
-      const result = element('p', winnerIndex >= 0 ? 'Selected: '+entries[winnerIndex].title :
-        entries.length === 0 ? 'Add books to your Wheel List to get started.' :
-        entries.length === 1 ? 'Add one more book to spin.' : 'READY TO SPIN?');
-      result.className = 'wheel-result';
+      face.style.transform=`rotate(${angleAtRest}deg)`;
+      if(animating&&!reduceMotion.matches&&typeof face.animate==='function'){
+        frame.classList.add('wc209-spinning');
+        wheelTween=face.animate([
+          {transform:`rotate(${wheelMotion.from}deg)`},
+          {transform:`rotate(${wheelMotion.to}deg)`}
+        ],{duration:5000,easing:'cubic-bezier(.12,.75,.12,1)'});
+        wheelTween.currentTime=Math.min(5000,performance.now()-wheelMotion.started);
+      }
+      if(revealWinner){frame.classList.add('wc209-chosen');revealWinner=false;}
+      const result = element('p', wheelMotion?'The wheel is choosing…':winnerIndex>=0?'Your next read: '+entries[winnerIndex].title:
+        state.winner?'Loading the selected title…':entries.length===0?'Add books to your Wheel List to get started.':
+        entries.length===1?'Add one more book to spin.':'READY TO SPIN?');
+      result.className='wheel-result';
       result.setAttribute('aria-live','polite');
       wheel.append(heading);
       if(can('wheelList'))wheel.append(hint);
       wheel.append(wrap,result);
-      if (can('wheel')) {
-        const spin = action('Spin the wheel', () => service.spin(state.revision));
-        spin.className = 'wc292-spin';
-        spin.disabled = busy || entries.length < 2 || Boolean(state.winner);
+      if(can('wheel')){
+        const spin=action(wheelMotion?'Spinning…':'Spin the wheel',()=>spinWheel(false));
+        spin.className='wc292-spin';
+        spin.disabled=busy||Boolean(wheelMotion)||entries.length!==state.wheel.length||entries.length<2||Boolean(state.winner);
         wheel.append(spin);
-        if (state.winner) wheel.append(action('Clear selection', () => service.clear(state.revision)));
+        if(state.winner&&!wheelMotion)wheel.append(action('Clear selection',()=>service.clear(state.revision)));
       }
-      if(can('books')&&state.winner&&!state.current){
-        const entry=wheelEntry(state.winner);
-        if(entry)wheel.append(button('Start Read',()=>startPosition(entry,false,book=>{
-          const known=local&&localBooks().some(item=>bookTitle(item.title)===bookTitle(book.title));
-          const remove=can('wheelList')&&localStorage.getItem('wc210-remove-on-start')!=='false';
-          return service.start(state.revision,book.id,{...book,remove,rewardEligible:!known});
-        })));
+      if(winnerIndex>=0&&!wheelMotion){
+        const view=button('View result',presentWheelWinner);
+        view.dataset.wc292Focus='wheel-result';
+        wheel.append(view);
+        if(can('books')&&mineReady&&!entries[winnerIndex].removedAt){
+          const id=state.winner,revision=state.revision;
+          const start=button(state.current===id?'Open Current Read':'Start Buddy Read',()=>startWinner(id,revision));
+          start.disabled=busy;
+          wheel.append(start);
+        }
       }
       const listHeading = element('h2','WHEEL LIST');
       listHeading.className = 'wc292-wheel-list-heading';
@@ -578,7 +744,7 @@
           wheelDraft.title=wheelDraft.author='';
         });
         add.classList.add('wc292-add-title');
-        add.disabled=busy||state.wheel.length>=30;
+        add.disabled=busy||Boolean(wheelMotion)||state.wheel.length>=30;
         const submitTitle=add.onclick;
         add.onclick=()=>{
           if(add.disabled)return;
@@ -609,7 +775,7 @@
         const options=[];
         if(can('wheelList'))options.push(['Edit Book Details',()=>editWheelEntry(book)]);
         if(can('wheelList'))options.push(['Remove from wheel',()=>service.toggle(state.revision,book.id)]);
-        if(options.length){const dots=manager(book,options);dots.className='wc210-dots';row.append(dots);}
+        if(options.length){const dots=manager(book,options);dots.className='wc210-dots';dots.disabled=busy||Boolean(wheelMotion);row.append(dots);}
         list.append(row);
       }
       wheel.append(list);
@@ -619,6 +785,7 @@
       const fields=element('div');
       const title=input(fields,'Book title','text',entry.title),author=input(fields,'Author (optional)','text',entry.author||'');
       title.maxLength=author.maxLength=120;
+      if(bookById(entry.id))fields.append(element('p','This edits the Wheel label. The shared bookshelf keeps its existing record and progress.'));
       const dialog=openDialog('Edit Book Details',fields), feedback=element('p');
       feedback.setAttribute('role','alert');
       const save=button('Save',async()=>{
@@ -641,7 +808,6 @@
     let editing = null;
     editor.addEventListener('submit', event => event.preventDefault());
 
-    const bookTitle = title => title.trim().normalize('NFC').toLowerCase().replace(/\s+/g, ' ');
     const tracking = element('input');
     tracking.type = 'checkbox';
     const trackingLabel = element('label', 'Track only (already read or reward history unknown)');
@@ -948,6 +1114,7 @@
       const focusRoot=wheel.contains(focused)?wheel:shelf;
       const restore=focusRoot.contains(focused)&&focused.dataset.wc292Focus;
       controls.length=0;
+      wheelTween?.cancel();
       wheel.replaceChildren();
       shelf.replaceChildren();
       if (!document.body.dataset.wc292LocalTab) wheelPanel.parentElement.querySelectorAll('.wc292-return').forEach(node=>node.remove());
@@ -961,10 +1128,16 @@
       }
       if(restore)focusRoot.querySelector('[data-wc292-focus="'+restore+'"]')?.focus({preventScroll:true});
       else if(editor.contains(focused)&&focused.isConnected)focused.focus({preventScroll:true});
+      if(pendingWinnerPopup&&(!can('books')||mineReady)&&wheelEntry(state?.winner)){
+        pendingWinnerPopup=false;
+        presentWheelWinner();
+      }
     }
 
     unlisten.push(service.state(next=>{
       if (closed) return;
+      if(next?.revision!==state?.revision)winnerDialog?.close();
+      settleWheel(next);
       state=next;
       if (next?.current !== subscribedBook) {
         stopProgress?.(); stopParticipation?.(); readers=[]; excluded=new Set(); progressDialog?.close();
@@ -983,13 +1156,13 @@
     },unavailable));
     unlisten.push(service.books(entries=>{books=entries;draw();},unavailable));
     unlisten.push(service.wheelEntries(entries=>{wheelEntries=entries;draw();},unavailable));
-    unlisten.push(service.mine(entries=>{mine=entries;draw();},unavailable));
+    unlisten.push(service.mine(entries=>{mine=entries;mineReady=true;draw();},unavailable));
     draw();
 
     return {
-      refresh(){hydrate();draw();},
+      refresh(){if(winnerDialog?.open&&winnerRights!==[can('wheel'),can('books')].join())winnerDialog.close();hydrate();draw();},
       close(){
-        closed=true; onCurrent?.(null,true); stopProgress?.(); stopParticipation?.(); dialogs.forEach(dialog=>dialog.close()); unlisten.forEach(stop=>stop());
+        closed=true; clearTimeout(wheelTimer); wheelTween?.cancel(); winnerDialog?.close(); onCurrent?.(null,true); stopProgress?.(); stopParticipation?.(); dialogs.forEach(dialog=>dialog.close()); unlisten.forEach(stop=>stop());
         wheel.remove(); shelf.remove(); status.remove(); wheelStatus.remove();
         wheelPanel.parentElement.querySelectorAll('.wc292-return').forEach(node=>node.remove());
         delete document.body.dataset.wc292LocalTab;
