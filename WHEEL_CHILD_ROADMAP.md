@@ -4,6 +4,8 @@ Deployment 284 is next. Develop and test in `index(1).html`. Preserve the older 
 
 ## Current development baseline
 
+- Pre-merge test build `ce4f8de` includes the eight-file extraction and four Stage 3 mobile framing adjustments documented in `MODULARIZATION.md`. Verify hosted delivery and signed-in care, evolution, reopen and save behavior separately. Deployment 284 remains reserved for shared happiness synchronization.
+
 - Revision `cf80afb5` contains the Deployment 283 Otter recovery change. All 44 inline scripts passed syntax checks and the offline sign-in screen loaded. Gameplay and live persistence remain unverified.
 - Deployment 283 intended to restore an already-evolved companion's attained stage, without another evolution action or duplicate reward, and prevent regression from care activities or happiness decay.
 - Use a Solo Adventure fixture with a Tide Otter at Stage 2 and progress 2/4. Pet, play, feed, return to the menu and reopen. Verify retained stage and progress plus normal XP, tokens and happiness. Other species still need lifecycle testing.
@@ -45,3 +47,8 @@ Read-only first pass:
 ## Later maintenance improvement
 
 Once the current Buddy Read milestones are stable, propose an incremental refactor: first record a reliable regression baseline, then extract small cohesive modules (e.g. companion display, evolution, buddy synchronization, wheel, bookshelf, tutorial) in independently testable changes preserving entry points and behavior. Keep each change reviewable. Do not add hosting costs or alter permissions to support the refactor.
+
+## Future ideas after Buddy Read priorities
+
+- Expand the mobile companion preview beneath the selected row with a Start button. Keep tap and hover reactions visual only.
+- Pilot 2D sprites using existing Otter Pup idle, wag and blink PNGs with a fixed canvas and ground anchor. Keep cosmetics on separate layers.

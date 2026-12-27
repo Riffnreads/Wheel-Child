@@ -15,7 +15,7 @@ Wheel Child is a free, private-beta reading companion for friends. The app combi
 - The app has historically been a large HTML file with embedded JavaScript/CSS and separate artwork assets. Use targeted edits rather than rewriting the entire file; preserve unrelated features, existing style, and desktop/mobile layout distinctions.
 - Inspect the current branch, commit, working tree and existing instructions before editing. Preserve uncommitted owner work. Work in a separate branch or worktree when possible; do not publish, push, merge or deploy without the owner's authorization.
 - Deployment 284 is next. Prefer a larger coherent update when it can be implemented and verified in one pass. Split only when complexity, risk or verification requires it. Number deployments sequentially and shift remaining milestones accordingly.
-- For the existing manual-update workflow, deliver the modified test file as exactly `index(1).html`. When working directly in Git, supply the reviewable diff and actual changed files rather than unnecessarily generating a duplicate.
+- For manual delivery, bundle `index(1).html` with all accompanying changed scripts and styles. Preserve relative paths and include every referenced local dependency for a fresh installation. When working directly in Git, supply the reviewable diff and actual changed files rather than unnecessarily generating a duplicate.
 
 ## Development process
 
@@ -36,10 +36,14 @@ Wheel Child is a free, private-beta reading companion for friends. The app combi
 
 ## Using Codex on this checkout
 
-Use one lead at Standard speed. Conserve weekly usage by searching for relevant symbols and reading targeted sections instead of repeatedly loading the entire HTML. Inherit model and effort defaults. Never enable automatic credit purchases or paid dependencies. If usage runs out, pause. Open Codex at the repository root.
+Default to one lead using GPT-6.2 Sol Medium at Standard speed. In cloud clients, check the model picker and repeat the workflow in the task prompt if project files are unavailable. If custom profiles do not load, keep the work with the lead. Never enable automatic credit purchases or paid dependencies. If usage runs out, pause. Open Codex at the repository root.
 
-The lead is the only writer. Never run all three by default. Delegate only when requested and an independent, scoped task adds real value. Give `wheel_trace` one symptom and the relevant symbols if the cause is unclear. Close it after the findings. Give `wheel_qa` the baseline revision, completed diff and acceptance checks if independent review adds value. Use each at most once and skip redundant work. The lead resolves findings and reruns affected checks.
+Start a focused chat for a coherent deployment when prior context becomes distracting. Read the current roadmap, check the branch and diff, then search relevant symbols across HTML, scripts and styles. Request concise findings with file and line references. Avoid reloading entire files or logs. Do not run monitoring or status loops. If repeated attempts stall, report the exact blocker, evidence and what remains.
+
+The lead is the only writer. Never run all three by default. Delegate only when requested and an independent, scoped task adds real value. Give `wheel_trace` (Luna High, evidence only) one symptom and the relevant symbols if the cause is unclear. Close it after the findings. Give `wheel_qa` (Sol Medium, ordinary review) the baseline revision, completed diff and acceptance checks if independent review adds value. Use each at most once and skip redundant work. The lead resolves findings and reruns affected checks.
+
+For genuinely complex cross-service, security or permissions investigations, the lead may choose GPT-6.3 Astra Medium or High if available, or use one scoped read-only built-in helper at higher effort under the same delegation rules. Custom profile model and effort settings take precedence over spawn requests.
 
 Read-only is an instruction for these profiles. Codex inherits parent permissions. For enforced filesystem isolation run each helper in a separate read-only session with a local snapshot, no write-capable connectors and no network access.
 
-For a free smoke check, use a fresh offline Playwright Chromium context with service workers blocked. Intercept all requests before navigation. Fulfill only `http://127.0.0.1/Wheel-Child/index%281%29.html` from local `index(1).html` as HTML and abort everything else. Check the initial screen and record errors. Parse inline scripts with Node in classic or module mode as declared. External assets and Firebase imports will be unavailable. Never use real accounts for this check.
+For a free smoke check, use a fresh offline Playwright Chromium context with service workers blocked. Intercept all requests before navigation. Fulfill only `http://127.0.0.1/Wheel-Child/index%281%29.html` from local `index(1).html` as HTML plus its local script and stylesheet requests from the matching project paths. Abort everything else. See `tools/check_extraction.py` for the extraction baseline. Check the initial screen and record errors. Parse inline and external local scripts with Node in classic or module mode as declared. External assets and Firebase imports will be unavailable. Never use real accounts for this check.
