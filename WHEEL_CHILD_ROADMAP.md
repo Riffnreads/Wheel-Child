@@ -1,10 +1,10 @@
 # Wheel Child — development handoff
 
-Deployment 284 is next. Develop and test in `index(1).html`. Preserve the older live prototype `index.html` until the owner explicitly approves promotion of a finished build.
+Deployment 286 is the shared happiness synchronization build, approved for test-site publication. Develop and test in `index(1).html`. Preserve the older live prototype `index.html` until the owner explicitly approves promotion of a finished build.
 
 ## Current development baseline
 
-- Pre-merge test build `ce4f8de` includes the eight-file extraction and four Stage 3 mobile framing adjustments documented in `MODULARIZATION.md`. Verify hosted delivery and signed-in care, evolution, reopen and save behavior separately. Deployment 284 remains reserved for shared happiness synchronization.
+- Pre-merge test build `ce4f8de` includes the eight-file extraction and four Stage 3 mobile framing adjustments documented in `MODULARIZATION.md`. Verify hosted delivery and signed-in care, evolution, reopen and save behavior separately. Deployment 286 is reserved for shared happiness synchronization (owner-corrected numbering).
 
 - Revision `cf80afb5` contains the Deployment 283 Otter recovery change. All 44 inline scripts passed syntax checks and the offline sign-in screen loaded. Gameplay and live persistence remain unverified.
 - Deployment 283 intended to restore an already-evolved companion's attained stage, without another evolution action or duplicate reward, and prevent regression from care activities or happiness decay.
@@ -12,18 +12,25 @@ Deployment 284 is next. Develop and test in `index(1).html`. Preserve the older 
 - Latest documented site: https://riffnreads.github.io/Wheel-Child/index%281%29.html
 - Follow `AGENTS.md` for selective delegation and zero additional costs. Group coherent changes that can be implemented and verified together. Split risky or complex work when necessary and keep deployment numbers sequential.
 
+## Deployment 286 (approved for test-site publication)
+
+- Baseline: `main` at `02fd675`; the hosted HTML and all eight extracted files matched that revision. The approved Guardian artwork/framing remains unchanged.
+- Reproduced the reported 93% host / 100% joined-reader mismatch with the actual startup, restore and shared publisher functions against mocked storage/Firestore. Classic startup applied elapsed decay, then the account module restored the older saved value before the publisher read it. Reward XP was unchanged.
+- Candidate: reconcile the active hosted companion's happiness and timestamp after the authoritative account restore, keep its active creature record consistent, and gate automatic/manual companion publishing until that host's account has hydrated. Retain existing decay/care rates, shared document schema, XP, tokens, permission boundaries and unchanged-snapshot write deduplication. No rules changes.
+- Local check: `node tools/check_shared_happiness.cjs` uses independent host and joined-reader contexts and production functions; verifies automatic 93% convergence, XP, unrelated saved data, no double decay on re-selection, retry, deduplication and non-host/account exclusions. All 44 script syntax checks passed; the offline sign-in smoke comparison against `02fd675` at 1280px and 390px matched. Signed-in care/reopen, shared sync and real Firebase permissions are not yet verified. Chris approved test-site publication as Deployment 286; confirm the GitHub Pages release and signed-in regression separately.
+
 ## Approved direction and next deployments
 
 | Number | Scope | Exit criteria / notes |
 |---|---|---|
 | 283 | Companion evolution regression | Confirm the test Otter returns to Stage 2 and stays there after care/reopen; preserve earned values and other Solo Adventures. Verify actual installed build first. |
-| 284 | Shared happiness synchronization | Host and joined account have the same happiness value without Refresh; no regression to currently working Reward XP synchronization; no change to decay/recovery mechanics. |
-| 285 | Shared companion care | Authorized readers' pet/feed/play actions affect the one shared companion, respecting cooldowns, permissions and efficient database access. Verify both accounts observe consistent state; do not create divergent personal snapshots. |
-| 286 | Invitation notifications | Invitation notification badges and related invitation behavior. Refine scope using the existing code and owner feedback. |
-| 287 | Reader removal and permissions | Reader removal, leaving shared adventures, and role-appropriate access. Preserve unrelated personal adventures and verify denied operations. |
-| 288+ | Buddy Wheel, Bookshelf, individual progress, and remaining Hub functionality | Build on shared state and the existing UI. Group work by verifiable outcomes. |
+| 286 | Shared happiness synchronization | Host and joined account have the same happiness value without Refresh; no regression to currently working Reward XP synchronization; no change to decay/recovery mechanics. |
+| 287 | Shared companion care | Authorized readers' pet/feed/play actions affect the one shared companion, respecting cooldowns, permissions and efficient database access. Verify both accounts observe consistent state; do not create divergent personal snapshots. |
+| 288 | Invitation notifications | Invitation notification badges and related invitation behavior. Refine scope using the existing code and owner feedback. |
+| 289 | Reader removal and permissions | Reader removal, leaving shared adventures, and role-appropriate access. Preserve unrelated personal adventures and verify denied operations. |
+| 290+ | Buddy Wheel, Bookshelf, individual progress, and remaining Hub functionality | Build on shared state and the existing UI. Group work by verifiable outcomes. |
 
-### First task: Deployment 284 investigation
+### Deployment 286 investigation baseline
 
 Last concrete report: host showed 93% happiness and joined reader showed 100%. Reward XP on both accounts matched. A previous update added automatic publishing instead of a manual Refresh button; the host had to have the adventure open to publish changed companion stats. The prior assistant suspected the locally applied happiness decay was not being published or read consistently. This is a hypothesis, not a verified code finding.
 

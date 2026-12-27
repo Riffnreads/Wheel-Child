@@ -2,7 +2,7 @@
 
 ## Review handoff
 
-Branch `codex/extract-styles` starts from Deployment 283 at `0b824b9`. It extracts character art, Otter interactions and evolution, profile settings, shop and title code into six scripts and two stylesheets. Deployment 284 remains next for shared happiness synchronization.
+Branch `codex/extract-styles` starts from Deployment 283 at `0b824b9`. It extracts character art, Otter interactions and evolution, profile settings, shop and title code into six scripts and two stylesheets. Shared happiness synchronization is numbered Deployment 286 (owner-corrected).
 
 The test entry point is [index(1).html](https://riffnreads.github.io/Wheel-Child/index%281%29.html). The hosted URL does not select this branch. Verify the branch offline at `http://127.0.0.1/Wheel-Child/index%281%29.html` using the check below.
 
