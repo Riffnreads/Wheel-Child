@@ -1,0 +1,361 @@
+{
+  "size": [
+    512,
+    512
+  ],
+  "notes": "Paths relative to repository root. Keep transparent padding and aspect ratio. Align each set to its blink using the indicated visual anchor. Match the original idle scale separately, especially for landscape idles. Check phone and desktop framing before integration.",
+  "sets": [
+    {
+      "species": "dragon",
+      "stage": 2,
+      "idle": "assets/Creature_models/dragon/Crimson-Drake-idle.png",
+      "idleSize": [
+        1536,
+        1024
+      ],
+      "anchor": "planted feet",
+      "poses": {
+        "blink": "assets/Creature_models/dragon/stage-2/Crimson-Drake-blink.png",
+        "pet": "assets/Creature_models/dragon/stage-2/Crimson-Drake-pet.png",
+        "play": "assets/Creature_models/dragon/stage-2/Crimson-Drake-play.png",
+        "feed": "assets/Creature_models/dragon/stage-2/Crimson-Drake-feed.png"
+      }
+    },
+    {
+      "species": "dragon",
+      "stage": 3,
+      "idle": "assets/Creature_models/dragon/Crimson-wyvern-idle.png",
+      "idleSize": [
+        1536,
+        1024
+      ],
+      "anchor": "planted feet",
+      "poses": {
+        "blink": "assets/Creature_models/dragon/stage-3/Crimson-wyvern-blink.png",
+        "pet": "assets/Creature_models/dragon/stage-3/Crimson-wyvern-pet.png",
+        "play": "assets/Creature_models/dragon/stage-3/Crimson-wyvern-play.png",
+        "feed": "assets/Creature_models/dragon/stage-3/Crimson-wyvern-feed.png"
+      }
+    },
+    {
+      "species": "dragon",
+      "stage": 4,
+      "idle": "assets/Creature_models/dragon/Crimson-elder-idle.png",
+      "idleSize": [
+        1536,
+        1024
+      ],
+      "anchor": "planted feet",
+      "poses": {
+        "blink": "assets/Creature_models/dragon/stage-4/Crimson-elder-blink.png",
+        "pet": "assets/Creature_models/dragon/stage-4/Crimson-elder-pet.png",
+        "play": "assets/Creature_models/dragon/stage-4/Crimson-elder-play.png",
+        "feed": "assets/Creature_models/dragon/stage-4/Crimson-elder-feed.png"
+      }
+    },
+    {
+      "species": "phoenix",
+      "stage": 2,
+      "idle": "assets/Creature_models/Pheonix/Crimson-Ember-pheonix-idle.png",
+      "idleSize": [
+        1536,
+        1024
+      ],
+      "anchor": "tail base",
+      "poses": {
+        "blink": "assets/Creature_models/Pheonix/stage-2/Crimson-Ember-pheonix-blink.png",
+        "pet": "assets/Creature_models/Pheonix/stage-2/Crimson-Ember-pheonix-pet.png",
+        "play": "assets/Creature_models/Pheonix/stage-2/Crimson-Ember-pheonix-play.png",
+        "feed": "assets/Creature_models/Pheonix/stage-2/Crimson-Ember-pheonix-feed.png"
+      }
+    },
+    {
+      "species": "phoenix",
+      "stage": 3,
+      "idle": "assets/Creature_models/Pheonix/Crimson-Inferno-pheonix-idle.png",
+      "idleSize": [
+        1536,
+        1024
+      ],
+      "anchor": "tail base",
+      "poses": {
+        "blink": "assets/Creature_models/Pheonix/stage-3/Crimson-Inferno-pheonix-blink.png",
+        "pet": "assets/Creature_models/Pheonix/stage-3/Crimson-Inferno-pheonix-pet.png",
+        "play": "assets/Creature_models/Pheonix/stage-3/Crimson-Inferno-pheonix-play.png",
+        "feed": "assets/Creature_models/Pheonix/stage-3/Crimson-Inferno-pheonix-feed.png"
+      }
+    },
+    {
+      "species": "phoenix",
+      "stage": 4,
+      "idle": "assets/Creature_models/Pheonix/Crimson-eternal-pheonix-idle.png",
+      "idleSize": [
+        1536,
+        1024
+      ],
+      "anchor": "tail base",
+      "poses": {
+        "blink": "assets/Creature_models/Pheonix/stage-4/Crimson-eternal-pheonix-blink.png",
+        "pet": "assets/Creature_models/Pheonix/stage-4/Crimson-eternal-pheonix-pet.png",
+        "play": "assets/Creature_models/Pheonix/stage-4/Crimson-eternal-pheonix-play.png",
+        "feed": "assets/Creature_models/Pheonix/stage-4/Crimson-eternal-pheonix-feed.png"
+      }
+    },
+    {
+      "species": "leviathan",
+      "stage": 2,
+      "idle": "assets/Creature_models/Leviathan/Leviathan-seaserpent-idle.png",
+      "idleSize": [
+        1536,
+        1024
+      ],
+      "anchor": "waterline",
+      "poses": {
+        "blink": "assets/Creature_models/Leviathan/stage-2/Leviathan-seaserpent-blink.png",
+        "pet": "assets/Creature_models/Leviathan/stage-2/Leviathan-seaserpent-pet.png",
+        "play": "assets/Creature_models/Leviathan/stage-2/Leviathan-seaserpent-play.png",
+        "feed": "assets/Creature_models/Leviathan/stage-2/Leviathan-seaserpent-feed.png"
+      }
+    },
+    {
+      "species": "leviathan",
+      "stage": 3,
+      "idle": "assets/Creature_models/Leviathan/Leviathan-tideserpent-idle.png",
+      "idleSize": [
+        1254,
+        1254
+      ],
+      "anchor": "waterline",
+      "poses": {
+        "blink": "assets/Creature_models/Leviathan/stage-3/Leviathan-tideserpent-blink.png",
+        "pet": "assets/Creature_models/Leviathan/stage-3/Leviathan-tideserpent-pet.png",
+        "play": "assets/Creature_models/Leviathan/stage-3/Leviathan-tideserpent-play.png",
+        "feed": "assets/Creature_models/Leviathan/stage-3/Leviathan-tideserpent-feed.png"
+      }
+    },
+    {
+      "species": "leviathan",
+      "stage": 4,
+      "idle": "assets/Creature_models/Leviathan/Leviathan-abyssal-idle.png",
+      "idleSize": [
+        512,
+        512
+      ],
+      "anchor": "waterline",
+      "poses": {
+        "blink": "assets/Creature_models/Leviathan/stage-4/Leviathan-abyssal-blink.png",
+        "pet": "assets/Creature_models/Leviathan/stage-4/Leviathan-abyssal-pet.png",
+        "play": "assets/Creature_models/Leviathan/stage-4/Leviathan-abyssal-play.png",
+        "feed": "assets/Creature_models/Leviathan/stage-4/Leviathan-abyssal-feed.png"
+      }
+    },
+    {
+      "species": "leviathan",
+      "stage": 5,
+      "idle": "assets/Creature_models/Leviathan/leviathan-primordial-idle.png",
+      "idleSize": [
+        512,
+        512
+      ],
+      "anchor": "waterline",
+      "poses": {
+        "blink": "assets/Creature_models/Leviathan/stage-5/leviathan-primordial-blink.png",
+        "pet": "assets/Creature_models/Leviathan/stage-5/leviathan-primordial-pet.png",
+        "play": "assets/Creature_models/Leviathan/stage-5/leviathan-primordial-play.png",
+        "feed": "assets/Creature_models/Leviathan/stage-5/leviathan-primordial-feed.png"
+      }
+    },
+    {
+      "species": "otter",
+      "stage": 2,
+      "idle": "assets/Creature_models/Otter/Tide_otter_idle.png",
+      "idleSize": [
+        512,
+        512
+      ],
+      "anchor": "planted feet",
+      "poses": {
+        "blink": "assets/Creature_models/Otter/stage-2/Tide_otter_blink.png",
+        "pet": "assets/Creature_models/Otter/stage-2/Tide_otter_pet.png",
+        "play": "assets/Creature_models/Otter/stage-2/Tide_otter_play.png",
+        "feed": "assets/Creature_models/Otter/stage-2/Tide_otter_feed.png"
+      }
+    },
+    {
+      "species": "otter",
+      "stage": 3,
+      "idle": "assets/Creature_models/Otter/Riverguard_otter_idle.png",
+      "idleSize": [
+        1254,
+        1254
+      ],
+      "anchor": "planted feet",
+      "poses": {
+        "blink": "assets/Creature_models/Otter/stage-3/Riverguard_otter_blink.png",
+        "pet": "assets/Creature_models/Otter/stage-3/Riverguard_otter_pet.png",
+        "play": "assets/Creature_models/Otter/stage-3/Riverguard_otter_play.png",
+        "feed": "assets/Creature_models/Otter/stage-3/Riverguard_otter_feed.png"
+      }
+    },
+    {
+      "species": "wolf",
+      "stage": 2,
+      "idle": "assets/Creature_models/Wolf/Wolf-lunawolf-idle.png",
+      "idleSize": [
+        1254,
+        1254
+      ],
+      "anchor": "planted feet",
+      "poses": {
+        "blink": "assets/Creature_models/Wolf/stage-2/Wolf-lunawolf-blink.png",
+        "pet": "assets/Creature_models/Wolf/stage-2/Wolf-lunawolf-pet.png",
+        "play": "assets/Creature_models/Wolf/stage-2/Wolf-lunawolf-play.png",
+        "feed": "assets/Creature_models/Wolf/stage-2/Wolf-lunawolf-feed.png"
+      }
+    },
+    {
+      "species": "wolf",
+      "stage": 3,
+      "idle": "assets/Creature_models/Wolf/Wolf-moonwolf-idle.png",
+      "idleSize": [
+        1536,
+        1024
+      ],
+      "anchor": "planted feet",
+      "poses": {
+        "blink": "assets/Creature_models/Wolf/stage-3/Wolf-moonwolf-blink.png",
+        "pet": "assets/Creature_models/Wolf/stage-3/Wolf-moonwolf-pet.png",
+        "play": "assets/Creature_models/Wolf/stage-3/Wolf-moonwolf-play.png",
+        "feed": "assets/Creature_models/Wolf/stage-3/Wolf-moonwolf-feed.png"
+      }
+    },
+    {
+      "species": "griffin",
+      "stage": 2,
+      "idle": "assets/Creature_models/griffin/Storm-griffin.png",
+      "idleSize": [
+        1254,
+        1254
+      ],
+      "anchor": "planted feet",
+      "poses": {
+        "blink": "assets/Creature_models/griffin/stage-2/Storm-griffin-blink.png",
+        "pet": "assets/Creature_models/griffin/stage-2/Storm-griffin-pet.png",
+        "play": "assets/Creature_models/griffin/stage-2/Storm-griffin-play.png",
+        "feed": "assets/Creature_models/griffin/stage-2/Storm-griffin-feed.png"
+      }
+    },
+    {
+      "species": "griffin",
+      "stage": 3,
+      "idle": "assets/Creature_models/griffin/Tempest-griffin.png",
+      "idleSize": [
+        1254,
+        1254
+      ],
+      "anchor": "planted feet",
+      "poses": {
+        "blink": "assets/Creature_models/griffin/stage-3/Tempest-griffin-blink.png",
+        "pet": "assets/Creature_models/griffin/stage-3/Tempest-griffin-pet.png",
+        "play": "assets/Creature_models/griffin/stage-3/Tempest-griffin-play.png",
+        "feed": "assets/Creature_models/griffin/stage-3/Tempest-griffin-feed.png"
+      }
+    },
+    {
+      "species": "behemoth",
+      "stage": 2,
+      "idle": "assets/Creature_models/Behemoth/Behemoth-stonehide-idle.png",
+      "idleSize": [
+        1536,
+        1024
+      ],
+      "anchor": "planted feet",
+      "poses": {
+        "blink": "assets/Creature_models/Behemoth/stage-2/Behemoth-stonehide-blink.png",
+        "pet": "assets/Creature_models/Behemoth/stage-2/Behemoth-stonehide-pet.png",
+        "play": "assets/Creature_models/Behemoth/stage-2/Behemoth-stonehide-play.png",
+        "feed": "assets/Creature_models/Behemoth/stage-2/Behemoth-stonehide-feed.png"
+      }
+    },
+    {
+      "species": "behemoth",
+      "stage": 3,
+      "idle": "assets/Creature_models/Behemoth/Behemoth-earthshaker-idle.png",
+      "idleSize": [
+        1536,
+        1024
+      ],
+      "anchor": "planted feet",
+      "poses": {
+        "blink": "assets/Creature_models/Behemoth/stage-3/Behemoth-earthshaker-blink.png",
+        "pet": "assets/Creature_models/Behemoth/stage-3/Behemoth-earthshaker-pet.png",
+        "play": "assets/Creature_models/Behemoth/stage-3/Behemoth-earthshaker-play.png",
+        "feed": "assets/Creature_models/Behemoth/stage-3/Behemoth-earthshaker-feed.png"
+      }
+    },
+    {
+      "species": "behemoth",
+      "stage": 4,
+      "idle": "assets/Creature_models/Behemoth/Behemoth-worldbreaker-idle.png",
+      "idleSize": [
+        1536,
+        1024
+      ],
+      "anchor": "planted feet",
+      "poses": {
+        "blink": "assets/Creature_models/Behemoth/stage-4/Behemoth-worldbreaker-blink.png",
+        "pet": "assets/Creature_models/Behemoth/stage-4/Behemoth-worldbreaker-pet.png",
+        "play": "assets/Creature_models/Behemoth/stage-4/Behemoth-worldbreaker-play.png",
+        "feed": "assets/Creature_models/Behemoth/stage-4/Behemoth-worldbreaker-feed.png"
+      }
+    },
+    {
+      "species": "behemoth",
+      "stage": 5,
+      "idle": "assets/Creature_models/Behemoth/Behemoth-worldtitan-idle.png",
+      "idleSize": [
+        1536,
+        1024
+      ],
+      "anchor": "planted feet",
+      "poses": {
+        "blink": "assets/Creature_models/Behemoth/stage-5/Behemoth-worldtitan-blink.png",
+        "pet": "assets/Creature_models/Behemoth/stage-5/Behemoth-worldtitan-pet.png",
+        "play": "assets/Creature_models/Behemoth/stage-5/Behemoth-worldtitan-play.png",
+        "feed": "assets/Creature_models/Behemoth/stage-5/Behemoth-worldtitan-feed.png"
+      }
+    },
+    {
+      "species": "cat",
+      "stage": 2,
+      "idle": "assets/Creature_models/cat/Mysticcat-idle.png",
+      "idleSize": [
+        512,
+        512
+      ],
+      "anchor": "planted feet",
+      "poses": {
+        "blink": "assets/Creature_models/cat/stage-2/Mysticcat-blink.png",
+        "pet": "assets/Creature_models/cat/stage-2/Mysticcat-pet.png",
+        "play": "assets/Creature_models/cat/stage-2/Mysticcat-play.png",
+        "feed": "assets/Creature_models/cat/stage-2/Mysticcat-feed.png"
+      }
+    },
+    {
+      "species": "cat",
+      "stage": 3,
+      "idle": "assets/Creature_models/cat/Nekomata-idle.png",
+      "idleSize": [
+        512,
+        512
+      ],
+      "anchor": "planted feet",
+      "poses": {
+        "blink": "assets/Creature_models/cat/stage-3/Nekomata-blink.png",
+        "pet": "assets/Creature_models/cat/stage-3/Nekomata-pet.png",
+        "play": "assets/Creature_models/cat/stage-3/Nekomata-play.png",
+        "feed": "assets/Creature_models/cat/stage-3/Nekomata-feed.png"
+      }
+    }
+  ]
+}
