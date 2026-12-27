@@ -1,0 +1,172 @@
+/* The account and inbox controls live outside the landing view. Keep their
+   original parents, notification badges and tutorial targets intact. */
+body[data-wc-screen="menu"]:has(#menuLanding:not([hidden])) {
+  --dock: min(400px, 100vw);
+  --floor: max(20px, env(safe-area-inset-bottom));
+  --pad: max(16px, env(safe-area-inset-left), env(safe-area-inset-right));
+}
+html body[data-wc-screen="menu"] #companionMenu #menuLanding:not([hidden]) {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  max-width: none;
+  min-height: 100vh;
+  min-height: 100dvh;
+  height: auto;
+  aspect-ratio: auto;
+  padding: max(16px, env(safe-area-inset-top)) var(--pad) calc(23dvh + var(--floor));
+  background: #180f1e url('../assets/Backgrounds/library-wide.webp') center / cover no-repeat !important;
+}
+#companionMenu #menuLanding .menu-brand {
+  display: grid;
+  place-items: center;
+  position: relative;
+  margin: 0 0 clamp(18px, 4dvh, 54px);
+  padding: 0;
+  font-size: min(9dvh, 12vw, 90px);
+  height: 3.1em;
+  flex: none;
+}
+#menuLanding .menu-brand p { display: none }
+#menuLanding .menu-brand::before {
+  content: "";
+  position: absolute;
+  width: 3.1em;
+  height: 3.1em;
+  background: url('../assets/Backgrounds/library-compass.svg') center / contain no-repeat;
+  opacity: .76;
+}
+#companionMenu #menuLanding .menu-title {
+  position: relative;
+  margin: 0;
+  font: bold 1em/.86 Georgia, 'Times New Roman', serif;
+  text-align: center;
+  letter-spacing: .025em;
+  background: linear-gradient(#fff1ba, #da9b4e 48%, #fff3bf 53%, #eab569);
+  background-clip: text;
+  color: transparent;
+  text-shadow: none;
+  filter: drop-shadow(0 3px 3px #100718) drop-shadow(0 0 9px #120916);
+  padding: .1em;
+}
+#menuLanding .menu-title em { font: inherit; color: inherit; letter-spacing: inherit }
+html body[data-wc-screen="menu"] #companionMenu #menuLanding .menu-buttons {
+  position: static;
+  width: min(316px, 78vw);
+  transform: none;
+  gap: clamp(9px, 1.6dvh, 16px);
+}
+html body[data-wc-screen="menu"] #companionMenu #menuLanding .menu-buttons .menu-action {
+  box-sizing: border-box !important;
+  min-height: clamp(48px, 6.6dvh, 62px) !important;
+  padding: 9px 12px !important;
+  border: 1px solid #ddaf71 !important;
+  border-radius: 12px !important;
+  background: linear-gradient(#492e50, #291b36) !important;
+  color: #fff0cf !important;
+  font: bold clamp(18px, 2.4dvh, 23px)/1.15 Georgia, serif !important;
+  letter-spacing: .015em !important;
+  text-shadow: 0 1px 2px #170d22 !important;
+  box-shadow: inset 0 0 0 3px #230f282b, 0 4px 10px #0b04196b !important;
+}
+html body[data-wc-screen="menu"] #companionMenu #menuLanding .menu-buttons #showStartReading {
+  color: #30192a !important;
+  background: linear-gradient(#ffe6a0, #ecb45e) !important;
+  text-shadow: none !important;
+  border-color: #ffeec4 !important;
+}
+html body[data-wc-screen="menu"] #companionMenu #menuLanding .menu-buttons #showJoin {
+  color: #e0d4c9 !important;
+  background: #211928e8 !important;
+  opacity: 1 !important;
+  border-color: #99816e !important;
+  font-size: 17px !important;
+  cursor: default !important;
+}
+#menuLanding #showJoin br { display: none }
+#menuLanding #showJoin small {
+  display: inline-block;
+  margin: 0 0 0 10px;
+  font: 600 11px system-ui;
+  color: #ebc490;
+}
+#menuLanding .menu-action:enabled:hover { filter: brightness(1.1) }
+#menuLanding .menu-action:focus-visible { outline: 3px solid white; outline-offset: 4px }
+#companionMenu #menuLanding #menuNotice:not(:empty) {
+  position: static;
+  width: min(360px, 90vw);
+  background: #170f21e6;
+  padding: 6px;
+  margin: 8px 0;
+}
+#menuLanding #menuNotice:empty { display: none }
+html body[data-wc-screen="menu"] #companionMenu #menuLanding #wcSignedInAs:not([hidden]) {
+  position: fixed !important;
+  inset: auto auto var(--floor) 50% !important;
+  transform: translateX(-50%) !important;
+  box-sizing: border-box;
+  width: var(--dock) !important;
+  height: 70px;
+  padding: 0 calc(60px + var(--pad)) !important;
+  text-align: left;
+  margin: 0 !important;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font: 500 14px/70px system-ui !important;
+  color: #fff1d5;
+  background: #1c1325e8;
+  border: 1px solid #d3ad7966;
+  border-radius: 36px;
+  backdrop-filter: blur(10px);
+  z-index: 4;
+}
+body[data-wc-screen="menu"]:has(#menuLanding:not([hidden])) :is(#wcMusicControl,#wcGameInbox:not([hidden])) {
+  position: fixed !important;
+  inset: auto auto calc(var(--floor) + 9px) calc((100% - var(--dock))/2 + var(--pad)) !important;
+  width: 52px !important;
+  height: 52px !important;
+  margin: 0 !important;
+  transform: none !important;
+}
+body[data-wc-screen="menu"]:has(#menuLanding:not([hidden])) #wcGameInbox:not([hidden]) {
+  left: auto !important;
+  right: calc((100% - var(--dock))/2 + var(--pad)) !important;
+}
+@media (orientation: portrait) {
+  html body[data-wc-screen="menu"] #companionMenu #menuLanding:not([hidden]) {
+    background-image: url('../assets/Backgrounds/library-tall.webp') !important;
+  }
+}
+@media (max-width: 600px) {
+  body[data-wc-screen="menu"]:has(#menuLanding:not([hidden])) { --dock: 100vw; }
+  body[data-wc-screen="menu"]:has(#menuLanding:not([hidden])) {
+    --floor: env(safe-area-inset-bottom, 0px);
+  }
+  html body[data-wc-screen="menu"] #companionMenu #menuLanding #wcSignedInAs:not([hidden]) {
+    bottom: 0 !important;
+    height: calc(70px + var(--floor));
+    border-radius: 0;
+    border-width: 1px 0 0;
+  }
+}
+@media (max-height: 580px) {
+  #companionMenu #menuLanding .menu-brand { font-size: 32px; margin-bottom: 10px }
+  html body[data-wc-screen="menu"] #companionMenu #menuLanding:not([hidden]) {
+    padding-bottom: calc(86px + var(--floor));
+  }
+}
+/* Give short landscape screens room above the fixed utilities. */
+@media (max-height: 375px) and (min-width: 570px) {
+  html body[data-wc-screen="menu"] #companionMenu #menuLanding:not([hidden]) {
+    flex-direction: row;
+    justify-content: center;
+    gap: 5vw;
+  }
+  html body[data-wc-screen="menu"] #companionMenu #menuLanding .menu-buttons {
+    width: min(48vw, 300px);
+  }
+}
