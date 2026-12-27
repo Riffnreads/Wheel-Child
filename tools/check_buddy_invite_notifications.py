@@ -48,14 +48,22 @@ def assert_badge(page, selector, count):
     control = page.locator(selector)
     badge = control.locator(".wc291-invite-count")
     expect(control).to_be_visible(timeout=15000)
-    expect(control).to_have_accessible_name(re.compile(rf"^{count} unread Buddy Read invitation"))
+    expect(control).to_have_accessible_name(re.compile(rf"{count} unread Buddy Read invitation"))
     expect(badge).to_be_visible()
     expect(badge).to_have_text(str(count))
     assert badge.evaluate("""node=>{
       const {x,y,width,height}=node.getBoundingClientRect();
       const hit=document.elementFromPoint(x+width/2,y+height/2);
       const button=node.closest('button');
-      return !!hit&&button.contains(hit)&&Number(getComputedStyle(node).opacity)>0;
+      const style=getComputedStyle(node);
+      const layer=button.closest('[role="dialog"]')||document;
+      const overlaps=[...layer.querySelectorAll('button')].some(other=>{
+        if(other===button)return false;
+        const r=other.getBoundingClientRect();
+        return r.width&&r.height&&r.left<x+width&&r.right>x&&r.top<y+height&&r.bottom>y;
+      });
+      return !!hit&&button.contains(hit)&&Number(style.opacity)>0&&!overlaps&&
+        style.backgroundColor==='rgb(201, 16, 43)'&&style.position==='absolute'&&width>=22&&height>=22;
     }"""), selector
     if selector == "#wc291InviteDock":
         assert control.evaluate("""node=>['wcGameInbox','wcMusicToggle','wcAdventureSettingsFixed'].every(id=>{
@@ -65,10 +73,26 @@ def assert_badge(page, selector, count):
     return control
 
 
+def assert_avatar_badge(page, count):
+    avatar=page.locator("#wcAdventureSettingsFixed")
+    if not avatar.is_visible():
+        avatar=page.locator("#wcMusicToggle")
+    expect(avatar).to_have_attribute("data-wc291-invite-count",str(count))
+    expect(avatar).to_have_accessible_name(re.compile(rf"{count} unread Buddy Read invitation"))
+    assert avatar.evaluate("""node=>{
+      const style=getComputedStyle(node,'::before'),r=node.getBoundingClientRect();
+      const chat=document.getElementById('wcGameInbox').getBoundingClientRect();
+      return style.backgroundColor==='rgb(201, 16, 43)'&&style.content===JSON.stringify(node.dataset.wc291InviteCount)&&
+        parseFloat(style.width)>=22&&parseFloat(style.height)>=22&&r.left-2>=chat.right&&
+        node.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
+    }""")
+    return avatar
+
+
 def open_inbox(control, page):
     control.click(timeout=8000)
     expect(page.locator("#wcSocialOverlay")).to_be_visible()
-    expect(page.locator("#wcSocialHeading")).to_have_text("Buddy Read Invites")
+    expect(page.get_by_role("dialog",name="Buddy Read Invites")).to_be_visible()
     expect(page.locator("#wcSocialClose")).to_be_focused()
 
 
@@ -80,6 +104,8 @@ def close_inbox(page):
 def badge_case(host, page, number, selector, title=None):
     publish(host, number)
     control = assert_badge(page, selector, 1)
+    if selector=="#wc291InviteDock":
+        assert_avatar_badge(page,1)
     if preview and title:
         page.screenshot(path=str(Path(preview)/(title+".png")), animations="disabled")
     open_inbox(control, page)
@@ -96,6 +122,35 @@ def open_settings(page):
         gear=page.locator("#wcMusicToggle")
     gear.click()
     expect(page.locator("#wcSettingsOverlay")).to_be_visible()
+
+
+def profile_route(host, page, width):
+    publish(host,0)
+    avatar=assert_avatar_badge(page,1)
+    assert_badge(page,"#wc291InviteDock",1)
+    avatar.click()
+    expect(page.locator("#wcSettingsOverlay")).to_be_visible()
+    profile=assert_badge(page,"#wcSettingsProfile",1)
+    assert_badge(page,"#wc291SettingsInvites",1)
+    if preview:
+        page.screenshot(path=str(Path(preview)/(width+"-view-my-profile.png")),animations="disabled")
+    profile.click()
+    expect(page.locator("#wcProfileOverlay")).to_be_visible()
+    expect(page.locator("#wcSocialOverlay")).to_be_hidden()
+    inbox=assert_badge(page,"#wc247gIncoming",1)
+    if preview:
+        page.screenshot(path=str(Path(preview)/(width+"-profile.png")),animations="disabled")
+    open_inbox(inbox,page)
+    expect(page.locator("#wc291InviteList")).to_contain_text("Invitation 0")
+    expect(page.locator("#wc291InviteAnnouncement")).to_be_empty()
+    close_inbox(page)
+    expect(page.locator("#wcProfileOverlay")).to_be_visible()
+    expect(page.locator("#wc290InviteBadge")).to_be_empty()
+    page.locator("#wcProfileClose").click()
+    expect(page.locator("#wc291InviteDock")).to_be_hidden()
+    expect(avatar).not_to_have_attribute("data-wc291-invite-count",re.compile("."))
+    expect(page.locator("#wcSettingsProfile .wc291-invite-count")).to_be_empty()
+    publish(host,0,"cancel")
 
 
 def return_menu(page):
@@ -130,6 +185,7 @@ with namespace["sync_playwright"]() as playwright:
     badge_case(host,desktop,0,"#wc291SettingsInvites","desktop-settings")
     expect(desktop.locator("#wcSettingsOverlay")).to_be_visible()
     desktop.locator("#wcSettingsClose").click()
+    profile_route(host,desktop,"desktop")
     desktop.context.close()
 
     account(phone,"reader")
@@ -144,10 +200,8 @@ with namespace["sync_playwright"]() as playwright:
     badge_case(host,phone,0,"#wc291SettingsInvites","mobile-settings")
     expect(phone.locator("#wcSettingsOverlay")).to_be_visible()
     phone.locator("#wc206SettingsTab").click()
-    phone.locator("#wcSettingsProfile").click()
-    badge_case(host,phone,0,"#wc247gIncoming","mobile-profile")
-    expect(phone.locator("#wcProfileOverlay")).to_be_visible()
-    phone.locator("#wcProfileClose").click()
+    phone.locator("#wcSettingsClose").click()
+    profile_route(host,phone,"mobile")
     phone.locator("#wcGameInbox").click()
     badge_case(host,phone,0,"#wc291SocialInvites")
 
@@ -177,6 +231,7 @@ with namespace["sync_playwright"]() as playwright:
     # Opening a long inbox must not acknowledge cards below its viewport.
     for number in range(1,17):
         publish(host,number)
+    assert_avatar_badge(phone,16)
     open_inbox(assert_badge(phone,"#wc291InviteDock",16),phone)
     first=phone.locator("#wc291InviteList .wc-row").first
     expect(first).to_be_visible()
