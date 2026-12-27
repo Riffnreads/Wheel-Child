@@ -1,5 +1,9 @@
 """Exercise index(1).html in isolated Chromium contexts with routed Firebase fixtures."""
 import json
+import os
+import mimetypes
+from copy import deepcopy
+from urllib.parse import unquote
 from pathlib import Path
 import re
 import shutil
@@ -60,7 +64,10 @@ docs = {
     CURRENT: {"species": "otter", "stage": 1, "name": "Tide", "xp": 97, "level": 1, "happiness": 100}
 }
 versions = {}
+baseline = deepcopy(docs)
 writes = []
+care_commits = 0
+care_reads = 0
 reject_next_care = False
 
 
@@ -71,10 +78,12 @@ def put(ref, data, merge=False):
 
 
 def store(_source, operation, value):
-    global reject_next_care
+    global reject_next_care, care_commits, care_reads
     if operation == "get":
         return docs.get(value)
     if operation == "read":
+        if value in (LEDGER, GROUP_REF + "/companionCare/cat"):
+            care_reads += 1
         return {"data": docs.get(value), "version": versions.get(value, 0)}
     if operation == "query":
         ref = value if isinstance(value, str) else value["path"]
@@ -93,6 +102,8 @@ def store(_source, operation, value):
     if operation == "set":
         put(*value)
     elif operation == "commit":
+        if any(change[0] in (LEDGER, GROUP_REF + "/companionCare/cat") for change in value["changes"]):
+            care_commits += 1
         if reject_next_care and any(change[0] == LEDGER for change in value["changes"]):
             reject_next_care = False
             raise ValueError("Fixture rejected care.")
@@ -106,7 +117,7 @@ def store(_source, operation, value):
 
 
 def page_for(browser, width, fixture):
-    context = browser.new_context(offline=True, service_workers="block", viewport={"width": width, "height": 900})
+    context = browser.new_context(offline=True, service_workers="block", viewport={"width": width, "height": 900}, reduced_motion="reduce")
     loaded, errors = set(), []
     if fixture:
         context.expose_binding("fixtureStore", store)
@@ -121,6 +132,13 @@ def page_for(browser, width, fixture):
             content = (HTML, "text/html; charset=utf-8")
         elif url.startswith(BASE_URL) and url[len(BASE_URL):] in LOCAL:
             content = LOCAL[url[len(BASE_URL):]]
+        elif fixture and url.startswith(BASE_URL + "assets/"):
+            asset = (ROOT / unquote(url[len(BASE_URL):])).resolve()
+            if asset.is_relative_to(ROOT / "assets") and asset.is_file():
+                request.fulfill(path=asset, content_type=mimetypes.guess_type(asset.name)[0])
+            else:
+                request.abort()
+            return
         elif fixture and url in {SDK + name + ".js" for name in ("app", "auth", "firestore")}:
             content = (STUB if url.endswith("firebase-app.js") else
                        'export * from "./firebase-app.js";', "text/javascript")
@@ -161,7 +179,7 @@ def joined_enter(page):
     page.locator("#companionList button.wc-save-card", has_text="Fixture Buddy Read").click()
     page.locator(".wc247g-joined-preview button", has_text="Enter").click()
     click(page, '[data-tab="home"]')
-    page.locator(".wc247g-shared-content").wait_for(timeout=8000)
+    page.locator("body[data-wc-joined-hub] #companionName").wait_for(timeout=8000)
 
 
 def loaded_hub(page, mode):
@@ -193,22 +211,23 @@ with sync_playwright() as playwright:
     reader, reader_errors = page_for(browser, 390, True)
     signin(reader, "reader")
     joined_enter(reader)
-    assert "100%" in reader.locator(".wc247g-shared-content").inner_text()
+    expect(reader.locator("#happyText")).to_have_text("100%")
+    private_before = state(reader)
     signin(host, "host")
     loaded_hub(host, "Buddy")
-    reader.wait_for_function("document.querySelector('.wc247g-shared-content').innerText.includes('93%')", timeout=25000)
+    expect(reader.locator("#happyText")).to_have_text("93%",timeout=25000)
     assert "97 / 100 XP" in host.locator("#xpText").inner_text()
     assert docs[POINTER]["careId"] == "otter"
     assert set(docs[CURRENT]) == {"species", "name", "stage", "xp", "level", "happiness"}
     put(CURRENT, {**docs[CURRENT], "happiness": 100})
     assert docs[POINTER]["careId"] == "otter"
     reject_next_care = True
-    reader.locator(".wc247g-shared-content button", has_text="Feed").click()
-    reader.locator(".wc247g-shared-content [role=status]", has_text="Fixture rejected care.").wait_for()
+    click(reader, "#feed")
+    expect(reader.locator("#message")).to_contain_text("Fixture rejected care.")
     assert care_events(reader) == [] and care_events(host) == []
-    reader.locator(".wc247g-shared-content button", has_text="Pet").click()
+    click(reader, "#pet")
     host.wait_for_function("document.querySelector('#xpText').textContent.includes('2 / 125 XP')")
-    expect(reader.locator(".wc247g-shared-content")).to_contain_text("2 / 125 XP")
+    expect(reader.locator("#xpText")).to_contain_text("2 / 125 XP")
     assert state(host)["tokens"] == 17
     reader.wait_for_function("window.fixtureCareEvents.length === 1")
     assert care_events(reader) == ["pet"] and care_events(host) == []
@@ -218,33 +237,87 @@ with sync_playwright() as playwright:
     assert docs[LEDGER]["earned"] == 5
     assert set(docs[LEDGER]["happyAt"]) == {"host", "reader"}
     assert reader.evaluate("(key) => localStorage.getItem(key)", ACTIVE) is None
-    for action in ("Play", "Feed"):
-        reader.locator(".wc247g-shared-content button", has_text=action).click()
-        reader.wait_for_function("(action) => [...document.querySelectorAll('.wc247g-shared-content button')].some(b => b.textContent.startsWith(action) && b.disabled)", arg=action)
-    host.wait_for_function("document.querySelector('#xpText').textContent.includes('27 / 125 XP')")
-    reader.wait_for_function("window.fixtureCareEvents.length === 3")
-    assert care_events(reader) == ["pet", "play", "feed"] and care_events(host) == ["pet"]
+    # Both accounts have pet on both cooldowns. These are local animation previews.
+    for page in (host, reader):
+        assert "XP in " in page.locator("#wc-care-status-pet").inner_text()
+        assert "Happiness in " in page.locator("#wc-care-status-pet").inner_text()
+        before = deepcopy(docs[LEDGER]), care_reads, care_commits
+        events = care_events(page)
+        click(page, "#pet")
+        expect(page.locator("#message")).to_have_text("Care animation only while rewards are on cooldown.")
+        assert care_events(page) == events + ["pet"]
+        assert (docs[LEDGER],care_reads,care_commits) == before
+        page.locator("#pet").dispatch_event("click", {"detail": 2, "bubbles": True})
+        assert care_events(page) == events + ["pet"]
+    put(LEDGER, {**docs[LEDGER], "happiness": 60 * 8640000})
+    expect(reader.locator("#happyText")).to_have_text("60%")
+    click(host, "#play")
+    expect(host.locator("#message")).to_contain_text("+10 XP")
+    click(reader, "#play")
+    expect(reader.locator("#message")).to_contain_text("+3 happiness")
+    assert "+10 XP" not in reader.locator("#message").inner_text()
+    assert docs[LEDGER]["earned"] == 15
+
+    # A synthetic older shared stamp makes XP ready while this reader's feed
+    # happiness remains on cooldown. The browser still goes through real app code.
+    old = deepcopy(docs[LEDGER])
+    old["xpAt"]["feed"] = NOW - 43_200_000
+    old["happyAt"]["reader"]["feed"] = NOW
+    put(LEDGER, old)
+    expect(reader.locator("#wc-care-status-feed")).to_contain_text("XP ready")
+    expect(reader.locator("#wc-care-status-feed")).to_contain_text("Happiness in")
+    click(reader, "#feed")
+    expect(reader.locator("#message")).to_contain_text("+15 XP")
+    assert "happiness" not in reader.locator("#message").inner_text()
+    assert docs[LEDGER]["happyAt"]["reader"]["feed"] == NOW
+    expect(host.locator("#xpText")).to_contain_text("27 / 125 XP")
+    assert care_events(reader) == ["pet", "pet", "play", "feed"]
+    assert care_events(host) == ["pet", "pet", "play"]
+
+    old = deepcopy(docs[LEDGER])
+    old["xpAt"]["feed"] = NOW - 43_200_000
+    old["happyAt"]["host"]["feed"] = NOW
+    put(LEDGER, old)
+    expect(host.locator("#wc-care-status-feed")).to_contain_text("XP ready")
+    expect(host.locator("#wc-care-status-feed")).to_contain_text("Happiness in")
+    reject_next_care = True
+    click(host, "#feed")
+    expect(host.locator("#message")).to_contain_text("Fixture rejected care.")
+    assert care_events(host) == ["pet", "pet", "play"]
+    click(host, "#feed")
+    expect(host.locator("#message")).to_contain_text("+15 XP")
+    assert "happiness" not in host.locator("#message").inner_text()
+    assert docs[LEDGER]["happyAt"]["host"]["feed"] == NOW
+    assert care_events(host) == ["pet", "pet", "play", "feed"]
+    expect(reader.locator("#xpText")).to_contain_text("42 / 125 XP")
+    assert state(reader) == private_before
     assert state(host)["title"] == "Fixture book" and state(host)["page"] == 18
     assert state(host)["otterEvolvedStage"] == 1 and state(host)["books"] == 2
     assert state(host)["creatures"][1]["happiness"] == 80
 
     click(reader, "#returnMenu")
     joined_enter(reader)
-    reader.wait_for_function("document.querySelector('.wc247g-shared-content').innerText.includes('27 / 125 XP')")
+    expect(reader.locator("#xpText")).to_contain_text("42 / 125 XP")
     put(GROUP_REF, {**docs[GROUP_REF], "memberIds": ["host"]})
-    reader.locator(".wc247g-shared-content").wait_for(state="detached")
+    reader.locator("body[data-wc-joined-hub]").wait_for(state="detached")
+    events = care_events(reader)
+    reader.locator("#pet").dispatch_event("click", {"bubbles": True})
+    assert care_events(reader) == events
     assert reader.evaluate("(key) => localStorage.getItem(key)", ACTIVE) is None
 
     click(host, "#returnMenu")
     loaded_hub(host, "Buddy")
-    host.wait_for_function("document.querySelector('#xpText').textContent.includes('27 / 125 XP')")
+    expect(host.locator("#xpText")).to_contain_text("42 / 125 XP")
     assert state(host)["tokens"] == 17
-    assert docs[LEDGER]["earned"] == 30
+    assert docs[LEDGER]["earned"] == 45
     click(host, "#returnMenu")
     loaded_hub(host, "Solo")
     assert care_events(host) == []
     click(host, "#pet")
     assert care_events(host) == ["pet"]
+    earned = state(host)["xp"]
+    click(host, "#pet")
+    assert care_events(host) == ["pet", "pet"] and state(host)["xp"] == earned
     assert state(host)["otterEvolvedStage"] == 1 and state(host)["books"] == 2
     assert state(host)["tokens"] == 17
     click(host, "#selectGroupCreature")
@@ -255,6 +328,82 @@ with sync_playwright() as playwright:
     assert not host_errors and not reader_errors, (host_errors, reader_errors)
     host.context.close()
     reader.context.close()
+    for width in (1280,390):
+        docs.clear()
+        docs.update(deepcopy(baseline))
+        versions.clear()
+        kitten = dict(original, species="cat", id="cat", activeCreatureId="cat",
+                      name="Princess Donut", companionName="Princess Donut", xp=60, tokens=0,
+                      happiness=0, happinessUpdated=NOW, happinessEvolutionUnlocked=0, books=0,
+                      creatures=[{"id":"cat","species":"cat","name":"Princess Donut","happiness":0}])
+        saves = json.loads(docs["users/host/adventures/main"]["snapshot"][REG])
+        saves[0].update({"species":"cat","name":"Princess Donut","data":{KEY:json.dumps(kitten)}})
+        docs["users/host/adventures/main"]["snapshot"][REG] = json.dumps(saves)
+        docs[CURRENT] = dict(docs[CURRENT], species="cat",name="Princess Donut",stage=0,xp=60,
+                             happiness=0)
+        host, host_errors = page_for(browser,width,True)
+        reader, reader_errors = page_for(browser,width,True)
+        signin(host,"host")
+        signin(reader,"reader")
+        loaded_hub(host,"Buddy")
+        joined_enter(reader)
+        for page in (host,reader):
+            expect(page.locator("#xpText")).to_contain_text("60 / 100 XP")
+            expect(page.locator("#happyText")).to_have_text("0%")
+            expect(page.locator("#tokensText")).to_have_text("0")
+            expect(page.locator("#speciesDisplay")).to_have_text("Kitten · Stage 1")
+            expect(page.locator("#pet")).to_be_enabled()
+            page.wait_for_function("document.querySelector('#petPlaceholder img')?.naturalWidth > 0")
+        for selector in ("#companionShop","#creatureCollectionControls","#companionEditOpen",
+                         "#editCompanionName","#wcOtterEvolveButton","#wc184Developer","#bookCountNote"):
+            expect(reader.locator(selector)).to_be_hidden()
+        expect(reader.locator("#booksText")).to_have_text("Host view only")
+        expect(host.locator("#booksText")).to_have_text("0 / 2")
+        for selector in (".stage","#petPlaceholder img","#pet","#play","#feed"):
+            first,second=(page.locator(selector).bounding_box() for page in (host,reader))
+            assert all(abs(first[axis]-second[axis])<1 for axis in ("width","height")), (width,selector,first,second)
+        appearances=[page.locator(".stage").evaluate("e=>getComputedStyle(e).backgroundImage") for page in (host,reader)]
+        assert appearances[0]==appearances[1] and "url(" in appearances[0], appearances
+        if output := os.environ.get("WC_PARITY_SCREENSHOTS"):
+            directory=Path(output)
+            directory.mkdir(parents=True,exist_ok=True)
+            for label,page in (("host",host),("joined",reader)):
+                page.locator('#gameShell [data-panel="home"]').screenshot(path=directory/f"{label}-{width}.png")
+        for page in (host, reader):
+            sprite = page.locator("#petPlaceholder img.wc-cat-model")
+            page.emulate_media(reduced_motion="no-preference")
+            page.wait_for_function("""() => document.querySelector('#petPlaceholder img').getAnimations()
+                .some(animation => animation.effect.getTiming().iterations === Infinity)""")
+            page.emulate_media(reduced_motion="reduce")
+            expect(sprite).to_have_attribute("data-pose", "idle")
+        # Both roles use the same actual approved pose, then the same idle frame.
+        for page, other in ((host, reader), (reader, host)):
+            sprite = page.locator("#petPlaceholder img.wc-cat-model")
+            other_sprite = other.locator("#petPlaceholder img.wc-cat-model")
+            page.wait_for_function("""() => performance.getEntriesByType('resource')
+                .some(entry => entry.name.endsWith('/Kitten-Pet.png') && entry.responseEnd > 0)""")
+            click(page, "#pet")
+            expect(sprite).to_have_attribute("data-pose", "pet")
+            expect(sprite).to_have_attribute("srcset", re.compile(r"Kitten-Pet\.png$"))
+            expect(other_sprite).to_have_attribute("data-pose", "idle")
+            expect(sprite).to_have_attribute("data-pose", "idle")
+            expect(sprite).not_to_have_attribute("srcset", re.compile(r".+"))
+        expect(host.locator("#happyText")).to_have_text("4%")
+        expect(reader.locator("#happyText")).to_have_text("4%")
+        for page, other in ((host, reader), (reader, host)):
+            sprite = page.locator("#petPlaceholder img.wc-cat-model")
+            before = (deepcopy(docs[LEDGER.replace('/otter','/cat')]), care_reads, care_commits)
+            click(page, "#pet")
+            expect(page.locator("#message")).to_have_text("Care animation only while rewards are on cooldown.")
+            expect(sprite).to_have_attribute("srcset", re.compile(r"Kitten-Pet\.png$"))
+            expect(other.locator("#petPlaceholder img")).to_have_attribute("data-pose", "idle")
+            expect(sprite).to_have_attribute("data-pose", "idle")
+            assert (docs[LEDGER.replace('/otter','/cat')],care_reads,care_commits) == before
+        assert all(care_events(page)==["pet","pet"] for page in (host,reader))
+        assert not host_errors and not reader_errors,(host_errors,reader_errors)
+        host.context.close()
+        reader.context.close()
     browser.close()
 print("Hosted and joined Hub entry, automatic happiness, all care actions, XP/tokens, reopen/removal and Solo Otter passed with Firebase fixtures.")
-print("One upstream wc:companion-care event per successful local action in Solo, hosted Buddy and joined Buddy; no events for rejected care or remote sync.")
+print("One event per successful care or authorized cooldown preview; rejected, removed and remote interactions emitted none.")
+print("Paired Kitten scene, care cards, idle breathing, real pet frame and cooldown-only frame passed at 1280px and 390px.")

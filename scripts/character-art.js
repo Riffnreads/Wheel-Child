@@ -5,7 +5,8 @@ const bodyColors={Purple:'#8956B5',White:'#F5F0E8',Black:'#24212B',Red:'#C84B52'
 const hats=['none','wizard','beanie','crown'],glasses=['none','round','square'],scarves=['none','plum','teal','gold'];
 const markings=['none','spots','stripes','stars'];
 const defaults={body:'Purple',markings:'none',hat:'none',glasses:'none',scarf:'none'};
-const read=()=>{try{return JSON.parse(localStorage.getItem('wheel-child-prototype-v01')||'{}')}catch{return {}}};
+let sharedView=null;
+const read=()=>{if(sharedView)return {activeCreatureId:sharedView.id};try{return JSON.parse(localStorage.getItem('wheel-child-prototype-v01')||'{}')}catch{return {}}};
 function norm(data){const a={...defaults,...(data||{})};if(!bodyColors[a.body])a.body=defaults.body;if(!markings.includes(a.markings))a.markings='none';if(!hats.includes(a.hat))a.hat='none';if(!glasses.includes(a.glasses))a.glasses='none';if(!scarves.includes(a.scarf))a.scarf='none';return a}
 function appearance(){const s=read(),c=s.creatures?.find(x=>x.id===s.activeCreatureId);return norm(c?.appearance||s.appearance)}
 function mix(hex,against,amount){const h=hex.replace('#',''),b=against.replace('#','');const arr=[0,2,4].map(i=>Math.round(parseInt(h.slice(i,i+2),16)*(1-amount)+parseInt(b.slice(i,i+2),16)*amount));return '#'+arr.map(n=>n.toString(16).padStart(2,'0')).join('')}
@@ -48,7 +49,7 @@ function generic(kind,stage,a){let svg=window.wcLegacyCreatureArt?.(kind)||'';if
 function render(kind,stage=0,raw){const a=norm(raw);return kind==='dragon'?renderDragon(stage,a):generic(kind,stage,a)}
 function renderCurrent(){const kind=document.body.dataset.wcSpecies;if(!kind)return;const state=read(),a=appearance(),holder=document.getElementById('petPlaceholder'),cat=document.querySelector('.stage svg.cat');if(!holder)return;
  const thresholds=kind==='behemoth'?[2,5,10,15]:kind==='dragon'?[3,5,8]:kind==='phoenix'?[3,5,8]:kind==='leviathan'?[2,5,10,15]:kind==='cat'||kind==='otter'?[2,4]:[3,6];
- const total=(kind==='dragon'||kind==='phoenix'||kind==='leviathan')?(state.battleReadOverride!=null?Number(state.battleReadOverride):(state.eligibleReads??(state.history||[]).filter(book=>book.earned!==false).length)):Number(state.books)||0;const stage=thresholds.filter(t=>total>=t).length;
+ const total=(kind==='dragon'||kind==='phoenix'||kind==='leviathan')?(state.battleReadOverride!=null?Number(state.battleReadOverride):(state.eligibleReads??(state.history||[]).filter(book=>book.earned!==false).length)):Number(state.books)||0;const stage=sharedView?.stage??thresholds.filter(t=>total>=t).length;
  if(kind==='dragon'||kind==='phoenix'){if(cat)cat.hidden=true;holder.hidden=false;const root=kind==='dragon'?'dragon/':'Pheonix/';const files=kind==='dragon'?['Crimson-hatchling-idle.png','Crimson-Drake-idle.png','Crimson-wyvern-idle.png','Crimson-elder-idle.png']:['Crimson-hatchling-pheonix-idle.png','Crimson-Ember-pheonix-idle.png','Crimson-Inferno-pheonix-idle.png','Crimson-eternal-pheonix-idle.png'];const src='./assets/Creature_models/'+root+files[Math.min(stage,3)];const old=holder.querySelector('img.wc-battle-model');if(!old||old.getAttribute('src')!==src){holder.innerHTML='<img class="wc-battle-model" src="'+src+'" alt="'+kind+' evolution stage '+(stage+1)+'">';}return;}
  if(kind==='leviathan'){if(cat)cat.hidden=true;holder.hidden=false;const files=['Leviathan-hatchling-idle.png','Leviathan-seaserpent-idle.png','Leviathan-tideserpent-idle.png','Leviathan-abyssal-idle.png','leviathan-primordial-idle.png'];const src='./assets/Creature_models/Leviathan/'+files[Math.min(stage,4)];const old=holder.querySelector('img.wc-leviathan-model');if(!old||old.getAttribute('src')!==src)holder.innerHTML='<img class="wc-leviathan-model" src="'+src+'" alt="'+['Leviathan Hatchling','Sea Serpent Leviathan','Tide Serpent Leviathan','Abyssal Leviathan','Primordial Leviathan'][Math.min(stage,4)]+'">';return;}
  if(kind==='behemoth'){if(cat)cat.hidden=true;holder.hidden=false;const files=['Stoneborn-calf-behemoth-idle.png','Behemoth-stonehide-idle.png','Behemoth-earthshaker-idle.png','Behemoth-worldbreaker-idle.png','Behemoth-worldtitan-idle.png'];holder.innerHTML='<img class="wc-behemoth-model" src="./assets/Creature_models/Behemoth/'+files[Math.min(stage,4)]+'" alt="Behemoth stage '+(stage+1)+'">';return;}
@@ -57,6 +58,7 @@ function renderCurrent(){const kind=document.body.dataset.wcSpecies;if(!kind)ret
  if(false&&kind==='cat'&&cat){const src=cat.dataset.wcBaseSource||cat.innerHTML;cat.dataset.wcBaseSource=src;let colored=src;if(a.body!=='Original')colored=colored.replaceAll('fill="#a6a0b7"',`fill="${bodyColors[a.body]}"`).replaceAll('fill="#bdb6ca"',`fill="${mix(bodyColors[a.body],'#fff5db',.15)}"`);if(a.eyes!=='Original')colored=colored.replaceAll('fill="#28213b"',`fill="${eyeColors[a.eyes]}"`);cat.innerHTML=colored+accessories(0,a);cat.hidden=false;holder.hidden=true;return;}
  if(cat)cat.hidden=true;holder.hidden=false;holder.innerHTML=render(kind,stage,a);
 }
-window.WheelChildArt={render,renderCurrent,renderDragon,appearance,norm,bodyColors,hats,glasses,scarves,markings,read};
+function renderShared(view){sharedView=view;if(view)renderCurrent();}
+window.WheelChildArt={render,renderCurrent,renderShared,renderDragon,appearance,norm,bodyColors,hats,glasses,scarves,markings,read};
 })();
 

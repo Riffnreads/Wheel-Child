@@ -27,7 +27,7 @@ const img=sprite();if(img)img.classList.toggle('wc-riverguard-model',n>=3);setPo
 if(n>1)Object.values(sources()).forEach(src=>{const img=new Image();img.src=src});
 const wardrobe=document.querySelector('#wcWardrobePreview img.wc-otter-model');if(wardrobe)wardrobe.src=sources().idle;scheduleBlink()}
 function react(action){if(!active()||stageNumber()===1)return;syncStage();token++;const myToken=token;clearTimers();setPose(action);reactionTimer=setTimeout(()=>{reactionTimer=null;if(myToken!==token)return;setPose('blink');settleTimer=setTimeout(()=>{settleTimer=null;if(myToken!==token)return;setPose('idle');scheduleBlink()},180)},action==='feed'?1300:action==='pet'?1450:1600)}
-for(const action of ['pet','feed','play']){const btn=document.getElementById(action);if(btn)btn.addEventListener('click',()=>react(action))}
+document.addEventListener('wc:companion-care',event=>{if(['pet','feed','play'].includes(event.detail))react(event.detail)});
 const display=document.getElementById('speciesDisplay');if(display)new MutationObserver(syncStage).observe(display,{childList:true,characterData:true,subtree:true});
 new MutationObserver(()=>{if(active()){syncStage();if(!reactionTimer&&!settleTimer&&!blinkTimer)scheduleBlink()}else{lastStage=-1;token++;clearTimers();const panel=document.querySelector('.stage');if(panel){panel.style.removeProperty('background-image');panel.style.removeProperty('background-position');panel.style.removeProperty('background-size')}}}).observe(document.body,{attributes:true,attributeFilter:['data-wc-species','data-wc-screen']});
 document.addEventListener('visibilitychange',()=>{token++;clearTimers();if(!document.hidden&&active()){syncStage();setPose('idle');scheduleBlink()}});
