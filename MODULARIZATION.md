@@ -6,7 +6,14 @@ Branch `codex/extract-styles` starts from Deployment 283 at `0b824b9`. It extrac
 
 The test entry point is [index(1).html](https://riffnreads.github.io/Wheel-Child/index%281%29.html). The hosted URL does not select this branch. Verify the branch offline at `http://127.0.0.1/Wheel-Child/index%281%29.html` using the check below.
 
-The original HTML was reconstructed byte for byte. All 44 scripts passed syntax checks. Offline Chromium matched sign-in text, selected globals, local stylesheet rules and button geometry at 1280 and 390 pixels. Authenticated gameplay and Firebase persistence remain unverified.
+The original extraction at `cb8755d` reconstructed Deployment 283 exactly. Four subsequent mobile adjustments affect only the Stage 3 River Guardian.
+
+1. `d4d6af2` set a 76% height, 82% width cap and 5% bottom margin through 600px.
+2. `68817f1` lifted the sprite 15px.
+3. `dda6512` set 73% height and a 25px lift through 375px.
+4. `ce4f8de` increased that narrow-screen lift to 33px. Offline fixtures confirmed an 8px rise at 360px with identical 414px and 1280px screenshots relative to the preceding revision.
+
+These are pre-merge checks. Confirm hosted delivery, authenticated gameplay and save persistence separately.
 
 Serve `index(1).html` from the same directory as `scripts/`, `styles/` and the existing assets. Copying the HTML alone no longer works. Leave the live prototype `index.html` alone.
 
@@ -25,4 +32,9 @@ Keep classic scripts synchronous at their existing tags. Moving them to modules,
 
 ## Verify this extraction
 
-Run `python3 tools/check_extraction.py` from the repository root with the baseline commit available, Node, Python Playwright and Chromium installed. The byte comparison is specific to this refactor. Future intentional edits require a new baseline. The offline browser serves only the document and extracted files. Remote styles are compared by URL. This checks initial rendering without testing authenticated flows, real asset delivery or persistence.
+Run from the repository root with Git history, Python Playwright, Chromium and Node installed. Use normal Python with assertions enabled.
+
+- `python3 tools/check_extraction.py` compares the working build against `0b824b9` plus the two exact approved CSS insertions pinned in the test.
+- `python3 tools/check_extraction.py --historical` reads HTML and dependencies from `cb8755d` and compares against untouched `0b824b9`. It does not change the checkout.
+
+Both require byte-for-byte reconstruction, 44 syntax checks and matching offline sign-in text, selected globals, stylesheet rules and button geometry at 1280px and 390px. Browser checks disable animations and transitions and wait for fonts before comparing static geometry. Only HTML and the eight local scripts and styles are served. Remote styles are compared by URL. Future intentional edits need an independently reviewed baseline.
