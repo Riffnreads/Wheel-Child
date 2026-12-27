@@ -6,7 +6,7 @@ import shutil
 import subprocess
 import time
 
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import expect, sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
 ENTRY = "http://127.0.0.1/Wheel-Child/index%281%29.html"
@@ -168,7 +168,7 @@ def loaded_hub(page, mode):
     open_list(page, mode)
     page.locator("#companionList button.wc-save-card").first.click()
     click(page, "#enterCompanion")
-    page.wait_for_function("document.body.dataset.wcScreen === 'game'", timeout=15000)
+    page.wait_for_function("document.body?.dataset.wcScreen === 'game'", timeout=15000)
     if mode == "Buddy":
         click(page, '[data-tab="home"]')
 
@@ -208,8 +208,9 @@ with sync_playwright() as playwright:
     assert care_events(reader) == [] and care_events(host) == []
     reader.locator(".wc247g-shared-content button", has_text="Pet").click()
     host.wait_for_function("document.querySelector('#xpText').textContent.includes('2 / 125 XP')")
-    assert "2 / 125 XP" in reader.locator(".wc247g-shared-content").inner_text()
+    expect(reader.locator(".wc247g-shared-content")).to_contain_text("2 / 125 XP")
     assert state(host)["tokens"] == 17
+    reader.wait_for_function("window.fixtureCareEvents.length === 1")
     assert care_events(reader) == ["pet"] and care_events(host) == []
     click(host, "#pet")
     host.wait_for_function("document.querySelector('#message').textContent.includes('Companion cared for')")
@@ -221,6 +222,7 @@ with sync_playwright() as playwright:
         reader.locator(".wc247g-shared-content button", has_text=action).click()
         reader.wait_for_function("(action) => [...document.querySelectorAll('.wc247g-shared-content button')].some(b => b.textContent.startsWith(action) && b.disabled)", arg=action)
     host.wait_for_function("document.querySelector('#xpText').textContent.includes('27 / 125 XP')")
+    reader.wait_for_function("window.fixtureCareEvents.length === 3")
     assert care_events(reader) == ["pet", "play", "feed"] and care_events(host) == ["pet"]
     assert state(host)["title"] == "Fixture book" and state(host)["page"] == 18
     assert state(host)["otterEvolvedStage"] == 1 and state(host)["books"] == 2

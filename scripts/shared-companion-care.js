@@ -105,7 +105,13 @@
       if (!uid) throw Error('Sign in to care for this companion.');
       // Reuse the original time on retries so one click cannot become a later action.
       const at = now();
-      return runTransaction(db, async tx => {
+      const ledgerVersion = state => JSON.stringify(state, (_key, value) =>
+        value && typeof value === 'object'
+          ? Object.fromEntries(Object.keys(value).sort().map(key => [key, value[key]]))
+          : value);
+      let attemptedLedger;
+      const transact = (previousLedger, denied) => runTransaction(db, async tx => {
+        attemptedLedger = undefined;
         const membership = (await tx.get(group(id))).data();
         const accepted = membership?.hostId === uid ? null : (await tx.get(invite(id, uid))).data();
         if (user() !== uid || !authorized(membership, uid, accepted, id)) throw Error('Membership unavailable.');
@@ -114,10 +120,23 @@
         const ref = care(id, creature);
         const state = (await tx.get(ref)).data();
         if (!state || user() !== uid) throw Error('Shared care is unavailable.');
+        const version = ledgerVersion(state);
+        if (denied && version === previousLedger) throw denied;
         const result = apply(state, uid, action, at, membership.memberIds.length);
-        if (result) tx.set(ref, result.state);
+        if (result) {
+          attemptedLedger = version;
+          tx.set(ref, result.state);
+        }
         return result;
       });
+      try {
+        return await transact();
+      } catch (error) {
+        // Firestore can evaluate rules on a stale write before reporting a version
+        // conflict. Retry once if an authorized re-read shows a changed ledger.
+        if (error.code !== 'permission-denied' || attemptedLedger === undefined || user() !== uid) throw error;
+        return transact(attemptedLedger, error);
+      }
     }
 
     async function publish(id, uid, snapshot, source, isCurrent) {
