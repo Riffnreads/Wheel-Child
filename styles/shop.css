@@ -127,3 +127,42 @@ html body #gameShell .buddy-group-heading[data-banner] #activeBuddyGroupName,.wc
 #companionEditOverlay .wc-wardrobe-actions[hidden]{display:none!important}
 .wc-banner-preview{height:100%;display:grid;place-items:center;position:relative;isolation:isolate;text-align:center;
   font:600 clamp(18px,5vw,24px) Georgia,serif;overflow-wrap:anywhere;padding-inline:14%}
+
+/* Use the existing 300 artwork markup for the banner-only catalog. */
+#wcShopGrid:has(.wc-shop-art img[src*="/assets/Banners/"]):not(:has(.wc-shop-art img:not([src*="/assets/Banners/"]))) {
+  grid-template-columns: repeat(2,minmax(0,1fr));
+}
+#wcShopGrid .wc-shop-art:has(img[src*="/assets/Banners/"]) {
+  aspect-ratio:auto;
+  padding:0;
+  background:none;
+}
+#wcShopGrid .wc-shop-art img[src*="/assets/Banners/"] {
+  display:block;
+  height:auto;
+}
+#companionEditOverlay:has(.wc-banner-preview) {
+  width:min(760px,calc(100vw - 28px));
+}
+#companionEditOverlay .wc-wardrobe-stage:has(.wc-banner-preview) {
+  display:grid;
+  place-items:center;
+  grid-template-columns:minmax(0,1fr);
+  min-height:0;
+  height:auto;
+  padding:0;
+  border:0;
+  background:none;
+}
+#companionEditOverlay .wc-banner-preview {
+  box-sizing:border-box;
+  width:90%;
+  height:auto;
+  aspect-ratio:4/1;
+  font-size:clamp(14px,4vw,30px);
+}
+@media (max-width:540px) {
+  #wcShopGrid:has(.wc-shop-art img[src*="/assets/Banners/"]):not(:has(.wc-shop-art img:not([src*="/assets/Banners/"]))) {
+    grid-template-columns:minmax(0,1fr);
+  }
+}
