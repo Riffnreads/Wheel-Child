@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "theme": "Fantasy espresso library",
+  "palette": {
+    "canvas": "#211c20",
+    "surface": "#282227",
+    "card": "#30292b",
+    "selected": "#39302f",
+    "control": "#3c3035",
+    "divider": "#53413b",
+    "border": "#8b6e48",
+    "accent": "#d7b579",
+    "text": "#f0e7da",
+    "muted": "#b8aaa2",
+    "incoming": "#332d31",
+    "outgoing": "#4a3a42",
+    "success": "#a4c39c",
+    "danger": "#e8a4a1"
+  },
+  "fonts": {
+    "heading": {
+      "family": "Playfair Display",
+      "weights": {
+        "400": "assets/UITheme/fonts/PlayfairDisplay-400.ttf",
+        "700": "assets/UITheme/fonts/PlayfairDisplay-700.ttf"
+      },
+      "license": "assets/UITheme/fonts/OFL-PlayfairDisplay.txt",
+      "usage": "headings, menu labels and larger themed actions"
+    },
+    "body": {
+      "family": "system-ui, sans-serif",
+      "usage": "messages, discussion content, forms, small labels and metadata"
+    },
+    "logo": "preserve existing ornate Wheel Child logo and font exactly; no substitution"
+  },
+  "reference": "assets/UITheme/theme-reference.jpg",
+  "noSolidYellowButtons": true,
+  "futureGenreThemes": "semantic theme tokens, default Fantasy only"
+}
