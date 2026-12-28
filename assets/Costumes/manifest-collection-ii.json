@@ -1,0 +1,299 @@
+{
+  "collectionId": "collection-ii",
+  "name": "Costume Collection II",
+  "stageIndex": "one-based",
+  "frameSize": [
+    512,
+    512
+  ],
+  "priceTokens": 300,
+  "ownership": "One unlock per species set across all stages. Shared purchase grants persistent entitlements to current group members.",
+  "poseNames": [
+    "idle",
+    "blink",
+    "pet",
+    "play",
+    "feed"
+  ],
+  "sets": {
+    "cat": {
+      "id": "starlit-sorcerer",
+      "displayName": "Starlit Sorcerer",
+      "species": "cat",
+      "priceTokens": 300,
+      "stages": {
+        "1": {
+          "idle": "assets/Costumes/cat/starlit-sorcerer/stage-1/idle.png",
+          "blink": "assets/Costumes/cat/starlit-sorcerer/stage-1/blink.png",
+          "pet": "assets/Costumes/cat/starlit-sorcerer/stage-1/pet.png",
+          "play": "assets/Costumes/cat/starlit-sorcerer/stage-1/play.png",
+          "feed": "assets/Costumes/cat/starlit-sorcerer/stage-1/feed.png"
+        },
+        "2": {
+          "idle": "assets/Costumes/cat/starlit-sorcerer/stage-2/idle.png",
+          "blink": "assets/Costumes/cat/starlit-sorcerer/stage-2/blink.png",
+          "pet": "assets/Costumes/cat/starlit-sorcerer/stage-2/pet.png",
+          "play": "assets/Costumes/cat/starlit-sorcerer/stage-2/play.png",
+          "feed": "assets/Costumes/cat/starlit-sorcerer/stage-2/feed.png"
+        },
+        "3": {
+          "idle": "assets/Costumes/cat/starlit-sorcerer/stage-3/idle.png",
+          "blink": "assets/Costumes/cat/starlit-sorcerer/stage-3/blink.png",
+          "pet": "assets/Costumes/cat/starlit-sorcerer/stage-3/pet.png",
+          "play": "assets/Costumes/cat/starlit-sorcerer/stage-3/play.png",
+          "feed": "assets/Costumes/cat/starlit-sorcerer/stage-3/feed.png"
+        }
+      }
+    },
+    "otter": {
+      "id": "wayfarers-journal",
+      "displayName": "Wayfarers Journal",
+      "species": "otter",
+      "priceTokens": 300,
+      "stages": {
+        "1": {
+          "idle": "assets/Costumes/otter/wayfarers-journal/stage-1/idle.png",
+          "blink": "assets/Costumes/otter/wayfarers-journal/stage-1/blink.png",
+          "pet": "assets/Costumes/otter/wayfarers-journal/stage-1/pet.png",
+          "play": "assets/Costumes/otter/wayfarers-journal/stage-1/play.png",
+          "feed": "assets/Costumes/otter/wayfarers-journal/stage-1/feed.png"
+        },
+        "2": {
+          "idle": "assets/Costumes/otter/wayfarers-journal/stage-2/idle.png",
+          "blink": "assets/Costumes/otter/wayfarers-journal/stage-2/blink.png",
+          "pet": "assets/Costumes/otter/wayfarers-journal/stage-2/pet.png",
+          "play": "assets/Costumes/otter/wayfarers-journal/stage-2/play.png",
+          "feed": "assets/Costumes/otter/wayfarers-journal/stage-2/feed.png"
+        },
+        "3": {
+          "idle": "assets/Costumes/otter/wayfarers-journal/stage-3/idle.png",
+          "blink": "assets/Costumes/otter/wayfarers-journal/stage-3/blink.png",
+          "pet": "assets/Costumes/otter/wayfarers-journal/stage-3/pet.png",
+          "play": "assets/Costumes/otter/wayfarers-journal/stage-3/play.png",
+          "feed": "assets/Costumes/otter/wayfarers-journal/stage-3/feed.png"
+        }
+      }
+    },
+    "wolf": {
+      "id": "hearthbound-scout",
+      "displayName": "Hearthbound Scout",
+      "species": "wolf",
+      "priceTokens": 300,
+      "stages": {
+        "1": {
+          "idle": "assets/Costumes/wolf/hearthbound-scout/stage-1/idle.png",
+          "blink": "assets/Costumes/wolf/hearthbound-scout/stage-1/blink.png",
+          "pet": "assets/Costumes/wolf/hearthbound-scout/stage-1/pet.png",
+          "play": "assets/Costumes/wolf/hearthbound-scout/stage-1/play.png",
+          "feed": "assets/Costumes/wolf/hearthbound-scout/stage-1/feed.png"
+        },
+        "2": {
+          "idle": "assets/Costumes/wolf/hearthbound-scout/stage-2/idle.png",
+          "blink": "assets/Costumes/wolf/hearthbound-scout/stage-2/blink.png",
+          "pet": "assets/Costumes/wolf/hearthbound-scout/stage-2/pet.png",
+          "play": "assets/Costumes/wolf/hearthbound-scout/stage-2/play.png",
+          "feed": "assets/Costumes/wolf/hearthbound-scout/stage-2/feed.png"
+        },
+        "3": {
+          "idle": "assets/Costumes/wolf/hearthbound-scout/stage-3/idle.png",
+          "blink": "assets/Costumes/wolf/hearthbound-scout/stage-3/blink.png",
+          "pet": "assets/Costumes/wolf/hearthbound-scout/stage-3/pet.png",
+          "play": "assets/Costumes/wolf/hearthbound-scout/stage-3/play.png",
+          "feed": "assets/Costumes/wolf/hearthbound-scout/stage-3/feed.png"
+        }
+      }
+    },
+    "griffin": {
+      "id": "aether-navigator",
+      "displayName": "Aether Navigator",
+      "species": "griffin",
+      "priceTokens": 300,
+      "stages": {
+        "1": {
+          "idle": "assets/Costumes/griffin/aether-navigator/stage-1/idle.png",
+          "blink": "assets/Costumes/griffin/aether-navigator/stage-1/blink.png",
+          "pet": "assets/Costumes/griffin/aether-navigator/stage-1/pet.png",
+          "play": "assets/Costumes/griffin/aether-navigator/stage-1/play.png",
+          "feed": "assets/Costumes/griffin/aether-navigator/stage-1/feed.png"
+        },
+        "2": {
+          "idle": "assets/Costumes/griffin/aether-navigator/stage-2/idle.png",
+          "blink": "assets/Costumes/griffin/aether-navigator/stage-2/blink.png",
+          "pet": "assets/Costumes/griffin/aether-navigator/stage-2/pet.png",
+          "play": "assets/Costumes/griffin/aether-navigator/stage-2/play.png",
+          "feed": "assets/Costumes/griffin/aether-navigator/stage-2/feed.png"
+        },
+        "3": {
+          "idle": "assets/Costumes/griffin/aether-navigator/stage-3/idle.png",
+          "blink": "assets/Costumes/griffin/aether-navigator/stage-3/blink.png",
+          "pet": "assets/Costumes/griffin/aether-navigator/stage-3/pet.png",
+          "play": "assets/Costumes/griffin/aether-navigator/stage-3/play.png",
+          "feed": "assets/Costumes/griffin/aether-navigator/stage-3/feed.png"
+        }
+      }
+    },
+    "dragon": {
+      "id": "runesmith",
+      "displayName": "Runesmith",
+      "species": "dragon",
+      "priceTokens": 300,
+      "stages": {
+        "1": {
+          "idle": "assets/Costumes/dragon/runesmith/stage-1/idle.png",
+          "blink": "assets/Costumes/dragon/runesmith/stage-1/blink.png",
+          "pet": "assets/Costumes/dragon/runesmith/stage-1/pet.png",
+          "play": "assets/Costumes/dragon/runesmith/stage-1/play.png",
+          "feed": "assets/Costumes/dragon/runesmith/stage-1/feed.png"
+        },
+        "2": {
+          "idle": "assets/Costumes/dragon/runesmith/stage-2/idle.png",
+          "blink": "assets/Costumes/dragon/runesmith/stage-2/blink.png",
+          "pet": "assets/Costumes/dragon/runesmith/stage-2/pet.png",
+          "play": "assets/Costumes/dragon/runesmith/stage-2/play.png",
+          "feed": "assets/Costumes/dragon/runesmith/stage-2/feed.png"
+        },
+        "3": {
+          "idle": "assets/Costumes/dragon/runesmith/stage-3/idle.png",
+          "blink": "assets/Costumes/dragon/runesmith/stage-3/blink.png",
+          "pet": "assets/Costumes/dragon/runesmith/stage-3/pet.png",
+          "play": "assets/Costumes/dragon/runesmith/stage-3/play.png",
+          "feed": "assets/Costumes/dragon/runesmith/stage-3/feed.png"
+        },
+        "4": {
+          "idle": "assets/Costumes/dragon/runesmith/stage-4/idle.png",
+          "blink": "assets/Costumes/dragon/runesmith/stage-4/blink.png",
+          "pet": "assets/Costumes/dragon/runesmith/stage-4/pet.png",
+          "play": "assets/Costumes/dragon/runesmith/stage-4/play.png",
+          "feed": "assets/Costumes/dragon/runesmith/stage-4/feed.png"
+        }
+      }
+    },
+    "phoenix": {
+      "id": "twilight-muse",
+      "displayName": "Twilight Muse",
+      "species": "phoenix",
+      "priceTokens": 300,
+      "stages": {
+        "1": {
+          "idle": "assets/Costumes/phoenix/twilight-muse/stage-1/idle.png",
+          "blink": "assets/Costumes/phoenix/twilight-muse/stage-1/blink.png",
+          "pet": "assets/Costumes/phoenix/twilight-muse/stage-1/pet.png",
+          "play": "assets/Costumes/phoenix/twilight-muse/stage-1/play.png",
+          "feed": "assets/Costumes/phoenix/twilight-muse/stage-1/feed.png"
+        },
+        "2": {
+          "idle": "assets/Costumes/phoenix/twilight-muse/stage-2/idle.png",
+          "blink": "assets/Costumes/phoenix/twilight-muse/stage-2/blink.png",
+          "pet": "assets/Costumes/phoenix/twilight-muse/stage-2/pet.png",
+          "play": "assets/Costumes/phoenix/twilight-muse/stage-2/play.png",
+          "feed": "assets/Costumes/phoenix/twilight-muse/stage-2/feed.png"
+        },
+        "3": {
+          "idle": "assets/Costumes/phoenix/twilight-muse/stage-3/idle.png",
+          "blink": "assets/Costumes/phoenix/twilight-muse/stage-3/blink.png",
+          "pet": "assets/Costumes/phoenix/twilight-muse/stage-3/pet.png",
+          "play": "assets/Costumes/phoenix/twilight-muse/stage-3/play.png",
+          "feed": "assets/Costumes/phoenix/twilight-muse/stage-3/feed.png"
+        },
+        "4": {
+          "idle": "assets/Costumes/phoenix/twilight-muse/stage-4/idle.png",
+          "blink": "assets/Costumes/phoenix/twilight-muse/stage-4/blink.png",
+          "pet": "assets/Costumes/phoenix/twilight-muse/stage-4/pet.png",
+          "play": "assets/Costumes/phoenix/twilight-muse/stage-4/play.png",
+          "feed": "assets/Costumes/phoenix/twilight-muse/stage-4/feed.png"
+        }
+      }
+    },
+    "leviathan": {
+      "id": "reef-bloom",
+      "displayName": "Reef Bloom",
+      "species": "leviathan",
+      "priceTokens": 300,
+      "stages": {
+        "1": {
+          "idle": "assets/Costumes/leviathan/reef-bloom/stage-1/idle.png",
+          "blink": "assets/Costumes/leviathan/reef-bloom/stage-1/blink.png",
+          "pet": "assets/Costumes/leviathan/reef-bloom/stage-1/pet.png",
+          "play": "assets/Costumes/leviathan/reef-bloom/stage-1/play.png",
+          "feed": "assets/Costumes/leviathan/reef-bloom/stage-1/feed.png"
+        },
+        "2": {
+          "idle": "assets/Costumes/leviathan/reef-bloom/stage-2/idle.png",
+          "blink": "assets/Costumes/leviathan/reef-bloom/stage-2/blink.png",
+          "pet": "assets/Costumes/leviathan/reef-bloom/stage-2/pet.png",
+          "play": "assets/Costumes/leviathan/reef-bloom/stage-2/play.png",
+          "feed": "assets/Costumes/leviathan/reef-bloom/stage-2/feed.png"
+        },
+        "3": {
+          "idle": "assets/Costumes/leviathan/reef-bloom/stage-3/idle.png",
+          "blink": "assets/Costumes/leviathan/reef-bloom/stage-3/blink.png",
+          "pet": "assets/Costumes/leviathan/reef-bloom/stage-3/pet.png",
+          "play": "assets/Costumes/leviathan/reef-bloom/stage-3/play.png",
+          "feed": "assets/Costumes/leviathan/reef-bloom/stage-3/feed.png"
+        },
+        "4": {
+          "idle": "assets/Costumes/leviathan/reef-bloom/stage-4/idle.png",
+          "blink": "assets/Costumes/leviathan/reef-bloom/stage-4/blink.png",
+          "pet": "assets/Costumes/leviathan/reef-bloom/stage-4/pet.png",
+          "play": "assets/Costumes/leviathan/reef-bloom/stage-4/play.png",
+          "feed": "assets/Costumes/leviathan/reef-bloom/stage-4/feed.png"
+        },
+        "5": {
+          "idle": "assets/Costumes/leviathan/reef-bloom/stage-5/idle.png",
+          "blink": "assets/Costumes/leviathan/reef-bloom/stage-5/blink.png",
+          "pet": "assets/Costumes/leviathan/reef-bloom/stage-5/pet.png",
+          "play": "assets/Costumes/leviathan/reef-bloom/stage-5/play.png",
+          "feed": "assets/Costumes/leviathan/reef-bloom/stage-5/feed.png"
+        }
+      }
+    },
+    "behemoth": {
+      "id": "wildwood-keeper",
+      "displayName": "Wildwood Keeper",
+      "species": "behemoth",
+      "priceTokens": 300,
+      "stages": {
+        "1": {
+          "idle": "assets/Costumes/behemoth/wildwood-keeper/stage-1/idle.png",
+          "blink": "assets/Costumes/behemoth/wildwood-keeper/stage-1/blink.png",
+          "pet": "assets/Costumes/behemoth/wildwood-keeper/stage-1/pet.png",
+          "play": "assets/Costumes/behemoth/wildwood-keeper/stage-1/play.png",
+          "feed": "assets/Costumes/behemoth/wildwood-keeper/stage-1/feed.png"
+        },
+        "2": {
+          "idle": "assets/Costumes/behemoth/wildwood-keeper/stage-2/idle.png",
+          "blink": "assets/Costumes/behemoth/wildwood-keeper/stage-2/blink.png",
+          "pet": "assets/Costumes/behemoth/wildwood-keeper/stage-2/pet.png",
+          "play": "assets/Costumes/behemoth/wildwood-keeper/stage-2/play.png",
+          "feed": "assets/Costumes/behemoth/wildwood-keeper/stage-2/feed.png"
+        },
+        "3": {
+          "idle": "assets/Costumes/behemoth/wildwood-keeper/stage-3/idle.png",
+          "blink": "assets/Costumes/behemoth/wildwood-keeper/stage-3/blink.png",
+          "pet": "assets/Costumes/behemoth/wildwood-keeper/stage-3/pet.png",
+          "play": "assets/Costumes/behemoth/wildwood-keeper/stage-3/play.png",
+          "feed": "assets/Costumes/behemoth/wildwood-keeper/stage-3/feed.png"
+        },
+        "4": {
+          "idle": "assets/Costumes/behemoth/wildwood-keeper/stage-4/idle.png",
+          "blink": "assets/Costumes/behemoth/wildwood-keeper/stage-4/blink.png",
+          "pet": "assets/Costumes/behemoth/wildwood-keeper/stage-4/pet.png",
+          "play": "assets/Costumes/behemoth/wildwood-keeper/stage-4/play.png",
+          "feed": "assets/Costumes/behemoth/wildwood-keeper/stage-4/feed.png"
+        },
+        "5": {
+          "idle": "assets/Costumes/behemoth/wildwood-keeper/stage-5/idle.png",
+          "blink": "assets/Costumes/behemoth/wildwood-keeper/stage-5/blink.png",
+          "pet": "assets/Costumes/behemoth/wildwood-keeper/stage-5/pet.png",
+          "play": "assets/Costumes/behemoth/wildwood-keeper/stage-5/play.png",
+          "feed": "assets/Costumes/behemoth/wildwood-keeper/stage-5/feed.png"
+        }
+      }
+    }
+  },
+  "counts": {
+    "species": 8,
+    "forms": 30,
+    "poseFiles": 150
+  }
+}
