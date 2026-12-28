@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 1,
+  "genre": "fantasy",
+  "roomAssets": {
+    "solo-study": {
+      "desktop": {
+        "path": "assets/HubBackgrounds/solo-study-desktop.webp",
+        "width": 1815,
+        "height": 866,
+        "sizeBytes": 158652
+      },
+      "mobile": {
+        "path": "assets/HubBackgrounds/solo-study-mobile.webp",
+        "width": 601,
+        "height": 1306,
+        "sizeBytes": 121182
+      }
+    },
+    "buddy-lounge": {
+      "desktop": {
+        "path": "assets/HubBackgrounds/buddy-lounge-desktop.webp",
+        "width": 1815,
+        "height": 866,
+        "sizeBytes": 220140
+      },
+      "mobile": {
+        "path": "assets/HubBackgrounds/buddy-lounge-mobile.webp",
+        "width": 602,
+        "height": 1306,
+        "sizeBytes": 138552
+      }
+    }
+  },
+  "defaultEntry": {
+    "desktop": "assets/Backgrounds/library-wide.webp",
+    "mobile": "assets/Backgrounds/library-tall.webp"
+  },
+  "routes": {
+    "login": "defaultEntry",
+    "startAdventure": "defaultEntry",
+    "myAdventures": "defaultEntry",
+    "createSolo": "solo-study",
+    "savedSolo": "solo-study",
+    "soloHub": "solo-study",
+    "createBuddy": "buddy-lounge",
+    "savedBuddy": "buddy-lounge",
+    "buddyHub": "buddy-lounge"
+  },
+  "cardArtwork": {
+    "solo": "assets/HubBackgrounds/solo-study-desktop.webp",
+    "buddy": "assets/HubBackgrounds/buddy-lounge-desktop.webp"
+  },
+  "preserveExistingArt": true
+}
