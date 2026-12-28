@@ -362,10 +362,13 @@
       }
       if (category === 'Icons') {
         if (updateStatus) result.textContent = icons.length ? '' : 'Loading icons…';
+        const equippedIcons = window.WheelChildIconSelection?.();
         for (const [group,label] of Object.entries(iconGroups)) {
           grid.append(element('h3',label,'wc-shop-group'));
           for (const item of icons.filter(icon => icon.collection === group)) {
-            addCard(item.name,'./'+item.image,'Fantasy icon',account?.owned.has(item.id) ? 'Owned' : '75 tokens · Locked',
+            const status = equippedIcons?.personal === item.id ? 'Equipped on profile'
+              : equippedIcons?.group === item.id ? 'Equipped in Buddy Read' : account?.owned.has(item.id) ? 'Owned' : '75 tokens · Locked';
+            addCard(item.name,'./'+item.image,'Fantasy icon',status,
               null,available(item) ? () => purchase(item) : null,75);
           }
         }
@@ -429,6 +432,7 @@
     });
     document.addEventListener('wc:pose-catalog-ready', () => { if (!shop.hidden) render(); });
     document.addEventListener('wc:pose-catalog-ready', bindScope);
+    document.addEventListener('wc:wardrobe-icons', () => { if (!shop.hidden && category==='Icons') render(false); });
     window.addEventListener('wheelchild:account-hydrated', bindScope);
     window.addEventListener('wc229-avatar-clear', bindScope);
     document.addEventListener('wc:wardrobe-ready', () => {

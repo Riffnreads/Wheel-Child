@@ -85,8 +85,7 @@
   const catalog = window.WheelChildIcons;
   const profile = document.getElementById('wc225Avatar');
   const groupName = document.getElementById('activeBuddyGroupName');
-  const groupSettings = document.getElementById('wc247cPermissions');
-  if (!profile || !groupName || !groupSettings || !catalog) return;
+  if (!profile || !groupName || !catalog) return;
   const addButton = (label, action) => {
     const node = document.createElement('button');
     node.type = 'button';
@@ -99,13 +98,12 @@
   const profileButton = addButton('Owned Icons', () => picker(''));
   profileButton.hidden = true;
   profile.after(profileButton);
-  const groupButton = addButton('Group Icon', () => {
-    const scope = shop()?.currentScope();
-    if (scope?.group && scope.host) picker(scope.group);
-  });
-  groupButton.id = 'wcWardrobeGroupIcon';
-  groupButton.hidden = true;
-  groupSettings.after(groupButton);
+  window.wcWardrobeGroupIconControl = group => {
+    if (!shop()?.protectedActive() || group.hostId !== account()?.uid) return null;
+    const button = addButton('Group Icon', () => picker(group.id));
+    button.id = 'wcWardrobeGroupIcon';
+    return button;
+  };
 
   const groupImage = document.createElement('img');
   groupImage.alt = '';
@@ -113,7 +111,8 @@
   groupImage.className = 'wc-fantasy-icon';
   groupName.before(groupImage);
   const free = {id:'behemoth-default',name:'Stoneborn Calf',image:'assets/Icons/behemoth/behemoth-default.png'};
-  let profileId = '', groupId = '', personal = '', stopProfile, stopGroup, open;
+  let profileId = '', groupId = '', personal = '', groupProduct = '', stopProfile, stopGroup, open;
+  window.WheelChildIconSelection = () => ({personal,group:groupProduct});
 
   async function path(id) {
     if (id === free.id) return './' + free.image;
@@ -151,6 +150,7 @@
         if (uid !== account()?.uid) return;
         const previous = personal;
         personal = value;
+        document.dispatchEvent(new Event('wc:wardrobe-icons'));
         if (value) paintProfile();
         else if (previous) window.wc226AvatarRead(uid).then(avatar => {
           if (uid === account()?.uid && !personal) {
@@ -161,13 +161,14 @@
         }).catch(() => {});
       });
     }
-    groupButton.hidden = !group || !scope.host;
     if (groupId !== group) {
-      stopGroup?.();groupId = group;groupImage.hidden = true;
+      stopGroup?.();groupId = group;groupProduct = '';groupImage.hidden = true;
       if (group) stopGroup = shop().watchIcon(uid,group,async value => {
         const src = await path(value);
         if (groupId !== group || profileId !== uid) return;
+        groupProduct = src ? value : '';
         groupImage.hidden = !src;
+        document.dispatchEvent(new Event('wc:wardrobe-icons'));
         if (src) groupImage.src = src;
       });
     }
@@ -193,7 +194,7 @@
     dialog.addEventListener('close', () => {open = undefined;dialog.remove();}, {once:true});
     dialog.showModal();
     const apply = async id => {
-      if (uid !== account()?.uid || group && shop().currentScope()?.group !== group) return;
+      if (uid !== account()?.uid) return;
       choices.inert = true;
       try {await shop().selectIcon(uid,group,id);dialog.close();}
       catch(error) {feedback.textContent = error.message;choices.inert = false;}

@@ -181,6 +181,25 @@ async function main() {
     assert.equal((await getDoc(wallet(owner,solo))).data().spent,275);
     assert.equal((await getDoc(grant(owner,'solo-user','moonlit-orangerie'))).data().product,'moonlit-orangerie');
     console.log('Catalog rules: backdrop costs 200, icon costs 75, wrong price/species denied, reverting retains ownership, personal icon isolated.');
+    await env.withSecurityRulesDisabled(async ctx=>{
+      const db=ctx.firestore();
+      const batch=writeBatch(db);
+      batch.set(care(db,'cat'),sharedCare.seed({happiness:20},'host',Date.now()));
+      batch.set(care(db,'_current'),{careId:'cat',species:'cat'});
+      batch.set(source(db,shared,'cat'),{xp:0,xpAt:0,careAt:0,readAt:0});
+      batch.set(doc(db,'wcGroups',group),{memberIds:['host','third','fourth','fifth','late']},{merge:true});
+      batch.set(doc(db,'wcBuddyInvites',group+'_late'),{groupId:group,toId:'late',status:'accepted'});
+      await batch.commit();
+    });
+    const sharedLook = db=>doc(wallet(db,shared),'appearance','cat');
+    await setDoc(sharedLook(host),{costume:starter,backdrop:'',species:'cat'});
+    const late = as('late');
+    assert.equal((await getDoc(sharedLook(late))).data().costume,starter);
+    assert.equal((await getDoc(grant(late,'late',starter))).exists(),false);
+    await assertFails(setDoc(sharedLook(late),{costume:'',backdrop:'',species:'cat'}));
+    await assertFails(getDoc(sharedLook(reader)));
+    console.log('Late accepted reader sees the shared outfit with no retroactive ownership. Late-reader equip and revoked access denied.');
+
 
   } finally { await env.cleanup(); }
 }

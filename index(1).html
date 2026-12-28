@@ -2729,6 +2729,7 @@ function wc287ListenHost(g,uid,source){
   const next=snap.metadata.fromCache?null:snap.data();
   if(!session.reading&&!next)return;
   session.reading=next;
+  window.wcWardrobeStore?.sharedUpdated(session.ledger,next);
   window.wc292RenderHosted();
   if(session.reading)wc287RefreshHost();
  },()=>{if(current()){session.reading=null;window.wc292RenderHosted();}});
@@ -2736,6 +2737,7 @@ function wc287ListenHost(g,uid,source){
   if(!current())return;
   session.ledger=snap.metadata.fromCache?null:snap.data();
   if(session.ledger)window.wc287ApplyHostedCare(source.id,session.ledger);
+  window.wcWardrobeStore?.sharedUpdated(session.ledger,session.reading);
   if(session.reading)window.wc292RenderHosted();
   else window.wc287HostedControls?.();
  },()=>{
@@ -3106,7 +3108,7 @@ function wc290OpenReaders(id,initial,tab='members'){
    item.setAttribute('aria-pressed',String(key===tab));nav.append(item);
   }
   list.replaceChildren(document.createTextNode(g.memberIds.length+'/5 readers'));
-  if(tab==='permissions'){wc247Panel(g,list);return;}
+  if(tab==='permissions'){const groupIcon=window.wcWardrobeGroupIconControl?.(g);if(groupIcon)list.append(groupIcon);wc247Panel(g,list);return;}
   if(tab==='members'){
    for(const uid of g.memberIds){
     const card=wc247eRow(list,g,uid);

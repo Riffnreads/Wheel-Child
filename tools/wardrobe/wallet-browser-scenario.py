@@ -76,10 +76,13 @@ with namespace['sync_playwright']() as playwright:
     expect(editor.get_by_text('Equipped',exact=True)).to_be_visible()
     editor.get_by_role('button',name='Close',exact=True).click()
     expect(reader.locator('.wc-fantasy-scene')).to_be_hidden()
-    host.locator('#gameShell [data-tab="buddySettings"]').click()
+    host.locator('#gameShell [data-tab="buddyHome"]').click()
+    host.locator('#wc247bReaders').click()
+    host.get_by_role('button',name='Permissions',exact=True).click()
     host.locator('#wcWardrobeGroupIcon').click()
     group_picker=host.get_by_role('dialog').filter(has_text='Choose the Buddy Read icon')
     group_picker.get_by_role('button',name='Crescent Paw',exact=True).click()
+    expect(group_picker).to_be_hidden()
     expect(reader.locator('img.wc-fantasy-icon[src*="cat-emblem"]')).to_be_visible()
     # The same permanent grant is available independently of the current group scope.
     owned_by_reader=reader.evaluate("""async ()=>[...(await window.wcWardrobeStore.icons(window.wcAccountActions.getUser().uid))]""")
@@ -92,8 +95,10 @@ with namespace['sync_playwright']() as playwright:
     profile_icons=reader.get_by_role('dialog').filter(has_text='Choose a profile icon')
     expect(profile_icons.get_by_role('button',name='Stoneborn Calf',exact=True)).to_be_visible()
     profile_icons.get_by_role('button',name='Crescent Paw',exact=True).click()
+    expect(profile_icons).to_be_hidden()
     expect(reader.locator('#wc225Avatar img')).to_have_attribute('src',re.compile('cat-emblem'))
     expect(host.locator('#wc225Avatar img[src*="cat-emblem"]')).to_have_count(0)
+    host.locator('#wcSocialClose').click()
     print('Paired categories: backdrop 200 and icon 75, synchronized equip/default, reduced motion and independent group icon.',flush=True)
     host.locator('#returnMenu').click()
     host.locator('#showStartReading').click()
@@ -104,6 +109,10 @@ with namespace['sync_playwright']() as playwright:
     host.wait_for_function("window.wcWardrobeVisibleBalance?.()===0")
     host.locator('#pet').click()
     expect(host.locator('#message')).to_contain_text('+5 XP')
+    host.context.set_offline(True)
+    host.locator('#play').click()
+    expect(host.locator('#message')).to_contain_text('Reconnect to save this reward')
+    host.context.set_offline(False)
     host.locator('#gameShell [data-tab="library"]').click()
     def create_book(title):
         host.locator('#wcAddActiveRead').click()
@@ -152,6 +161,17 @@ with namespace['sync_playwright']() as playwright:
     with urlopen(Request(target,headers={'Authorization':'Bearer owner'}),timeout=5) as response:
         row=json.load(response)
         assert row['fields']['xp']['integerValue']=='130',row
-    print('Solo browser: zero opening, Pet +5, early progress rejected, park and resume, correction/re-advance, finish; protected total 130 XP.',flush=True)
+    print('Solo browser: zero opening, Pet +5, offline action rejected, early progress rejected, park and resume, correction/re-advance, finish; protected total 130 XP.',flush=True)
+    reader.locator('#wcProfileClose').click()
+    reader.locator('#wcMusicToggle').click()
+    reader.locator('#wcSettingsSignOut').click()
+    with reader.expect_navigation(wait_until='load'):
+        reader.locator('#wc244Dialog').get_by_role('button',name='Continue',exact=True).click()
+    account(reader,'outsider')
+    assert not reader.evaluate('window.wcWardrobeStore?.currentScope()')
+    owned=reader.evaluate("async ()=>[...(await window.wcWardrobeStore.icons(window.wcAccountActions.getUser().uid))]")
+    assert not owned
+    expect(reader.locator('#wcMusicToggle img[src*="cat-emblem"]')).to_have_count(0)
+    print('Account switch: no prior scope, purchased icons or equipped portrait leaked to the outsider.',flush=True)
     browser.close()
     assert not namespace['page_errors'],namespace['page_errors']

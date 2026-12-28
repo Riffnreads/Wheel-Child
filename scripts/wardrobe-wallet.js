@@ -37,20 +37,20 @@
       if (!same(scope, currentScope())) throw Error('The account, adventure or companion changed.');
     };
     const guarded = async (scope, work, enrollNew = false) => {
-     if (enabled && enrollNew && scope.newAdventure) await enroll(scope, true);
-     const outcome = await runTransaction(db, async tx => {
+      if (enabled && enrollNew && scope.newAdventure) await enroll(scope, true);
+      const outcome = await runTransaction(db, async tx => {
+        check(scope);
+        const account = (await tx.get(wallet(scope))).data();
+        if (!account) {
+          if (enabled && enrollNew && scope.newAdventure) throw Error('Wallet enrollment is still in progress. Please retry.');
+          return {legacy: true};
+        }
+        const result = await work(tx, account);
+        check(scope);
+        return result;
+      });
       check(scope);
-      const account = (await tx.get(wallet(scope))).data();
-      if (!account) {
-        if (enabled && enrollNew && scope.newAdventure) throw Error('Wallet enrollment is still in progress. Please retry.');
-        return {legacy: true};
-      }
-      const result = await work(tx, account);
-      check(scope);
-      return result;
-     });
-     check(scope);
-     return outcome;
+      return outcome;
     };
 
     function credit(tx, scope, account, old, xp, changes, creature = scope.creature) {
@@ -75,6 +75,22 @@
         const xp = old.xpAt + care - old.careAt + reading - old.readAt;
         if (xp > old.xp) credit(tx, scope, account, old, xp, {}, creature);
       });
+    }
+
+    let sharedTimer, sharedVersion;
+    function sharedUpdated(care, reading) {
+      const scope = currentScope();
+      if (!enabled || !scope?.group || !scope.host || !care) return;
+      const key = [scope.uid,scope.id,scope.creature,care.earned,reading?.xp || 0].join('/');
+      if (sharedVersion === key) return;
+      sharedVersion = key;
+      clearTimeout(sharedTimer);
+      sharedTimer = setTimeout(() => {
+        if (!same(scope,currentScope())) return;
+        settle(scope,scope.creature).catch(() => {
+          if (sharedVersion === key) sharedVersion = '';
+        });
+      },250);
     }
 
     async function load(scope) {
@@ -124,7 +140,7 @@
 
     function selectIcon(uid, groupId, product) {
       const ref = groupId ? doc(db, 'wcWardrobeGroupIcons', groupId) : doc(db, 'wcWardrobeProfileIcons', uid);
-      return runTransaction(db, tx => {
+      return runTransaction(db, async tx => {
         tx.set(ref, {product});
       });
     }
@@ -222,7 +238,7 @@
       });
     }
 
-    return {load, watch, settle, buy, equip, soloCare, soloBook, currentScope, configure, enroll, enrollGroup, icons, selectIcon, watchIcon, enrollmentEnabled:()=>enrollment, protectedActive:()=>enabled};
+    return {load, watch, settle, sharedUpdated, buy, equip, soloCare, soloBook, currentScope, configure, enroll, enrollGroup, icons, selectIcon, watchIcon, enrollmentEnabled:()=>enrollment, protectedActive:()=>enabled};
   }
 
   window.WheelChildWallet = {connect};
