@@ -249,3 +249,11 @@ The Library Hub refresh is implemented on an isolated branch based on deployed 2
 Keep private manual names for people without Wheel Child accounts. After the wardrobe balance and Buddy evolution release gates clear, add an explicit exact-username lookup using the existing username and public profile mechanisms. Store a linked reader by stable account ID and display name. Keep existing manual names plain, and open linked profiles through the current visibility checks.
 
 Preserve old reading-partner text and carry links separately through current, parked, completed and unfinished reads in the same account and adventure. Deduplicate linked readers by account ID and keep manual entries separate. Verify removal, rename, account switching and privacy. This lookup sends no invitation or notification, adds no group membership, and leaves reading progress, XP and history visibility unchanged. Any future public activity, reading history or achievement view needs a separate design and privacy review.
+
+## Queued — Mythic final evolution overrides
+
+Schedule this visual follow-up after the owner identifies and approves the main evolution cinematic package. Review `assets/EvolutionEffects/Mythic/README.md` and `mythic-finale-overrides.json` from `codex/mythic-evolution-revision` (`35930ad14d3b5c5bf9524de9f954ac1d68449cf6`). Use the supplied four assets and match the main manifest's `leviathan-4-to-5` and `behemoth-4-to-5` transition IDs. Preserve the approved River Guardian sequence and all other transitions.
+
+Leviathan descends through the horizontal abyssal rift and rises in an upwelling current. Behemoth fractures the ground before the World Titan erupts and lands. Strengthen the two brief, scene-only jolts at fracture and landing. Reduced motion omits the jolts and rumble and uses a brief reveal. Keep both full sequences at 10.5 seconds.
+
+Verify desktop and mobile in Solo and paired Buddy views. Preserve the shared unlock, each reader's private reveal, eligibility, rewards, saved state, and equipped appearance. Use the supplied visuals and existing runtime. Keep the public `index.html` unchanged and wait for owner review before publication.
