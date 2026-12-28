@@ -381,7 +381,7 @@
       `conic-gradient(${slices.join(', ')})`;
   }
 
-  window.WheelChildReading = {connect, percent, rewards, showWheelResult, paintWheelFace, mount({wheelPanel, bookPanel, service, can, members, local, localBooks, readerName, viewer, isHost, resolveReaderName, onCurrent}) {
+  window.WheelChildReading = {connect, percent, rewards, showWheelResult, paintWheelFace, mount({wheelPanel, bookPanel, service, can, members, local, localBooks, readerName, viewer, isHost, resolveReaderName, onBooks, onCurrent}) {
     let closed = false, state, books = [], mine = [], readers = [], wheelEntries = [];
     let subscribedBook, stopProgress, initPending = false, busy = false, loungeKey;
     let readingLoad = 'connecting', readingTimer, stopState;
@@ -1115,6 +1115,7 @@
 
     function draw() {
       if (closed) return;
+      onBooks?.(books,state?.current || '');
       const current=bookById(state?.current);
       const nextKey=current?.id||'';
       if(nextKey!==loungeKey){loungeKey=nextKey;onCurrent?.(current||null);}
