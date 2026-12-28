@@ -14,7 +14,16 @@
   "pairs": 6,
   "desktopColumns": 4,
   "mobileColumns": 3,
-  "dailyReward": {"tokens": 10, "scope": "account-wide solo wallet", "maximumAwardsPerDay": 1, "separateFromDailyWheel": true},
-  "practice": {"unlimited": true, "rewards": false},
+  "dailyReward": {
+    "tokens": 10,
+    "scope": "single-use account-owned 10-token voucher, solo redemption or eligible group contribution",
+    "maximumAwardsPerDay": 1,
+    "separateFromDailyWheel": true,
+    "awardType": "voucher"
+  },
+  "practice": {
+    "unlimited": true,
+    "rewards": false
+  },
   "reducedMotion": true
 }
