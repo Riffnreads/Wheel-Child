@@ -25,6 +25,8 @@ extra = """      await Promise.all([
       await setDoc(doc(db,'wcWardrobeWallets',groupWallet),opening);
       await setDoc(doc(db,'wcWardrobeWallets',groupWallet,'sources','cat'),{xp:0,xpAt:0,careAt:0,readAt:0});
 """
+if os.environ.get("WC_BROWSER_AURAS") == "1":
+    extra = extra.replace('opening:650','opening:1000')
 needle = "seed=seed.replace("
 code = code.replace(needle, "seed=seed.replace("+repr("      const id=ids.host+'_buddy';")+","+repr("      const id=ids.host+'_buddy';\n"+extra)+",1)\n"+needle,1)
 scenario = "wallet-browser-scenario.py"
@@ -32,5 +34,7 @@ if os.environ.get("WC_BROWSER_LIFECYCLE") == "1":
     scenario = "lifecycle-browser-scenario.py"
 if os.environ.get("WC_BROWSER_EMOTES") == "1":
     scenario = "emotes-browser-scenario.py"
+if os.environ.get("WC_BROWSER_AURAS") == "1":
+    scenario = "auras-browser-scenario.py"
 code = code.split("with namespace['sync_playwright']() as playwright:")[0]+Path(__file__).with_name(scenario).read_text()
 exec(compile(code,str(source),"exec"),{"__file__":str(source)})

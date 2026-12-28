@@ -5,7 +5,7 @@
     cat: 'Cat', otter: 'Otter', wolf: 'Wolf', griffin: 'Griffin',
     dragon: 'Dragon', phoenix: 'Phoenix', leviathan: 'Leviathan', behemoth: 'Behemoth'
   };
-  const categories = ['Costumes', 'Backdrops', 'Emotes', 'Banners', 'Icons', 'Effects'];
+  const categories = ['Costumes', 'Backdrops', 'Auras', 'Emotes', 'Banners', 'Icons', 'Effects'];
   const actions = ['pet', 'play', 'feed'];
   const poses = ['idle', 'blink', ...actions];
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -94,6 +94,7 @@
     function dispose() {
       clearTimeout(timer);
       if (session) {
+        session.removeAura?.();
         for (const src of session.frames) {
           if (src.startsWith('blob:')) URL.revokeObjectURL(src);
         }
@@ -145,7 +146,7 @@
       }
     }
 
-    function show(look, set) {
+    function show(look, set, aura) {
       dispose();
       const image = element('img');
       image.alt = set ? set.displayName + ' on ' + look.label : look.label;
@@ -158,7 +159,8 @@
       }
       scene.style.backgroundImage = look.background;
       scene.replaceChildren(image);
-      session = {look, set, initial, image, action: 0, frames: new Set(), requests: new Map()};
+      const removeAura = aura && window.WheelChildAuras.mount(scene, aura, () => ({image,source:initial}));
+      session = {look, set, initial, image, removeAura, action: 0, frames: new Set(), requests: new Map()};
       status.textContent = set ? 'Locked costume preview. No changes will be saved.' : look.label;
       idle(session);
     }
@@ -175,15 +177,16 @@
     const menu = $('wcShopCategories'), shell = $('gameShell');
     const options = editor.querySelector('.wc-wardrobe-options');
     const original = new Map();
-    let sets, backdrops = [], icons = [], emotes, pending, category = 'Costumes', look;
-    let scope, unsubscribe, equipped = '', selectedBackdrop = '', account, balance = null, busy = false;
+    let sets, backdrops = [], auras = [], icons = [], emotes, pending, category = 'Costumes', look;
+    let scope, unsubscribe, equipped = '', selectedBackdrop = '', selectedAura = '', account, balance = null, busy = false;
     let shopReturnFocus, shopReturnScroll;
     const wallet = () => window.wcWardrobeStore;
     function showOutfit(value) {
-      const costume = value.costume || '', backdrop = value.backdrop || '';
-      if (equipped === costume && selectedBackdrop === backdrop) return;
+      const {costume = equipped, backdrop = selectedBackdrop, aura = selectedAura} = value;
+      if (equipped === costume && selectedBackdrop === backdrop && selectedAura === aura) return;
       equipped = costume;
       selectedBackdrop = backdrop;
+      selectedAura = aura;
       document.dispatchEvent(new Event('wc:wardrobe-outfit'));
       if (!shop.hidden) render();
     }
@@ -196,7 +199,7 @@
       scope = next;
       account = undefined;
       balance = null;
-      showOutfit({});
+      showOutfit({costume:'',backdrop:'',aura:''});
       if (editor.open) editor.close();
       const watching = scope;
       if (watching) unsubscribe = wallet().watch(watching, value => {
@@ -218,6 +221,12 @@
       emotes = items;
       if (!shop.hidden && category === 'Emotes') render();
     });
+    window.WheelChildAuras.catalog.then(items => {
+      auras = items;
+      document.dispatchEvent(new Event('wc:wardrobe-outfit'));
+      if (!shop.hidden && category === 'Auras') render();
+    });
+    window.WheelChildAura = () => auras.find(item => item.id === selectedAura);
     window.WheelChildBackdrop = () => backdrops.find(item => item.id === selectedBackdrop && item.species === document.body.dataset.wcSpecies);
     window.WheelChildCostumeFrames = (species, stage) =>
       sets?.find(set => set.id === equipped && set.species === species)?.stages[stage];
@@ -262,8 +271,9 @@
 
     function openEditor(initial, previewLook = activeLook(), initialType = 'costume') {
       const opened = document.activeElement;
-      const browsing = Boolean(initial) || initialType === 'backdrop';
-      $('companionEditTitle').textContent = browsing ? initial?.displayName || 'Default Backdrop' : 'Customize';
+      const browsing = Boolean(initial) || initialType !== 'costume';
+      const defaultLabel = initialType === 'aura' ? 'No Aura' : 'Default Backdrop';
+      $('companionEditTitle').textContent = browsing ? initial?.displayName || defaultLabel : 'Customize';
       for (const section of editor.querySelectorAll('section')) section.hidden = browsing;
       const active = scope;
       options.replaceChildren();
@@ -272,9 +282,10 @@
         const backdrop = type === 'backdrop' ? set : backdrops.find(item => item.id === selectedBackdrop);
         const costume = type === 'costume' ? set : sets?.find(item => item.id === equipped);
         const scene = backdrop ? {...previewLook, background: 'url("./' + backdrop.image + '")'} : previewLook;
-        preview.show(scene,costume);
+        const aura = type === 'aura' ? set : window.WheelChildAura();
+        preview.show(scene,costume,aura);
         const id = set?.id || '';
-        const current = type === 'costume' ? equipped : selectedBackdrop;
+        const current = {costume:equipped,backdrop:selectedBackdrop,aura:selectedAura}[type];
         const owned = !id || account?.owned.has(id);
         $('wcWardrobeStatus').textContent = id === current ? 'Equipped' : owned ? 'Available to equip' : 'Locked preview';
         options.querySelector('[data-wc-equip]')?.remove();
@@ -285,7 +296,7 @@
               const result = await wallet().equip(active, type, id, previewLook.species);
               if (result?.legacy) throw Error('This adventure is awaiting wardrobe reconciliation.');
               if (scope === active && editor.open) {
-                showOutfit({costume:equipped,backdrop:selectedBackdrop,[type]:id});
+                showOutfit({[type]:id});
                 draw(set,type);
               }
             } catch (error) {
@@ -312,8 +323,12 @@
               options.append(button(backdrop.name, () => draw(backdrop,'backdrop')));
             }
           }
+          options.append(button('No Aura', () => draw(null,'aura')));
+          for (const aura of auras) {
+            if (account?.owned.has(aura.id) || aura.id === selectedAura) options.append(button(aura.displayName, () => draw(aura,'aura')));
+          }
         }
-        draw(initialType==='backdrop' ? initial : initial || sets?.find(set => set.id === equipped),initialType);
+        draw(initialType !== 'costume' ? initial : initial || sets?.find(set => set.id === equipped),initialType);
       };
       build();
       Promise.all([load(), getAccount()]).then(build).catch(announce);
@@ -379,6 +394,18 @@
             addCard(item.name,'./'+item.image,'Fantasy icon',status,
               null,available(item) ? () => purchase(item) : null,75);
           }
+        }
+        return;
+      }
+      if (category === 'Auras') {
+        if (updateStatus) result.textContent = auras.length ? '' : 'Aura catalog unavailable.';
+        addCard('No Aura',null,'Free',selectedAura ? 'Always available' : 'Equipped',
+          () => openEditor(null,activeLook(),'aura'));
+        for (const item of auras) {
+          addCard(item.displayName,'./'+item.texture,'Fantasy aura',
+            selectedAura === item.id ? 'Equipped' : account?.owned.has(item.id) ? 'Owned' : '150 tokens · Locked',
+            () => openEditor(item,activeLook(),'aura'),
+            available(item) ? () => purchase(item) : null,150);
         }
         return;
       }

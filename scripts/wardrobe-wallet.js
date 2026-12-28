@@ -157,6 +157,10 @@
     function equip(scope, type, product, species) {
       return guarded(scope, async tx => {
         if (!scope.host) throw Error('Only the host can change shared appearance.');
+        if (type === 'aura') {
+          tx.set(doc(wallet(scope), 'decor', 'current'), {aura:product}, {merge:true});
+          return;
+        }
         const ref = appearance(scope);
         const before = (await tx.get(ref)).data();
         tx.set(ref, {costume: before?.costume || '', backdrop: before?.backdrop || '', [type]: product, species});
@@ -223,9 +227,10 @@
           if (same(scope, currentScope())) next(null);
         });
       }
-      const outfit = subscribe(appearance(scope), data => publish(data || {}));
+      const outfit = subscribe(appearance(scope), data => publish({costume:data?.costume || '',backdrop:data?.backdrop || ''}));
       const balance = subscribe(wallet(scope), data => publishBalance(data ? funds(data) : null));
-      return () => { outfit(); balance(); };
+      const decor = subscribe(doc(wallet(scope), 'decor', 'current'), data => publish({aura:data?.aura || ''}));
+      return () => { outfit(); balance(); decor(); };
     }
 
     async function soloCare(scope, action) {

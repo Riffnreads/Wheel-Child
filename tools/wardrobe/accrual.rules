@@ -311,6 +311,10 @@
       || getAfter(wardrobeWallet(wallet)).data.revision == get(wardrobeWallet(wallet)).data.revision+1
        && getAfter(wardrobeWallet(wallet)).data.source == creature);
    }
+   match /decor/current {
+    allow get: if logged() && wardrobeReader(get(wardrobeWallet(wallet)).data);
+    allow create, update: if logged() && wardrobeDecor(wallet,request.resource.data);
+   }
    match /appearance/{creature} {
     allow get: if logged() && wardrobeReader(get(wardrobeWallet(wallet)).data);
     allow create, update: if logged() && wardrobeEquip(wallet,creature,request.resource.data);
@@ -353,6 +357,21 @@
   function wardrobeMayEquip(wallet,group,product) {
    return product == '' || exists(wardrobeGrant(self(),product))
     || group != '' && exists(wardrobeReceipt(wallet,product));
+  }
+  function wardrobeAura(product) {
+   return product in ['arcane-violet','frost','ember','tidal-mist',
+    'forest-fireflies','rose-petals','celestial-stars','shadow-magic'];
+  }
+  function wardrobeDecor(wallet,data) {
+   let account = get(wardrobeWallet(wallet)).data;
+   let group = account.group;
+   let path = /databases/$(database)/documents/wcGroups/$(group);
+   return account.stage != 'retired'
+    && (group == '' ? account.uid == self()
+     : buddyIsHost(group) && getAfter(path).data.hostId == self()
+      && self() in getAfter(path).data.memberIds && !('closedAt' in getAfter(path).data))
+    && data.keys().hasOnly(['aura'])
+    && (data.aura == '' || wardrobeAura(data.aura) && wardrobeMayEquip(wallet,group,data.aura));
   }
   function wardrobeEquip(wallet,creature,data) {
    let scope = get(wardrobeWallet(wallet)).data;
@@ -412,6 +431,7 @@
     'ember-monarch','solar-regent','abyssal-sovereign','gilded-sentinel','starlit-sorcerer',
     'wayfarers-journal','hearthbound-scout','aether-navigator','runesmith','twilight-muse',
     'reef-bloom','wildwood-keeper'] ? 300
+    : wardrobeAura(product) ? 150
     : product in ['moonlit-orangerie','witchs-reading-nook','lilypond-haven','lantern-riverwalk',
     'aurora-pines','autumn-hearth','cloudspire-roost','stormwatch-ruins',
     'emberfall-forge','amethyst-vault','sunrise-sanctuary','dusklight-garden',

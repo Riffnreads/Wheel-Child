@@ -90,3 +90,21 @@ html body[data-wc-screen="game"] #gameShell [data-panel="home"] .stage[data-wc-f
 .wc-fantasy-effects[data-effect="falling-leaves"][data-running="true"] i{animation-name:wc-fantasy-fall}
 .wc-fantasy-effects[data-effect="embers"][data-running="true"] i{animation-name:wc-fantasy-rise}
 @keyframes wc-fantasy-rise{0%{transform:translate(0,16px);opacity:0}24%{opacity:.75}100%{transform:translate(17px,-28px);opacity:0}}
+
+.stage[data-wc-aura-mounted]{isolation:isolate;overflow:hidden}
+.stage[data-wc-aura-mounted] #petPlaceholder{z-index:2}
+.wc-wardrobe-stage[data-wc-aura-mounted]{position:relative;isolation:isolate}
+.wc-wardrobe-stage[data-wc-aura-mounted]>img{position:relative;z-index:2}
+.wc-aura-ring{position:absolute;z-index:1;pointer-events:none;--aura-running:paused}
+.wc-aura-ring[data-running="true"]{--aura-running:running}
+.wc-aura-ring[hidden]{display:none!important}
+.wc-aura-ring img{display:block;width:100%;height:100%;transform-origin:50% var(--aura-anchor)}
+.wc-aura-ring img{animation:wc-aura-pulse var(--aura-duration) ease-in-out infinite;animation-play-state:var(--aura-running)}
+.wc-aura-ring i{position:absolute;width:4px;height:4px;background:var(--aura-color);border-radius:50%;box-shadow:0 0 6px var(--aura-color);
+  animation:wc-aura-drift var(--aura-duration) var(--aura-delay) ease-in-out infinite;animation-play-state:var(--aura-running)}
+.wc-aura-ring[data-preset="bubbles"] i{width:7px;height:7px;background:transparent;border:1px solid var(--aura-color)}
+.wc-aura-ring[data-preset="petals"] i{width:6px;height:4px;border-radius:4px 0 4px 0}
+.wc-aura-ring[data-preset="snow"] i,.wc-aura-ring[data-preset="stars"] i{border-radius:0;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%)}
+@keyframes wc-aura-pulse{0%,100%{transform:scale(var(--aura-min));opacity:var(--aura-faint)}50%{transform:scale(var(--aura-max));opacity:var(--aura-bright)}}
+@keyframes wc-aura-drift{0%{transform:translate(0,0) scale(.65);opacity:0}38%{opacity:.55}100%{transform:translate(var(--aura-dx),var(--aura-dy)) scale(var(--aura-drift-scale));opacity:0}}
+@media(prefers-reduced-motion:reduce){.wc-aura-ring img{animation:none}.wc-aura-ring i{display:none}}
