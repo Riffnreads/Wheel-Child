@@ -376,6 +376,37 @@
   function wardrobeGrant(uid,product) {
    return /databases/$(database)/documents/wcWardrobeGrants/$(uid+'~'+product);
   }
+  function wardrobeEmotePrice(product) {
+   return product in ['love','laugh','surprised','confused','grumpy','sleepy'] ? 100
+    : product in ['reading-magic','celebrate','music','enchanted-love','stormy-mood','make-a-wish'] ? 150 : 0;
+  }
+  function wardrobeSceneMember(group) {
+   let roster = buddyGroup(group);
+   return logged() && self() in roster.memberIds && (roster.hostId == self() || buddyAccepted(group,self()));
+  }
+  function wardrobeEmote(group,event,before) {
+   let groupPath = /databases/$(database)/documents/wcGroups/$(group);
+   let companion = /databases/$(database)/documents/wcGroups/$(group)/companionCare/_current;
+   let roster = get(groupPath).data.memberIds.toSet();
+   let older = before.get('cooldowns',{});
+   return wardrobeSceneMember(group) && get(groupPath).data == getAfter(groupPath).data
+    && event.keys().hasOnly(['id','pressed','product','actor','creature','at','cooldowns'])
+    && event.id is string && event.id.matches('[0-9a-f-]{36}') && event.id != before.get('id','')
+    && event.actor == self() && wardrobeEmotePrice(event.product) > 0
+    && exists(wardrobeGrant(self(),event.product))
+    && event.creature == get(companion).data.careId && event.creature == getAfter(companion).data.careId
+    && event.at == request.time && event.pressed is int
+    && event.pressed >= request.time.toMillis()-4000 && event.pressed <= request.time.toMillis()+1000
+    && event.cooldowns is map && event.cooldowns.keys().toSet().hasOnly(roster)
+    && event.cooldowns.diff(older).affectedKeys().hasOnly(older.keys().toSet().difference(roster).union([self()].toSet()))
+    && event.cooldowns[self()] == request.time
+    && (!(self() in older) || request.time >= older[self()] + duration.value(3,'s'));
+  }
+  match /wcWardrobeSceneEmotes/{group} {
+   allow get: if wardrobeSceneMember(group);
+   allow create: if wardrobeEmote(group,request.resource.data,{});
+   allow update: if wardrobeEmote(group,request.resource.data,resource.data);
+  }
   function wardrobePrice(product) {
    return product in ['royal-archivist','river-court','frostbound-ranger','storm-herald',
     'ember-monarch','solar-regent','abyssal-sovereign','gilded-sentinel','starlit-sorcerer',
@@ -392,7 +423,7 @@
     'royal-crown','castle','tree-of-life','compass',
     'lock-and-key','mountain','linked-rings','constellation',
     'book-stack','reading-glasses','bookmark','tea-and-book',
-    'candlelit-book','bookshelf','audiobook','buddy-books'] ? 75 : 0;
+    'candlelit-book','bookshelf','audiobook','buddy-books'] ? 75 : wardrobeEmotePrice(product);
   }
   function wardrobeMemberAt(group,roster,at) {
    return roster.size() <= at || roster[at] == self() || buddyAccepted(group,roster[at]);

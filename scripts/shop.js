@@ -175,8 +175,9 @@
     const menu = $('wcShopCategories'), shell = $('gameShell');
     const options = editor.querySelector('.wc-wardrobe-options');
     const original = new Map();
-    let sets, backdrops = [], icons = [], pending, category = 'Costumes', look;
+    let sets, backdrops = [], icons = [], emotes, pending, category = 'Costumes', look;
     let scope, unsubscribe, equipped = '', selectedBackdrop = '', account, balance = null, busy = false;
+    let shopReturnFocus, shopReturnScroll;
     const wallet = () => window.wcWardrobeStore;
     function showOutfit(value) {
       const costume = value.costume || '', backdrop = value.backdrop || '';
@@ -213,6 +214,10 @@
     }
     backdropsReady.then(items => {backdrops = items;document.dispatchEvent(new Event('wc:wardrobe-outfit'));if (!shop.hidden) render();});
     iconsReady.then(items => {icons = items;if (!shop.hidden) render();});
+    window.WheelChildEmotes.catalog.then(items => {
+      emotes = items;
+      if (!shop.hidden && category === 'Emotes') render();
+    });
     window.WheelChildBackdrop = () => backdrops.find(item => item.id === selectedBackdrop && item.species === document.body.dataset.wcSpecies);
     window.WheelChildCostumeFrames = (species, stage) =>
       sets?.find(set => set.id === equipped && set.species === species)?.stages[stage];
@@ -338,7 +343,10 @@
 
     function render(updateStatus = true) {
       $('wcShopSpeciesRow').hidden = !['Costumes','Backdrops'].includes(category);
-      menu.querySelectorAll('button').forEach((entry, i) => entry.setAttribute('aria-pressed', String(category === categories[i])));
+      menu.querySelectorAll('button').forEach((entry, i) => {
+        entry.hidden = Boolean(scope?.group && !scope.host && categories[i] !== 'Emotes');
+        entry.setAttribute('aria-pressed', String(category === categories[i]));
+      });
       grid.replaceChildren();
       $('wcShopTokens').textContent = account?.balance ?? $('tokensText').textContent.trim();
       const available = item => account?.open && scope?.host && !account.owned.has(item.id);
@@ -370,6 +378,22 @@
               : equippedIcons?.group === item.id ? 'Equipped in Buddy Read' : account?.owned.has(item.id) ? 'Owned' : '75 tokens · Locked';
             addCard(item.name,'./'+item.image,'Fantasy icon',status,
               null,available(item) ? () => purchase(item) : null,75);
+          }
+        }
+        return;
+      }
+      if (category === 'Emotes') {
+        if (updateStatus) result.textContent = !emotes ? 'Loading emotes…'
+          : !emotes.length ? 'Emote catalog unavailable.'
+          : account?.open ? '' : 'Emote purchases are currently unavailable.';
+        for (const [tier, label] of [['basic', 'Basic'], ['premium', 'Magical']]) {
+          if (!emotes?.length) break;
+          grid.append(element('h3', label, 'wc-shop-group'));
+          for (const item of emotes.filter(entry => entry.tier === tier)) {
+            addCard(item.name, './' + item.image, 'Companion reaction',
+              account?.owned.has(item.id) ? 'Owned' : item.priceTokens + ' tokens · Locked',
+              () => window.WheelChildEmotes.preview(item), available(item) ? () => purchase(item) : null,
+              item.priceTokens);
           }
         }
         return;
@@ -408,10 +432,19 @@
       button('Preview ' + action[0].toUpperCase() + action.slice(1), () => preview.react(action))));
     editor.addEventListener('close', preview.dispose);
     customize.addEventListener('click', () => { bindScope(); openEditor(); });
-    back.addEventListener('click', () => { closeShop(); open.focus(); });
-    open.addEventListener('click', () => {
+    back.addEventListener('click', () => {
+      closeShop();
+      if (shopReturnFocus?.id === 'wcCompanionEmotes') {
+        window.scrollTo({top:shopReturnScroll,behavior:'instant'});
+        document.dispatchEvent(new Event('wc:emote-shop-return'));
+      } else shopReturnFocus?.focus();
+    });
+    function openShop(emotesShortcut = false) {
       if (!shop.hidden) return;
       bindScope();
+      if (emotesShortcut && !scope) return;
+      shopReturnFocus = emotesShortcut ? $('wcCompanionEmotes') : open;
+      shopReturnScroll = window.scrollY;
       original.clear();
       for (const node of shell.children) {
         if (node === shop) continue;
@@ -422,18 +455,20 @@
       $('wc180ShopLabel').textContent = document.body.dataset.wcSolo === 'true' ? 'Tokens' : 'Shared Tokens';
       look = activeLook();
       filter.value = Object.hasOwn(speciesNames, look.species) ? look.species : 'cat';
-      category = 'Costumes';
+      category = emotesShortcut ? 'Emotes' : 'Costumes';
       shop.hidden = false;
       render();
       shop.scrollIntoView({block: 'start'});
       back.focus({preventScroll: true});
       Promise.all([load(), getAccount()]).then(() => { if (!shop.hidden) render(); })
         .catch(() => { if (!shop.hidden && category === 'Costumes') result.textContent = 'Costume catalog unavailable.'; });
-    });
+    }
+    open.addEventListener('click', () => openShop());
     document.addEventListener('wc:pose-catalog-ready', () => { if (!shop.hidden) render(); });
     document.addEventListener('wc:pose-catalog-ready', bindScope);
     document.addEventListener('wc:wardrobe-roster', bindScope);
     document.addEventListener('wc:wardrobe-icons', () => { if (!shop.hidden && category==='Icons') render(false); });
+    document.addEventListener('wc:open-emotes', () => openShop(true));
     window.addEventListener('wheelchild:account-hydrated', bindScope);
     window.addEventListener('wc229-avatar-clear', bindScope);
     document.addEventListener('wc:wardrobe-ready', () => {

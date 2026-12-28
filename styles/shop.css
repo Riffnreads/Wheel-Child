@@ -36,7 +36,23 @@
   opacity:.45!important;cursor:not-allowed;
 }
 #companionEditOverlay h2,#companionEditOverlay h3{color:#f5d8a5}
-.stage #wcCompanionEmotes{position:absolute;z-index:4;right:8px;top:8px;pointer-events:auto;min-width:35px;min-height:35px;padding:0;opacity:.7;cursor:not-allowed}
+.stage #wcCompanionEmotes{position:absolute;z-index:4;right:8px;top:8px;pointer-events:auto;min-width:44px;min-height:44px;padding:0;background:#2e203e;color:#f5dcaa;border:1px solid #96764d;box-shadow:none}
+.stage #wcCompanionEmotes:focus-visible,.wc-emote-picker button:focus-visible{outline:2px solid #efd69a;outline-offset:2px}
+.wc-emote-picker{box-sizing:border-box;width:min(92vw,420px);max-height:80dvh;overflow:auto;padding:18px;background:#2b1d38;color:#f4debb;border:1px solid #96764d;border-radius:12px}
+.wc-emote-picker::backdrop{background:#160e20bf}
+.wc-emote-picker h2{margin:0 0 12px;font:600 22px Georgia,serif}
+.wc-emote-picker button{background:#39284a;color:#f4debb;border:1px solid #96764d;box-shadow:none;min-height:44px;padding:6px 10px}
+.wc-emote-picker>button{margin-top:12px}
+.wc-emote-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(88px,1fr));gap:8px}
+.wc-emote-grid button{display:grid;place-items:center;align-content:start;gap:4px;padding:6px;overflow-wrap:anywhere}
+.wc-emote-grid img{width:46px;height:46px;object-fit:contain}
+.wc-emote-animation{position:relative;pointer-events:none}
+.wc-emote-animation img{display:block;width:100%;height:auto}
+.wc-emote-animation i{position:absolute;left:50%;top:50%;width:5px;height:5px;border-radius:50%;box-shadow:0 0 4px currentColor}
+.wc-emote-preview{width:80px;margin:12px auto}
+.stage .wc-emote-scene{position:absolute;z-index:3;top:27%;right:12%;width:clamp(44px,13%,80px)}
+.stage .wc-emote-scene[data-side=left]{right:auto;left:12%}
+.wc-emote-status:not(:empty){position:absolute;z-index:4;top:52px;right:8px;background:#2e203e;color:#f5dcaa;border-radius:5px;padding:4px 8px;max-width:75%;pointer-events:none}
 
 .wc-shop-group{grid-column:1/-1;margin:14px 0 4px}
 .wc-fantasy-scene{position:absolute;inset:0;overflow:hidden;pointer-events:none;background-size:cover;background-repeat:no-repeat;z-index:0}

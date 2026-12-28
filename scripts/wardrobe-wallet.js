@@ -175,6 +175,38 @@
       });
     }
 
+    function watchEmote(scope, receive, onError) {
+      const ref = doc(db, 'wcWardrobeSceneEmotes', scope.group);
+      let initial = true;
+      return onSnapshot(ref, {includeMetadataChanges: true}, snap => {
+        if (!same(scope, currentScope()) || snap.metadata.fromCache || snap.metadata.hasPendingWrites) return;
+        const first = initial;
+        initial = false;
+        if (snap.exists()) receive(snap.data(), first);
+      }, onError);
+    }
+
+    function sendEmote(scope, product, currentView) {
+      const ref = doc(db, 'wcWardrobeSceneEmotes', scope.group);
+      const id = crypto.randomUUID();
+      const pressed = Date.now();
+      return runTransaction(db, async tx => {
+        check(scope);
+        const roster = (await tx.get(group(scope))).data();
+        const last = (await tx.get(ref)).data();
+        if (!currentView()) throw Error('Open the companion scene to send an emote.');
+        if (last?.id === id) return;
+        if (pressed - (last?.cooldowns?.[scope.uid]?.toMillis() ?? 0) < 3000) {
+          throw Error('Wait a moment before sending another emote.');
+        }
+        const cooldowns = Object.fromEntries(Object.entries(last?.cooldowns || {})
+          .filter(([uid]) => roster?.memberIds.includes(uid)));
+        cooldowns[scope.uid] = serverTimestamp();
+        tx.set(ref, {id, pressed, product, actor: scope.uid, creature: scope.creature,
+          at: serverTimestamp(), cooldowns});
+      });
+    }
+
     function watchIcon(uid, groupId, publish) {
       const ref = groupId ? doc(db, 'wcWardrobeGroupIcons', groupId) : doc(db, 'wcWardrobeProfileIcons', uid);
       return onSnapshot(ref, {includeMetadataChanges: true}, snap => {
@@ -424,7 +456,7 @@
       });
     }
 
-    return {load, watch, settle, sharedUpdated, buy, equip, soloCare, soloBook, currentScope, configure, enroll, prepareGroupEnrollment, retireSolo, prepareSharedSource, deferSolo, flushSolo, hasPending, icons, selectIcon, watchIcon, enrollmentEnabled:()=>enrollment, protectedActive:()=>enabled, behemothUnlocked:uid=>uid===unlockUid&&behemoth};
+    return {load, watch, settle, sharedUpdated, buy, equip, soloCare, soloBook, currentScope, configure, enroll, prepareGroupEnrollment, retireSolo, prepareSharedSource, deferSolo, flushSolo, hasPending, icons, selectIcon, watchIcon, watchEmote, sendEmote, enrollmentEnabled:()=>enrollment, protectedActive:()=>enabled, behemothUnlocked:uid=>uid===unlockUid&&behemoth};
   }
 
   window.WheelChildWallet = {connect};

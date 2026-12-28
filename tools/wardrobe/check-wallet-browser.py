@@ -27,7 +27,10 @@ extra = """      await Promise.all([
 """
 needle = "seed=seed.replace("
 code = code.replace(needle, "seed=seed.replace("+repr("      const id=ids.host+'_buddy';")+","+repr("      const id=ids.host+'_buddy';\n"+extra)+",1)\n"+needle,1)
-code=code.split("with namespace['sync_playwright']() as playwright:")[0]+Path(__file__).with_name(
-    "lifecycle-browser-scenario.py" if os.environ.get("WC_BROWSER_LIFECYCLE")=="1" else "wallet-browser-scenario.py"
-).read_text()
+scenario = "wallet-browser-scenario.py"
+if os.environ.get("WC_BROWSER_LIFECYCLE") == "1":
+    scenario = "lifecycle-browser-scenario.py"
+if os.environ.get("WC_BROWSER_EMOTES") == "1":
+    scenario = "emotes-browser-scenario.py"
+code = code.split("with namespace['sync_playwright']() as playwright:")[0]+Path(__file__).with_name(scenario).read_text()
 exec(compile(code,str(source),"exec"),{"__file__":str(source)})
