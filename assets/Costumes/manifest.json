@@ -1,0 +1,299 @@
+{
+  "collectionId": "collection-i",
+  "name": "Costume Collection I",
+  "stageIndex": "one-based",
+  "frameSize": [
+    512,
+    512
+  ],
+  "priceTokens": 300,
+  "ownership": "One unlock per species set across all stages. Shared purchase grants persistent entitlements to current group members.",
+  "poseNames": [
+    "idle",
+    "blink",
+    "pet",
+    "play",
+    "feed"
+  ],
+  "sets": {
+    "cat": {
+      "id": "royal-archivist",
+      "displayName": "Royal Archivist",
+      "species": "cat",
+      "priceTokens": 300,
+      "stages": {
+        "1": {
+          "idle": "assets/Costumes/cat/royal-archivist/stage-1/idle.png",
+          "blink": "assets/Costumes/cat/royal-archivist/stage-1/blink.png",
+          "pet": "assets/Costumes/cat/royal-archivist/stage-1/pet.png",
+          "play": "assets/Costumes/cat/royal-archivist/stage-1/play.png",
+          "feed": "assets/Costumes/cat/royal-archivist/stage-1/feed.png"
+        },
+        "2": {
+          "idle": "assets/Costumes/cat/royal-archivist/stage-2/idle.png",
+          "blink": "assets/Costumes/cat/royal-archivist/stage-2/blink.png",
+          "pet": "assets/Costumes/cat/royal-archivist/stage-2/pet.png",
+          "play": "assets/Costumes/cat/royal-archivist/stage-2/play.png",
+          "feed": "assets/Costumes/cat/royal-archivist/stage-2/feed.png"
+        },
+        "3": {
+          "idle": "assets/Costumes/cat/royal-archivist/stage-3/idle.png",
+          "blink": "assets/Costumes/cat/royal-archivist/stage-3/blink.png",
+          "pet": "assets/Costumes/cat/royal-archivist/stage-3/pet.png",
+          "play": "assets/Costumes/cat/royal-archivist/stage-3/play.png",
+          "feed": "assets/Costumes/cat/royal-archivist/stage-3/feed.png"
+        }
+      }
+    },
+    "otter": {
+      "id": "river-court",
+      "displayName": "River Court",
+      "species": "otter",
+      "priceTokens": 300,
+      "stages": {
+        "1": {
+          "idle": "assets/Costumes/otter/river-court/stage-1/idle.png",
+          "blink": "assets/Costumes/otter/river-court/stage-1/blink.png",
+          "pet": "assets/Costumes/otter/river-court/stage-1/pet.png",
+          "play": "assets/Costumes/otter/river-court/stage-1/play.png",
+          "feed": "assets/Costumes/otter/river-court/stage-1/feed.png"
+        },
+        "2": {
+          "idle": "assets/Costumes/otter/river-court/stage-2/idle.png",
+          "blink": "assets/Costumes/otter/river-court/stage-2/blink.png",
+          "pet": "assets/Costumes/otter/river-court/stage-2/pet.png",
+          "play": "assets/Costumes/otter/river-court/stage-2/play.png",
+          "feed": "assets/Costumes/otter/river-court/stage-2/feed.png"
+        },
+        "3": {
+          "idle": "assets/Costumes/otter/river-court/stage-3/idle.png",
+          "blink": "assets/Costumes/otter/river-court/stage-3/blink.png",
+          "pet": "assets/Costumes/otter/river-court/stage-3/pet.png",
+          "play": "assets/Costumes/otter/river-court/stage-3/play.png",
+          "feed": "assets/Costumes/otter/river-court/stage-3/feed.png"
+        }
+      }
+    },
+    "wolf": {
+      "id": "frostbound-ranger",
+      "displayName": "Frostbound Ranger",
+      "species": "wolf",
+      "priceTokens": 300,
+      "stages": {
+        "1": {
+          "idle": "assets/Costumes/wolf/frostbound-ranger/stage-1/idle.png",
+          "blink": "assets/Costumes/wolf/frostbound-ranger/stage-1/blink.png",
+          "pet": "assets/Costumes/wolf/frostbound-ranger/stage-1/pet.png",
+          "play": "assets/Costumes/wolf/frostbound-ranger/stage-1/play.png",
+          "feed": "assets/Costumes/wolf/frostbound-ranger/stage-1/feed.png"
+        },
+        "2": {
+          "idle": "assets/Costumes/wolf/frostbound-ranger/stage-2/idle.png",
+          "blink": "assets/Costumes/wolf/frostbound-ranger/stage-2/blink.png",
+          "pet": "assets/Costumes/wolf/frostbound-ranger/stage-2/pet.png",
+          "play": "assets/Costumes/wolf/frostbound-ranger/stage-2/play.png",
+          "feed": "assets/Costumes/wolf/frostbound-ranger/stage-2/feed.png"
+        },
+        "3": {
+          "idle": "assets/Costumes/wolf/frostbound-ranger/stage-3/idle.png",
+          "blink": "assets/Costumes/wolf/frostbound-ranger/stage-3/blink.png",
+          "pet": "assets/Costumes/wolf/frostbound-ranger/stage-3/pet.png",
+          "play": "assets/Costumes/wolf/frostbound-ranger/stage-3/play.png",
+          "feed": "assets/Costumes/wolf/frostbound-ranger/stage-3/feed.png"
+        }
+      }
+    },
+    "griffin": {
+      "id": "storm-herald",
+      "displayName": "Storm Herald",
+      "species": "griffin",
+      "priceTokens": 300,
+      "stages": {
+        "1": {
+          "idle": "assets/Costumes/griffin/storm-herald/stage-1/idle.png",
+          "blink": "assets/Costumes/griffin/storm-herald/stage-1/blink.png",
+          "pet": "assets/Costumes/griffin/storm-herald/stage-1/pet.png",
+          "play": "assets/Costumes/griffin/storm-herald/stage-1/play.png",
+          "feed": "assets/Costumes/griffin/storm-herald/stage-1/feed.png"
+        },
+        "2": {
+          "idle": "assets/Costumes/griffin/storm-herald/stage-2/idle.png",
+          "blink": "assets/Costumes/griffin/storm-herald/stage-2/blink.png",
+          "pet": "assets/Costumes/griffin/storm-herald/stage-2/pet.png",
+          "play": "assets/Costumes/griffin/storm-herald/stage-2/play.png",
+          "feed": "assets/Costumes/griffin/storm-herald/stage-2/feed.png"
+        },
+        "3": {
+          "idle": "assets/Costumes/griffin/storm-herald/stage-3/idle.png",
+          "blink": "assets/Costumes/griffin/storm-herald/stage-3/blink.png",
+          "pet": "assets/Costumes/griffin/storm-herald/stage-3/pet.png",
+          "play": "assets/Costumes/griffin/storm-herald/stage-3/play.png",
+          "feed": "assets/Costumes/griffin/storm-herald/stage-3/feed.png"
+        }
+      }
+    },
+    "dragon": {
+      "id": "ember-monarch",
+      "displayName": "Ember Monarch",
+      "species": "dragon",
+      "priceTokens": 300,
+      "stages": {
+        "1": {
+          "idle": "assets/Costumes/dragon/ember-monarch/stage-1/idle.png",
+          "blink": "assets/Costumes/dragon/ember-monarch/stage-1/blink.png",
+          "pet": "assets/Costumes/dragon/ember-monarch/stage-1/pet.png",
+          "play": "assets/Costumes/dragon/ember-monarch/stage-1/play.png",
+          "feed": "assets/Costumes/dragon/ember-monarch/stage-1/feed.png"
+        },
+        "2": {
+          "idle": "assets/Costumes/dragon/ember-monarch/stage-2/idle.png",
+          "blink": "assets/Costumes/dragon/ember-monarch/stage-2/blink.png",
+          "pet": "assets/Costumes/dragon/ember-monarch/stage-2/pet.png",
+          "play": "assets/Costumes/dragon/ember-monarch/stage-2/play.png",
+          "feed": "assets/Costumes/dragon/ember-monarch/stage-2/feed.png"
+        },
+        "3": {
+          "idle": "assets/Costumes/dragon/ember-monarch/stage-3/idle.png",
+          "blink": "assets/Costumes/dragon/ember-monarch/stage-3/blink.png",
+          "pet": "assets/Costumes/dragon/ember-monarch/stage-3/pet.png",
+          "play": "assets/Costumes/dragon/ember-monarch/stage-3/play.png",
+          "feed": "assets/Costumes/dragon/ember-monarch/stage-3/feed.png"
+        },
+        "4": {
+          "idle": "assets/Costumes/dragon/ember-monarch/stage-4/idle.png",
+          "blink": "assets/Costumes/dragon/ember-monarch/stage-4/blink.png",
+          "pet": "assets/Costumes/dragon/ember-monarch/stage-4/pet.png",
+          "play": "assets/Costumes/dragon/ember-monarch/stage-4/play.png",
+          "feed": "assets/Costumes/dragon/ember-monarch/stage-4/feed.png"
+        }
+      }
+    },
+    "phoenix": {
+      "id": "solar-regent",
+      "displayName": "Solar Regent",
+      "species": "phoenix",
+      "priceTokens": 300,
+      "stages": {
+        "1": {
+          "idle": "assets/Costumes/phoenix/solar-regent/stage-1/idle.png",
+          "blink": "assets/Costumes/phoenix/solar-regent/stage-1/blink.png",
+          "pet": "assets/Costumes/phoenix/solar-regent/stage-1/pet.png",
+          "play": "assets/Costumes/phoenix/solar-regent/stage-1/play.png",
+          "feed": "assets/Costumes/phoenix/solar-regent/stage-1/feed.png"
+        },
+        "2": {
+          "idle": "assets/Costumes/phoenix/solar-regent/stage-2/idle.png",
+          "blink": "assets/Costumes/phoenix/solar-regent/stage-2/blink.png",
+          "pet": "assets/Costumes/phoenix/solar-regent/stage-2/pet.png",
+          "play": "assets/Costumes/phoenix/solar-regent/stage-2/play.png",
+          "feed": "assets/Costumes/phoenix/solar-regent/stage-2/feed.png"
+        },
+        "3": {
+          "idle": "assets/Costumes/phoenix/solar-regent/stage-3/idle.png",
+          "blink": "assets/Costumes/phoenix/solar-regent/stage-3/blink.png",
+          "pet": "assets/Costumes/phoenix/solar-regent/stage-3/pet.png",
+          "play": "assets/Costumes/phoenix/solar-regent/stage-3/play.png",
+          "feed": "assets/Costumes/phoenix/solar-regent/stage-3/feed.png"
+        },
+        "4": {
+          "idle": "assets/Costumes/phoenix/solar-regent/stage-4/idle.png",
+          "blink": "assets/Costumes/phoenix/solar-regent/stage-4/blink.png",
+          "pet": "assets/Costumes/phoenix/solar-regent/stage-4/pet.png",
+          "play": "assets/Costumes/phoenix/solar-regent/stage-4/play.png",
+          "feed": "assets/Costumes/phoenix/solar-regent/stage-4/feed.png"
+        }
+      }
+    },
+    "leviathan": {
+      "id": "abyssal-sovereign",
+      "displayName": "Abyssal Sovereign",
+      "species": "leviathan",
+      "priceTokens": 300,
+      "stages": {
+        "1": {
+          "idle": "assets/Costumes/leviathan/abyssal-sovereign/stage-1/idle.png",
+          "blink": "assets/Costumes/leviathan/abyssal-sovereign/stage-1/blink.png",
+          "pet": "assets/Costumes/leviathan/abyssal-sovereign/stage-1/pet.png",
+          "play": "assets/Costumes/leviathan/abyssal-sovereign/stage-1/play.png",
+          "feed": "assets/Costumes/leviathan/abyssal-sovereign/stage-1/feed.png"
+        },
+        "2": {
+          "idle": "assets/Costumes/leviathan/abyssal-sovereign/stage-2/idle.png",
+          "blink": "assets/Costumes/leviathan/abyssal-sovereign/stage-2/blink.png",
+          "pet": "assets/Costumes/leviathan/abyssal-sovereign/stage-2/pet.png",
+          "play": "assets/Costumes/leviathan/abyssal-sovereign/stage-2/play.png",
+          "feed": "assets/Costumes/leviathan/abyssal-sovereign/stage-2/feed.png"
+        },
+        "3": {
+          "idle": "assets/Costumes/leviathan/abyssal-sovereign/stage-3/idle.png",
+          "blink": "assets/Costumes/leviathan/abyssal-sovereign/stage-3/blink.png",
+          "pet": "assets/Costumes/leviathan/abyssal-sovereign/stage-3/pet.png",
+          "play": "assets/Costumes/leviathan/abyssal-sovereign/stage-3/play.png",
+          "feed": "assets/Costumes/leviathan/abyssal-sovereign/stage-3/feed.png"
+        },
+        "4": {
+          "idle": "assets/Costumes/leviathan/abyssal-sovereign/stage-4/idle.png",
+          "blink": "assets/Costumes/leviathan/abyssal-sovereign/stage-4/blink.png",
+          "pet": "assets/Costumes/leviathan/abyssal-sovereign/stage-4/pet.png",
+          "play": "assets/Costumes/leviathan/abyssal-sovereign/stage-4/play.png",
+          "feed": "assets/Costumes/leviathan/abyssal-sovereign/stage-4/feed.png"
+        },
+        "5": {
+          "idle": "assets/Costumes/leviathan/abyssal-sovereign/stage-5/idle.png",
+          "blink": "assets/Costumes/leviathan/abyssal-sovereign/stage-5/blink.png",
+          "pet": "assets/Costumes/leviathan/abyssal-sovereign/stage-5/pet.png",
+          "play": "assets/Costumes/leviathan/abyssal-sovereign/stage-5/play.png",
+          "feed": "assets/Costumes/leviathan/abyssal-sovereign/stage-5/feed.png"
+        }
+      }
+    },
+    "behemoth": {
+      "id": "gilded-sentinel",
+      "displayName": "Gilded Sentinel",
+      "species": "behemoth",
+      "priceTokens": 300,
+      "stages": {
+        "1": {
+          "idle": "assets/Costumes/behemoth/gilded-sentinel/stage-1/idle.png",
+          "blink": "assets/Costumes/behemoth/gilded-sentinel/stage-1/blink.png",
+          "pet": "assets/Costumes/behemoth/gilded-sentinel/stage-1/pet.png",
+          "play": "assets/Costumes/behemoth/gilded-sentinel/stage-1/play.png",
+          "feed": "assets/Costumes/behemoth/gilded-sentinel/stage-1/feed.png"
+        },
+        "2": {
+          "idle": "assets/Costumes/behemoth/gilded-sentinel/stage-2/idle.png",
+          "blink": "assets/Costumes/behemoth/gilded-sentinel/stage-2/blink.png",
+          "pet": "assets/Costumes/behemoth/gilded-sentinel/stage-2/pet.png",
+          "play": "assets/Costumes/behemoth/gilded-sentinel/stage-2/play.png",
+          "feed": "assets/Costumes/behemoth/gilded-sentinel/stage-2/feed.png"
+        },
+        "3": {
+          "idle": "assets/Costumes/behemoth/gilded-sentinel/stage-3/idle.png",
+          "blink": "assets/Costumes/behemoth/gilded-sentinel/stage-3/blink.png",
+          "pet": "assets/Costumes/behemoth/gilded-sentinel/stage-3/pet.png",
+          "play": "assets/Costumes/behemoth/gilded-sentinel/stage-3/play.png",
+          "feed": "assets/Costumes/behemoth/gilded-sentinel/stage-3/feed.png"
+        },
+        "4": {
+          "idle": "assets/Costumes/behemoth/gilded-sentinel/stage-4/idle.png",
+          "blink": "assets/Costumes/behemoth/gilded-sentinel/stage-4/blink.png",
+          "pet": "assets/Costumes/behemoth/gilded-sentinel/stage-4/pet.png",
+          "play": "assets/Costumes/behemoth/gilded-sentinel/stage-4/play.png",
+          "feed": "assets/Costumes/behemoth/gilded-sentinel/stage-4/feed.png"
+        },
+        "5": {
+          "idle": "assets/Costumes/behemoth/gilded-sentinel/stage-5/idle.png",
+          "blink": "assets/Costumes/behemoth/gilded-sentinel/stage-5/blink.png",
+          "pet": "assets/Costumes/behemoth/gilded-sentinel/stage-5/pet.png",
+          "play": "assets/Costumes/behemoth/gilded-sentinel/stage-5/play.png",
+          "feed": "assets/Costumes/behemoth/gilded-sentinel/stage-5/feed.png"
+        }
+      }
+    }
+  },
+  "counts": {
+    "species": 8,
+    "forms": 30,
+    "poseFiles": 150
+  }
+}

@@ -1,0 +1,1506 @@
+{
+  "ok": true,
+  "files": [
+    {
+      "dest": "assets/Costumes/cat/royal-archivist/stage-1/idle.png",
+      "sha256": "a196732c46cce3303b279236e5c34b5bf9b7c9f1e3734e821dd3d9194d2f2e4a",
+      "alphaBounds": [
+        91,
+        39,
+        420,
+        488
+      ]
+    },
+    {
+      "dest": "assets/Costumes/cat/royal-archivist/stage-1/blink.png",
+      "sha256": "e8e8f57c60a85aba0f4c03c33b110d1712b26dec832a23b14a961950adcfab81",
+      "alphaBounds": [
+        91,
+        44,
+        419,
+        487
+      ]
+    },
+    {
+      "dest": "assets/Costumes/cat/royal-archivist/stage-1/pet.png",
+      "sha256": "9d50742a441acfb8dc833823d1245b110433873e701811855b9c357000c457a4",
+      "alphaBounds": [
+        93,
+        49,
+        418,
+        488
+      ]
+    },
+    {
+      "dest": "assets/Costumes/cat/royal-archivist/stage-1/play.png",
+      "sha256": "799cff889695af66ae11665cfe2f2cbfc5b2c69d3e91dbf4fc1355e731572ecd",
+      "alphaBounds": [
+        55,
+        92,
+        458,
+        488
+      ]
+    },
+    {
+      "dest": "assets/Costumes/cat/royal-archivist/stage-1/feed.png",
+      "sha256": "d93afec3cc23c3020d9a0654307bc6ca9ebd63710a757fbe821ce691073da9f6",
+      "alphaBounds": [
+        92,
+        44,
+        420,
+        487
+      ]
+    },
+    {
+      "dest": "assets/Costumes/otter/river-court/stage-1/idle.png",
+      "sha256": "dd139d603b41f9dcd287d8f020b822e1a475eefc422eaa4561db5317d44af373",
+      "alphaBounds": [
+        80,
+        46,
+        433,
+        488
+      ]
+    },
+    {
+      "dest": "assets/Costumes/otter/river-court/stage-1/blink.png",
+      "sha256": "77be34fcc418f8adca00c1cf2c8719f3414fd5209d144bebe0e727f53e60d604",
+      "alphaBounds": [
+        86,
+        45,
+        425,
+        488
+      ]
+    },
+    {
+      "dest": "assets/Costumes/otter/river-court/stage-1/pet.png",
+      "sha256": "66db4337960ca8e8446373b6a6664740fbf564403bb2ba00f4bc99b708d36af5",
+      "alphaBounds": [
+        84,
+        50,
+        428,
+        488
+      ]
+    },
+    {
+      "dest": "assets/Costumes/otter/river-court/stage-1/play.png",
+      "sha256": "a1431fe8fa5919f5605f37d7a32b613cbfb26fa930c12ec4282abe409ff6ca51",
+      "alphaBounds": [
+        81,
+        38,
+        431,
+        487
+      ]
+    },
+    {
+      "dest": "assets/Costumes/otter/river-court/stage-1/feed.png",
+      "sha256": "b7887440b7f1bafcd6a9b1786892355ca1520928bd7c425d2ad81ca4b1304c74",
+      "alphaBounds": [
+        92,
+        38,
+        419,
+        487
+      ]
+    },
+    {
+      "dest": "assets/Costumes/wolf/frostbound-ranger/stage-1/idle.png",
+      "sha256": "8b42eedad9aa9276df5a56440ea89e3c9209a7696617651666d4058e401b783d",
+      "alphaBounds": [
+        82,
+        39,
+        429,
+        486
+      ]
+    },
+    {
+      "dest": "assets/Costumes/wolf/frostbound-ranger/stage-1/blink.png",
+      "sha256": "9ad12e0a2f6e365217e84d671e8096a187643ade48e55856021982f009b9eef5",
+      "alphaBounds": [
+        83,
+        40,
+        428,
+        487
+      ]
+    },
+    {
+      "dest": "assets/Costumes/wolf/frostbound-ranger/stage-1/pet.png",
+      "sha256": "c13606df874d2ca20b34fe97282578d5b09c58668a9238ccdc298da360f1ebc5",
+      "alphaBounds": [
+        85,
+        65,
+        427,
+        487
+      ]
+    },
+    {
+      "dest": "assets/Costumes/wolf/frostbound-ranger/stage-1/play.png",
+      "sha256": "9d4c836195c96d512c734f2ed1db6272e060950a5dc5c418218b822d4e51f8ff",
+      "alphaBounds": [
+        40,
+        50,
+        472,
+        487
+      ]
+    },
+    {
+      "dest": "assets/Costumes/wolf/frostbound-ranger/stage-1/feed.png",
+      "sha256": "78d2cf87022a837771649b27538be14242f0a9beeb28ae4c20c0c232bbf244c8",
+      "alphaBounds": [
+        79,
+        43,
+        434,
+        486
+      ]
+    },
+    {
+      "dest": "assets/Costumes/griffin/storm-herald/stage-1/idle.png",
+      "sha256": "c833a4324605e7c343b5fed9e878e94da5e1268a5b212e3ca6db042d408ac857",
+      "alphaBounds": [
+        67,
+        39,
+        444,
+        487
+      ]
+    },
+    {
+      "dest": "assets/Costumes/griffin/storm-herald/stage-1/blink.png",
+      "sha256": "2817037d4f61942efcc6cadcfe0e3d176b7eca0e8917f4e0f25ebeb845ab9957",
+      "alphaBounds": [
+        66,
+        44,
+        444,
+        487
+      ]
+    },
+    {
+      "dest": "assets/Costumes/griffin/storm-herald/stage-1/pet.png",
+      "sha256": "7d613ed2fc89b41ef0c9110e5f380c2c028101ae6632a308569eaa995a554dd0",
+      "alphaBounds": [
+        46,
+        43,
+        465,
+        487
+      ]
+    },
+    {
+      "dest": "assets/Costumes/griffin/storm-herald/stage-1/play.png",
+      "sha256": "6d39fd20362cd63f730d0bfa9f39d5001879a8b8857a348cd6f001c131140ac4",
+      "alphaBounds": [
+        40,
+        77,
+        468,
+        487
+      ]
+    },
+    {
+      "dest": "assets/Costumes/griffin/storm-herald/stage-1/feed.png",
+      "sha256": "904d9a00ed8026a28f97024a53133008545f93cb36781afc6689dd68a7c8ac6c",
+      "alphaBounds": [
+        63,
+        54,
+        448,
+        487
+      ]
+    },
+    {
+      "dest": "assets/Costumes/dragon/ember-monarch/stage-1/idle.png",
+      "sha256": "76b83dccbd47b1ee09b3e58f92d5f317ebac75b2e2f2588b259f00993be72d55",
+      "alphaBounds": [
+        90,
+        39,
+        422,
+        487
+      ]
+    },
+    {
+      "dest": "assets/Costumes/dragon/ember-monarch/stage-1/blink.png",
+      "sha256": "8a54ff23ec06a8705e7e09580c8d99c9be62aee96b2bffcab6b8b2ff7a4a1136",
+      "alphaBounds": [
+        90,
+        40,
+        422,
+        488
+      ]
+    },
+    {
+      "dest": "assets/Costumes/dragon/ember-monarch/stage-1/pet.png",
+      "sha256": "aab82089b56c5d7ddbdc0cbf65f99fdd75d54befd9196c4043d69b5b922ba428",
+      "alphaBounds": [
+        90,
+        39,
+        422,
+        487
+      ]
+    },
+    {
+      "dest": "assets/Costumes/dragon/ember-monarch/stage-1/play.png",
+      "sha256": "75c166806719f44ebf8c37e107ba7a5b82ddca151859c0030d20de4d6b05d620",
+      "alphaBounds": [
+        83,
+        40,
+        428,
+        488
+      ]
+    },
+    {
+      "dest": "assets/Costumes/dragon/ember-monarch/stage-1/feed.png",
+      "sha256": "e1c50ebdb24fdf778f169da2a0641cbecd68fe2bc9532b9d0a0148b86e32a714",
+      "alphaBounds": [
+        89,
+        39,
+        423,
+        487
+      ]
+    },
+    {
+      "dest": "assets/Costumes/phoenix/solar-regent/stage-1/idle.png",
+      "sha256": "fc932b3ac6bd372a1b397fcacd04b1aa0ca3de96ef57cd2d1b6aa3bacb85a03b",
+      "alphaBounds": [
+        94,
+        38,
+        419,
+        488
+      ]
+    },
+    {
+      "dest": "assets/Costumes/phoenix/solar-regent/stage-1/blink.png",
+      "sha256": "e9ed258a22984d1b8f13411e051a66215584d762e537fd1ca39afee5befdc0ee",
+      "alphaBounds": [
+        95,
+        39,
+        417,
+        488
+      ]
+    },
+    {
+      "dest": "assets/Costumes/phoenix/solar-regent/stage-1/pet.png",
+      "sha256": "8b7fd938a3de949fd137e1ffec5f8f9eb011a21139e48aac8fc3dd2a0ac7c0fc",
+      "alphaBounds": [
+        92,
+        39,
+        421,
+        488
+      ]
+    },
+    {
+      "dest": "assets/Costumes/phoenix/solar-regent/stage-1/play.png",
+      "sha256": "bc7c6a59dba2371933854b22398e60028448fef002097515a6c509cc8449b96e",
+      "alphaBounds": [
+        93,
+        39,
+        420,
+        488
+      ]
+    },
+    {
+      "dest": "assets/Costumes/phoenix/solar-regent/stage-1/feed.png",
+      "sha256": "000a5a1796ce6955ae71552bfc9c955781f6d6cdd5406cd11324f2725485f0ef",
+      "alphaBounds": [
+        93,
+        39,
+        418,
+        488
+      ]
+    },
+    {
+      "dest": "assets/Costumes/leviathan/abyssal-sovereign/stage-1/idle.png",
+      "sha256": "a83d109cc2d386e945ed4cb173c1d8cf8e24f622109a2c81fb779973e271a4dd",
+      "alphaBounds": [
+        67,
+        46,
+        444,
+        488
+      ]
+    },
+    {
+      "dest": "assets/Costumes/leviathan/abyssal-sovereign/stage-1/blink.png",
+      "sha256": "e095ecf7cbd561b56d3da54457d08c128500b32592fc711dcd784d6d4172b9d5",
+      "alphaBounds": [
+        69,
+        45,
+        443,
+        488
+      ]
+    },
+    {
+      "dest": "assets/Costumes/leviathan/abyssal-sovereign/stage-1/pet.png",
+      "sha256": "b165bc072c145166d152078137f4e21e7ed71f655510d5ba9d80e42035f484ec",
+      "alphaBounds": [
+        69,
+        56,
+        443,
+        487
+      ]
+    },
+    {
+      "dest": "assets/Costumes/leviathan/abyssal-sovereign/stage-1/play.png",
+      "sha256": "78f7b4dc3e2341942bc8b8bae48eaa9e804d675d71dd9c07d5ceaf0158c75b7e",
+      "alphaBounds": [
+        68,
+        39,
+        443,
+        487
+      ]
+    },
+    {
+      "dest": "assets/Costumes/leviathan/abyssal-sovereign/stage-1/feed.png",
+      "sha256": "f979f2f2e5092f22304f2b86973d940f34c1938d087a80e90e798ca63345b11e",
+      "alphaBounds": [
+        67,
+        47,
+        445,
+        488
+      ]
+    },
+    {
+      "dest": "assets/Costumes/behemoth/gilded-sentinel/stage-1/idle.png",
+      "sha256": "ba5ba62b14aebd36939d35d5ae36405d5a802ec74327ce07093b7e571c76a481",
+      "alphaBounds": [
+        52,
+        42,
+        459,
+        487
+      ]
+    },
+    {
+      "dest": "assets/Costumes/behemoth/gilded-sentinel/stage-1/blink.png",
+      "sha256": "a1613032868ab9423d323a706d7b4e23416033a705c8e401fc6764afbe765785",
+      "alphaBounds": [
+        49,
+        44,
+        463,
+        487
+      ]
+    },
+    {
+      "dest": "assets/Costumes/behemoth/gilded-sentinel/stage-1/pet.png",
+      "sha256": "7f87c0082f9c727511996ac53a52c704265e514dc703c5d81bd9cdacb0b4f2ba",
+      "alphaBounds": [
+        53,
+        39,
+        459,
+        487
+      ]
+    },
+    {
+      "dest": "assets/Costumes/behemoth/gilded-sentinel/stage-1/play.png",
+      "sha256": "fd80cea96d70a99e6dad23b3ab7c7cae7a000b1929e0592b25c5651e46535850",
+      "alphaBounds": [
+        45,
+        49,
+        464,
+        486
+      ]
+    },
+    {
+      "dest": "assets/Costumes/behemoth/gilded-sentinel/stage-1/feed.png",
+      "sha256": "fdc861ef5c267f690e2b79a6afa86ba474939e518431693f30639166ec533c92",
+      "alphaBounds": [
+        50,
+        43,
+        459,
+        487
+      ]
+    },
+    {
+      "dest": "assets/Costumes/cat/royal-archivist/stage-2/idle.png",
+      "sha256": "1d3254894283e4e9de17f11c248e7a4488e0d6c3e1ddaafd8dfd2d866ed31057",
+      "alphaBounds": [
+        49,
+        39,
+        462,
+        487
+      ]
+    },
+    {
+      "dest": "assets/Costumes/cat/royal-archivist/stage-2/blink.png",
+      "sha256": "56ece91c27bf4883130cc679d2fdd022e1edeefded13fceb01a08258717439a3",
+      "alphaBounds": [
+        53,
+        43,
+        459,
+        487
+      ]
+    },
+    {
+      "dest": "assets/Costumes/cat/royal-archivist/stage-2/pet.png",
+      "sha256": "b608f6f1d4a2019b3799c1f368f062fd6afa474bd7ee9966e763209fd693eee2",
+      "alphaBounds": [
+        49,
+        57,
+        464,
+        487
+      ]
+    },
+    {
+      "dest": "assets/Costumes/cat/royal-archivist/stage-2/play.png",
+      "sha256": "0626a02b2a8eeb0088619359a9335700f49f79df2059c4de195a4ab51e782ac3",
+      "alphaBounds": [
+        50,
+        50,
+        463,
+        487
+      ]
+    },
+    {
+      "dest": "assets/Costumes/cat/royal-archivist/stage-2/feed.png",
+      "sha256": "8ca6b362d583904b3b8db3b812efc3d16ce8b7e708a5c12942adeeb01035b015",
+      "alphaBounds": [
+        51,
+        43,
+        461,
+        487
+      ]
+    },
+    {
+      "dest": "assets/Costumes/otter/river-court/stage-2/idle.png",
+      "sha256": "3d93b262a62270ac9a64d9531d44dc5e95f9831a901ac7ddfd48bae45b7c885e",
+      "alphaBounds": [
+        38,
+        39,
+        475,
+        487
+      ]
+    },
+    {
+      "dest": "assets/Costumes/otter/river-court/stage-2/blink.png",
+      "sha256": "019c57587b780b065fb1ce7b61afafb0b8a64f9a07bf96443170381c14c1d0c6",
+      "alphaBounds": [
+        41,
+        40,
+        471,
+        487
+      ]
+    },
+    {
+      "dest": "assets/Costumes/otter/river-court/stage-2/pet.png",
+      "sha256": "a97ea02961f55153556f4270085554631cc2810b067ea1147bc9fd8960787c8f",
+      "alphaBounds": [
+        41,
+        53,
+        470,
+        487
+      ]
+    },
+    {
+      "dest": "assets/Costumes/otter/river-court/stage-2/play.png",
+      "sha256": "e20b5100c741ccd6c02e94077870d99ab4271bbd84160f4064e9b434af8357d9",
+      "alphaBounds": [
+        37,
+        42,
+        474,
+        487
+      ]
+    },
+    {
+      "dest": "assets/Costumes/otter/river-court/stage-2/feed.png",
+      "sha256": "c2df52bf8119119970f0ea1d92e4642081ee3f4df3aba3b120017a08750e9874",
+      "alphaBounds": [
+        36,
+        46,
+        476,
+        487
+      ]
+    },
+    {
+      "dest": "assets/Costumes/wolf/frostbound-ranger/stage-2/idle.png",
+      "sha256": "3b005d9a649daeefddd64e364649181870432ef6ccc7f2d6b39693918909d798",
+      "alphaBounds": [
+        60,
+        39,
+        452,
+        488
+      ]
+    },
+    {
+      "dest": "assets/Costumes/wolf/frostbound-ranger/stage-2/blink.png",
+      "sha256": "6331b047d6b7098048396acb7f558fcde8f9572ab14d928b1dab5b3972be9a14",
+      "alphaBounds": [
+        68,
+        43,
+        444,
+        488
+      ]
+    },
+    {
+      "dest": "assets/Costumes/wolf/frostbound-ranger/stage-2/pet.png",
+      "sha256": "05d956c87b89e28f7fbaefecc94c93f3507c5401dc75dafa8eb66f5797d75d44",
+      "alphaBounds": [
+        76,
+        84,
+        436,
+        488
+      ]
+    },
+    {
+      "dest": "assets/Costumes/wolf/frostbound-ranger/stage-2/play.png",
+      "sha256": "28afe1a77c36db72bc9004bc6b35dac3f2945612e1cf99fb5ca793fe0171b29f",
+      "alphaBounds": [
+        44,
+        38,
+        468,
+        487
+      ]
+    },
+    {
+      "dest": "assets/Costumes/wolf/frostbound-ranger/stage-2/feed.png",
+      "sha256": "c13be4db5492134db29b12587a0d1ed77be042a362a4b38eabd4a8fcbae8e4d0",
+      "alphaBounds": [
+        64,
+        43,
+        449,
+        487
+      ]
+    },
+    {
+      "dest": "assets/Costumes/griffin/storm-herald/stage-2/idle.png",
+      "sha256": "ebea7b743d9abb86e54b1f327aca64aeaa4ffb75d31d4a5bf22e942da438579f",
+      "alphaBounds": [
+        38,
+        64,
+        473,
+        487
+      ]
+    },
+    {
+      "dest": "assets/Costumes/griffin/storm-herald/stage-2/blink.png",
+      "sha256": "c92cd23bc961a9d2bdd5d37e31f7bfd7fa9b8d02f909284ca3624895ebd14184",
+      "alphaBounds": [
+        38,
+        69,
+        473,
+        487
+      ]
+    },
+    {
+      "dest": "assets/Costumes/griffin/storm-herald/stage-2/pet.png",
+      "sha256": "1e6739469bdf13e006b796cbcd2442ec5279f6c9943f6cb44d936c6c79c795cc",
+      "alphaBounds": [
+        39,
+        73,
+        473,
+        487
+      ]
+    },
+    {
+      "dest": "assets/Costumes/griffin/storm-herald/stage-2/play.png",
+      "sha256": "36ba9ce45d03201c86294d37e9eda8f0b6cc153e74590114f0360ad466f8978e",
+      "alphaBounds": [
+        32,
+        69,
+        480,
+        488
+      ]
+    },
+    {
+      "dest": "assets/Costumes/griffin/storm-herald/stage-2/feed.png",
+      "sha256": "1ee0b4d337204b7f7cfb11d8fbe2a9724f7fe4e07ba66c8277013db6f6d59cc0",
+      "alphaBounds": [
+        35,
+        72,
+        474,
+        487
+      ]
+    },
+    {
+      "dest": "assets/Costumes/dragon/ember-monarch/stage-2/idle.png",
+      "sha256": "f0f62ebf1902f9578741ab1d3146ef922b1ec98c17ba5f46a30c0d587e2b016e",
+      "alphaBounds": [
+        41,
+        174,
+        471,
+        488
+      ]
+    },
+    {
+      "dest": "assets/Costumes/dragon/ember-monarch/stage-2/blink.png",
+      "sha256": "8856f72bd5c8e3ffa089b69e121e645187f51e04ab14312afe45f185af76a879",
+      "alphaBounds": [
+        43,
+        174,
+        469,
+        488
+      ]
+    },
+    {
+      "dest": "assets/Costumes/dragon/ember-monarch/stage-2/pet.png",
+      "sha256": "f49acab4a876b574fa6d5190e6728473ab3085b871812747876681531573462c",
+      "alphaBounds": [
+        43,
+        173,
+        467,
+        488
+      ]
+    },
+    {
+      "dest": "assets/Costumes/dragon/ember-monarch/stage-2/play.png",
+      "sha256": "32243bdc3359ea23309415224261f9de68698ebe4f4dfea4941212b0507e6303",
+      "alphaBounds": [
+        31,
+        178,
+        481,
+        488
+      ]
+    },
+    {
+      "dest": "assets/Costumes/dragon/ember-monarch/stage-2/feed.png",
+      "sha256": "e2864b8fc360bf70a3cffd7839171f7b45acea6623b81379b773ef8a1f3f75b8",
+      "alphaBounds": [
+        39,
+        174,
+        474,
+        488
+      ]
+    },
+    {
+      "dest": "assets/Costumes/phoenix/solar-regent/stage-2/idle.png",
+      "sha256": "5e6bd71293574e0385148e040c24ad7f86e59d36a273b4ab945819d16abb6393",
+      "alphaBounds": [
+        35,
+        175,
+        477,
+        487
+      ]
+    },
+    {
+      "dest": "assets/Costumes/phoenix/solar-regent/stage-2/blink.png",
+      "sha256": "5875919305bd495bec3245356d50046113e00b3665106b52d67e924ec72f7be9",
+      "alphaBounds": [
+        36,
+        174,
+        475,
+        487
+      ]
+    },
+    {
+      "dest": "assets/Costumes/phoenix/solar-regent/stage-2/pet.png",
+      "sha256": "1d930ff59c9e58b7ff5e75c30351dcba781268aa6a204aeef180c5690b63cf6a",
+      "alphaBounds": [
+        36,
+        186,
+        476,
+        488
+      ]
+    },
+    {
+      "dest": "assets/Costumes/phoenix/solar-regent/stage-2/play.png",
+      "sha256": "7b74a7b8a9c81ea48615431003ed64cc27ef9c97c2cf4b94226f6b5cd74f9b35",
+      "alphaBounds": [
+        37,
+        169,
+        475,
+        487
+      ]
+    },
+    {
+      "dest": "assets/Costumes/phoenix/solar-regent/stage-2/feed.png",
+      "sha256": "d9d61109c1bbe168d33b9cd52d66b5c4d50d13a84f4521c2eb76c434498e6f8b",
+      "alphaBounds": [
+        32,
+        177,
+        481,
+        487
+      ]
+    },
+    {
+      "dest": "assets/Costumes/leviathan/abyssal-sovereign/stage-2/idle.png",
+      "sha256": "52b593ba852d7d5448c54e95272252925c8dcaf323cadd7550e5d4daa7bbb961",
+      "alphaBounds": [
+        41,
+        134,
+        469,
+        488
+      ]
+    },
+    {
+      "dest": "assets/Costumes/leviathan/abyssal-sovereign/stage-2/blink.png",
+      "sha256": "5a6b997f1c675f5192ed60789faaa9fcd2864eb257e1ff5337ab5f686242ec9c",
+      "alphaBounds": [
+        44,
+        139,
+        469,
+        489
+      ]
+    },
+    {
+      "dest": "assets/Costumes/leviathan/abyssal-sovereign/stage-2/pet.png",
+      "sha256": "80edc1c8b41818a60fd21af533f8396148ede3b1ee92e295e246ef28f1311b94",
+      "alphaBounds": [
+        31,
+        164,
+        481,
+        488
+      ]
+    },
+    {
+      "dest": "assets/Costumes/leviathan/abyssal-sovereign/stage-2/play.png",
+      "sha256": "932c1a47deff3c57eaf79483ebfe7d71edb1537c4eb547e361ca7bde0bcb350a",
+      "alphaBounds": [
+        43,
+        138,
+        469,
+        487
+      ]
+    },
+    {
+      "dest": "assets/Costumes/leviathan/abyssal-sovereign/stage-2/feed.png",
+      "sha256": "5bacc944e63677e201f7149d161416d47d4caddeebea556d40d5a1b25ebabf8d",
+      "alphaBounds": [
+        40,
+        140,
+        471,
+        488
+      ]
+    },
+    {
+      "dest": "assets/Costumes/behemoth/gilded-sentinel/stage-2/idle.png",
+      "sha256": "0ca532916e81585c4ab8edbbd33dbd26064593d138044f6342080af0b32803e5",
+      "alphaBounds": [
+        54,
+        151,
+        458,
+        487
+      ]
+    },
+    {
+      "dest": "assets/Costumes/behemoth/gilded-sentinel/stage-2/blink.png",
+      "sha256": "d7fdca79ee624b41557cda59d643db547e9cfb7bc2293956901b78b3f7b9985f",
+      "alphaBounds": [
+        53,
+        152,
+        459,
+        488
+      ]
+    },
+    {
+      "dest": "assets/Costumes/behemoth/gilded-sentinel/stage-2/pet.png",
+      "sha256": "4eaf8fdd9225ae2008d5180d92adcfae09499bbaf9c73aef5454bd5618e22acf",
+      "alphaBounds": [
+        30,
+        189,
+        481,
+        488
+      ]
+    },
+    {
+      "dest": "assets/Costumes/behemoth/gilded-sentinel/stage-2/play.png",
+      "sha256": "edcdfdfb16326d1cd194a28b628bcbb318a8157854437ee5d9d919c00adae579",
+      "alphaBounds": [
+        46,
+        160,
+        464,
+        487
+      ]
+    },
+    {
+      "dest": "assets/Costumes/behemoth/gilded-sentinel/stage-2/feed.png",
+      "sha256": "d29fbed3db4bcd340b7f227ffbed1e858576c3659fdb9ef8d43fd68473d88e7e",
+      "alphaBounds": [
+        34,
+        160,
+        477,
+        488
+      ]
+    },
+    {
+      "dest": "assets/Costumes/cat/royal-archivist/stage-3/idle.png",
+      "sha256": "af14626f3a6c6a49cdbd1decb3132f76ff1b4f6bd79791be0a25ec37c1beba83",
+      "alphaBounds": [
+        67,
+        71,
+        443,
+        488
+      ]
+    },
+    {
+      "dest": "assets/Costumes/cat/royal-archivist/stage-3/blink.png",
+      "sha256": "d555f5646fca7f936fba3d43850b237390cc39b24d4a42524420f51c9c6c5ca3",
+      "alphaBounds": [
+        68,
+        69,
+        442,
+        487
+      ]
+    },
+    {
+      "dest": "assets/Costumes/cat/royal-archivist/stage-3/pet.png",
+      "sha256": "7cea7fcdeaacc2839cc35d7cac686f757b72466ca86b062bf45774921ecf71c5",
+      "alphaBounds": [
+        58,
+        66,
+        451,
+        487
+      ]
+    },
+    {
+      "dest": "assets/Costumes/cat/royal-archivist/stage-3/play.png",
+      "sha256": "9a0069f513b1f90f3016950d687c9ff5ecd427d2ee48e2fb948f55340d68d578",
+      "alphaBounds": [
+        31,
+        70,
+        480,
+        487
+      ]
+    },
+    {
+      "dest": "assets/Costumes/cat/royal-archivist/stage-3/feed.png",
+      "sha256": "71082e901752243d3f345e450f01771fb9a8e92fac9f3fd816406eac229f2671",
+      "alphaBounds": [
+        66,
+        68,
+        445,
+        487
+      ]
+    },
+    {
+      "dest": "assets/Costumes/otter/river-court/stage-3/idle.png",
+      "sha256": "1e9e9f9d7d03708375253ded5dd2a04edf2da1b67fd60d448737915aa8d0c754",
+      "alphaBounds": [
+        61,
+        98,
+        450,
+        488
+      ]
+    },
+    {
+      "dest": "assets/Costumes/otter/river-court/stage-3/blink.png",
+      "sha256": "4ecfe735d71cab95b84236bfce2d8adc7d27f30de0790b3e8c38e6ab2929c322",
+      "alphaBounds": [
+        62,
+        98,
+        450,
+        488
+      ]
+    },
+    {
+      "dest": "assets/Costumes/otter/river-court/stage-3/pet.png",
+      "sha256": "bf2a7fc7cc7697d0d298657cbdfae9dcb2dddb63e7ad34bd277dac5e3435cb6c",
+      "alphaBounds": [
+        62,
+        103,
+        449,
+        488
+      ]
+    },
+    {
+      "dest": "assets/Costumes/otter/river-court/stage-3/play.png",
+      "sha256": "814a93a8d024ccec792ba723a9a9affb2f79c51a4350f6720d73e6ce7a695433",
+      "alphaBounds": [
+        30,
+        97,
+        481,
+        488
+      ]
+    },
+    {
+      "dest": "assets/Costumes/otter/river-court/stage-3/feed.png",
+      "sha256": "35d7a5e2d9d8dfaa3f7b4c461a59dce339742c26c7fbcbf12e30a731022ad303",
+      "alphaBounds": [
+        54,
+        99,
+        457,
+        488
+      ]
+    },
+    {
+      "dest": "assets/Costumes/wolf/frostbound-ranger/stage-3/idle.png",
+      "sha256": "ad18da395eefe8c250893f762b48756c12a03b85a8ad4fb7675fe666fc154dc7",
+      "alphaBounds": [
+        57,
+        163,
+        454,
+        488
+      ]
+    },
+    {
+      "dest": "assets/Costumes/wolf/frostbound-ranger/stage-3/blink.png",
+      "sha256": "0e62981bb4c4786af742abdc6b108c166bb7cd5d5894cea54f7ba85cf0a58087",
+      "alphaBounds": [
+        60,
+        163,
+        452,
+        488
+      ]
+    },
+    {
+      "dest": "assets/Costumes/wolf/frostbound-ranger/stage-3/pet.png",
+      "sha256": "3e638aca780b305f955640a3a0ea0ba6951932bc2215476c6b104455b680a595",
+      "alphaBounds": [
+        63,
+        182,
+        447,
+        488
+      ]
+    },
+    {
+      "dest": "assets/Costumes/wolf/frostbound-ranger/stage-3/play.png",
+      "sha256": "d909db5e784d40df161f136ac0acb5896d388ae1dedcad7cadc1719ec4a7fd53",
+      "alphaBounds": [
+        32,
+        198,
+        481,
+        487
+      ]
+    },
+    {
+      "dest": "assets/Costumes/wolf/frostbound-ranger/stage-3/feed.png",
+      "sha256": "c1929704fca25ae7aeb3805c23159a55f12cc65c1d68c12c0210d020bbca9e12",
+      "alphaBounds": [
+        34,
+        164,
+        477,
+        487
+      ]
+    },
+    {
+      "dest": "assets/Costumes/griffin/storm-herald/stage-3/idle.png",
+      "sha256": "f13909f62db1c8379bfcda00a4cb2e0f6c45fe7d408ff5c1b658f6bf41a54b6e",
+      "alphaBounds": [
+        42,
+        93,
+        469,
+        488
+      ]
+    },
+    {
+      "dest": "assets/Costumes/griffin/storm-herald/stage-3/blink.png",
+      "sha256": "27b2522737ac45e550c6a65348bfc4fca48bf074320bf945018033542330f8dc",
+      "alphaBounds": [
+        42,
+        96,
+        469,
+        488
+      ]
+    },
+    {
+      "dest": "assets/Costumes/griffin/storm-herald/stage-3/pet.png",
+      "sha256": "d3f72024f52c574287b0255424c059c3b60b47fc570713c405fac4e775f8377d",
+      "alphaBounds": [
+        41,
+        95,
+        470,
+        487
+      ]
+    },
+    {
+      "dest": "assets/Costumes/griffin/storm-herald/stage-3/play.png",
+      "sha256": "c28b9cea455895566b5f62c0ce7b8cf091a081ad7b54874c70d95a37ce42a74c",
+      "alphaBounds": [
+        30,
+        95,
+        480,
+        488
+      ]
+    },
+    {
+      "dest": "assets/Costumes/griffin/storm-herald/stage-3/feed.png",
+      "sha256": "569f5eb5d205e2cee609c27db63937f9eb4f4c4eaab677dac206c2b9d5d89899",
+      "alphaBounds": [
+        38,
+        96,
+        472,
+        488
+      ]
+    },
+    {
+      "dest": "assets/Costumes/dragon/ember-monarch/stage-3/idle.png",
+      "sha256": "32d85d96fa86ec58b1bb19e3dd210b2adc8b59d3b2cca55a22a6ca1900662d49",
+      "alphaBounds": [
+        45,
+        173,
+        467,
+        487
+      ]
+    },
+    {
+      "dest": "assets/Costumes/dragon/ember-monarch/stage-3/blink.png",
+      "sha256": "3ea19a8d0ccd6b2ddda8aec4e93cbd59470d9d6fb635e19caea8070a8b83560f",
+      "alphaBounds": [
+        45,
+        173,
+        466,
+        488
+      ]
+    },
+    {
+      "dest": "assets/Costumes/dragon/ember-monarch/stage-3/pet.png",
+      "sha256": "1a9fcdd6a99add7bb5120123d2646e784f83e4c4cc128fafdca48eaee2b93cd6",
+      "alphaBounds": [
+        48,
+        177,
+        464,
+        488
+      ]
+    },
+    {
+      "dest": "assets/Costumes/dragon/ember-monarch/stage-3/play.png",
+      "sha256": "3fb57841c7a82bb9462552156c00da123aec5ae0fffe572a8e04433a78489511",
+      "alphaBounds": [
+        31,
+        173,
+        481,
+        487
+      ]
+    },
+    {
+      "dest": "assets/Costumes/dragon/ember-monarch/stage-3/feed.png",
+      "sha256": "09837ae65e9185ead80e61e724c622b257e86537009787d227324b09041383d6",
+      "alphaBounds": [
+        38,
+        173,
+        474,
+        487
+      ]
+    },
+    {
+      "dest": "assets/Costumes/phoenix/solar-regent/stage-3/idle.png",
+      "sha256": "9f60f48bd5381ff6bd8a748137a08b00d8cbd9ed6a4fee7bf0a4d91cd8791c1c",
+      "alphaBounds": [
+        35,
+        163,
+        475,
+        488
+      ]
+    },
+    {
+      "dest": "assets/Costumes/phoenix/solar-regent/stage-3/blink.png",
+      "sha256": "9d09c1fdadee520540e6673a58307f72b4357ae490718f029911dcd59a4d1c33",
+      "alphaBounds": [
+        36,
+        166,
+        475,
+        487
+      ]
+    },
+    {
+      "dest": "assets/Costumes/phoenix/solar-regent/stage-3/pet.png",
+      "sha256": "64f7d13fcb9dc93d18fec3c5b8eb7e4ab075b6981d863f7c4854a54d917af7d5",
+      "alphaBounds": [
+        38,
+        179,
+        473,
+        488
+      ]
+    },
+    {
+      "dest": "assets/Costumes/phoenix/solar-regent/stage-3/play.png",
+      "sha256": "52c56fa1a1ca76d5b29e6a90e03ae2f1192281ac5f62efa249166bcfde06ce24",
+      "alphaBounds": [
+        34,
+        155,
+        477,
+        488
+      ]
+    },
+    {
+      "dest": "assets/Costumes/phoenix/solar-regent/stage-3/feed.png",
+      "sha256": "f49aed18efe27d9d610c4487f33df3fe526c7bc5a7ce52bef8c6335f0b31b5f1",
+      "alphaBounds": [
+        31,
+        169,
+        480,
+        488
+      ]
+    },
+    {
+      "dest": "assets/Costumes/leviathan/abyssal-sovereign/stage-3/idle.png",
+      "sha256": "b1cc90ad3a06303a84bacac55cc3d36db119bb42346be6a3b8f86a01998d164d",
+      "alphaBounds": [
+        36,
+        78,
+        474,
+        490
+      ]
+    },
+    {
+      "dest": "assets/Costumes/leviathan/abyssal-sovereign/stage-3/blink.png",
+      "sha256": "bf53b938f671c76b4f61ed193d76ab9a422931d9575d20060a3753894355875d",
+      "alphaBounds": [
+        36,
+        79,
+        475,
+        490
+      ]
+    },
+    {
+      "dest": "assets/Costumes/leviathan/abyssal-sovereign/stage-3/pet.png",
+      "sha256": "dc07ac21b3000dd65ed888899718e931e0c6c1219c8dccdf42968904341e3c3c",
+      "alphaBounds": [
+        33,
+        91,
+        479,
+        490
+      ]
+    },
+    {
+      "dest": "assets/Costumes/leviathan/abyssal-sovereign/stage-3/play.png",
+      "sha256": "6ee02851098a2ab0f979d41b56906cacdb92f2088cbf577a123da828d1870868",
+      "alphaBounds": [
+        33,
+        75,
+        480,
+        489
+      ]
+    },
+    {
+      "dest": "assets/Costumes/leviathan/abyssal-sovereign/stage-3/feed.png",
+      "sha256": "2b70ece9714e6027f16de85baa8ac82361fbb7fabe36e9071a9181ad4046b1e4",
+      "alphaBounds": [
+        32,
+        79,
+        480,
+        490
+      ]
+    },
+    {
+      "dest": "assets/Costumes/behemoth/gilded-sentinel/stage-3/idle.png",
+      "sha256": "28fe1a8986b6490531e860ccd96dcbfce9f4c10b8712fcfc72c814b2375ab8d0",
+      "alphaBounds": [
+        44,
+        140,
+        468,
+        488
+      ]
+    },
+    {
+      "dest": "assets/Costumes/behemoth/gilded-sentinel/stage-3/blink.png",
+      "sha256": "b022004e072094f21312ec92554fdea3ea4f1a4195258a706c68f62a88ef9602",
+      "alphaBounds": [
+        43,
+        138,
+        470,
+        487
+      ]
+    },
+    {
+      "dest": "assets/Costumes/behemoth/gilded-sentinel/stage-3/pet.png",
+      "sha256": "dffc296b515e9bf4bfc4233b9548555ece22c0c6f87a2189c65d0e80fcddb557",
+      "alphaBounds": [
+        31,
+        168,
+        481,
+        488
+      ]
+    },
+    {
+      "dest": "assets/Costumes/behemoth/gilded-sentinel/stage-3/play.png",
+      "sha256": "959149c5e10e5c57752e12ebab6e9cefe0843971394690405bbc7e4644a521c7",
+      "alphaBounds": [
+        36,
+        140,
+        474,
+        487
+      ]
+    },
+    {
+      "dest": "assets/Costumes/behemoth/gilded-sentinel/stage-3/feed.png",
+      "sha256": "a1079fb225ddbba8c57bc5c3c0191577371a350c51a4866cdd5a4087a637584a",
+      "alphaBounds": [
+        33,
+        142,
+        480,
+        488
+      ]
+    },
+    {
+      "dest": "assets/Costumes/dragon/ember-monarch/stage-4/idle.png",
+      "sha256": "5a7a427572d293672426635d6dc0374d10c319b07ede9308382d12e5003a7d51",
+      "alphaBounds": [
+        54,
+        165,
+        456,
+        487
+      ]
+    },
+    {
+      "dest": "assets/Costumes/dragon/ember-monarch/stage-4/blink.png",
+      "sha256": "d908307fb0c3dbfdd409d7861d4d974cd948212808d66ce78030778a7233e105",
+      "alphaBounds": [
+        56,
+        165,
+        454,
+        487
+      ]
+    },
+    {
+      "dest": "assets/Costumes/dragon/ember-monarch/stage-4/pet.png",
+      "sha256": "8129c4bd9bbaee201784f76264697e1c9dd68e41fbf8b800419365ebbadc0b17",
+      "alphaBounds": [
+        55,
+        166,
+        456,
+        488
+      ]
+    },
+    {
+      "dest": "assets/Costumes/dragon/ember-monarch/stage-4/play.png",
+      "sha256": "b1f04e07ec1234a5ec39245dd956ae1b7b7af0a80648b779a98d8e1d45d74b98",
+      "alphaBounds": [
+        31,
+        166,
+        481,
+        488
+      ]
+    },
+    {
+      "dest": "assets/Costumes/dragon/ember-monarch/stage-4/feed.png",
+      "sha256": "193cbce86927a5b1396cdc808be5b2d7bd60ff4274396a242ef44c46c7bb1ab6",
+      "alphaBounds": [
+        40,
+        167,
+        472,
+        487
+      ]
+    },
+    {
+      "dest": "assets/Costumes/phoenix/solar-regent/stage-4/idle.png",
+      "sha256": "3b51387d5864fadc93352d220eb6cbc357da2a3760cfe0e5f7790e74fb2a3054",
+      "alphaBounds": [
+        37,
+        160,
+        473,
+        488
+      ]
+    },
+    {
+      "dest": "assets/Costumes/phoenix/solar-regent/stage-4/blink.png",
+      "sha256": "d41e421e4f0b2ecaaa33e51abdc4a0fa80926d097fcf40bcbd8b6b5c7c2ae209",
+      "alphaBounds": [
+        37,
+        160,
+        475,
+        488
+      ]
+    },
+    {
+      "dest": "assets/Costumes/phoenix/solar-regent/stage-4/pet.png",
+      "sha256": "1e61ce75bde5af7a457c154fa915fbf97d80aff898c956f0a56825b205111af2",
+      "alphaBounds": [
+        38,
+        174,
+        474,
+        488
+      ]
+    },
+    {
+      "dest": "assets/Costumes/phoenix/solar-regent/stage-4/play.png",
+      "sha256": "1476482803d87000e080b840a1a1def9d1a14e1be903dc1b744a4916d987f201",
+      "alphaBounds": [
+        33,
+        158,
+        478,
+        488
+      ]
+    },
+    {
+      "dest": "assets/Costumes/phoenix/solar-regent/stage-4/feed.png",
+      "sha256": "53a016d91a56e46df77baba09aea91ad1d73ec5e0c5dcec00068229255acf084",
+      "alphaBounds": [
+        31,
+        160,
+        481,
+        488
+      ]
+    },
+    {
+      "dest": "assets/Costumes/leviathan/abyssal-sovereign/stage-4/idle.png",
+      "sha256": "75e3e292449f7ee2c28aec473a9b60f6b6868d2229178c3ddb797b709fb6bf00",
+      "alphaBounds": [
+        37,
+        82,
+        474,
+        487
+      ]
+    },
+    {
+      "dest": "assets/Costumes/leviathan/abyssal-sovereign/stage-4/blink.png",
+      "sha256": "e1157942c5d7dfd7a60db4d32c51e6f168c81f90bd1161288e9e7371d7d16f59",
+      "alphaBounds": [
+        34,
+        85,
+        477,
+        487
+      ]
+    },
+    {
+      "dest": "assets/Costumes/leviathan/abyssal-sovereign/stage-4/pet.png",
+      "sha256": "bb6e80e19496ea72df40e83d3bf468238c155b432e068a1937a0f9b9449aa907",
+      "alphaBounds": [
+        35,
+        93,
+        477,
+        487
+      ]
+    },
+    {
+      "dest": "assets/Costumes/leviathan/abyssal-sovereign/stage-4/play.png",
+      "sha256": "a930e05e47131164cc062f111a0ba9fc128b279db4e604449dd3dfaa9cb85fa0",
+      "alphaBounds": [
+        31,
+        82,
+        480,
+        488
+      ]
+    },
+    {
+      "dest": "assets/Costumes/leviathan/abyssal-sovereign/stage-4/feed.png",
+      "sha256": "95deaf7ce13e30cf397ea31d640448ef3a93eb80e1a815093b3579fc3997f51f",
+      "alphaBounds": [
+        32,
+        83,
+        481,
+        487
+      ]
+    },
+    {
+      "dest": "assets/Costumes/behemoth/gilded-sentinel/stage-4/idle.png",
+      "sha256": "66bb86c43822817e53f9c071e8ad6a622af468ecd48d0965f47a28775a7035cc",
+      "alphaBounds": [
+        59,
+        141,
+        453,
+        488
+      ]
+    },
+    {
+      "dest": "assets/Costumes/behemoth/gilded-sentinel/stage-4/blink.png",
+      "sha256": "7d00c877e8015c62290b6ed06aa6900b810363c9ea52c7cfce2b3b8302dd9110",
+      "alphaBounds": [
+        54,
+        141,
+        457,
+        487
+      ]
+    },
+    {
+      "dest": "assets/Costumes/behemoth/gilded-sentinel/stage-4/pet.png",
+      "sha256": "59196e65513e399788dbddc8312034bb7b1d9ad2738155f26dc38b4338ebda42",
+      "alphaBounds": [
+        50,
+        144,
+        460,
+        487
+      ]
+    },
+    {
+      "dest": "assets/Costumes/behemoth/gilded-sentinel/stage-4/play.png",
+      "sha256": "88ec82185774aaa56adc0e048b744a27386a6b62488e5a48c508545bc84a165b",
+      "alphaBounds": [
+        30,
+        142,
+        481,
+        487
+      ]
+    },
+    {
+      "dest": "assets/Costumes/behemoth/gilded-sentinel/stage-4/feed.png",
+      "sha256": "cb2cdbdfbc39ab760fcf01a199abfaffd988d0e58f917567feae9bf42b341224",
+      "alphaBounds": [
+        38,
+        142,
+        473,
+        488
+      ]
+    },
+    {
+      "dest": "assets/Costumes/leviathan/abyssal-sovereign/stage-5/idle.png",
+      "sha256": "2fde9bf7d0fa152c2214d0905d1488b93dfe1d5c700c888d297e23c055e820d3",
+      "alphaBounds": [
+        38,
+        66,
+        474,
+        487
+      ]
+    },
+    {
+      "dest": "assets/Costumes/leviathan/abyssal-sovereign/stage-5/blink.png",
+      "sha256": "4b00e685ae669501c2e62fb65ed1ee3f63a0e36a4a758a888df1947544c5d4eb",
+      "alphaBounds": [
+        36,
+        68,
+        475,
+        487
+      ]
+    },
+    {
+      "dest": "assets/Costumes/leviathan/abyssal-sovereign/stage-5/pet.png",
+      "sha256": "5bdbe8a0882d6b547223d2d7eda4d609dc577500c32491d44c3c1ad11564d516",
+      "alphaBounds": [
+        37,
+        74,
+        474,
+        487
+      ]
+    },
+    {
+      "dest": "assets/Costumes/leviathan/abyssal-sovereign/stage-5/play.png",
+      "sha256": "066be1b409b49871b9982b5399e70a238a56f03480c5a9c630acca49773a94ce",
+      "alphaBounds": [
+        34,
+        71,
+        476,
+        487
+      ]
+    },
+    {
+      "dest": "assets/Costumes/leviathan/abyssal-sovereign/stage-5/feed.png",
+      "sha256": "f6fc881ab8b1518bc3f603ba6f765113a1e91bc2b6ad5db2c35f05149f361a31",
+      "alphaBounds": [
+        31,
+        73,
+        481,
+        487
+      ]
+    },
+    {
+      "dest": "assets/Costumes/behemoth/gilded-sentinel/stage-5/idle.png",
+      "sha256": "b15b18fc63465392adedd4e8300ff76bde8449941c8161f7d4d9862681633316",
+      "alphaBounds": [
+        54,
+        143,
+        459,
+        488
+      ]
+    },
+    {
+      "dest": "assets/Costumes/behemoth/gilded-sentinel/stage-5/blink.png",
+      "sha256": "7f2f82cfaad316c3bda5db767d608e5cb09ab358858a7b9caa2dc7208257264d",
+      "alphaBounds": [
+        51,
+        145,
+        460,
+        488
+      ]
+    },
+    {
+      "dest": "assets/Costumes/behemoth/gilded-sentinel/stage-5/pet.png",
+      "sha256": "a60f8367cfa0ec36b5f89c17f2aa761ea3f9b3ffae154c051e0c31719b1674d8",
+      "alphaBounds": [
+        51,
+        147,
+        460,
+        488
+      ]
+    },
+    {
+      "dest": "assets/Costumes/behemoth/gilded-sentinel/stage-5/play.png",
+      "sha256": "d49ccaf23c5be27cca219de3e9e013996d6464d2844e8e9a9e046be388aeef81",
+      "alphaBounds": [
+        31,
+        142,
+        481,
+        487
+      ]
+    },
+    {
+      "dest": "assets/Costumes/behemoth/gilded-sentinel/stage-5/feed.png",
+      "sha256": "08599e278b48494f68da75a72525cbc0a7d0fb06d0b483c57bb870c90c34708e",
+      "alphaBounds": [
+        37,
+        143,
+        475,
+        487
+      ]
+    }
+  ],
+  "count": 150
+}
