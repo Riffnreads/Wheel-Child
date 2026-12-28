@@ -198,6 +198,14 @@
     "default-batch-2.jpg",
     "default-batch-3.jpg",
     "anchor-adjustment-preview.jpg",
-    "wolf-anchor-refinement.jpg"
-  ]
+    "wolf-anchor-refinement.jpg",
+    "final-form-tone-comparison.jpg"
+  ],
+  "approvedSpriteTone": {
+    "scope": "High-glow final forms where needed, initially River Guardian, Eternal Phoenix, Primordial Leviathan and World Titan Behemoth; stage 1 unchanged. Extend only after visual QA if a later-stage sprite is similarly out of balance.",
+    "filter": "saturate(.84) brightness(.98) contrast(.97)",
+    "appliesTo": "Companion render layer across idle, blink, pet, feed, play and equipped costumes; not backgrounds, aura, emotes, UI or independent cinematic effects.",
+    "sourceImagesUnchanged": true,
+    "preview": "final-form-tone-comparison.jpg"
+  }
 }
