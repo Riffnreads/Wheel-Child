@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "name": "Sigil Match",
+  "menuIcon": "assets/MiniGames/menu-icon.png",
+  "assetDependency": "codex/fantasy-icons",
+  "existingArt": [
+    "assets/Icons/arcane-symbols/enchanted-book.png",
+    "assets/Icons/arcane-symbols/quill-and-ink.png",
+    "assets/Icons/arcane-symbols/rose.png",
+    "assets/Icons/arcane-symbols/hourglass.png",
+    "assets/Icons/arcane-symbols/crescent.png",
+    "assets/Icons/arcane-symbols/lantern.png"
+  ],
+  "pairs": 6,
+  "desktopColumns": 4,
+  "mobileColumns": 3,
+  "dailyReward": {"tokens": 10, "scope": "account-wide solo wallet", "maximumAwardsPerDay": 1, "separateFromDailyWheel": true},
+  "practice": {"unlimited": true, "rewards": false},
+  "reducedMotion": true
+}
