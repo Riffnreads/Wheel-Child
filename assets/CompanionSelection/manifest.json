@@ -1,0 +1,367 @@
+{
+  "purpose": "Design reference only; implementation must derive eligibility and evolution from current authoritative runtime logic. Do not alter game data, progress or permissions.",
+  "sourceCommit": "a0a062a2fe900dfc97a3384c5f4b695986c17444",
+  "stageIndex": "zero-based runtime; one-based visible Stage",
+  "design": {
+    "panel": "#251f25",
+    "surface": "#30272f",
+    "tile": "#1e1a20",
+    "border": "#4b4046",
+    "selected": "#65506b",
+    "gold": "#d5b888",
+    "text": "#f3ebdc",
+    "muted": "#b5a9ae"
+  },
+  "species": [
+    {
+      "id": "cat",
+      "displayName": "Cat",
+      "difficulty": "Casual",
+      "displayMilestoneUnit": "points",
+      "runtimeMilestoneUnit": "points (state.books)",
+      "milestones": [
+        2,
+        4
+      ],
+      "forms": [
+        {
+          "stageIndex": 0,
+          "visibleStage": 1,
+          "label": "Kitten",
+          "threshold": null,
+          "model": "assets/Creature_models/cat/Kitten-Idle.png",
+          "background": "assets/Backgrounds/Kitten-environment.png"
+        },
+        {
+          "stageIndex": 1,
+          "visibleStage": 2,
+          "label": "Mystic Cat",
+          "threshold": 2,
+          "model": "assets/Creature_models/cat/Mysticcat-idle.png",
+          "background": "assets/Backgrounds/Kitten-environment.png"
+        },
+        {
+          "stageIndex": 2,
+          "visibleStage": 3,
+          "label": "Nekomata",
+          "threshold": 4,
+          "model": "assets/Creature_models/cat/Nekomata-idle.png",
+          "background": "assets/Backgrounds/Kitten-environment.png"
+        }
+      ]
+    },
+    {
+      "id": "otter",
+      "displayName": "Otter",
+      "difficulty": "Casual",
+      "displayMilestoneUnit": "points",
+      "runtimeMilestoneUnit": "points (state.books)",
+      "milestones": [
+        2,
+        4
+      ],
+      "forms": [
+        {
+          "stageIndex": 0,
+          "visibleStage": 1,
+          "label": "Otter Pup",
+          "threshold": null,
+          "model": "assets/Creature_models/Baby_otter_idle.png",
+          "background": "assets/Backgrounds/Otter_Environment.png"
+        },
+        {
+          "stageIndex": 1,
+          "visibleStage": 2,
+          "label": "Tide Otter",
+          "threshold": 2,
+          "model": "assets/Creature_models/Otter/Tide_otter_idle.png",
+          "background": "assets/Backgrounds/Tide_otter_environment.png"
+        },
+        {
+          "stageIndex": 2,
+          "visibleStage": 3,
+          "label": "River Guardian",
+          "threshold": 4,
+          "model": "assets/Creature_models/Otter/Riverguard_otter_idle.png",
+          "background": "assets/Backgrounds/Riverguard_environment.png"
+        }
+      ]
+    },
+    {
+      "id": "wolf",
+      "displayName": "Wolf",
+      "difficulty": "Standard",
+      "displayMilestoneUnit": "points",
+      "runtimeMilestoneUnit": "points (state.books)",
+      "milestones": [
+        3,
+        6
+      ],
+      "forms": [
+        {
+          "stageIndex": 0,
+          "visibleStage": 1,
+          "label": "Wolf Pup",
+          "threshold": null,
+          "model": "assets/Creature_models/Wolf/wolf-pup-idle.png",
+          "background": "assets/Backgrounds/Wolf-pup-environment.png"
+        },
+        {
+          "stageIndex": 1,
+          "visibleStage": 2,
+          "label": "Lunar Wolf",
+          "threshold": 3,
+          "model": "assets/Creature_models/Wolf/Wolf-lunawolf-idle.png",
+          "background": "assets/Backgrounds/Wolf-pup-environment.png"
+        },
+        {
+          "stageIndex": 2,
+          "visibleStage": 3,
+          "label": "Moon Wolf",
+          "threshold": 6,
+          "model": "assets/Creature_models/Wolf/Wolf-moonwolf-idle.png",
+          "background": "assets/Backgrounds/Wolf-pup-environment.png"
+        }
+      ]
+    },
+    {
+      "id": "griffin",
+      "displayName": "Griffin",
+      "difficulty": "Standard",
+      "displayMilestoneUnit": "points",
+      "runtimeMilestoneUnit": "points (state.books)",
+      "milestones": [
+        3,
+        6
+      ],
+      "forms": [
+        {
+          "stageIndex": 0,
+          "visibleStage": 1,
+          "label": "Griffin Hatchling",
+          "threshold": null,
+          "model": "assets/Creature_models/griffin/Griffin-hatchling.png",
+          "background": "assets/Backgrounds/Griffin-hatchling-environment.png"
+        },
+        {
+          "stageIndex": 1,
+          "visibleStage": 2,
+          "label": "Storm Griffin",
+          "threshold": 3,
+          "model": "assets/Creature_models/griffin/Storm-griffin.png",
+          "background": "assets/Backgrounds/Griffin-hatchling-environment.png"
+        },
+        {
+          "stageIndex": 2,
+          "visibleStage": 3,
+          "label": "Tempest Griffin",
+          "threshold": 6,
+          "model": "assets/Creature_models/griffin/Tempest-griffin.png",
+          "background": "assets/Backgrounds/Griffin-hatchling-environment.png"
+        }
+      ]
+    },
+    {
+      "id": "dragon",
+      "displayName": "Dragon",
+      "difficulty": "Battle-Hardened",
+      "displayMilestoneUnit": "completed reads",
+      "runtimeMilestoneUnit": "completed reads",
+      "milestones": [
+        3,
+        5,
+        8
+      ],
+      "forms": [
+        {
+          "stageIndex": 0,
+          "visibleStage": 1,
+          "label": "Dragon Hatchling",
+          "threshold": null,
+          "model": "assets/Creature_models/dragon/Crimson-hatchling-idle.png",
+          "background": "assets/Backgrounds/Dragon-hatchling-background.png"
+        },
+        {
+          "stageIndex": 1,
+          "visibleStage": 2,
+          "label": "Drake",
+          "threshold": 3,
+          "model": "assets/Creature_models/dragon/Crimson-Drake-idle.png",
+          "background": "assets/Backgrounds/Dragon-hatchling-background.png"
+        },
+        {
+          "stageIndex": 2,
+          "visibleStage": 3,
+          "label": "Wyvern",
+          "threshold": 5,
+          "model": "assets/Creature_models/dragon/Crimson-wyvern-idle.png",
+          "background": "assets/Backgrounds/Dragon-hatchling-background.png"
+        },
+        {
+          "stageIndex": 3,
+          "visibleStage": 4,
+          "label": "Elder Dragon",
+          "threshold": 8,
+          "model": "assets/Creature_models/dragon/Crimson-elder-idle.png",
+          "background": "assets/Backgrounds/Dragon-hatchling-background.png"
+        }
+      ]
+    },
+    {
+      "id": "phoenix",
+      "displayName": "Phoenix",
+      "difficulty": "Battle-Hardened",
+      "displayMilestoneUnit": "completed reads",
+      "runtimeMilestoneUnit": "completed reads",
+      "milestones": [
+        3,
+        5,
+        8
+      ],
+      "forms": [
+        {
+          "stageIndex": 0,
+          "visibleStage": 1,
+          "label": "Phoenix Hatchling",
+          "threshold": null,
+          "model": "assets/Creature_models/Pheonix/Crimson-hatchling-pheonix-idle.png",
+          "background": "assets/Backgrounds/Pheonix-hatchling-environment.png"
+        },
+        {
+          "stageIndex": 1,
+          "visibleStage": 2,
+          "label": "Ember Phoenix",
+          "threshold": 3,
+          "model": "assets/Creature_models/Pheonix/Crimson-Ember-pheonix-idle.png",
+          "background": "assets/Backgrounds/Pheonix-hatchling-environment.png"
+        },
+        {
+          "stageIndex": 2,
+          "visibleStage": 3,
+          "label": "Inferno Phoenix",
+          "threshold": 5,
+          "model": "assets/Creature_models/Pheonix/Crimson-Inferno-pheonix-idle.png",
+          "background": "assets/Backgrounds/Pheonix-hatchling-environment.png"
+        },
+        {
+          "stageIndex": 3,
+          "visibleStage": 4,
+          "label": "Eternal Phoenix",
+          "threshold": 8,
+          "model": "assets/Creature_models/Pheonix/Crimson-eternal-pheonix-idle.png",
+          "background": "assets/Backgrounds/Pheonix-hatchling-environment.png"
+        }
+      ]
+    },
+    {
+      "id": "leviathan",
+      "displayName": "Leviathan",
+      "difficulty": "Mythic",
+      "displayMilestoneUnit": "completed reads",
+      "runtimeMilestoneUnit": "completed reads",
+      "milestones": [
+        2,
+        5,
+        10,
+        15
+      ],
+      "forms": [
+        {
+          "stageIndex": 0,
+          "visibleStage": 1,
+          "label": "Leviathan Hatchling",
+          "threshold": null,
+          "model": "assets/Creature_models/Leviathan/Leviathan-hatchling-idle.png",
+          "background": "assets/Backgrounds/Leviathan-hatchling-environment.png"
+        },
+        {
+          "stageIndex": 1,
+          "visibleStage": 2,
+          "label": "Sea Serpent Leviathan",
+          "threshold": 2,
+          "model": "assets/Creature_models/Leviathan/Leviathan-seaserpent-idle.png",
+          "background": "assets/Backgrounds/Leviathan-hatchling-environment.png"
+        },
+        {
+          "stageIndex": 2,
+          "visibleStage": 3,
+          "label": "Tide Serpent Leviathan",
+          "threshold": 5,
+          "model": "assets/Creature_models/Leviathan/Leviathan-tideserpent-idle.png",
+          "background": "assets/Backgrounds/Leviathan-hatchling-environment.png"
+        },
+        {
+          "stageIndex": 3,
+          "visibleStage": 4,
+          "label": "Abyssal Leviathan",
+          "threshold": 10,
+          "model": "assets/Creature_models/Leviathan/Leviathan-abyssal-idle.png",
+          "background": "assets/Backgrounds/Leviathan-hatchling-environment.png"
+        },
+        {
+          "stageIndex": 4,
+          "visibleStage": 5,
+          "label": "Primordial Leviathan",
+          "threshold": 15,
+          "model": "assets/Creature_models/Leviathan/leviathan-primordial-idle.png",
+          "background": "assets/Backgrounds/Leviathan-hatchling-environment.png"
+        }
+      ]
+    },
+    {
+      "id": "behemoth",
+      "displayName": "Behemoth",
+      "difficulty": "Mythic",
+      "displayMilestoneUnit": "completed reads",
+      "runtimeMilestoneUnit": "points (state.books)",
+      "milestones": [
+        2,
+        5,
+        10,
+        15
+      ],
+      "forms": [
+        {
+          "stageIndex": 0,
+          "visibleStage": 1,
+          "label": "Stoneborn Calf",
+          "threshold": null,
+          "model": "assets/Creature_models/Behemoth/Stoneborn-calf-behemoth-idle.png",
+          "background": "assets/Backgrounds/Behemoth-calf-environment.png"
+        },
+        {
+          "stageIndex": 1,
+          "visibleStage": 2,
+          "label": "Stonehide Behemoth",
+          "threshold": 2,
+          "model": "assets/Creature_models/Behemoth/Behemoth-stonehide-idle.png",
+          "background": "assets/Backgrounds/Behemoth-calf-environment.png"
+        },
+        {
+          "stageIndex": 2,
+          "visibleStage": 3,
+          "label": "Earthshaker Behemoth",
+          "threshold": 5,
+          "model": "assets/Creature_models/Behemoth/Behemoth-earthshaker-idle.png",
+          "background": "assets/Backgrounds/Behemoth-calf-environment.png"
+        },
+        {
+          "stageIndex": 3,
+          "visibleStage": 4,
+          "label": "Worldbreaker Behemoth",
+          "threshold": 10,
+          "model": "assets/Creature_models/Behemoth/Behemoth-worldbreaker-idle.png",
+          "background": "assets/Backgrounds/Behemoth-calf-environment.png"
+        },
+        {
+          "stageIndex": 4,
+          "visibleStage": 5,
+          "label": "World Titan Behemoth",
+          "threshold": 15,
+          "model": "assets/Creature_models/Behemoth/Behemoth-worldtitan-idle.png",
+          "background": "assets/Backgrounds/Behemoth-calf-environment.png"
+        }
+      ]
+    }
+  ]
+}
