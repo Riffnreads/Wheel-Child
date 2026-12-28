@@ -157,6 +157,7 @@
   function sync() {
     const { wcSpecies: species, wcScreen } = document.body.dataset;
     const stage = Number(label.textContent.match(/Stage\s+(\d+)\b/i)?.[1]);
+    if (wcScreen === 'game') window.wcDefaultScene(holder.closest('.stage'), species, stage);
     const model = modelFor(species, stage);
     const img = holder.querySelector('img');
     const visible = wcScreen === 'game' && !document.hidden && !panel.closest('[hidden]') && !holder.hidden;

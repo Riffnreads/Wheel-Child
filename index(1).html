@@ -371,8 +371,8 @@ body[data-wc-screen="menu"] .menu-landing .menu-buttons .menu-action small{
 @media(max-width:370px){.wc-stage-mini{font-size:10px}.wc-edit-tab{font-size:11px}}
 </style>
 <style id="wc-otter-assets-style">
-.wc-otter-model{display:block;width:100%;height:100%;max-height:240px;object-fit:contain;position:relative;z-index:1;filter:drop-shadow(0 6px 5px #160d2480)}
-.stage:has(.wc-otter-model){background-image:linear-gradient(#170d281a,#170d282a),url("./assets/Backgrounds/Otter_Environment.png")!important;background-position:center 56%!important;background-size:cover!important;overflow:hidden}
+.wc-otter-model{display:block;width:100%;height:100%;max-height:240px;object-fit:contain;position:relative;z-index:1;filter:var(--wc-sprite-tone,) drop-shadow(0 6px 5px #160d2480)}
+.stage:has(.wc-otter-model){background-position:center 56%!important;background-size:cover!important;overflow:hidden}
 .stage:has(.wc-otter-model) #petPlaceholder{min-height:245px;padding:0!important;display:flex!important;align-items:center;justify-content:center}
 .wc-otter-portrait{width:100%;height:100%;max-height:125px;object-fit:contain;display:block}
 #speciesPreviewArt .wc-otter-model{height:220px;max-height:220px;width:100%;object-fit:contain}
@@ -671,6 +671,61 @@ const WC_SAVE_ASSETS={
  griffin:{models:['griffin/Griffin-hatchling.png','griffin/Storm-griffin.png','griffin/Tempest-griffin.png'],bg:['Griffin-hatchling-environment.png']},
  behemoth:{models:['Behemoth/Stoneborn-calf-behemoth-idle.png','Behemoth/Behemoth-stonehide-idle.png','Behemoth/Behemoth-earthshaker-idle.png','Behemoth/Behemoth-worldbreaker-idle.png','Behemoth/Behemoth-worldtitan-idle.png'],bg:['Behemoth-calf-environment.png']},cat:{models:['cat/Kitten-Idle.png','cat/Mysticcat-idle.png','cat/Nekomata-idle.png'],bg:['Kitten-environment.png']}
 };
+// Mirror default-manifest.json without fetching a catalog on startup.
+// The saved art table uses zero-based stages. Scene callers use one-based stages.
+const groundedFiles={
+  'Kitten-environment.png':'cat',
+  'Otter_Environment.png':'otter-pup',
+  'Tide_otter_environment.png':'tide-otter',
+  'Riverguard_environment.png':'river-guardian',
+  'Wolf-pup-environment.png':'wolf',
+  'Griffin-hatchling-environment.png':'griffin',
+  'Dragon-hatchling-background.png':'dragon',
+  'Pheonix-hatchling-environment.png':'phoenix',
+  'Leviathan-hatchling-environment.png':'leviathan',
+  'Behemoth-calf-environment.png':'behemoth',
+};
+// Each pair is [sprite box height, bottom anchor] in percent of the frame.
+// Place the background crop origin on the illustrated ground to keep it stable
+// as cover crops vertically. Phoenix tail tips deliberately float above it.
+const groundedForms={
+ cat:      {ground:71, forms:[[51,72],[57,72],[63,73]]},
+ otter:    {ground:65, forms:[[52,71],[60,72],[68,73]]},
+ wolf:     {ground:78, forms:[[66,94],[69,91],[72,89]]},
+ griffin:  {ground:63, forms:[[48,66],[55,67],[60,68]]},
+ dragon:   {ground:69, forms:[[65,74],[63,74],[65,74],[67,75]]},
+ phoenix:  {ground:69, forms:[[52,74],[57,72],[61,72],[66,73]]},
+ leviathan:{ground:69, forms:[[48,73],[58,74],[62,74],[65,75],[68,75]]},
+ behemoth: {ground:68, forms:[[46,73],[52,73],[57,74],[61,74],[64,74]]}
+};
+const checkedDefaults=new Set();
+const tonedForms=new Set(['otter3','phoenix4','leviathan5','behemoth5']);
+window.wcCompanionTone=(el,species,stage)=>el.toggleAttribute('data-wc-toned',tonedForms.has(species+stage));
+function defaultScene(el,species,stage){
+ window.wcCompanionTone(el,species,stage);
+ const source=WC_SAVE_ASSETS[species]?.bg;
+ const pair=groundedForms[species]?.forms[stage-1];
+ if(!pair||!source){delete el.dataset.ground;return;}
+ const file=source[Math.min(stage,source.length)-1],id=groundedFiles[file];
+ const key='--wc-art-'+id,root=document.documentElement.style;
+ if(!checkedDefaults.has(id)){
+  checkedDefaults.add(id);
+  const probe=new Image();
+  // A shared CSS variable updates every mounted scene on a decode failure.
+  probe.onerror=()=>root.setProperty(key,'url("'+new URL('./assets/Backgrounds/'+file,document.baseURI).href+'")');
+  probe.src='./assets/GroundedEnvironments/defaults/'+id+'.webp';
+  root.setProperty(key,'url("'+probe.src+'")');
+ }
+ const name=species+stage;
+ if(el.dataset.ground!==name){
+  el.dataset.ground=name;
+  el.style.setProperty('--wc-landscape','var('+key+')');
+  el.style.setProperty('--wc-origin',groundedForms[species].ground+'%');
+  el.style.setProperty('--wc-height',pair[0]+'%');
+  el.style.setProperty('--wc-gap',(100-pair[1])+'%');
+ }
+}
+window.wcDefaultScene=defaultScene;
 function wcSavedVisual(p,stage=wcSavedStage(p)){const a=WC_SAVE_ASSETS[p.species]||{},model=a.models?.[Math.min(stage,a.models.length-1)],bg=a.bg?.[Math.min(stage,a.bg.length-1)];return {stage,model:model?'./assets/Creature_models/'+model:null,bg:bg?'./assets/Backgrounds/'+bg:null}}
 window.wcBuddyPreviewBaseArt=(species,stage)=>wcSavedVisual({species},stage).model;
 window.wc247gCardCompanion=(c)=>{const p={species:String(c.species||''),data:{[DATA[0]]:JSON.stringify({happinessEvolutionUnlocked:Math.max(0,Math.floor(Number(c.stage)||0))})}};if(!Object.hasOwn(WC_SAVE_ASSETS,p.species))return null;return {portrait:wcBuddySavePortrait(p,wcSavedStage(p)),detail:(species[p.species]?.[0]||'Companion')+' · '+wcStageName(p)+' · Level '+(Number(c.level)||1)};};
@@ -1615,7 +1670,7 @@ if(stage&&holder&&!holder.querySelector('img.wc-otter-model')){holder.hidden=fal
 const observer=new MutationObserver(()=>{if(document.body.dataset.wcSpecies==='otter')sync()});
 observer.observe(document.body,{childList:true,subtree:true});sync();
 })();</script>
-<style id="wc-otter-stage-two-background">body[data-wc-species="otter"] .stage:has(.wc-otter-model){background-image:var(--wc-otter-stage-bg,linear-gradient(#170d281a,#170d282a),url("./assets/Backgrounds/Otter_Environment.png"))!important}</style><style id="wc-otter-motion-style">
+<style id="wc-otter-motion-style">
 /* The otter is stationary; only its PNG expressions change. */
 body[data-wc-species="otter"] .stage #petPlaceholder img.wc-otter-model,
 body[data-wc-species="otter"] .stage #petPlaceholder img.wc-otter-model.wc-otter-reacting {
@@ -1708,12 +1763,12 @@ body[data-wc-species="behemoth"] .stage #petPlaceholder img.wc-behemoth-model{wi
 #newCreatureDialog .small-btn{color:#fce4b6!important;}
 </style><style id="wc-kitten-cottage-environment">
 /* Stage-one kitten: cottage reading nook, kitten sitting on the rug. */
-body[data-wc-species="cat"] .stage:has(img.wc-cat-model[src*="Kitten-Idle"]){background-image:linear-gradient(rgba(23,12,35,.06),rgba(23,12,35,.09)),url("./assets/Backgrounds/Kitten-environment.png")!important;background-size:cover!important;background-position:center 65%!important;overflow:hidden!important}
+body[data-wc-species="cat"] .stage:has(img.wc-cat-model[src*="Kitten-Idle"]){background-size:cover!important;background-position:center 65%!important;overflow:hidden!important}
 body[data-wc-species="cat"] .stage:has(img.wc-cat-model[src*="Kitten-Idle"]) #petPlaceholder{position:absolute!important;inset:0!important;min-height:0!important;height:100%!important;width:100%!important;display:flex!important;align-items:flex-end!important;justify-content:center!important;padding:0 0 6px!important;box-sizing:border-box!important;pointer-events:none}
 body[data-wc-species="cat"] .stage:has(img.wc-cat-model[src*="Kitten-Idle"]) #petPlaceholder img.wc-cat-model{height:75%!important;width:auto!important;max-height:215px!important;max-width:72%!important;object-fit:contain!important;object-position:center bottom!important;filter:drop-shadow(0 8px 6px rgba(12,6,20,.5))!important}
 </style>
 <style id="wc-wolf-art-style">
-body[data-wc-species="wolf"] .stage{background-image:linear-gradient(#130d2410,#130d2420),url('./assets/Backgrounds/Wolf-pup-environment.png')!important;background-size:cover!important;background-position:center 58%!important;overflow:hidden!important}
+body[data-wc-species="wolf"] .stage{background-size:cover!important;background-position:center 58%!important;overflow:hidden!important}
 body[data-wc-species="wolf"] .stage #petPlaceholder{min-height:245px!important;display:flex!important;align-items:flex-end!important;justify-content:center!important;padding:0 0 10px!important}
 body[data-wc-species="wolf"] .stage #petPlaceholder img.wc-wolf-model{display:block!important;height:78%!important;max-height:220px!important;width:auto!important;max-width:85%!important;object-fit:contain!important;object-position:center bottom!important;filter:drop-shadow(0 7px 5px #120a1b77)!important}
 #speciesPreviewArt img.wc-preview-card-image{display:block;max-width:100%;height:auto;object-fit:contain}
@@ -1721,7 +1776,6 @@ body[data-wc-species="wolf"] .stage #petPlaceholder img.wc-wolf-model{display:bl
 <script id="wc-wolf-asset-integration">
 (()=>{'use strict';
 const modelPaths=['./assets/Creature_models/Wolf/wolf-pup-idle.png','./assets/Creature_models/Wolf/Wolf-lunawolf-idle.png','./assets/Creature_models/Wolf/Wolf-moonwolf-idle.png'];
-const backgrounds=['./assets/Backgrounds/Wolf-pup-environment.png'];
 let busy=false;
 function sync(){
  if(busy)return;
@@ -1737,8 +1791,6 @@ function sync(){
   placeholder.innerHTML='<img class="wc-wolf-model" src="'+url+'" alt="'+['Wolf Pup','Lunar Wolf','Moon Wolf'][stage]+'">';
   busy=false;
  }
- const panel=document.querySelector('.stage');
- if(panel){const bg=backgrounds[0];if(panel.dataset.wcWolfBackground!==bg){panel.style.setProperty('background-image',"linear-gradient(#130d2410,#130d2420),url('"+bg+"')",'important');panel.dataset.wcWolfBackground=bg}}
 }
 const observer=new MutationObserver(sync);
 function init(){
@@ -1751,7 +1803,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 </script>
 
 <style id="wc-griffin-art-style">
-body[data-wc-species="griffin"] .stage{background-image:linear-gradient(#130d2410,#130d2420),url('./assets/Backgrounds/Griffin-hatchling-environment.png')!important;background-size:cover!important;background-position:center 58%!important;overflow:hidden!important}
+body[data-wc-species="griffin"] .stage{background-size:cover!important;background-position:center 58%!important;overflow:hidden!important}
 body[data-wc-species="griffin"] .stage #petPlaceholder{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;min-height:0!important;box-sizing:border-box!important;display:flex!important;align-items:flex-end!important;justify-content:center!important;padding:0 0 12%!important}
 body[data-wc-species="griffin"] .stage #petPlaceholder img.wc-griffin-model{display:block!important;height:64%!important;max-height:185px!important;width:auto!important;max-width:75%!important;object-fit:contain!important;object-position:center bottom!important;transform:translateX(0)!important;filter:drop-shadow(0 7px 5px #120a1b77)!important}
 </style>
@@ -1772,8 +1824,6 @@ function sync(){
   placeholder.innerHTML='<img class="wc-griffin-model" src="'+url+'" alt="'+['Griffin Hatchling','Storm Griffin','Tempest Griffin'][stage]+'">';
   busy=false;
  }
- const panel=document.querySelector('.stage');
- if(panel){const bg='./assets/Backgrounds/Griffin-hatchling-environment.png';if(panel.dataset.wcGriffinBackground!==bg){panel.style.setProperty('background-image',"linear-gradient(#130d2410,#130d2420),url('"+bg+"')",'important');panel.dataset.wcGriffinBackground=bg}}
 }
 const observer=new MutationObserver(sync);
 function init(){
@@ -1868,8 +1918,6 @@ body[data-wc-species] #gameShell .stage #petPlaceholder:has(> img:is(
 
 <style id="wc-battle-creature-art">
 body[data-wc-species="dragon"] .stage,body[data-wc-species="phoenix"] .stage{background-position:center center!important;background-size:cover!important;overflow:hidden}
-body[data-wc-species="dragon"] .stage{background-image:linear-gradient(#170d2812,#170d2824),url("./assets/Backgrounds/Dragon-hatchling-background.png")!important}
-body[data-wc-species="phoenix"] .stage{background-image:linear-gradient(#170d2812,#170d2824),url("./assets/Backgrounds/Pheonix-hatchling-environment.png")!important}
 body[data-wc-species="dragon"] .stage #petPlaceholder,body[data-wc-species="phoenix"] .stage #petPlaceholder{display:flex!important;align-items:center!important;justify-content:center!important;min-height:245px;overflow:visible!important}
 body[data-wc-species="dragon"] .stage img.wc-battle-model,body[data-wc-species="phoenix"] .stage img.wc-battle-model{display:block!important;position:relative!important;max-height:245px!important;max-width:95%!important;width:auto!important;height:auto!important;object-fit:contain!important;margin:auto!important;filter:drop-shadow(0 8px 8px #100b1b77)}
 @media(max-width:600px){body[data-wc-species="dragon"] .stage img.wc-battle-model,body[data-wc-species="phoenix"] .stage img.wc-battle-model{max-height:225px!important}}
@@ -1878,7 +1926,7 @@ body[data-wc-species="dragon"] .stage img.wc-battle-model,body[data-wc-species="
 
 <style id="wc-2026-battle-behemoth-layout-fix">
 /* Creature PNGs are transparent overlays; the illustrated ground stays visible. */
-body[data-wc-species="behemoth"] .stage{background-image:linear-gradient(#170d2810,#170d2818),url('./assets/Backgrounds/Behemoth-calf-environment.png')!important;background-size:cover!important;background-position:center 58%!important;overflow:hidden!important}
+body[data-wc-species="behemoth"] .stage{background-size:cover!important;background-position:center 58%!important;overflow:hidden!important}
 body[data-wc-species="dragon"] .stage #petPlaceholder,
 body[data-wc-species="phoenix"] .stage #petPlaceholder,
 body[data-wc-species="behemoth"] .stage #petPlaceholder{
@@ -1892,7 +1940,7 @@ body[data-wc-species="behemoth"] .stage #petPlaceholder img.wc-behemoth-model{
  display:block!important;position:static!important;width:auto!important;height:auto!important;
  max-width:64%!important;max-height:65%!important;object-fit:contain!important;object-position:center bottom!important;
  margin:0 auto!important;transform:none!important;animation:none!important;
- filter:drop-shadow(0 7px 8px #110b1b88)!important;
+ filter:var(--wc-sprite-tone,) drop-shadow(0 7px 8px #110b1b88)!important;
 }
 @media(max-width:600px){
  body[data-wc-species="dragon"] .stage #petPlaceholder,
@@ -1913,9 +1961,9 @@ body[data-wc-species="phoenix"] .stage #petPlaceholder {padding-bottom:17%!impor
 }
 </style>
 <style id="wc-leviathan-production-art-20261122">
-body[data-wc-species="leviathan"] .stage{background-image:linear-gradient(#071b3210,#071b321a),url('./assets/Backgrounds/Leviathan-hatchling-environment.png')!important;background-size:cover!important;background-position:center center!important;overflow:hidden!important}
+body[data-wc-species="leviathan"] .stage{background-size:cover!important;background-position:center center!important;overflow:hidden!important}
 body[data-wc-species="leviathan"] .stage #petPlaceholder{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;min-height:0!important;padding:0 0 18%!important;box-sizing:border-box!important;display:flex!important;align-items:flex-end!important;justify-content:center!important;overflow:hidden!important;pointer-events:none!important}
-body[data-wc-species="leviathan"] .stage #petPlaceholder img.wc-leviathan-model{display:block!important;position:static!important;width:auto!important;height:auto!important;max-width:64%!important;max-height:65%!important;object-fit:contain!important;object-position:center bottom!important;margin:0 auto!important;transform:none!important;filter:drop-shadow(0 7px 8px #07162b99)!important}
+body[data-wc-species="leviathan"] .stage #petPlaceholder img.wc-leviathan-model{display:block!important;position:static!important;width:auto!important;height:auto!important;max-width:64%!important;max-height:65%!important;object-fit:contain!important;object-position:center bottom!important;margin:0 auto!important;transform:none!important;filter:var(--wc-sprite-tone,) drop-shadow(0 7px 8px #07162b99)!important}
 @media(max-width:600px){body[data-wc-species="leviathan"] .stage #petPlaceholder{padding-bottom:20%!important}body[data-wc-species="leviathan"] .stage #petPlaceholder img.wc-leviathan-model{max-width:62%!important;max-height:62%!important}}
 </style>
 

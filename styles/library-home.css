@@ -194,3 +194,32 @@ body[data-wc-screen="menu"]:has(#menuLanding:not([hidden])) #wcGameInbox:not([hi
     filter: none;
   }
 }
+
+/* Buddy navigation. A joined admin can have manager status while the host-only
+   Settings control is hidden. Never reserve a navigation column for it. */
+html body[data-wc-screen="game"][data-wc-solo="false"] #gameShell nav.tabbar {
+  grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+  gap: 0;
+}
+html body[data-wc-screen="game"][data-wc-solo="false"] #gameShell nav.tabbar button[data-tab] {
+  grid-column: auto !important;
+  align-items: center;
+  justify-content: flex-start;
+  text-align: center;
+  padding: 10px 1px 7px !important;
+}
+html body[data-wc-screen="game"][data-wc-solo="false"] #gameShell nav.tabbar button[data-tab] span {
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.25;
+  letter-spacing: normal !important;
+}
+html body[data-wc-screen="game"][data-wc-solo="false"] #gameShell nav.tabbar button[data-tab="buddySettings"] {
+  grid-column: 1 / -1 !important;
+  flex-direction: row;
+  justify-content: center;
+  min-height: 44px;
+  padding: 6px !important;
+  border-top: 1px solid #b89a6640 !important;
+}

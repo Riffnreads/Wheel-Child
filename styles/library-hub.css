@@ -117,6 +117,32 @@ html body #gameShell .buddy-group-heading #buddyGroupForm:not([hidden]) {width:1
 }
 #gameShell .wc-hub-token-chip .wc181-icon {width:14px;height:14px}
 #gameShell .wc-hub-token-chip strong {font-weight:600}
+/* The Hub scene and Care strip share the panel's content box. Keep the
+   270px stage height independent of artwork and equipped cosmetics. */
+html body[data-wc-species] #gameShell [data-panel="home"] .stage {
+  width:100%;
+  max-width:none!important;
+  height:270px;
+  background-size:cover;
+}
+@media (min-width:601px) {
+  /* Keep the ledge beneath the feet as the former 430px frame widens.
+     Percentage padding follows frame width, so cap it at the old inset. */
+  html body:is([data-wc-species="dragon"],[data-wc-species="phoenix"]) #gameShell [data-panel="home"] .stage:not([data-ground],[data-wc-fantasy-backdrop]) {
+    background-position:center 66%!important;
+    & #petPlaceholder:not(:has(> img[src*="/Crimson-hatchling-"])) {
+      padding-bottom:min(19%,81.7px)!important;
+    }
+  }
+}
+
+/* River Guardian in the Hub only. Preserve mobile foot offsets and leave
+   equipped backdrops in control of their own manifest placement. */
+body[data-wc-species="otter"] #gameShell [data-panel="home"] .stage:not([data-wc-fantasy-backdrop]) #petPlaceholder img.wc-riverguard-model {
+  @media (min-width:601px) { height:88%!important; }
+  @media (max-width:375px) { height:64%!important; }
+}
+
 html body #gameShell [data-panel="home"] .stage {
   border-bottom-left-radius:0;
   border-bottom-right-radius:0;
@@ -223,4 +249,73 @@ body[data-wc-joined-hub] #gameShell .wc-hub-token-chip::after {display:none}
 
 :is(#existingPreview,.wc-joined-existingPreview) .wc-save-scene[data-species="otter"][data-stage="2"] > img {
   top:-11%;
+}
+
+/* Default art only. The fantasy overlay and its placement belong to the
+   equipped backdrop. Keep the default behind it for wardrobe thumbnails. */
+html body[data-wc-species] #gameShell [data-panel="home"] .stage[data-ground] {
+  background-image:var(--wc-landscape)!important;
+  background-position:center var(--wc-origin)!important;
+  background-size:cover!important;
+  background-repeat:no-repeat!important;
+}
+html body[data-wc-species] #gameShell [data-panel="home"] .stage[data-ground]:not([data-wc-fantasy-backdrop]) #petPlaceholder {
+  position:absolute!important;inset:0!important;
+  width:100%!important;height:100%!important;min-height:0!important;
+  padding:0!important;display:flex!important;align-items:flex-end!important;justify-content:center!important;
+  & > img {
+    position:relative!important;inset:auto auto var(--wc-gap) auto!important;
+    width:auto!important;height:var(--wc-height)!important;
+    max-width:91%!important;max-height:none!important;margin:0!important;
+    object-fit:contain!important;object-position:center bottom!important;
+  }
+}
+/* Legacy mobile Guardian CSS translates the sprite up a second time. */
+html body #gameShell [data-panel="home"] .stage[data-ground=otter3]:not([data-wc-fantasy-backdrop]) #petPlaceholder > img {
+  transform:none!important;
+}
+/* Narrow scenes share space with the top-left child controls and lower-right
+   Customize button. Keep feet on the clearing and give large wings room. */
+@media (max-width:414px) {
+  html body #gameShell [data-panel="home"] .stage[data-ground]:not([data-wc-fantasy-backdrop]) {
+    &:is([data-ground^=dragon],[data-ground^=phoenix],[data-ground^=behemoth]):not([data-ground$="1"]) #petPlaceholder > img {
+      max-width:76%!important;
+    }
+    &[data-ground=wolf1] #petPlaceholder > img {right:max(0px, calc(151px - 36%), calc(198px - 50%))!important}
+    &:is([data-ground=wolf2],[data-ground=wolf3]) {--wc-gap:22%!important}
+    &[data-ground=wolf3] #petPlaceholder > img {max-width:75%!important}
+  }
+}
+
+/* Reserve one row for both actions above the wings on phone-sized stages.
+   Bound the sprite by the space remaining above its own ground anchor. */
+@media (max-width:600px) {
+  html body[data-wc-species] #gameShell [data-panel="home"] .stage[data-ground]:not([data-wc-fantasy-backdrop]) {
+    & #creatureCollectionControls {flex-direction:row!important}
+    & #petPlaceholder > img {height:min(var(--wc-height),calc(100% - var(--wc-gap) - 54px))!important}
+  }
+}
+
+/* Compose with existing sprite shadows. No effect is applied to containers. */
+.stage[data-wc-toned] #petPlaceholder > img {
+  --wc-sprite-tone:saturate(.84) brightness(.98) contrast(.97);
+}
+
+
+/* A single action row leaves all 270px of the narrow scene for the art. */
+html body #gameShell [data-panel="home"] .wc-scene-actions {
+  display:flex;gap:4px;margin:6px 0;align-items:center;justify-content:flex-end;
+  & #creatureCollectionControls {display:contents!important}
+  & :is(#newGroupCreature,#selectGroupCreature,#companionEditOpen,#wcCompanionEmotes) {
+    position:static!important;flex:1 1 0;min-width:0!important;min-height:44px!important;
+    padding:4px 1px!important;margin:0!important;font-size:clamp(11px,3vw,13px)!important;
+    border:1px solid #c3a16a66;border-radius:8px;white-space:normal;
+    background:#1a1229cc;color:#f1d6a5;pointer-events:auto!important;
+  }
+  & #wcCompanionEmotes {flex:0 0 44px}
+  @media(max-width:375px) { & #companionEditOpen svg {display:none} }
+}
+html body[data-wc-joined-hub] #gameShell [data-panel="home"] .wc-scene-actions {
+  & #creatureCollectionControls, & #companionEditOpen {display:none!important}
+  &:has(#wcCompanionEmotes[hidden]) {display:none}
 }

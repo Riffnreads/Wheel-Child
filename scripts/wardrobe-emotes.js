@@ -78,6 +78,31 @@
     const trigger = document.getElementById('wcCompanionEmotes');
     const stage = trigger.closest('.stage');
     const panel = stage.closest('[data-panel]');
+
+    // Preserve the same controls, listeners and focus order on narrow screens.
+    // Place them outside the illustration so even the widest wings stay clear.
+    const compact = matchMedia('(max-width:600px)');
+    const actions = document.createElement('div');
+    actions.className = 'wc-scene-actions';
+    actions.dataset.wcSharedField = '';
+    const children = document.getElementById('creatureCollectionControls');
+    const customize = document.getElementById('companionEditOpen');
+    function placeActions() {
+      const focus = document.activeElement;
+      if (compact.matches) {
+        stage.before(actions);
+        actions.append(children, customize, trigger);
+      } else if (actions.isConnected) {
+        stage.prepend(children);
+        stage.append(customize, trigger);
+        actions.remove();
+      }
+      if (focus && !focus.matches(':focus') && (children.contains(focus) || focus === customize || focus === trigger)) {
+        focus.focus({preventScroll:true});
+      }
+    }
+    compact.addEventListener('change', placeActions);
+    placeActions();
     const shopScreen = document.getElementById('wcShopScreen');
     const dialog = document.createElement('dialog');
     const heading = document.createElement('h2');
