@@ -56,3 +56,6 @@
   font-size:12px;
 }
 @media(prefers-reduced-motion:reduce) { .wc-evolution-title-visible { animation:none } }
+.stage[data-wc-evolution-preset="worldquake-eruption"] .wc-fantasy-scene {
+  translate:var(--wc-evo-jolt-x,0px) var(--wc-evo-jolt-y,0px);
+}

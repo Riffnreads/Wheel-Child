@@ -15,6 +15,7 @@
     return response.json();
   };
   const manifest = json(assets+'manifest.json').catch(() => null);
+  const overrides = json(assets+'Mythic/mythic-finale-overrides.json').then(data=>new Map(data.overrides.map(item=>[item.transitionId,item]))).catch(()=>new Map());
   const localArt = path => typeof path === 'string' && /^assets\/[\w/ .-]+\.png$/i.test(path) && !path.includes('..');
   const decode = async path => {
     if (!localArt(path)) throw Error('Evolution artwork is unavailable.');
@@ -166,6 +167,104 @@
     };
   }
 
+  function abyssal(frame,spec,theme,images,particles) {
+    const {back,front,x,ground,unit,h,elapsed:t}=frame;
+    const k=images.timeline;
+    const descent=ease(ramp(t,k.descentBegins,k.oldHidden));
+    const ascent=ease(ramp(t,k.ascentBegins,6.7));
+    const rift=wave(t,k.riftBegins,2.8,8.05);
+    const up=wave(t,k.upwellingBegins,k.surfaceRipples,8);
+    const emerging=t>=k.ascentBegins;
+    const offset=emerging?unit*.40*(1-ascent):unit*.37*descent;
+    const clip=t>=k.descentBegins && t<6.82
+      ? Math.max(0,h-ground+offset)* (emerging?1-ease(ramp(t,6.36,6.82)):1) : 0;
+    texture(back,images.floorRift,x,ground,unit*(.45+.69*rift),unit*(.14+.12*rift),rift*.97);
+    texture(back,images.upwellingCurrent,x,ground-unit*(.12+.31*ascent),unit*.56,unit*(.32+.68*ascent),up*.91);
+    texture(front,images.upwellingCurrent,x+unit*.12,ground-unit*.18,unit*.34,unit*(.25+.61*ascent),up*.42,.08);
+    // The foreground edge holds the clip at the floor while the old or new form crosses it.
+    oval(front,x,ground,unit*(.23+.13*rift),unit*.035,rift*.79,theme.particleColor);
+    for(const item of particles){
+      const phase=(t*item.rate*.38+item.phase*6)%1;
+      const inward=t<k.upwellingBegins;
+      const signed=inward?1-phase:phase;
+      const radius=unit*item.depth*(.06+signed*.48);
+      const px=x+Math.cos(item.angle+phase*2)*radius;
+      const py=ground-unit*(signed*.39+item.depth*.04);
+      particle(front,px,py,item.size,0,Math.max(rift*.53,up*.8)*Math.sin(phase*Math.PI),theme.particleColor,'bubble');
+    }
+    for (let i=0;i<3;i++){
+      const travel=ramp(t,k.surfaceRipples+i*.25,8.15+i*.14);
+      oval(front,x,ground-unit*travel*.042,unit*(.15+.46*travel),unit*(.027+.064*travel),
+        wave(travel,0,.18,1)*.75,theme.particleColor);
+    }
+    return {shade:wave(t,0,3.75,8.75)*.73,spriteOpacity:t<k.oldHidden||emerging?1:0,
+      offset,scale:emerging?mix(.88,1,ascent):1+.055*ease(ramp(t,0,1.5))-.2*descent,
+      clip,titleAt:k.title/spec.durationSeconds,subtitle:'Mythic Evolution · Awakened from the Abyss'};
+  }
+
+  function fracture(ctx,x,ground,unit,fraction,color) {
+    if (!fraction)return;
+    ctx.save();
+    ctx.globalAlpha=fraction*.82;
+    ctx.strokeStyle=color;
+    ctx.lineWidth=1.65;
+    for(let i=0;i<6;i++){
+      const angle=(i+.31)*Math.PI/3;
+      ctx.beginPath();ctx.moveTo(x,ground);
+      for(let step=1;step<6;step++){
+        const r=step*.091*unit*fraction;
+        const branch=angle+(step%2?.18:-.13);
+        ctx.lineTo(x+Math.cos(branch)*r,ground+Math.sin(branch)*r*.29);
+      }
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function jolt(t,at,strength) {
+    const phase=ramp(t,at,at+.40);
+    return phase>0&&phase<1?Math.sin(phase*tau*2.1)*strength*(1-phase)**2:0;
+  }
+
+  function erupt(frame,spec,theme,images,particles) {
+    const {back,front,x,ground,unit,h,elapsed:t}=frame;
+    const k=images.timeline;
+    const sinking=ease(ramp(t,k.fractureBegins,k.oldOccluded));
+    const rising=ease(ramp(t,k.eruptionBegins,5.72));
+    const landing=ease(ramp(t,5.72,k.landing));
+    const emerging=t>=k.eruptionBegins;
+    const offset=emerging?mix(unit*.39,-unit*.075,rising)+unit*.075*landing:unit*.28*sinking;
+    const clip=t>=k.fractureBegins&&t<k.landing?Math.max(0,h-ground+offset)*(emerging?1-landing:1):0;
+    const floor=wave(t,k.fractureBegins,k.landing,8.4);
+    const lateral=jolt(t,k.fractureBegins,Math.min(9,unit*.029))+jolt(t,k.landing,Math.min(12,unit*.04));
+    const vertical=jolt(t,k.fractureBegins+.027,Math.min(5,unit*.018))+jolt(t,k.landing+.025,Math.min(7,unit*.023));
+    for(const ctx of [back,front]){ctx.save();ctx.translate(lateral,vertical);}
+    texture(back,images.fracturedFloor,x,ground,unit*(.64+.62*floor),unit*.26,floor*.98);
+    fracture(front,x,ground,unit,floor,theme.particleColor);
+    for(let i=0;i<8;i++){
+      const side=i%2?-1:1, delay=(i%4)*.17;
+      const lift=ease(ramp(t,k.stonesRise+delay,4.45));
+      const fly=ramp(t,k.eruptionBegins+delay,7.26+delay);
+      const height=.12+((i*7)%11)*.026;
+      const px=x+unit*(side*(.08+(i%4)*.085)+side*fly*.41);
+      const py=ground-unit*(lift*height+fly*.26-fly*fly*.60);
+      const size=unit*(i<2?.25:.08+(i%3)*.036);
+      texture(i<2?front:back,images.risingBoulder,px,py,size,size,
+        wave(t,k.stonesRise+delay,4.4,7.4+delay),side*(i*.15+lift*.2+fly*1.65));
+    }
+    const dusty={...frame,y:ground-unit*.11,p:ramp(t,1.15,8.15)};
+    scatter(dusty,particles,behavior.earth,theme.particleColor,.49);
+    for(let i=0;i<3;i++){
+      const travel=ramp(t,k.landing+i*.18,8+i*.15);
+      oval(front,x,ground,unit*(.13+travel*.49),unit*(.024+travel*.105),
+        wave(travel,0,.15,1)*.86,theme.particleColor);
+    }
+    for(const ctx of [front,back])ctx.restore();
+    return {shade:wave(t,0,4.25,8.3)*.63,spriteOpacity:t<k.oldOccluded||emerging?1:0,
+      offset,clip,joltX:lateral,joltY:vertical,scale:1+.045*wave(t,0,4.21,7.8),
+      titleAt:k.title/spec.durationSeconds,subtitle:'Mythic Evolution · The Earth Awakens'};
+  }
+
   function play(scene, {species,from,to,current=()=>true}, reveal, complete=()=>{}) {
     if (!scene || active || !current()) {
       if (current()) reveal();
@@ -311,6 +410,17 @@
   }
 
   async function prepare(spec,theme,oldArt,newArt) {
+    const override=(await overrides).get(spec.id);
+    if (override && ['abyssal-descent-ascension','worldquake-eruption'].includes(override.preset)) {
+      const submerged=override.preset==='abyssal-descent-ascension';
+      const keys=submerged?['floorRift','upwellingCurrent']:['fracturedFloor','risingBoulder'];
+      const [one,two]=await Promise.all([
+        ...keys.map(key=>decode(override.assets[key])),oldArt?decode(oldArt):null,newArt?decode(newArt):null
+      ]);
+      const timeline=override.timelineSeconds;
+      return {[keys[0]]:one,[keys[1]]:two,timeline,preset:override.preset,
+        revealAt:submerged?timeline.ascentBegins:timeline.eruptionBegins,draw:submerged?abyssal:erupt};
+    }
     const [gather,release,finale]=await Promise.all([
       decode(theme.gather),decode(theme.release),spec.signatureFinale?decode(theme.finale):null,
       oldArt?decode(oldArt):null,newArt?decode(newArt):null
