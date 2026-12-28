@@ -1,0 +1,161 @@
+@media (min-width: 651px) {
+  #wcMiniGames .wc-mini-hall { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+#wcShelfFit {
+  text-align: center;
+  color: var(--wc-ui-text);
+}
+#wcShelfFit > p { margin: .25rem 0 .4rem; }
+#wcMiniGames #wcShelfFit .wc-shelf-note,
+#wcMiniGames #wcShelfHelp {
+  color: var(--wc-ui-muted);
+  font-size: .86rem;
+}
+#wcShelfFit .wc-shelf-start,
+#wcShelfFit .wc-shelf-actions {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .45rem;
+  margin: .55rem 0;
+}
+#wcShelfDifficulty {
+  min-height: 44px;
+  border: 1px solid var(--wc-ui-border);
+  border-radius: 8px;
+  color: var(--wc-ui-text);
+  background: var(--wc-ui-coffee);
+  font: inherit;
+  padding: .3rem;
+}
+#wcShelfStatus { min-height: 1.4em; }
+#wcShelfFit .wc-shelf-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr);
+  align-items: start;
+  gap: .65rem;
+  padding-top: .6rem;
+}
+#wcShelfFit .wc-shelf-frame {
+  position: relative;
+  isolation: isolate;
+  aspect-ratio: 1317 / 1084;
+  width: 100%;
+}
+#wcShelfFit .wc-shelf-wood { display: block; width: 100%; height: auto; }
+#wcShelfFit :is(.wc-shelf-ivy, .wc-shelf-lantern) {
+  position: absolute;
+  pointer-events: none;
+  object-fit: contain;
+}
+#wcShelfFit .wc-shelf-ivy { width: 18%; left: 0; top: 1%; }
+#wcShelfFit .wc-shelf-lantern {
+  width: 6%;
+  right: 3%;
+  bottom: 95%;
+  filter: drop-shadow(0 0 .4rem #d8a65185);
+}
+#wcShelfFit .wc-shelf-row {
+  position: absolute;
+  user-select: none;
+}
+#wcShelfFit .wc-shelf-row:focus-visible {
+  outline: 2px solid var(--wc-ui-accent);
+  outline-offset: 2px;
+}
+#wcShelfFit .wc-shelf-valances {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+#wcShelfFit .wc-shelf-valances span {
+  position: absolute;
+  display: block;
+  background: repeating-linear-gradient(92deg, #382418, #493023 4px, #4c2f1c 9px, #3e281b 15px);
+  box-shadow: inset 0 -2px 0 #a2754d70, inset -2px 0 0 #140b08a0;
+}
+#wcMiniGames #wcShelfFit .wc-shelf-row .wc-shelf-piece,
+#wcShelfFit .wc-shelf-ghost {
+  position: absolute;
+  bottom: 0;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 1px;
+  background: transparent;
+  touch-action: none;
+  user-select: none;
+}
+#wcShelfFit .wc-shelf-piece img,
+#wcShelfFit .wc-shelf-ghost img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center bottom;
+  pointer-events: none;
+}
+#wcShelfFit .wc-shelf-fixed::after {
+  content: "";
+  position: absolute;
+  bottom: 8%;
+  right: 6%;
+  width: .32rem;
+  height: .32rem;
+  border: 1px solid #e2c091;
+  border-radius: 2px;
+  background: #3b2922;
+}
+#wcShelfFit .wc-shelf-fixed::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  right: calc(6% + .09rem);
+  bottom: calc(8% + .25rem);
+  width: .16rem;
+  height: .16rem;
+  border: 1px solid #e2c091;
+  border-radius: 3px 3px 0 0;
+}
+#wcShelfFit .wc-shelf-ghost { z-index: 3; pointer-events: none; opacity: .78; }
+#wcShelfFit .wc-shelf-ghost[data-fit="valid"] { background: #56704f98; outline: 2px solid #b8d7a9; }
+#wcShelfFit .wc-shelf-ghost[data-fit="invalid"] { background: #853c388e; outline: 2px dashed #ffc6b6; }
+#wcMiniGames #wcShelfFit button.wc-shelf-piece[aria-pressed="true"] {
+  outline: 2px solid var(--wc-ui-accent);
+  outline-offset: -2px;
+}
+#wcShelfFit .wc-shelf-tray-wrap {
+  display: grid;
+  gap: .35rem;
+  justify-items: center;
+  padding: .45rem;
+  border: 1px solid var(--wc-ui-divider);
+  border-radius: 9px;
+  background: var(--wc-ui-card);
+}
+#wcShelfFit .wc-shelf-tray-wrap h3 { font-size: 1.05rem; }
+#wcShelfTray {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: center;
+  gap: .25rem;
+}
+#wcMiniGames #wcShelfTray .wc-shelf-piece {
+  display: grid;
+  align-items: end;
+  justify-items: center;
+  width: 44px;
+  height: 49px;
+  padding: .15rem;
+  border-color: var(--wc-ui-divider);
+  background: var(--wc-ui-surface);
+  touch-action: none;
+}
+@media (max-width: 550px) {
+  #wcShelfFit .wc-shelf-layout { grid-template-columns: minmax(0, 1fr); }
+  #wcShelfFit .wc-shelf-frame { max-width: 345px; margin-inline: auto; }
+  #wcShelfFit .wc-shelf-tray-wrap { gap: .2rem; padding: .35rem; }
+  #wcShelfFit .wc-shelf-actions button { padding-inline: .45rem; }
+}

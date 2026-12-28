@@ -1,0 +1,149 @@
+#companionMenu #wcMiniGamesOpen {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .55rem;
+  min-height: 44px;
+  margin-top: .65rem;
+  padding: .2rem .8rem;
+  border: 1px solid var(--wc-ui-border);
+  border-radius: 9px;
+  background: var(--wc-ui-surface);
+  color: var(--wc-ui-text);
+  font: 700 .95rem var(--wc-ui-heading);
+}
+#wcMiniGamesOpen img { width: 29px; height: 29px; object-fit: contain; }
+
+#wcMiniGames {
+  position: fixed;
+  inset: 0;
+  box-sizing: border-box;
+  width: min(700px, calc(100% - 24px));
+  max-height: calc(100dvh - 24px);
+  margin: auto;
+  padding: clamp(14px, 4vw, 28px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--wc-ui-border);
+  border-radius: 16px;
+  background: var(--wc-ui-panel);
+  color: var(--wc-ui-text);
+  font: .95rem/1.45 var(--wc-ui-body);
+  text-align: center;
+  box-shadow: 0 16px 70px #0f090bc9;
+}
+#wcMiniGames::backdrop { background: #130c10c9; }
+#wcMiniGames [hidden] { display: none !important; }
+#wcMiniGames .wc-mini-header { display: block; text-align: left; }
+#wcMiniGames h2 { margin: .45rem 0 1rem; text-align: center; font-size: clamp(1.55rem, 5vw, 2rem); }
+#wcMiniGames h3 { margin: 0; font-size: 1.24rem; }
+#wcMiniGames p { color: var(--wc-ui-text); }
+#wcMiniGames button {
+  min-height: 44px;
+  padding: .5rem .8rem;
+  border: 1px solid var(--wc-ui-border);
+  border-radius: 8px;
+  background: var(--wc-ui-coffee);
+  color: var(--wc-ui-text);
+  font: inherit;
+  cursor: pointer;
+}
+#wcMiniGames button:hover:not(:disabled,[aria-disabled="true"]),
+#companionMenu #wcMiniGamesOpen:hover {
+  border-color: var(--wc-ui-accent);
+}
+#wcMiniGames .wc-mini-hall {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .75rem;
+}
+#wcMiniGames .wc-mini-panel {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  justify-items: center;
+  padding: 1rem;
+  border: 1px solid var(--wc-ui-divider);
+  border-radius: 12px;
+  background: var(--wc-ui-card);
+}
+#wcMiniGames .wc-mini-sigil > p { margin: 0 auto .7rem; }
+#wcMiniGames #wcSigilStatus { min-height: 1.45em; margin-top: .75rem; }
+#wcMiniGames #wcSigilBoard {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(6px, 2vw, 10px);
+  width: min(100%, 420px);
+  margin: auto;
+}
+#wcMiniGames .wc-sigil-card {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1.13;
+  min-width: 0;
+  min-height: 44px;
+  padding: 7%;
+  border-color: var(--wc-ui-accent);
+  background: radial-gradient(ellipse at center, var(--wc-ui-control), var(--wc-ui-canvas));
+}
+#wcMiniGames .wc-sigil-card > * { grid-area: 1 / 1; }
+#wcMiniGames .wc-sigil-card img {
+  display: none;
+  width: 78%;
+  aspect-ratio: 1;
+  object-fit: contain;
+}
+#wcMiniGames .wc-sigil-back {
+  width: 44%;
+  aspect-ratio: 1;
+  background: url('../assets/MiniGames/menu-icon.png') center / contain no-repeat;
+}
+#wcMiniGames .wc-sigil-card[data-state="matched"] {
+  border-color: var(--wc-ui-success);
+  background: var(--wc-ui-selected);
+  cursor: default;
+}
+#wcMiniGames .wc-sigil-card:not([data-state="hidden"]) .wc-sigil-back { display: none; }
+#wcMiniGames .wc-sigil-card:not([data-state="hidden"]) img {
+  display: block;
+  animation: wc-sigil-reveal .23s ease-out;
+}
+@keyframes wc-sigil-reveal { from { opacity: .55; transform: rotateY(55deg); } }
+@media (prefers-reduced-motion: reduce) {
+  #wcMiniGames .wc-sigil-card:not([data-state="hidden"]) img { animation: none; }
+}
+#wcMiniGames .wc-mini-wheel {
+  position: relative;
+  isolation: isolate;
+  width: min(315px, 95%);
+  aspect-ratio: 1;
+  margin: 1.1rem auto .15rem;
+}
+#wcMiniGames .wc-mini-wheel::before {
+  content: "";
+  position: absolute;
+  inset: 6%;
+  border-radius: 50%;
+  background: var(--wc-mini-wedges);
+}
+#wcMiniGames .wc-mini-wheel img {
+  position: absolute;
+  object-fit: contain;
+  pointer-events: none;
+}
+#wcMiniGames .wc-mini-rim { inset: 0; width: 100%; }
+#wcMiniGames .wc-mini-medallion { inset: 38%; width: 24%; }
+#wcMiniGames .wc-mini-pointer { top: -5%; left: 44%; width: 12%; height: 21%; }
+#wcMiniGames .wc-mini-wedge-label {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  color: #fff0d4;
+  font: 700 clamp(.9rem, 4vw, 1.18rem) var(--wc-ui-heading);
+}
+@media (max-width: 550px) {
+  #wcMiniGames .wc-mini-hall { grid-template-columns: 1fr; }
+  #wcMiniGames #wcSigilBoard {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    width: min(100%, 298px);
+  }
+  #wcMiniGames .wc-sigil-card { aspect-ratio: 1.25; }
+}

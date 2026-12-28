@@ -1,0 +1,382 @@
+(() => {
+  'use strict';
+
+  const panel = document.getElementById('wcLibraryDash');
+  if (!panel) return;
+  const byId = id => document.getElementById(id);
+  const dialog = panel.closest('dialog');
+  const canvas = byId('wcDashCanvas');
+  const stage = byId('wcDashStage');
+  const ctx = canvas.getContext('2d');
+  const cue = byId('wcDashCue');
+  const laneLabel = byId('wcDashLane');
+  const roundLabel = byId('wcDashRound');
+  const play = byId('wcDashPlay');
+  const pause = byId('wcDashPause');
+  const controls = panel.querySelector('.wc-dash-controls');
+  const engine = window.WheelChildDashCourse;
+  const narrow = matchMedia('(max-width: 550px)');
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const directory = 'assets/MiniGames/LibraryDash/';
+  const lanes = ['Left', 'Center', 'Right'];
+  const countdownBeat = 700;
+  const picture = new Map();
+  let artPromise;
+  let art;
+  let rounds;
+  let day;
+  let round = 0;
+  let run = engine.makeRun();
+  let mode = 'ready';
+  let pausedFrom;
+  let pendingFrame = 0;
+  let lastFrame;
+  let phaseTime = 0;
+  let reminder;
+  let pointerStart;
+  let generation = 0;
+
+  async function getJson(file) {
+    const response = await fetch(directory + file);
+    if (!response.ok) throw new Error('Manifest unavailable');
+    return response.json();
+  }
+
+  function loadImage(file) {
+    const image = new Image();
+    image.src = directory + file;
+    return image.decode().then(() => picture.set(file, image));
+  }
+
+  function loadArt() {
+    artPromise ??= Promise.all([
+      getJson('atlas/animation-manifest.json'),
+      getJson('atlas/front-sequence-manifest.json'),
+      getJson('obstacles/obstacles-manifest.json')
+    ]).then(async ([rear, front, obstacles]) => {
+      const frames = new Map(rear.frames.map(frame => [frame.name, frame]));
+      const files = [
+        ...rear.frames.map(frame => 'atlas/' + frame.image),
+        'atlas/' + front.sheet,
+        ...obstacles.sprites.map(sprite => 'obstacles/' + sprite.filename),
+        'environments/library-mobile.webp', 'environments/library-desktop.webp'
+      ];
+      await Promise.all(files.map(loadImage));
+      art = { rear, front, frames, sprites: obstacles.sprites };
+      return art;
+    }).catch(error => {
+      artPromise = undefined;
+      throw error;
+    });
+    return artPromise;
+  }
+
+  function projection(lane, depth, w, h) {
+    const horizon = narrow.matches ? .29 : .24;
+    const floor = .88;
+    const spread = narrow.matches ? .236 : .183;
+    return {
+      x: w * (.5 + (lane - 1) * spread * (.08 + .92 * depth)),
+      y: h * (horizon + (floor - horizon) * depth),
+      scale: .13 + .87 * depth
+    };
+  }
+
+  function shadow(x, y, width, opacity) {
+    ctx.fillStyle = `rgba(29,14,8,${opacity})`;
+    ctx.beginPath();
+    ctx.ellipse(x, y, width, width * .26, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  function paintFloor(w, h) {
+    if (reduced.matches || mode !== 'running') return;
+    // A few moving patches of lamplight help convey movement without a camera shake.
+    for (let i = 6; i >= 0; i--) {
+      const distance = ((run.time / 1800 + i / 7) % 1);
+      const { x, y, scale } = projection(i % 2 ? .15 : 1.85, distance ** 1.65, w, h);
+      ctx.fillStyle = `rgba(233,176,101,${.10 * Math.sin(distance * Math.PI)})`;
+      ctx.beginPath();
+      ctx.ellipse(x, y, w * .065 * scale, w * .023 * scale, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  function paintProps(w, h) {
+    const track = rounds?.[round];
+    if (!track || !['running', 'paused', 'failed'].includes(mode)) return;
+    for (const row of [...track.rows].reverse()) {
+      const distance = 1 - (row.time - run.time) / track.lookahead;
+      if (distance < 0 || distance > 1.19) continue;
+      const depth = distance ** 1.50;
+      for (const prop of row.props) {
+        const { x, y, scale } = projection(prop.lane, depth, w, h);
+        const size = w * (narrow.matches ? .33 : .252) * scale;
+        shadow(x, y, size * .30, .40);
+        ctx.drawImage(picture.get('obstacles/' + prop.filename),
+          x - size * prop.anchorNormalized[0], y - size * prop.anchorNormalized[1], size, size);
+      }
+    }
+  }
+
+  function drawRear(frame, x, y, size) {
+    const [width, height] = frame.size;
+    const [left, bottom] = frame.anchor;
+    ctx.drawImage(picture.get('atlas/' + frame.image), x - size * left / width, y - size * bottom / height, size, size);
+  }
+
+  function drawAtlas(w, h) {
+    const { rear, front, frames } = art;
+    const grounded = ['ready', 'loading', 'intro', 'between', 'victory', 'won'].includes(mode);
+    const { x, y } = projection(grounded ? 1 : engine.position(run), 1, w, h);
+    const size = w * (narrow.matches ? .46 : .265);
+    const jump = grounded ? 0 : engine.height(run);
+    shadow(x, y, size * (.21 - .05 * jump), .52 - .24 * jump);
+    const floor = y - jump * size * .56;
+    if (grounded) {
+      const sequence = mode === 'intro' ? front.intro : mode === 'victory' ? front.victory : ['idle'];
+      const name = reduced.matches ? (mode === 'victory' || mode === 'won' ? 'wave-2' : 'idle')
+        : sequence[Math.min(Math.max(0, Math.floor(mode === 'intro' ? (phaseTime - 1020) / 135 : phaseTime / 100)), sequence.length - 1)];
+      if (name === 'rear-run-01') {
+        drawRear(frames.get(rear.runOrder[0]), x, floor, size);
+        return;
+      }
+      const [col, row] = front.frames.find(frame => frame.name === name).cell;
+      const [cw, ch] = front.cellSize;
+      const ratio = size * .78 / ch;
+      ctx.drawImage(picture.get('atlas/' + front.sheet), col * cw, row * ch, cw, ch,
+        x - front.anchor[0] * ratio, floor - front.anchor[1] * ratio, cw * ratio, ch * ratio);
+      return;
+    }
+    const frame = jump > 0 ? rear.jumpPhases[run.time - run.jumpedAt < engine.JUMP / 2 ? 0 : 1]
+      : rear.runOrder[reduced.matches ? 0 : Math.floor(run.time / rear.frameDurationSuggestionMs) % rear.runOrder.length];
+    drawRear(frames.get(frame), x, floor, size);
+  }
+
+  function draw() {
+    if (!art || panel.hidden) return;
+    const w = stage.clientWidth;
+    const h = stage.clientHeight;
+    if (!w || !h) return;
+    const dpi = Math.min(devicePixelRatio, 2);
+    if (canvas.width !== Math.round(w * dpi) || canvas.height !== Math.round(h * dpi)) {
+      canvas.width = Math.round(w * dpi);
+      canvas.height = Math.round(h * dpi);
+    }
+    ctx.setTransform(dpi, 0, 0, dpi, 0, 0);
+    const environment = picture.get('environments/library-' + (narrow.matches ? 'mobile' : 'desktop') + '.webp');
+    const scale = Math.max(w / environment.width, h / environment.height);
+    const paintWidth = environment.width * scale;
+    const paintHeight = environment.height * scale;
+    ctx.drawImage(environment, (w - paintWidth) / 2, (h - paintHeight) / 2, paintWidth, paintHeight);
+    paintFloor(w, h);
+    paintProps(w, h);
+    drawAtlas(w, h);
+  }
+
+  function setMode(next) {
+    mode = next;
+    panel.dataset.dashMode = next;
+  }
+
+  function describeApproach(track) {
+    const next = track.rows.find(row => row.time >= run.time && row.time - run.time <= track.lookahead);
+    if (!next || next === reminder) return;
+    reminder = next;
+    cue.textContent = next.props.map(prop => `${lanes[prop.lane]}: ${prop.name.toLowerCase()} (${
+      prop.category === 'blocker' ? 'dodge' : 'jump or dodge'}).`).join(' ');
+  }
+
+  function finishRound() {
+    controls.hidden = true;
+    laneLabel.textContent = 'Center lane';
+    if (round < rounds.length - 1) {
+      setMode('between');
+      cue.textContent = `Round ${round + 1} complete.`;
+      play.textContent = 'Next round';
+      play.hidden = false;
+      play.focus();
+      return;
+    }
+    setMode('victory');
+    phaseTime = 0;
+    cue.textContent = 'All three rounds complete!';
+  }
+
+  function stopWithHit(hit) {
+    setMode('failed');
+    cue.textContent = `Atlas hit the ${hit.name.toLowerCase()}. ${
+      hit.category === 'blocker' ? 'Change lanes to avoid it.' : 'Jump or change lanes to avoid it.'}`;
+    controls.hidden = true;
+    play.textContent = 'Retry round';
+    play.hidden = false;
+    play.focus();
+  }
+
+  function tick(now) {
+    pendingFrame = 0;
+    const delta = lastFrame === undefined ? 0 : Math.min(now - lastFrame, 45);
+    lastFrame = now;
+    if (mode === 'intro') {
+      phaseTime += delta;
+      const count = 3 - Math.floor(phaseTime / countdownBeat);
+      if (count <= 0) {
+        setMode('running');
+        cue.textContent = 'Go!';
+        controls.hidden = false;
+        stage.focus({ preventScroll: true });
+      } else if (cue.textContent !== `Get ready… ${count}`) {
+        cue.textContent = `Get ready… ${count}`;
+      }
+    } else if (mode === 'running') {
+      const track = rounds[round];
+      const hit = engine.advance(run, run.time + delta, track.rows);
+      if (hit) stopWithHit(hit);
+      else if (run.time >= track.duration) finishRound();
+      else describeApproach(track);
+    } else if (mode === 'victory') {
+      phaseTime += delta;
+      if (phaseTime >= (reduced.matches ? 220 : 1320)) {
+        setMode('won');
+        play.textContent = 'Replay';
+        play.hidden = false;
+        play.focus();
+      }
+    }
+    draw();
+    if (['intro', 'running', 'victory'].includes(mode)) pendingFrame = requestAnimationFrame(tick);
+  }
+
+  function beginRound() {
+    run = engine.makeRun();
+    reminder = null;
+    lastFrame = undefined;
+    phaseTime = 0;
+    play.hidden = true;
+    laneLabel.textContent = 'Center lane';
+    roundLabel.textContent = `Round ${round + 1} of 3`;
+    cue.textContent = 'Get ready… 3';
+    setMode('intro');
+    pendingFrame = requestAnimationFrame(tick);
+  }
+
+  async function start() {
+    if (mode === 'loading') return;
+    const previous = mode;
+    const ticket = ++generation;
+    play.disabled = true;
+    try {
+      setMode('loading');
+      await loadArt();
+      if (generation !== ticket || panel.hidden || !dialog.open) return;
+      if (previous === 'between') round++;
+      if (previous === 'ready' || previous === 'won') {
+        const today = new Date().toISOString().slice(0, 10);
+        const seed = day === today ? today + ':replay:' + Math.random() : today;
+        day = today;
+        rounds = engine.course('library-dash:' + seed, art.sprites);
+        round = 0;
+      }
+      beginRound();
+    } catch {
+      if (generation !== ticket) return;
+      setMode('ready');
+      cue.textContent = 'Could not prepare the course. Choose Play to retry.';
+      play.textContent = 'Play';
+    } finally {
+      if (generation === ticket) play.disabled = false;
+    }
+  }
+
+  function stop() {
+    generation++;
+    cancelAnimationFrame(pendingFrame);
+    pendingFrame = 0;
+    pointerStart = null;
+    // Abandoning a course returns to the same daily seed on the next Play.
+    day = undefined;
+    rounds = undefined;
+    round = 0;
+    run = engine.makeRun();
+    setMode('ready');
+    roundLabel.textContent = 'Round 1 of 3';
+    laneLabel.textContent = 'Center lane';
+    cue.textContent = '';
+    play.textContent = 'Play';
+    play.disabled = false;
+    play.hidden = false;
+    pause.textContent = 'Pause';
+    controls.hidden = true;
+  }
+
+  function suspend() {
+    if (mode !== 'running' && mode !== 'intro') return;
+    cancelAnimationFrame(pendingFrame);
+    pendingFrame = 0;
+    pausedFrom = mode;
+    setMode('paused');
+    cue.textContent = 'Paused. Choose Resume when ready.';
+    controls.hidden = false;
+    pause.textContent = 'Resume';
+    pause.focus({ preventScroll: true });
+    draw();
+  }
+
+  function resume() {
+    if (mode !== 'paused') return;
+    setMode(pausedFrom);
+    lastFrame = undefined;
+    reminder = null;
+    pause.textContent = 'Pause';
+    controls.hidden = mode === 'intro';
+    cue.textContent = mode === 'intro' ? 'Get ready…' : 'Go!';
+    stage.focus({ preventScroll: true });
+    pendingFrame = requestAnimationFrame(tick);
+  }
+
+  function move(action) {
+    if (mode !== 'running') return;
+    engine.input(run, action);
+    laneLabel.textContent = lanes[run.lane] + ' lane';
+  }
+
+  play.addEventListener('click', start);
+  pause.addEventListener('click', () => mode === 'paused' ? resume() : suspend());
+  controls.addEventListener('click', event => {
+    const button = event.target.closest('[data-dash-action]');
+    if (button) move(button.dataset.dashAction);
+  });
+  dialog.addEventListener('keydown', event => {
+    if (panel.hidden || mode !== 'running') return;
+    const action = { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'jump', ' ': 'jump' }[event.key];
+    if (!action || event.repeat || (event.key === ' ' && event.target.closest('button'))) return;
+    event.preventDefault();
+    move(action);
+  });
+  stage.addEventListener('pointerdown', event => {
+    if (mode !== 'running' || !event.isPrimary) return;
+    pointerStart = { x: event.clientX, y: event.clientY, id: event.pointerId };
+    stage.setPointerCapture(event.pointerId);
+  });
+  stage.addEventListener('pointerup', event => {
+    if (pointerStart?.id !== event.pointerId) return;
+    const x = event.clientX - pointerStart.x;
+    const y = event.clientY - pointerStart.y;
+    pointerStart = null;
+    if (y < -20 && Math.abs(y) > Math.abs(x)) move('jump');
+    else if (Math.abs(x) > 20 && Math.abs(x) > Math.abs(y)) move(x < 0 ? 'left' : 'right');
+  });
+  stage.addEventListener('pointercancel', () => { pointerStart = null; });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) suspend(); });
+  dialog.addEventListener('close', stop);
+  dialog.addEventListener('wc:mini-games-route', () => {
+    if (panel.hidden) {
+      stop();
+      return;
+    }
+    loadArt().then(draw).catch(() => {
+      if (!panel.hidden) cue.textContent = 'Could not load the artwork. Choose Play to retry.';
+    });
+  });
+  new ResizeObserver(draw).observe(stage);
+})();

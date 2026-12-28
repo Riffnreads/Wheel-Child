@@ -29,6 +29,7 @@
   function mount(service, {uid, host, can, privateSave, getName}) {
     const root = $('readingLounge');
     const tabs = document.querySelector('#gameShell [data-panel="lounge"]');
+    const home = document.querySelector('#gameShell [data-panel="buddyHome"]');
     const control = new AbortController();
     const picker = $('loungeBook');
     const legacyLabel = 'View saved local discussions';
@@ -40,6 +41,7 @@
     let active = '', moveFocus = '', ownBallot, parent = '', chapterCount = 0, drag = '', noticeDraft, picking = false, selectingArchive = false;
     let privateMode = false, busy = false, loaded = false;
     let spaceWatches = [], threadWatches = [], noticesWatches = [], roomNotice, mainNotice, bookNotice, stopBallots;
+    let generalNoticeReady = false, bookNoticeReady = false, noticeError = false;
     const selected = new Set(), names = new Map(), namePending = new Set();
     const playing = () => !closed && !privateMode;
     const fail = error => {
@@ -113,11 +115,13 @@
     }
 
     function noticeBanners() {
+      const ready = !noticeError && generalNoticeReady && (!current || bookNoticeReady);
+      home.dataset.wcHomeNotices = noticeError ? 'error' : ready ? 'ready' : 'loading';
       for (const [id, entry, label, summary] of [
         ['wcGeneralBanner',mainNotice,'wcGeneralBadge','wcGeneralSummary'],
         ['wcAnnouncementBanner',bookNotice,'wcAnnouncementBadge','wcAnnouncementSummary']
       ]) {
-        $(id).hidden = !entry?.text;
+        $(id).hidden = !ready || !entry?.text;
         $(label).textContent = id === 'wcGeneralBanner' ? 'General announcement' : 'Book announcement';
         $(summary).textContent = 'Click to view announcement';
       }
@@ -139,17 +143,27 @@
       noticesWatches.forEach(stop => stop());
       noticesWatches = [];
       mainNotice = bookNotice = undefined;
+      generalNoticeReady = bookNoticeReady = noticeError = false;
       if (!playing()) return;
+      noticeBanners();
+      const failNotice = error => {
+        if (!playing()) return;
+        noticeError = true;
+        noticeBanners();
+        fail(error);
+      };
       noticesWatches.push(service.watchNotice(general, value => {
+        generalNoticeReady = true;
         mainNotice = value;
         if (space === general) roomNotice = value;
         drawNotice();
-      }, fail));
+      }, failNotice, true));
       if (current) noticesWatches.push(service.watchNotice(current, value => {
+        bookNoticeReady = true;
         bookNotice = value;
         if (space === current) roomNotice = value;
         drawNotice();
-      }, fail));
+      }, failNotice, true));
     }
 
     function closeThread() {
@@ -616,6 +630,8 @@
       legacyButton.textContent = privateMode ? 'Return to shared Lounge' : legacyLabel;
       if (privateMode) {
         stopReads();
+        home.dataset.wcHomeNotices = 'private';
+        $('wcGeneralBanner').hidden = $('wcAnnouncementBanner').hidden = true;
         resetSelection();
         endNotice();
         root.querySelector('[data-wc219-open="poll"]').hidden = false;
@@ -690,6 +706,7 @@
         delete $('pollComposer').dataset.wcLoungeHide;
         legacyButton?.remove();
         delete root.dataset.sharedLounge;
+        delete home.dataset.wcHomeNotices;
         for (const id of ['loungeThreads','archivedThreads','conversationMessages','finalReviewList','pollPanel']) $(id).replaceChildren();
         $('wcGeneralBanner').hidden = $('wcAnnouncementBanner').hidden = true;
       }

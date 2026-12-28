@@ -1,0 +1,220 @@
+{
+  "version": 1,
+  "assets": [
+    {
+      "id": "green-botanical",
+      "image": "pieces/green-botanical.png",
+      "category": "book",
+      "dimensions": [
+        115,
+        341
+      ],
+      "widthUnits": 3,
+      "heightUnits": 8.896,
+      "anchor": [
+        0.5,
+        1
+      ],
+      "sha256": "93c413aecc25dbce8b29f1544d1bd7fb6b64590c2884a0218d4a53f66a356697"
+    },
+    {
+      "id": "russet-floral",
+      "image": "pieces/russet-floral.png",
+      "category": "book",
+      "dimensions": [
+        87,
+        303
+      ],
+      "widthUnits": 2,
+      "heightUnits": 6.966,
+      "anchor": [
+        0.5,
+        1
+      ],
+      "sha256": "c03acd9c69287f5108c5e0cd9cd59b1238d88da6b783f1b13632900d97663827"
+    },
+    {
+      "id": "cream-linen",
+      "image": "pieces/cream-linen.png",
+      "category": "book",
+      "dimensions": [
+        135,
+        266
+      ],
+      "widthUnits": 3,
+      "heightUnits": 5.911,
+      "anchor": [
+        0.5,
+        1
+      ],
+      "sha256": "0c958153901535182c362379132a33b3b9629f2d0aef69b4043146c070d258ca"
+    },
+    {
+      "id": "navy-gilt",
+      "image": "pieces/navy-gilt.png",
+      "category": "book",
+      "dimensions": [
+        81,
+        318
+      ],
+      "widthUnits": 2,
+      "heightUnits": 7.852,
+      "anchor": [
+        0.5,
+        1
+      ],
+      "sha256": "2a300734d19d88a52b26c43a4979bd3abacd660b48f6cf5c887044d9c533521b"
+    },
+    {
+      "id": "teal-blossom",
+      "image": "pieces/teal-blossom.png",
+      "category": "book",
+      "dimensions": [
+        114,
+        290
+      ],
+      "widthUnits": 3,
+      "heightUnits": 7.632,
+      "anchor": [
+        0.5,
+        1
+      ],
+      "sha256": "f7a90eafb3fb7e50550cf3ee20514bb720313771ae13651053332f6a2c6e23f6"
+    },
+    {
+      "id": "burgundy-vine",
+      "image": "pieces/burgundy-vine.png",
+      "category": "book",
+      "dimensions": [
+        89,
+        287
+      ],
+      "widthUnits": 2,
+      "heightUnits": 6.449,
+      "anchor": [
+        0.5,
+        1
+      ],
+      "sha256": "ea6417e6df8e38f222c8a568a99137c825f3d99b069039e016aa7032aba5631e"
+    },
+    {
+      "id": "slate-mountain",
+      "image": "pieces/slate-mountain.png",
+      "category": "book",
+      "dimensions": [
+        150,
+        289
+      ],
+      "widthUnits": 4,
+      "heightUnits": 7.707,
+      "anchor": [
+        0.5,
+        1
+      ],
+      "sha256": "fd72a618ea87886ca19eae89c1fb4e0006be3dc4ccfa16f50e89eed406f71799"
+    },
+    {
+      "id": "tan-tree",
+      "image": "pieces/tan-tree.png",
+      "category": "book",
+      "dimensions": [
+        101,
+        323
+      ],
+      "widthUnits": 3,
+      "heightUnits": 9.594,
+      "anchor": [
+        0.5,
+        1
+      ],
+      "sha256": "ff0d310166a51f5f1a67ff04bac93d21a9e3b043f35a20926ac76c4a50ab9da4"
+    },
+    {
+      "id": "mountain-boxed-set",
+      "image": "pieces/mountain-boxed-set.png",
+      "category": "boxed-set",
+      "dimensions": [
+        247,
+        309
+      ],
+      "widthUnits": 6,
+      "heightUnits": 7.506,
+      "anchor": [
+        0.5,
+        1
+      ],
+      "sha256": "5ef5ba23003e9fae80dfb0617d584bb98382234851693582d0130a9b85ad3788"
+    },
+    {
+      "id": "floral-boxed-set",
+      "image": "pieces/floral-boxed-set.png",
+      "category": "boxed-set",
+      "dimensions": [
+        199,
+        307
+      ],
+      "widthUnits": 5,
+      "heightUnits": 7.714,
+      "anchor": [
+        0.5,
+        1
+      ],
+      "sha256": "6389cf2537c415c9833663022b143ff5100b620f261d7b91c509db23b869e847"
+    },
+    {
+      "id": "rabbit-bookend",
+      "image": "pieces/rabbit-bookend.png",
+      "category": "bookend",
+      "dimensions": [
+        220,
+        285
+      ],
+      "widthUnits": 5,
+      "heightUnits": 6.477,
+      "anchor": [
+        0.5,
+        1
+      ],
+      "sha256": "d2355f1e1188c3c188e830193c31da5e2ccdb97df5746641441862f19ec1f2b2"
+    },
+    {
+      "id": "owl-bookend",
+      "image": "pieces/owl-bookend.png",
+      "category": "bookend",
+      "dimensions": [
+        197,
+        296
+      ],
+      "widthUnits": 4,
+      "heightUnits": 6.01,
+      "anchor": [
+        0.5,
+        1
+      ],
+      "sha256": "d829a0fdc8a1c0539ad357d1872d169738dcc1b814862b8373cca56afd8c8976"
+    }
+  ],
+  "shelf": "bookshelf.webp",
+  "visualReference": {
+    "interiorLeft": 0.082,
+    "interiorRight": 0.918,
+    "upperFloor": 0.53,
+    "lowerFloor": 0.906,
+    "upperCapHeightReference": 10.0,
+    "lowerCapHeightReference": 7.1,
+    "unitsPerShelfReference": 24
+  },
+  "note": "Width units reserve physical footprint; height derives from native sprite aspect. Use continuous uniform sprite scaling rather than stretching or independent width/height fitting; alpha-cropped objects use bottom anchors. Shelf capacities and preplaced pieces vary each day, with geometry matching art or use adjustable empty wood panels.",
+  "decorativeOverlays": [
+    {
+      "image": "decor/brass-lantern.png",
+      "sha256": "2655b6fede38733e8bbf0831f04ca7fc529b229c5f9e3fccb9dae2ce9c92b6aa",
+      "interactive": false
+    },
+    {
+      "image": "decor/trailing-ivy.png",
+      "sha256": "ef651810863d9d4328b77cf3b6aa57e8bd1cba81fda077252823157990715baa",
+      "interactive": false
+    }
+  ]
+}

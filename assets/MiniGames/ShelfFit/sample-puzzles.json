@@ -1,0 +1,312 @@
+{
+  "note": "QA fixtures only. Keep solutions out of runtime UI/DOM and never show them as hints. Generate fresh verified solvable layouts from daily seed; fixtures show exact fit and unequal clearances.",
+  "fixtures": [
+    {
+      "id": "fixture-1",
+      "rows": [
+        {
+          "row": 0,
+          "width": 24,
+          "maxHeight": 10,
+          "fixed": [
+            {
+              "instanceId": "f0-r0-p3",
+              "spriteId": "floral-boxed-set",
+              "width": 5,
+              "height": 7.714,
+              "x": 8
+            },
+            {
+              "instanceId": "f0-r0-p6",
+              "spriteId": "burgundy-vine",
+              "width": 2,
+              "height": 6.449,
+              "x": 22
+            }
+          ]
+        },
+        {
+          "row": 1,
+          "width": 24,
+          "maxHeight": 7.1,
+          "fixed": [
+            {
+              "instanceId": "f0-r1-p2",
+              "spriteId": "rabbit-bookend",
+              "width": 5,
+              "height": 6.477,
+              "x": 5
+            },
+            {
+              "instanceId": "f0-r1-p5",
+              "spriteId": "rabbit-bookend",
+              "width": 5,
+              "height": 6.477,
+              "x": 19
+            }
+          ]
+        }
+      ],
+      "tray": [
+        {
+          "instanceId": "f0-r1-p0",
+          "spriteId": "russet-floral",
+          "width": 2,
+          "height": 6.966
+        },
+        {
+          "instanceId": "f0-r1-p4",
+          "spriteId": "owl-bookend",
+          "width": 4,
+          "height": 6.01
+        },
+        {
+          "instanceId": "f0-r0-p0",
+          "spriteId": "green-botanical",
+          "width": 3,
+          "height": 8.896
+        },
+        {
+          "instanceId": "f0-r1-p3",
+          "spriteId": "rabbit-bookend",
+          "width": 5,
+          "height": 6.477
+        },
+        {
+          "instanceId": "f0-r0-p4",
+          "spriteId": "floral-boxed-set",
+          "width": 5,
+          "height": 7.714
+        },
+        {
+          "instanceId": "f0-r0-p2",
+          "spriteId": "tan-tree",
+          "width": 3,
+          "height": 9.594
+        },
+        {
+          "instanceId": "f0-r1-p1",
+          "spriteId": "cream-linen",
+          "width": 3,
+          "height": 5.911
+        },
+        {
+          "instanceId": "f0-r0-p1",
+          "spriteId": "navy-gilt",
+          "width": 2,
+          "height": 7.852
+        },
+        {
+          "instanceId": "f0-r0-p5",
+          "spriteId": "slate-mountain",
+          "width": 4,
+          "height": 7.707
+        }
+      ],
+      "verifiedExampleSolution": [
+        {
+          "instanceId": "f0-r0-p0",
+          "row": 0,
+          "x": 0
+        },
+        {
+          "instanceId": "f0-r0-p1",
+          "row": 0,
+          "x": 3
+        },
+        {
+          "instanceId": "f0-r0-p2",
+          "row": 0,
+          "x": 5
+        },
+        {
+          "instanceId": "f0-r0-p4",
+          "row": 0,
+          "x": 13
+        },
+        {
+          "instanceId": "f0-r0-p5",
+          "row": 0,
+          "x": 18
+        },
+        {
+          "instanceId": "f0-r1-p0",
+          "row": 1,
+          "x": 0
+        },
+        {
+          "instanceId": "f0-r1-p1",
+          "row": 1,
+          "x": 2
+        },
+        {
+          "instanceId": "f0-r1-p3",
+          "row": 1,
+          "x": 10
+        },
+        {
+          "instanceId": "f0-r1-p4",
+          "row": 1,
+          "x": 15
+        }
+      ]
+    },
+    {
+      "id": "fixture-2",
+      "rows": [
+        {
+          "row": 0,
+          "width": 24,
+          "maxHeight": 10,
+          "fixed": [
+            {
+              "instanceId": "f1-r0-p0",
+              "spriteId": "floral-boxed-set",
+              "width": 5,
+              "height": 7.714,
+              "x": 0
+            },
+            {
+              "instanceId": "f1-r0-p5",
+              "spriteId": "navy-gilt",
+              "width": 2,
+              "height": 7.852,
+              "x": 18
+            },
+            {
+              "instanceId": "f1-r0-p7",
+              "spriteId": "russet-floral",
+              "width": 2,
+              "height": 6.966,
+              "x": 22
+            }
+          ]
+        },
+        {
+          "row": 1,
+          "width": 24,
+          "maxHeight": 7.1,
+          "fixed": [
+            {
+              "instanceId": "f1-r1-p1",
+              "spriteId": "rabbit-bookend",
+              "width": 5,
+              "height": 6.477,
+              "x": 3
+            },
+            {
+              "instanceId": "f1-r1-p4",
+              "spriteId": "rabbit-bookend",
+              "width": 5,
+              "height": 6.477,
+              "x": 15
+            }
+          ]
+        }
+      ],
+      "tray": [
+        {
+          "instanceId": "f1-r0-p1",
+          "spriteId": "tan-tree",
+          "width": 3,
+          "height": 9.594
+        },
+        {
+          "instanceId": "f1-r0-p4",
+          "spriteId": "slate-mountain",
+          "width": 4,
+          "height": 7.707
+        },
+        {
+          "instanceId": "f1-r1-p3",
+          "spriteId": "burgundy-vine",
+          "width": 2,
+          "height": 6.449
+        },
+        {
+          "instanceId": "f1-r0-p2",
+          "spriteId": "teal-blossom",
+          "width": 3,
+          "height": 7.632
+        },
+        {
+          "instanceId": "f1-r0-p3",
+          "spriteId": "green-botanical",
+          "width": 3,
+          "height": 8.896
+        },
+        {
+          "instanceId": "f1-r1-p2",
+          "spriteId": "rabbit-bookend",
+          "width": 5,
+          "height": 6.477
+        },
+        {
+          "instanceId": "f1-r1-p5",
+          "spriteId": "owl-bookend",
+          "width": 4,
+          "height": 6.01
+        },
+        {
+          "instanceId": "f1-r0-p6",
+          "spriteId": "burgundy-vine",
+          "width": 2,
+          "height": 6.449
+        },
+        {
+          "instanceId": "f1-r1-p0",
+          "spriteId": "cream-linen",
+          "width": 3,
+          "height": 5.911
+        }
+      ],
+      "verifiedExampleSolution": [
+        {
+          "instanceId": "f1-r0-p1",
+          "row": 0,
+          "x": 5
+        },
+        {
+          "instanceId": "f1-r0-p2",
+          "row": 0,
+          "x": 8
+        },
+        {
+          "instanceId": "f1-r0-p3",
+          "row": 0,
+          "x": 11
+        },
+        {
+          "instanceId": "f1-r0-p4",
+          "row": 0,
+          "x": 14
+        },
+        {
+          "instanceId": "f1-r0-p6",
+          "row": 0,
+          "x": 20
+        },
+        {
+          "instanceId": "f1-r1-p0",
+          "row": 1,
+          "x": 0
+        },
+        {
+          "instanceId": "f1-r1-p2",
+          "row": 1,
+          "x": 8
+        },
+        {
+          "instanceId": "f1-r1-p3",
+          "row": 1,
+          "x": 13
+        },
+        {
+          "instanceId": "f1-r1-p5",
+          "row": 1,
+          "x": 20
+        }
+      ]
+    }
+  ]
+}

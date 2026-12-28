@@ -1,0 +1,151 @@
+{
+  "source": "User-provided Atlas.png, 8x11 canonical, extracted original original cells without re-generating or altering pixels",
+  "sheet": "front-sequence-sheet.png",
+  "grid": [
+    4,
+    3
+  ],
+  "cellSize": [
+    192,
+    208
+  ],
+  "anchor": [
+    96,
+    202
+  ],
+  "frames": [
+    {
+      "name": "idle",
+      "cell": [
+        0,
+        0
+      ],
+      "originalRow": 0,
+      "originalColumn": 0
+    },
+    {
+      "name": "wave-1",
+      "cell": [
+        1,
+        0
+      ],
+      "originalRow": 3,
+      "originalColumn": 0
+    },
+    {
+      "name": "wave-2",
+      "cell": [
+        2,
+        0
+      ],
+      "originalRow": 3,
+      "originalColumn": 1
+    },
+    {
+      "name": "wave-3",
+      "cell": [
+        3,
+        0
+      ],
+      "originalRow": 3,
+      "originalColumn": 2
+    },
+    {
+      "name": "wave-4",
+      "cell": [
+        0,
+        1
+      ],
+      "originalRow": 3,
+      "originalColumn": 3
+    },
+    {
+      "name": "front-jump-1",
+      "cell": [
+        1,
+        1
+      ],
+      "originalRow": 4,
+      "originalColumn": 0
+    },
+    {
+      "name": "front-jump-2",
+      "cell": [
+        2,
+        1
+      ],
+      "originalRow": 4,
+      "originalColumn": 1
+    },
+    {
+      "name": "front-jump-3",
+      "cell": [
+        3,
+        1
+      ],
+      "originalRow": 4,
+      "originalColumn": 2
+    },
+    {
+      "name": "front-jump-4",
+      "cell": [
+        0,
+        2
+      ],
+      "originalRow": 4,
+      "originalColumn": 3
+    },
+    {
+      "name": "front-jump-5",
+      "cell": [
+        1,
+        2
+      ],
+      "originalRow": 4,
+      "originalColumn": 4
+    },
+    {
+      "name": "turn-right",
+      "cell": [
+        2,
+        2
+      ],
+      "originalRow": 1,
+      "originalColumn": 0
+    },
+    {
+      "name": "turn-left",
+      "cell": [
+        3,
+        2
+      ],
+      "originalRow": 2,
+      "originalColumn": 0
+    }
+  ],
+  "intro": [
+    "idle",
+    "front-jump-1",
+    "front-jump-2",
+    "front-jump-3",
+    "front-jump-4",
+    "front-jump-5",
+    "turn-right",
+    "rear-run-01"
+  ],
+  "victory": [
+    "turn-left",
+    "idle",
+    "wave-1",
+    "wave-2",
+    "wave-3",
+    "wave-4",
+    "front-jump-1",
+    "front-jump-2",
+    "front-jump-3",
+    "front-jump-4",
+    "front-jump-5",
+    "idle"
+  ],
+  "note": "Scale entire front sequence uniformly to match rear visible height, not individual frames; front jump is artwork-animated, no additional physics. Use a short side-to-rear transition (not mirrored front-facing sprites). Stop gameplay clock during intro/victory."
+}

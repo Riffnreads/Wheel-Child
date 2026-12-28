@@ -30,7 +30,11 @@
     return {
       watchThreads: (space, draw, fail) => watched(list('loungeSpaces', space, 'threads'), draw, fail),
       watchOrder: (space, draw, fail) => watchDoc(spaceRef(space), value => draw(value?.order || []), fail),
-      watchNotice: (space, draw, fail) => watchDoc(notice(space), draw, fail),
+      watchNotice: (space, draw, fail, serverOnly = false) => serverOnly
+        ? onSnapshot(notice(space), {includeMetadataChanges:true}, snapshot => {
+          if (!snapshot.metadata.fromCache && !snapshot.metadata.hasPendingWrites) draw(snapshot.data());
+        }, fail)
+        : watchDoc(notice(space), draw, fail),
       watchReplies: (space, id, size, draw, fail) => watched(
         query(list('loungeSpaces', space, 'threads', id, 'replies'), orderBy('created', 'desc'), limit(size)), draw, fail),
       watchVote: (space, id, draw, fail) => watchDoc(
