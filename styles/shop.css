@@ -128,41 +128,66 @@ html body #gameShell .buddy-group-heading[data-banner] #activeBuddyGroupName,.wc
 .wc-banner-preview{height:100%;display:grid;place-items:center;position:relative;isolation:isolate;text-align:center;
   font:600 clamp(18px,5vw,24px) Georgia,serif;overflow-wrap:anywhere;padding-inline:14%}
 
-/* Use the existing 300 artwork markup for the banner-only catalog. */
-#wcShopGrid:has(.wc-shop-art img[src*="/assets/Banners/"]):not(:has(.wc-shop-art img:not([src*="/assets/Banners/"]))) {
-  grid-template-columns: repeat(2,minmax(0,1fr));
+/* Shop-only frame layout. The live companion scene keeps its existing anchors. */
+.wc-shop-stage-controls {
+  display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin:8px 0 12px;
 }
-#wcShopGrid .wc-shop-art:has(img[src*="/assets/Banners/"]) {
-  aspect-ratio:auto;
-  padding:0;
-  background:none;
+.wc-shop-stage-controls[hidden] { display:none!important }
+.wc-shop-stage-label { margin-right:4px; color:#f0d3a3 }
+.wc-shop-stage-controls [data-wc-stage-locked]::before {
+  content:""; display:inline-block; width:.63em; height:.5em; margin:0 .42em .02em 0;
+  background:currentColor; opacity:.68; border-radius:.12em;
+  box-shadow:0 -.22em 0 -.06em currentColor;
 }
-#wcShopGrid .wc-shop-art img[src*="/assets/Banners/"] {
-  display:block;
-  height:auto;
+#wcShopScreen .wc-shop-scene-art {background-size:cover;background-repeat:no-repeat}
+#wcShopScreen .wc-shop-banner-grid {grid-template-columns:repeat(2,minmax(0,1fr))}
+#wcShopScreen .wc-shop-banner-item .wc-shop-art {
+  aspect-ratio:auto; height:auto; padding:0; background:none;
 }
-#companionEditOverlay:has(.wc-banner-preview) {
-  width:min(760px,calc(100vw - 28px));
-}
-#companionEditOverlay .wc-wardrobe-stage:has(.wc-banner-preview) {
-  display:grid;
-  place-items:center;
-  grid-template-columns:minmax(0,1fr);
-  min-height:0;
-  height:auto;
-  padding:0;
-  border:0;
-  background:none;
+#wcShopScreen .wc-shop-banner-item .wc-shop-art:empty {display:none}
+#wcShopScreen .wc-shop-banner-item img {display:block;width:100%;height:auto;object-fit:contain}
+#wcShopScreen .wc-shop-banner-item .wc-shop-item-body {padding:8px 10px}
+#wcShopScreen .wc-shop-banner-item p {margin-bottom:6px}
+#wcShopScreen .wc-shop-banner-item button {margin:2px 4px 2px 0}
+#wcShopScreen .wc-shop-banner-item:only-child {grid-column:1 / -1}
+#companionEditOverlay.wc-shop-banner-dialog {width:min(760px,calc(100vw - 28px))}
+#companionEditOverlay.wc-shop-banner-dialog .wc-wardrobe-stage {
+  display:grid; place-items:center; height:auto; min-height:0; padding:0; border:0; background:none;
 }
 #companionEditOverlay .wc-banner-preview {
-  box-sizing:border-box;
-  width:90%;
-  height:auto;
-  aspect-ratio:4/1;
-  font-size:clamp(14px,4vw,30px);
+  width:90%; height:auto; padding:0; font-size:clamp(14px,4vw,30px);
 }
+#companionEditOverlay .wc-banner-preview:has(>img) > .wc-banner-preview-name {
+  grid-area:1 / 1; width:72%; z-index:1;
+}
+#companionEditOverlay .wc-banner-preview > img {
+  grid-area:1 / 1; display:block; width:100%; height:auto; max-height:none; object-fit:contain;
+}
+.wc-banner-preview-name {
+  color:var(--wc-banner-text,#f2d6a2);text-shadow:0 1px 3px #100b17,0 0 8px #100b17;
+}
+.wc-wardrobe-equip-actions:empty {display:none}
+.wc-wardrobe-equip-actions {margin:.5rem 0}
 @media (max-width:540px) {
-  #wcShopGrid:has(.wc-shop-art img[src*="/assets/Banners/"]):not(:has(.wc-shop-art img:not([src*="/assets/Banners/"]))) {
-    grid-template-columns:minmax(0,1fr);
-  }
+  #wcShopScreen .wc-shop-banner-grid {grid-template-columns:minmax(0,1fr)}
 }
+html body #companionEditOverlay .wc-shop-stage-controls button[aria-pressed="true"] {
+  background:#4d3959!important;border-color:#d4b77d!important;color:#ffe5b5!important;
+}
+
+/* Shared Hub layout alone never implies a role. The existing membership view
+   sets this Shop-only capability when the current host/reader is confirmed. */
+html body[data-wc-joined-hub][data-wc-joined-shop-ready] #gameShell [data-panel="home"] #companionShop {
+  display:inline-flex!important;align-items:center;gap:4px;
+}
+
+html body[data-wc-joined-hub][data-wc-joined-wardrobe-ready] #gameShell [data-panel="home"] #companionEditOpen {
+  display:inline-flex!important;
+}
+
+/* The catalogue uses the same verified, fallback-aware layers as the Hub. */
+#wcShopScreen .wc-shop-scene-art[data-ground] {
+  background-image:var(--wc-landscape);
+  background-position:center var(--wc-origin);
+}
+#wcShopScreen .wc-shop-scene-art[data-wc-toned] > img {filter:var(--wc-sprite-tone)}

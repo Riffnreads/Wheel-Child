@@ -555,8 +555,8 @@
         if(units>pages*750&&!confirmed){
           const finished=units===pages*1000;
           dialog.querySelector('h3').textContent=finished?'Already finished?':'Over 75% complete';
-          note.textContent=finished?'This will save a completed read without XP, tokens or evolution credit.':
-           'This read starts over 75% and will be tracked without XP, tokens or evolution credit.';
+          note.textContent=finished?'This will save a completed read without XP, Pages or evolution credit.':
+           'This read starts over 75% and will be tracked without XP, Pages or evolution credit.';
           format.hidden=true;label.hidden=true;if(total)total.parentElement.hidden=true;
           save.textContent=finished?'Add to Past Reads':'Add Anyway';
           confirmed=true;return;
@@ -1187,7 +1187,7 @@
         const draft=readingDraft(book);
         if(draft&&!own?.completedAt)card.append(element('p','Offline draft · '+percent(book,draft).toFixed(1)+'% on this device.'));
         card.append(progressBars(book,own,memberIds.filter(uid=>!excluded.has(uid))));
-        const milestones=element('p','Eligible reading milestones at 25%, 50%, 75% and 100% contribute to the shared token reward bar.');
+        const milestones=element('p','Eligible reading milestones at 25%, 50%, 75% and 100% contribute to the shared Pages reward bar.');
         milestones.className='muted';card.append(milestones,readingPartners(book,memberIds));
         if(own&&!own.completedAt&&!sittingOut){
           const finish=action("I'm finished!",async()=>{

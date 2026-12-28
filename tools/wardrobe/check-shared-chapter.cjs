@@ -3,6 +3,7 @@ const fs = require('node:fs');
 const {initializeTestEnvironment, assertFails} = require('@firebase/rules-unit-testing');
 const {doc,getDoc,setDoc,updateDoc,runTransaction,serverTimestamp} = require('firebase/firestore');
 
+const delegation = process.argv.includes('--delegation');
 const products = new Map([
   ['buddy-twin-flame-banner',150],['buddy-shared-chapter-crest',75],
   ['buddy-bonded-stars-aura',150],['buddy-high-five-emote',100]
@@ -43,7 +44,7 @@ async function main() {
   try {
     await env.clearFirestore();
     await admin(async db=>{
-      const balance={opening:475,spent:0,earned:0,revision:0,source:'',product:'',stage:'open'};
+      const balance={opening:delegation ? 575 : 475,spent:0,earned:0,revision:0,source:'',product:'',stage:'open'};
       await setDoc(wallet(db,pool),{...balance,group,uid:''});
       await setDoc(wallet(db,solo),{...balance,group:'',uid:'solo-reader'});
       await setDoc(roster(db),{name:'Shared Chapter',hostId:'host',memberIds:accepted,
@@ -62,10 +63,25 @@ async function main() {
     await assertFails(buy(host,'host',pool,banner,[...accepted.slice(0,4),'late']));
     await assertFails(buy(host,'host',pool,banner,accepted.slice(0,4)));
     await assertFails(buy(host,'host',pool,banner,accepted,150,'fifth'));
-    const raced = await Promise.allSettled([buy(host,'host',pool,banner,accepted),buy(host,'host',pool,banner,accepted)]);
+    if (delegation) {
+      await assertFails(updateDoc(roster(reader),{adminPermissions:{reader:{cosmetics:true}}}));
+      await assertFails(updateDoc(roster(host),{
+        roles:{reader:'member'},adminPermissions:{reader:{cosmetics:true,books:true}}
+      }));
+      await updateDoc(roster(host),{roles:{reader:'member'},adminPermissions:{reader:{cosmetics:true}}});
+      await assertFails(buy(reader,'reader',pool,banner,accepted,149));
+      await assertFails(buy(reader,'reader',pool,banner,accepted.slice(1)));
+      await assertFails(setDoc(groupIcon(user('third')),{product:''}));
+    }
+    const raced = await Promise.allSettled([
+      buy(host,'host',pool,banner,accepted),
+      delegation ? buy(reader,'reader',pool,banner,accepted) : buy(host,'host',pool,banner,accepted)
+    ]);
     assert.equal(raced.filter(result=>result.status==='fulfilled'&&result.value==='purchased').length,1);
     assert.equal(await buy(host,'host',pool,banner,accepted),'existing');
-    for (const product of [crest,aura,emote]) assert.equal(await buy(host,'host',pool,product,accepted),'purchased');
+    if (delegation) assert.equal(await buy(reader,'reader',pool,crest,accepted),'purchased');
+    else assert.equal(await buy(host,'host',pool,crest,accepted),'purchased');
+    for (const product of [aura,emote]) assert.equal(await buy(host,'host',pool,product,accepted),'purchased');
     assert.equal((await getDoc(wallet(host,pool))).data().spent,475);
     assert.equal((await getDoc(wallet(soloReader,solo))).data().spent,0);
     for (const product of products.keys()) {
@@ -76,8 +92,27 @@ async function main() {
     await setDoc(groupIcon(host),{product:crest});
     assert.deepEqual((await getDoc(decor(reader))).data(),{aura,banner});
     assert.equal((await getDoc(groupIcon(reader))).data().product,crest);
-    await assertFails(setDoc(groupIcon(reader),{product:crest}));
-    await assertFails(setDoc(decor(reader),{aura}));
+    if (delegation) {
+      await setDoc(groupIcon(reader),{product:crest});
+      await setDoc(decor(reader),{banner});
+      const creature = 'creature-original';
+      const appearance = db => doc(wallet(db,pool),'appearance',creature);
+      await admin(async db=>{
+        await setDoc(doc(wallet(db,pool),'sources',creature),{species:'cat'});
+        await setDoc(doc(roster(db),'companionCare','_current'),{careId:creature,species:'cat'});
+      });
+      await setDoc(appearance(reader),{costume:'',species:'cat'});
+      await assertFails(setDoc(appearance(user('third')),{costume:'',species:'cat'}));
+      await updateDoc(roster(host),{adminPermissions:{}});
+      await assertFails(setDoc(appearance(reader),{costume:'',species:'cat'}));
+      await assertFails(setDoc(decor(reader),{banner}));
+      await assertFails(setDoc(groupIcon(reader),{product:crest}));
+      await assertFails(buy(reader,'reader',pool,'cat-emblem',accepted,75));
+      await setDoc(decor(host),{aura,banner});
+    } else {
+      await assertFails(setDoc(groupIcon(reader),{product:crest}));
+      await assertFails(setDoc(decor(reader),{aura}));
+    }
     await admin(async db=>{
       await updateDoc(invite(db,'late'),{status:'accepted'});
       await updateDoc(roster(db),{memberIds:['host','third','fourth','fifth','late'],roles:{},adminPermissions:{}});
@@ -91,7 +126,8 @@ async function main() {
     // The new purchase restriction is scoped to acquisition. A permanently
     // granted crest can still be equipped as the reader's personal icon.
     await setDoc(doc(reader,'wcWardrobeProfileIcons','reader'),{product:crest});
-    console.log('Shared Chapter: four SKUs cost exactly 475 from the Buddy pool, one debit under contention, all five accepted readers granted, Solo/early/pending/admin/removed and malformed purchase cases denied. Late join sees gear without ownership, departed member keeps personal equipment eligibility.');
+    console.log('Shared Chapter: exactly 475 from the Buddy pool, one debit under contention, five grants per product. Default admin, pending, ordinary, removed and malformed requests denied. Late join sees gear without ownership; departed member retains personal equipment eligibility.');
+    if (delegation) console.log('Opt-in member and host purchase contention passed. Explicit shared costume, banner and group icon equip passed. Self-grant, unrelated member flag and post-revocation equip denied.');
   } finally { await env.cleanup(); }
 }
 main().catch(error=>{console.error(error);process.exitCode=1;});

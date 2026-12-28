@@ -104,3 +104,5 @@ export async function runTransaction(_db, operation) {
 export class FieldPath {}
 export const deleteField = () => undefined;
 export const getDocFromServer = getDoc;
+
+export const getDocsFromServer = getDocs;

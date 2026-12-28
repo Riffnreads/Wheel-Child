@@ -44,8 +44,8 @@
       return;
     }
     stage.dataset.wcFantasyBackdrop = backdrop.id;
-    const {background, placement:p} = window.wcRewardArt(backdrop);
-    art.style.backgroundImage = background;
+    const p = backdrop.placement;
+    art.style.backgroundImage = window.wcRewardBackground(backdrop);
     art.style.backgroundPosition = p.backgroundPosition;
     stage.style.setProperty('--wc-fantasy-x', p.petCenterX * 100 + '%');
     stage.style.setProperty('--wc-fantasy-bottom', (1 - p.petBaselineY) * 100 + '%');
@@ -83,9 +83,8 @@
   const shop = () => window.wcWardrobeStore;
   const account = () => window.wcAccountActions?.getUser?.();
   const catalog = window.WheelChildIcons;
-  const profile = document.getElementById('wc225Avatar');
   const groupName = document.getElementById('activeBuddyGroupName');
-  if (!profile || !groupName || !catalog) return;
+  if (!groupName || !catalog) return;
   const addButton = (label, action) => {
     const node = document.createElement('button');
     node.type = 'button';
@@ -95,11 +94,10 @@
     return node;
   };
 
-  const profileButton = addButton('Owned Icons', () => picker(''));
-  profileButton.hidden = true;
-  profile.after(profileButton);
   window.wcWardrobeGroupIconControl = group => {
-    if (!shop()?.protectedActive() || group.hostId !== account()?.uid) return null;
+    const uid = account()?.uid;
+    if (!uid || !shop()?.protectedActive() || !group.memberIds?.includes(uid)
+      || (group.hostId !== uid && group.adminPermissions?.[uid]?.cosmetics !== true)) return null;
     const button = addButton('Group Icon', () => picker(group.id));
     button.id = 'wcWardrobeGroupIcon';
     return button;
@@ -111,7 +109,8 @@
   groupImage.className = 'wc-fantasy-icon';
   groupName.before(groupImage);
   const free = {id:'behemoth-default',name:'Stoneborn Calf',image:'assets/Icons/behemoth/behemoth-default.png'};
-  let profileId = '', groupId = '', personal = '', groupProduct = '', stopProfile, stopGroup, open;
+  let profileId = '', groupId = '', personal = '', personalPath = '', candidate = '', groupProduct = '', stopProfile, stopGroup, open;
+  let portraitRequest;
   window.WheelChildIconSelection = () => ({personal,group:groupProduct});
 
   async function path(id) {
@@ -120,45 +119,70 @@
     return product && './' + product.image;
   }
 
-  async function paintProfile() {
-    const uid = profileId, chosen = personal;
-    if (!uid || uid !== account()?.uid) return;
-    const src = await path(chosen);
-    if (!src || uid !== account()?.uid || chosen !== personal) return;
-    for (const id of ['wc225Avatar','wcMusicToggle','wcHubSettings','wcAdventureSettingsFixed']) {
-      const mount = document.getElementById(id);
-      if (!mount) continue;
-      const image = new Image();
-      image.src = src;
-      image.alt = '';
-      image.className = 'wc-fantasy-icon';
-      image.decode().then(() => {
-        if (uid === account()?.uid && chosen === personal) mount.replaceChildren(image);
-      }).catch(() => {});
-    }
+  function calfDiscovered(uid) {
+    return shop().discoveredCalf(uid,window.wcWardrobeAvatarGroups?.(uid)||[]).catch(()=>false);
+  }
+
+  function setPersonal(chosen,src) {
+    if(personal===chosen&&personalPath===src)return;
+    personal=chosen;
+    personalPath=src;
+    document.dispatchEvent(new Event('wc:wardrobe-icons'));
+    document.dispatchEvent(new Event('wc:wardrobe-avatar'));
+  }
+
+  async function resolvePersonal() {
+    const uid=profileId, value=candidate;
+    const request=portraitRequest={};
+    const valid=()=>portraitRequest===request&&uid===profileId&&uid===account()?.uid;
+    const owned=!!uid&&!!value&&(value===free.id
+      ? await calfDiscovered(uid)
+      : (await shop().icons(uid).catch(()=>new Set())).has(value));
+    const src=owned?await path(value).catch(()=>null):'';
+    if(valid())setPersonal(src?value:'',src||'');
+  }
+
+  window.wcOwnedProfilePortrait=uid=>uid===profileId&&uid===account()?.uid
+    ? {id:personal,src:personalPath}:null;
+  window.wcOwnedProfileIconChoices=async uid=>{
+    if(uid!==account()?.uid||!shop()?.protectedActive())return [];
+    const [items,owned,calf]=await Promise.all([catalog,shop().icons(uid),calfDiscovered(uid)]);
+    if(uid!==account()?.uid)return [];
+    return [...(calf?[free]:[]),...items.filter(item=>owned.has(item.id))];
+  };
+  window.wcSelectOwnedProfileIcon=async (uid,id)=>{
+    const choices=await window.wcOwnedProfileIconChoices(uid);
+    if(uid!==account()?.uid||!choices.some(item=>item.id===id))throw Error('This icon is unavailable.');
+    await shop().selectIcon(uid,'',id);
+  };
+
+  async function restoreClassicPortrait(uid) {
+    const avatar=await window.wc226AvatarRead(uid).catch(()=>null);
+    const reader=account();
+    if(avatar===null||profileId!==uid||reader?.uid!==uid||candidate)return;
+    window.dispatchEvent(new CustomEvent('wc229-avatar-ready',{
+      detail:{uid,username:reader.username,avatar}
+    }));
   }
 
   function configure() {
     const uid = account()?.uid || '';
     const scope = shop()?.currentScope();
     const group = scope?.group || '';
-    profileButton.hidden = !uid || !shop()?.protectedActive();
     if (profileId !== uid) {
-      stopProfile?.();profileId = uid;personal = '';
+      stopProfile?.();profileId=uid;candidate='';
+      portraitRequest=undefined;
+      setPersonal('','');
       open?.close();
-      if (uid) stopProfile = shop()?.watchIcon(uid,'',value => {
-        if (uid !== account()?.uid) return;
-        const previous = personal;
-        personal = value;
-        document.dispatchEvent(new Event('wc:wardrobe-icons'));
-        if (value) paintProfile();
-        else if (previous) window.wc226AvatarRead(uid).then(avatar => {
-          if (uid === account()?.uid && !personal) {
-            const who = account();
-            window.dispatchEvent(new CustomEvent('wc229-avatar-ready',{detail:{uid,username:who.username,avatar}}));
-            window.wc231Paint?.(profile,avatar,who.username,uid);
-          }
-        }).catch(() => {});
+      if (uid&&shop()) stopProfile=shop().watchIcon(uid,'',value=>{
+        if(uid!==account()?.uid||uid!==profileId)return;
+        const changedToClassic=!!candidate&&!value;
+        candidate=value;
+        if(!value){
+          portraitRequest=undefined;
+          if(changedToClassic)restoreClassicPortrait(uid);
+          setPersonal('','');
+        }else resolvePersonal();
       });
     }
     if (groupId !== group) {
@@ -204,7 +228,7 @@
       if (!dialog.open || uid !== account()?.uid) return;
       feedback.textContent = '';
       choices.append(addButton('Default', () => apply('')));
-      for (const item of [...(group ? [] : [free]), ...items.filter(entry=>owned.has(entry.id))]) {
+      for (const item of [...items.filter(entry=>owned.has(entry.id))]) {
         const entry = addButton(item.name, () => apply(item.id));
         const image = new Image();
         image.src = './' + item.image;
@@ -216,7 +240,9 @@
   }
   window.addEventListener('wheelchild:account-hydrated', configure);
   window.addEventListener('wc229-avatar-clear', configure);
-  window.addEventListener('wc229-avatar-ready', () => queueMicrotask(paintProfile));
+  window.addEventListener('wc229-avatar-ready', configure);
+  document.addEventListener('wc:wardrobe-unlock',()=>{if(candidate===free.id)resolvePersonal();});
+  document.addEventListener('wc:wardrobe-roster',()=>{if(candidate===free.id)resolvePersonal();});
   document.addEventListener('wc:wardrobe-ready',configure);
   document.addEventListener('wc:wardrobe-scope', configure);
 })();

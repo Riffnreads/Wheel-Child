@@ -1,6 +1,11 @@
 (() => {
   'use strict';
 
+  const canManageCosmetics = (scope, roster) => roster
+    ? !roster.closedAt && roster.memberIds?.includes(scope.uid)
+      && (roster.hostId === scope.uid || roster.adminPermissions?.[scope.uid]?.cosmetics === true)
+    : !!(scope?.host || scope?.manageCosmetics);
+
   const funds = wallet => wallet.opening + wallet.earned - wallet.spent;
   const booksKey = title => 'b~' + title.trim().toLowerCase().replace(/\s+/g, ' ').replace(/%/g, '%25').replace(/\//g, '%2f');
   const marks = (position, pages) => Math.floor(position / (pages * 250));
@@ -10,7 +15,7 @@
     return bars < 8 ? [0, 10, 25, 50, 80, 115, 155, 200][bars] : 250 + (bars - 8) * 50;
   };
 
-  function connect({db, doc, getDocFromServer, collection, query, where, getDocs, onSnapshot, runTransaction, serverTimestamp, currentScope}) {
+  function connect({db, doc, getDocFromServer, collection, query, where, limit, getDocs, getDocsFromServer, onSnapshot, runTransaction, serverTimestamp, currentScope}) {
     let enrollment = false, purchases = false, unlockUid = '', behemoth = false;
     let pilotUid = '';
     const soloModes = new Map();
@@ -180,7 +185,7 @@
         if (!scope.group && (await tx.get(soloAdventure(scope.uid,scope.adventure))).data()?.stage !== 'active') {
           throw Error('This adventure is not enrolled for purchases.');
         }
-        if (!purchases || !scope.host || account.stage !== 'open') throw Error('Purchases are unavailable for this adventure.');
+        if (!purchases || !canManageCosmetics(scope) || account.stage !== 'open') throw Error('Purchases are unavailable for this adventure.');
         if (!scope.group && window.WheelChildSharedChapter?.exclusive(product)) {
           throw Error('Shared Chapter purchases use a Buddy Read wallet.');
         }
@@ -188,7 +193,7 @@
         if ((await tx.get(receipt)).exists()) return {owned: true};
         if ((await tx.get(grant(scope.uid, product))).exists()) return {owned: true};
         const roster = scope.group ? (await tx.get(group(scope))).data() : null;
-        if (scope.group && roster?.hostId !== scope.uid) throw Error('Only the host can spend shared tokens.');
+        if (scope.group && (!roster || !canManageCosmetics(scope, roster))) throw Error('Shared Shop permission is required.');
         if (funds(account) < price) throw Error('There are not enough tokens.');
         const recipients = roster ? roster.memberIds : [scope.uid];
         tx.set(receipt, {wallet: scope.id, product, price, actor: scope.uid, recipients, newRecipient: scope.uid, at: serverTimestamp()});
@@ -201,7 +206,10 @@
 
     function equip(scope, type, product, species) {
       return guarded(scope, async tx => {
-        if (!scope.host) throw Error('Only the host can change shared appearance.');
+        if (!canManageCosmetics(currentScope())) throw Error('Shared Shop permission is required.');
+        if (scope.group && !canManageCosmetics(scope, (await tx.get(group(scope))).data() || {})) {
+          throw Error('Shared Shop permission is required.');
+        }
         if (type === 'aura' || type === 'banner') {
           tx.set(decor(scope), {[type]:product}, {merge:true});
           return;
@@ -210,6 +218,20 @@
         const before = (await tx.get(ref)).data();
         tx.set(ref, {costume: before?.costume || '', backdrop: before?.backdrop || '', [type]: product, species});
       });
+    }
+
+    async function discoveredCalf(uid, groups = []) {
+      if (!(await getDocFromServer(unlockRef(uid))).exists()) return false;
+      const discovered = async id => {
+        const sources = collection(db,'wcWardrobeWallets',id,'sources');
+        const proof = await getDocsFromServer(query(sources,where('species','==','behemoth'),limit(1)));
+        return !proof.empty;
+      };
+      if (await discovered('s~'+uid).catch(()=>false)) return true;
+      for (const groupId of groups) {
+        if (await discovered('g~'+groupId).catch(()=>false)) return true;
+      }
+      return false;
     }
 
     function icons(uid) {
@@ -523,7 +545,7 @@
       });
     }
 
-    return {load, watch, settle, sharedUpdated, buy, equip, soloCare, soloBook, currentScope, configure, protectedSolo, enroll, prepareGroupEnrollment, retireSolo, prepareSharedSource, deferSolo, flushSolo, hasPending, icons, selectIcon, watchIcon, watchEmote, sendEmote, enrollmentEnabled:uid=>enrollment && !!uid && pilotUid===uid, protectedActive:()=>enabled, behemothUnlocked:uid=>uid===unlockUid&&behemoth};
+    return {load, watch, settle, sharedUpdated, buy, equip, soloCare, soloBook, currentScope, configure, protectedSolo, enroll, prepareGroupEnrollment, retireSolo, prepareSharedSource, deferSolo, flushSolo, hasPending, icons, discoveredCalf, selectIcon, watchIcon, watchEmote, sendEmote, enrollmentEnabled:uid=>enrollment && !!uid && pilotUid===uid, protectedActive:()=>enabled, behemothUnlocked:uid=>uid===unlockUid&&behemoth};
   }
 
   window.WheelChildWallet = {connect};

@@ -35,18 +35,14 @@ with sync_playwright() as playwright:
         page.locator('#companionList button.wc-save-card').first.click()
         preview=page.locator('#existingPreviewArt')
         expect(preview.locator('img')).to_have_attribute('src','./assets/Creature_models/Otter/Riverguard_otter_idle.png')
-        raised=preview.locator('img').evaluate('''img=>{
-          const scene=img.parentElement;
-          const shifted=img.getBoundingClientRect();
-          img.style.top='0';
-          const neutral=img.getBoundingClientRect();
-          img.style.removeProperty('top');
-          return {ratio:(neutral.top-shifted.top)/scene.clientHeight,sameSize:shifted.height===neutral.height};
+        margins=preview.locator('img').evaluate('''img=>{
+          const scene=img.parentElement.getBoundingClientRect(), sprite=img.getBoundingClientRect();
+          return [(sprite.top-scene.top)/scene.height,(sprite.bottom-scene.top)/scene.height];
         }''')
-        assert 0.10 < raised['ratio'] < 0.12 and raised['sameSize'],(width,raised)
+        assert 0.10 < margins[0] < 0.13 and 0.69 < margins[1] < 0.73,(width,margins)
         url=preview.evaluate(r'''async el=>{
           const files=getComputedStyle(el).backgroundImage.match(/url\("([^"]+)"\)/);
-          if(!files || !files[1].endsWith('/Riverguard_environment.png'))throw Error('Missing River Guardian preview image');
+          if(!files || !files[1].endsWith('/river-guardian.webp'))throw Error('Missing River Guardian preview image');
           const img=new Image();
           img.src=files[1];
           await img.decode();
@@ -56,7 +52,7 @@ with sync_playwright() as playwright:
         page.locator('#enterCompanion').click()
         page.locator('#gameShell [data-tab="home"]').click()
         expect(page.locator('#speciesDisplay')).to_have_text('River Guardian · Stage 3')
-        page.wait_for_function('''()=>getComputedStyle(document.querySelector('[data-panel="home"] .stage')).backgroundImage.includes('data:image/jpeg;base64,')''')
+        page.wait_for_function('''()=>getComputedStyle(document.querySelector('[data-panel="home"] .stage')).backgroundImage.includes('/river-guardian.webp')''')
         hub_override=page.locator('#petPlaceholder img').evaluate(
             "img=>img.matches('.wc-save-scene[data-species=otter][data-stage=\"2\"] > img')")
         assert not hub_override
@@ -80,5 +76,5 @@ with sync_playwright() as playwright:
         }''',url)
         assert same and not errors,(width,same,errors)
         page.context.close()
-        print(f'River Guardian at {width}: saved preview art matches the hub, and the preview sprite is raised by 11% only.',flush=True)
+        print(f'River Guardian at {width}: saved preview art matches the hub, and the saved sprite has headroom and rests on the platform.',flush=True)
     browser.close()
