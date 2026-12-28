@@ -3,6 +3,7 @@ from pathlib import Path
 import hashlib
 import json
 import sys
+import time
 from urllib.request import Request,urlopen
 
 root=Path(__file__).resolve().parents[2]
@@ -10,7 +11,7 @@ fixture_path=root/'tools/check_library_hub_refresh_browser.py'
 rules=Path(sys.argv[3])
 prefix=fixture_path.read_text().split("with ns['sync_playwright']() as playwright:")[0]
 prefix=prefix.replace('453481c639227f2b14c52f79d381d614c6fb0a52a550c5f6bd2946e5b9224d90',hashlib.sha256(rules.read_bytes()).hexdigest())
-second='saves.append({**saves[1],"id":"solo-second","group":"Second Solo"})\nsaves[0].update('
+second='saves[1]["data"][ns["KEY"]]=json.dumps({**json.loads(saves[1]["data"][ns["KEY"]]),"books":4})\nsaves.append({**saves[1],"id":"solo-second","group":"Second Solo"})\nsaves[0].update('
 injection=f"prefix=prefix.replace('saves[0].update(',{second!r})\nseed=seed.replace("
 prefix=prefix.replace('request = Request(',f"code=code.replace('seed=seed.replace(',{injection!r},1)\nrequest = Request(",1)
 test={'__file__':str(fixture_path)}
@@ -65,5 +66,25 @@ with ns['sync_playwright']() as playwright:
     assert not ns['page_errors'],ns['page_errors']
     preview.mkdir(parents=True,exist_ok=True)
     phone.screenshot(path=str(preview/'daily-wheel-disabled-phone.png'))
-    print('Desktop/mobile real entry: two Solo adventures display 20→30→40 together, Shop matches, daily controls disabled, Buddy balance stayed separate.')
+    desktop.context.close()
+    phone.locator('#wcShopBack').click()
+    phone.emulate_media(reduced_motion='no-preference')
+    expect(phone.locator('#speciesDisplay')).to_have_text('Tide Otter · Stage 2')
+    phone.locator('#wcOtterEvolveButton').click()
+    expect(phone.locator('[data-wc-evolution-transition="otter-2-to-3"]')).to_be_visible()
+    expect(phone.locator('#speciesDisplay')).to_have_text('Tide Otter · Stage 2')
+    for _ in range(20):
+        cloud=document('users/'+uid+'/adventures/main')['snapshot']['mapValue']['fields']
+        creature=json.loads(cloud['wheel-child-prototype-v01']['stringValue'])
+        if creature.get('otterEvolvedStage')==2:break
+        time.sleep(.1)
+    else: raise AssertionError('Solo attained form was not persisted before the cinematic ended.')
+    phone.reload()
+    expect(phone.locator('#wcAccountGate')).to_be_hidden()
+    phone.locator('#gameShell [data-tab="home"]').click()
+    expect(phone.locator('#speciesDisplay')).to_have_text('River Guardian · Stage 3')
+    expect(phone.locator('[data-wc-evolution-transition]')).to_have_count(0)
+    expect(phone.locator('#tokensText')).to_have_text('40')
+    assert document(wallet)['earned']['integerValue']=='20'
+    print('Desktop/mobile real entry: two Solo adventures display 20→30→40 together, Shop matches, daily controls disabled, Buddy balance stayed separate. Solo evolution persisted through an interrupted animation and reload without a reward or replay.')
     browser.close()
