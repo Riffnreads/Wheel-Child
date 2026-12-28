@@ -140,9 +140,11 @@ with ns['sync_playwright']() as playwright:
     expect(reader.locator('#wcGuardianCinema')).to_have_count(0)
     assert number(request(receipt(ids['reader'],creature)),'stage')==2
     form(host,'Tide Otter',2)
-    host.emulate_media(reduced_motion='reduce')
     button.click()
+    expect(host.locator('#wcGuardianCinema')).to_be_visible()
+    form(host,'Tide Otter',2)
     form(host,'River Guardian',3)
+    expect(host.locator('#wcGuardianCinema')).to_have_count(0)
     expect(guest_button).to_be_hidden()
     expect(button).to_be_hidden()
     assert number(request(care_path),'earned')==number(care_before,'earned')
@@ -159,5 +161,5 @@ with ns['sync_playwright']() as playwright:
     assert not ns['page_errors'],ns['page_errors']
     previews.mkdir(exist_ok=True,parents=True)
     reader.screenshot(path=str(previews/'buddy-reveal-reader-phone.png'))
-    print('Browser: two private sequential reveals, no spoilers on saved cards or reopen, reused Tide scene and reduced-motion Guardian, equal shared token/care/reading credit; inherited host retains its receipt.',flush=True)
+    print('Browser: two private sequential reveals, no spoilers on saved cards or reopen, reused Tide and Guardian scenes with reduced-motion reader, equal shared token/care/reading credit; inherited host retains its receipt.',flush=True)
     browser.close()
