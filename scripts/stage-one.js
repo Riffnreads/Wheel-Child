@@ -17,6 +17,18 @@
     leviathan: { base: 'Leviathan/Leviathan-hatchling-', feed: 'feeding', breath: 4100 },
     behemoth: { base: 'Behemoth/Stoneborn-calf-behemoth-', breath: 4600 }
   };
+  const poses = ['blink', 'pet', 'play', 'feed'];
+  const advanced = new Map();
+  fetch('./assets/Creature_models/stage2-5-poses.json')
+    .then(response => response.ok ? response.json() : null)
+    .then(manifest => {
+      for (const model of manifest?.sets || []) {
+        model.breath = models[model.species].breath;
+        advanced.set(model.species + ':' + model.stage, model);
+      }
+      sync();
+    }).catch(() => { /* Original idle and Stage 1 remain available. */ });
+
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   const duration = { pet: 1450, play: 1550, feed: 1500 };
   let current;
@@ -27,11 +39,11 @@
     const { img, pose, assets, species, model } = session;
     session.animation?.cancel();
     if (pose === 'idle') img.removeAttribute('srcset');
-    else img.srcset = assets[pose].src;
+    else img.srcset = assets[pose];
     img.dataset.pose = pose;
     // Original calf art is rectangular. Its square poses include the missing padding.
     // The crouching Kitten has 24 more transparent pixels below the yarn.
-    img.style.translate = species === 'cat' && pose === 'play' ? '0 4.7%' : '';
+    img.style.translate = !model.placement && species === 'cat' && pose === 'play' ? '0 4.7%' : '';
     img.style.transformOrigin = '50% 94%';
     if (motion.matches || !img.animate) return;
 
@@ -63,8 +75,14 @@
 
   function react(session, pose) {
     if (current !== session) return;
-    const asset = session.assets[pose];
-    if (!asset.complete || !asset.naturalWidth) return idle(session);
+    if (pose !== 'blink') session.pending = null;
+    if (!session.assets[pose]) {
+      if (pose !== 'blink' && session.loading.has(pose)) {
+        session.pending = { pose, time: performance.now() };
+      }
+      return idle(session);
+    }
+    session.pending = null;
     clearTimeout(session.timer);
     session.pose = pose;
     paint(session);
@@ -79,17 +97,53 @@
     delete img.dataset.pose;
   }
 
+  async function prepare(session, pose) {
+    const { model, species } = session;
+    const asset = new Image();
+    const file = species === 'cat' ? pose[0].toUpperCase() + pose.slice(1) : model[pose] || pose;
+    asset.src = model.poses ? './' + model.poses[pose] :
+      './assets/Creature_models/' + model.base + file + '.png';
+    try {
+      await asset.decode();
+      if (current !== session) return;
+      if (model.placement) {
+        // Use the original idle canvas so the existing framing applies to every pose.
+        const canvas = document.createElement('canvas');
+        [canvas.width, canvas.height] = model.idleSize;
+        const [x, y, scale] = model.placement;
+        canvas.getContext('2d').drawImage(asset, x, y, asset.width * scale, asset.height * scale);
+        const blob = await new Promise(resolve => canvas.toBlob(resolve));
+        if (!blob || current !== session) return;
+        session.assets[pose] = URL.createObjectURL(blob);
+      } else {
+        session.assets[pose] = asset.src;
+      }
+      const pending = session.pending;
+      if (pending?.pose === pose) {
+        session.pending = null;
+        if (performance.now() - pending.time < duration[pose]) react(session, pose);
+      }
+    } catch {
+      // A missing frame should not stall other poses or hide the original idle.
+    } finally {
+      session.loading.delete(pose);
+    }
+  }
+
   function sync() {
     const { wcSpecies: species, wcScreen } = document.body.dataset;
-    const model = models[species];
+    const stage = Number(label.textContent.match(/Stage\s+(\d+)\b/i)?.[1]);
+    const model = stage === 1 ? models[species] : advanced.get(species + ':' + stage);
     const img = holder.querySelector('img');
     const visible = wcScreen === 'game' && !document.hidden && !panel.closest('[hidden]') && !holder.hidden;
-    const active = visible && model && /Stage\s+1\b/i.test(label.textContent) &&
-      img?.src.endsWith('/' + (model.idlePath || model.base + (model.idle || 'idle')) + '.png');
+    const idlePath = model?.poses ? model.idle : model &&
+      'assets/Creature_models/' + (model.idlePath || model.base + (model.idle || 'idle')) + '.png';
+    const active = visible && idlePath && img?.src.endsWith('/' + idlePath);
     const id = active && window.WheelChildArt?.read()?.activeCreatureId;
-    if (current && (!active || current.species !== species || current.id !== id)) {
+    if (current && (!active || current.model !== model || current.id !== id)) {
       clearTimeout(current.timer);
       release(current);
+      if (current.model.placement) Object.values(current.assets).forEach(url => URL.revokeObjectURL(url));
       current = null;
     }
     if (!active) return;
@@ -102,13 +156,8 @@
       }
       return current;
     }
-    const assets = {};
-    for (const pose of ['blink','pet','play','feed']) {
-      const file = species === 'cat' ? pose[0].toUpperCase()+pose.slice(1) : model[pose] || pose;
-      const asset = assets[pose] = new Image();
-      asset.src = './assets/Creature_models/' + model.base + file + '.png';
-    }
-    current = { img, id, species, model, assets };
+    current = { img, id, species, model, assets: {}, loading: new Set(poses) };
+    for (const pose of poses) prepare(current, pose);
     idle(current);
     return current;
   }

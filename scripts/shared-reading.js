@@ -381,7 +381,81 @@
       `conic-gradient(${slices.join(', ')})`;
   }
 
-  window.WheelChildReading = {connect, percent, rewards, showWheelResult, paintWheelFace, mount({wheelPanel, bookPanel, service, can, members, local, localBooks, readerName, viewer, isHost, resolveReaderName, onBooks, onCurrent}) {
+  // Visual only. Emission points stay outside the rim and never affect the draw.
+  function showWheelSparks(frame, started = performance.now()) {
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+    if (reduced.matches) return;
+    const canvas = document.createElement('canvas');
+    canvas.className = 'wc-wheel-sparks';
+    canvas.setAttribute('aria-hidden', 'true');
+    const context = canvas.getContext('2d');
+    if (!context) return;
+    frame.append(canvas);
+
+    const emissionPeriod = 72;
+    const lifetime = 440;
+    const emissionEnd = 4650;
+    const emitters = [-1.38, -.63, .91, 2.08, 3.24, 3.86];
+    const vary = (index, seed) => ((Math.sin(index * 67.6 + seed * 31.7) * 43758.5453) % 1 + 1) % 1;
+    function animate(now) {
+      const elapsed = now - started;
+      if (!frame.isConnected || !frame.classList.contains('wc209-spinning') ||
+          frame.closest('[hidden]') || reduced.matches || elapsed >= emissionEnd + lifetime) {
+        canvas.remove();
+        return;
+      }
+      const {width, height} = canvas.getBoundingClientRect();
+      const ratio = Math.min(devicePixelRatio, 2);
+      const pixels = Math.round(width * ratio);
+      const rows = Math.round(height * ratio);
+      if (pixels !== canvas.width || rows !== canvas.height) {
+        canvas.width = pixels;
+        canvas.height = rows;
+      }
+      context.setTransform(ratio, 0, 0, ratio, 0, 0);
+      context.clearRect(0, 0, width, height);
+      const radius = frame.getBoundingClientRect().width / 2 + 1;
+      const first = Math.max(0, Math.ceil((elapsed - lifetime) / emissionPeriod));
+      const last = Math.floor(Math.min(elapsed, emissionEnd) / emissionPeriod);
+      for (let pulse = first; pulse <= last; pulse += 1) {
+        const birth = pulse * emissionPeriod;
+        const velocity = Math.pow(Math.max(0, 1 - birth / emissionEnd), 1.45);
+        const life = (elapsed - birth) / lifetime;
+        for (let stream = 0; stream < 3; stream += 1) {
+          const index = pulse * 3 + stream;
+          if (vary(index, 2) > .3 + velocity * .7) continue;
+          const angle = emitters[(pulse + 2 * stream) % emitters.length] + (vary(index, 3) - .5) * .18;
+          const radialX = Math.cos(angle), radialY = Math.sin(angle);
+          const tangentX = -radialY, tangentY = radialX;
+          const outward = (19 + 28 * velocity) * life;
+          const sideways = (28 + 42 * velocity) * life;
+          const x = width / 2 + radialX * (radius + outward) + tangentX * sideways;
+          const y = height / 2 + radialY * (radius + outward) + tangentY * sideways;
+          const length = (7 + velocity * (12 + 14 * vary(index, 4))) * (1 - .48 * life);
+          const endX = x + (tangentX * .8 + radialX * .4) * length;
+          const endY = y + (tangentY * .8 + radialY * .4) * length;
+          const opacity = (1 - life) * (.45 + velocity * .5);
+          const streak = context.createLinearGradient(x, y, endX, endY);
+          streak.addColorStop(0, 'rgba(255,142,28,0)');
+          streak.addColorStop(.68, `rgba(255,177,55,${opacity})`);
+          streak.addColorStop(1, `rgba(255,237,170,${opacity})`);
+          context.beginPath();
+          context.moveTo(x, y);
+          context.lineTo(endX, endY);
+          context.lineCap = 'round';
+          context.strokeStyle = streak;
+          context.shadowColor = '#ffae39';
+          context.shadowBlur = (3 + 5 * velocity) * ratio;
+          context.lineWidth = 1.1 + 1.5 * velocity;
+          context.stroke();
+        }
+      }
+      requestAnimationFrame(animate);
+    }
+    requestAnimationFrame(animate);
+  }
+
+  window.WheelChildReading = {connect, percent, rewards, showWheelResult, paintWheelFace, showWheelSparks, mount({wheelPanel, bookPanel, service, can, members, local, localBooks, readerName, viewer, isHost, resolveReaderName, onBooks, onCurrent}) {
     let closed = false, state, books = [], mine = [], readers = [], wheelEntries = [];
     let subscribedBook, stopProgress, initPending = false, busy = false, loungeKey;
     let readingLoad = 'connecting', readingTimer, stopState;
@@ -695,6 +769,7 @@
           {transform:`rotate(${wheelMotion.to}deg)`}
         ],{duration:5000,easing:'cubic-bezier(.12,.75,.12,1)'});
         wheelTween.currentTime=Math.min(5000,performance.now()-wheelMotion.started);
+        showWheelSparks(frame, wheelMotion.started);
       }
       if(revealWinner){frame.classList.add('wc209-chosen');revealWinner=false;}
       const result = element('p', wheelMotion?'The wheel is choosing…':winnerIndex>=0?'Your next read: '+entries[winnerIndex].title:

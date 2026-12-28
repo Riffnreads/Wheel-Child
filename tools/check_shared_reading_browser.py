@@ -254,6 +254,22 @@ with namespace["sync_playwright"]() as playwright:
     expect(host.locator("#booksText")).to_have_text("2 / 4")
     expect(host.locator("#speciesDisplay")).to_contain_text("Stage 2")
     expect(reader.locator("#speciesDisplay")).to_contain_text("Stage 2",timeout=20000)
+    for page in (host,reader):
+        expect(page.locator("#petPlaceholder img")).to_have_attribute("src","./assets/Creature_models/cat/Mysticcat-idle.png")
+        page.evaluate("""() => {
+          window.evolvedCareFrames = [];
+          let action = 0;
+          document.addEventListener('wc:companion-care', event => {
+            if (event.detail === 'pet') action++;
+          });
+          const holder = document.querySelector('#petPlaceholder');
+          holder.addEventListener('load', event => {
+            const img = event.target;
+            if (img.dataset.pose === 'pet' && img.currentSrc.startsWith('blob:') &&
+                !window.evolvedCareFrames.some(frame => frame.action === action))
+              window.evolvedCareFrames.push({action, width:img.naturalWidth, height:img.naturalHeight});
+          }, true);
+        }""")
     host_shelf=tab(host,"library")
     reader.locator('#gameShell [data-tab="home"]').click()
     reader.evaluate("""() => {
@@ -270,10 +286,17 @@ with namespace["sync_playwright"]() as playwright:
     assert reader.evaluate("window.readingTestCareEvents") == ["pet"]
     ledger=get_care(reader)
     assert ledger["earned"] == 5
+    reader.wait_for_function("evolvedCareFrames.length === 1")
+    pet_asset = reader.locator("#petPlaceholder img")
+    expect(pet_asset).to_have_attribute("data-pose","idle")
     reader.locator("#pet").click()
     expect(reader.locator("#message")).to_contain_text("animation only")
     assert get_care(reader) == ledger
     assert reader.evaluate("window.readingTestCareEvents") == ["pet","pet"]
+    reader.wait_for_function("evolvedCareFrames.length === 2")
+    assert reader.evaluate("evolvedCareFrames.every(({action,width,height}, index) => action === index + 1 && width === 512 && height === 512)")
+    assert host.evaluate("evolvedCareFrames.length === 0")
+    print("Joined Mystic Cat rendered real pet frames for earned care and cooldown preview; no remote pose.",flush=True)
     reader_shelf=tab(reader,"library")
 
     expect_hub_button(button(host_shelf,"Archive shared book"))

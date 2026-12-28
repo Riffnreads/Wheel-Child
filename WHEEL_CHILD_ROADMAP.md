@@ -154,7 +154,11 @@ Deployment 291 hosted entry, all ten direct dependencies, and the older public e
 
 Deployment 296 connects the existing Lounge screens to shared records for hosts and joined readers. General and book-specific discussions use stable adventure and book IDs. Older private threads and notices remain available in a read-only view on the original device. Wheel sparks, Professor Atlas, evolved companion sprites and Library Home remain in the separate visual candidate for a future release.
 
-Paired desktop and mobile emulator sessions verified posts and replies, polls and notices, delegated permissions, reorder, archive and restore, and ownership transfer. The complete additive Firestore rules passed 26 allow and 35 deny checks. The 295 app also passed a shared Wheel write and read with the proposed rules. Chris confirmed his manual rules upload on December 27, 2026, at 18:46 CST. The tested rules have SHA-256 `453481c639227f2b14c52f79d381d614c6fb0a52a550c5f6bd2946e5b9224d90`. Production rules were not read back. Signed-in acceptance on the deployed test site remains pending.
+Paired desktop and mobile emulator sessions verified posts and replies, polls and notices, delegated permissions, reorder, archive and restore, and ownership transfer. The complete additive Firestore rules passed 26 allow and 35 deny checks. The 295 app also passed a shared Wheel write and read with the proposed rules. Chris confirmed his manual rules upload on December 27, 2026, at 18:46 CST. The tested rules have SHA-256 `453481c639227f2b14c52f79d381d614c6fb0a52a550c5f6bd2946e5b9224d90`. Production rules were not read back. In the signed-in test, Chris confirmed the joined reader could edit the Wheel after permissions were granted and that Lounge threads worked.
+
+### Deployment 297 candidate — visual batch and picker polish
+
+The candidate adds 88 evolved companion interaction sprites, the Library Home menu, Professor Atlas in the existing tutorials, and brighter directional Wheel sparks. Permission checkboxes use a gold checked state, and the creature preview follows the selected row in the New Adventure picker. The candidate builds on the shared Lounge and rules from 296. Publication and production visual acceptance are pending.
 
 ## 4. Companion animation, evolution, and cosmetics
 
@@ -188,4 +192,4 @@ Generic Solo and host developer controls were observed during beta QA. Their vis
 
 The eight-file extraction is already merged; much of account/Buddy Read, gameplay and style logic remains inline. Do not launch another wholesale refactor while stabilizing Buddy Read. Extract small cohesive modules only as justified by a verified regression baseline and independently testable boundary (companion display/evolution, buddy synchronization, wheel/bookshelf, tutorial). Preserve entry point, script timing/order, relative asset paths and existing desktop/mobile differences. No rewrite or new hosted expenses.
 
-**Next step:** open the same existing Buddy Read on the host and joined accounts. Verify that a General thread and a current-book reply appear on both accounts, reopen the Lounge, and confirm the current book also appears in Wheel and Bookshelf. Keep the separate visual batch queued until core acceptance.
+**Next step:** review the complete visual candidate and confirm the release scope before publishing the test build.
