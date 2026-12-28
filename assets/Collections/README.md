@@ -9,4 +9,4 @@ Owner-requested new gallery using existing canonical art and live metadata. Mock
 - Verify new and existing accounts, solo and host/joined buddy discoveries, retained purchases after leaving/completing adventures, duplicates, locked silhouettes, actual counts and 320/375/414px + desktop. Keep index.html untouched.
 
 ## Achievements (next section, proposed)
-Reserve a distinct Achievements tab under Collections: permanent account-earned badge records, tiered progress bars backed by verified reading/progression stats, no automatic additional tokens or XP until separately approved.
+Achievements live on the dedicated profile page, not the Collections gallery: permanent account-earned badge records, tiered progress bars backed by verified reading/progression stats, no automatic additional tokens or XP until separately approved.
