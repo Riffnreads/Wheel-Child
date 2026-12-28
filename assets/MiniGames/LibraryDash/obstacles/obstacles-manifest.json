@@ -1,0 +1,184 @@
+{
+  "spriteSize": [
+    512,
+    512
+  ],
+  "anchor": [
+    0.5,
+    0.953125
+  ],
+  "categories": {
+    "blocker": "Change lane; no jump",
+    "jumpable": "May jump or change lane"
+  },
+  "sprites": [
+    {
+      "id": "book-cart",
+      "name": "Loaded book cart",
+      "category": "blocker",
+      "filename": "book-cart.png",
+      "dimensions": [
+        512,
+        512
+      ],
+      "alphaBounds": [
+        96,
+        62,
+        415,
+        488
+      ],
+      "anchorNormalized": [
+        0.5,
+        0.953125
+      ],
+      "sha256": "da471c0d2ca04e1e0366b70b8df935edfa62959ce905c593e9219935dd8f762d"
+    },
+    {
+      "id": "rolling-ladder",
+      "name": "Tipped rolling ladder",
+      "category": "blocker",
+      "filename": "rolling-ladder.png",
+      "dimensions": [
+        512,
+        512
+      ],
+      "alphaBounds": [
+        61,
+        30,
+        451,
+        488
+      ],
+      "anchorNormalized": [
+        0.5,
+        0.953125
+      ],
+      "sha256": "a0020656affd28ca64ba2278ce9cb0d17047f0ac9c69879896cf0c741a840a01"
+    },
+    {
+      "id": "book-crates",
+      "name": "Tall book crates",
+      "category": "blocker",
+      "filename": "book-crates.png",
+      "dimensions": [
+        512,
+        512
+      ],
+      "alphaBounds": [
+        116,
+        36,
+        395,
+        488
+      ],
+      "anchorNormalized": [
+        0.5,
+        0.953125
+      ],
+      "sha256": "1a42fef18e09a33732d58feb1cd8a024b0830ed9b2900c846272086c6e470262"
+    },
+    {
+      "id": "book-stack",
+      "name": "Three-book stack",
+      "category": "jumpable",
+      "filename": "book-stack.png",
+      "dimensions": [
+        512,
+        512
+      ],
+      "alphaBounds": [
+        105,
+        261,
+        406,
+        488
+      ],
+      "anchorNormalized": [
+        0.5,
+        0.953125
+      ],
+      "sha256": "9561285193084c6acf677bbba9218a9c953fa46ef63b8aa74c73dbb540be02eb"
+    },
+    {
+      "id": "satchel",
+      "name": "Dropped satchel",
+      "category": "jumpable",
+      "filename": "satchel.png",
+      "dimensions": [
+        512,
+        512
+      ],
+      "alphaBounds": [
+        92,
+        313,
+        420,
+        488
+      ],
+      "anchorNormalized": [
+        0.5,
+        0.953125
+      ],
+      "sha256": "fae56a6296a5f51584de11ab2d9bc608744c7d54645ce3583a042d28cd55cfb3"
+    },
+    {
+      "id": "fallen-bookend",
+      "name": "Fallen bookend",
+      "category": "jumpable",
+      "filename": "fallen-bookend.png",
+      "dimensions": [
+        512,
+        512
+      ],
+      "alphaBounds": [
+        126,
+        288,
+        386,
+        488
+      ],
+      "anchorNormalized": [
+        0.5,
+        0.953125
+      ],
+      "sha256": "72f07bf2162c044dfd84bed3d522e8c19b4b74a6d2441dc8524855472796a7af"
+    },
+    {
+      "id": "low-crossbar",
+      "name": "Low crossbar",
+      "category": "jumpable",
+      "filename": "low-crossbar.png",
+      "dimensions": [
+        512,
+        512
+      ],
+      "alphaBounds": [
+        75,
+        354,
+        437,
+        488
+      ],
+      "anchorNormalized": [
+        0.5,
+        0.953125
+      ],
+      "sha256": "5b515dd06cbe5f428da780547f97951400bc791293e4665f3cdc4cc40d4185e3"
+    },
+    {
+      "id": "book-box",
+      "name": "Closed book box",
+      "category": "jumpable",
+      "filename": "book-box.png",
+      "dimensions": [
+        512,
+        512
+      ],
+      "alphaBounds": [
+        86,
+        314,
+        425,
+        488
+      ],
+      "anchorNormalized": [
+        0.5,
+        0.953125
+      ],
+      "sha256": "b3ca8118abd8df952a3b76abaf85a75d886d802b83668eccdfd945d665f21c01"
+    }
+  ]
+}

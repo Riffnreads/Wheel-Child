@@ -1,0 +1,220 @@
+{
+  "version": 1,
+  "character": "Atlas",
+  "direction": "rear only",
+  "canvas": [
+    512,
+    512
+  ],
+  "spriteSheet": "atlas-run-jump-sheet.png",
+  "grid": [
+    4,
+    2
+  ],
+  "anchor": [
+    256,
+    436
+  ],
+  "headTop": 60,
+  "headCenterX": 256,
+  "runOrder": [
+    "run-01",
+    "run-02",
+    "run-03",
+    "run-04",
+    "run-05",
+    "run-06"
+  ],
+  "jumpPhases": [
+    "jump-ascent",
+    "jump-descent"
+  ],
+  "frameDurationSuggestionMs": 95,
+  "renderNote": "Use constant anchor and scale; physics applies jump height. Center/head remains fixed while boot silhouettes rise on flight poses. Reuse original Atlas front animations for intro and celebration; no front artwork duplicated.",
+  "frames": [
+    {
+      "name": "run-01",
+      "image": "run-01.png",
+      "sourceCell": 1,
+      "sha256": "2b0cd2d4b831db9e15657f46765ffc3c76e088bab89355cf0a30c8cb21737ac2",
+      "size": [
+        512,
+        512
+      ],
+      "visibleBounds": [
+        140,
+        60,
+        363,
+        432
+      ],
+      "headTop": 60,
+      "headCenterX": 256,
+      "anchor": [
+        256,
+        436
+      ],
+      "bytes": 116242
+    },
+    {
+      "name": "run-02",
+      "image": "run-02.png",
+      "sourceCell": 4,
+      "sha256": "c53fef799137b0097da9593071c87850cc5461685a59340e4b287670c61cee4c",
+      "size": [
+        512,
+        512
+      ],
+      "visibleBounds": [
+        142,
+        60,
+        352,
+        411
+      ],
+      "headTop": 60,
+      "headCenterX": 256,
+      "anchor": [
+        256,
+        436
+      ],
+      "bytes": 107779
+    },
+    {
+      "name": "run-03",
+      "image": "run-03.png",
+      "sourceCell": 3,
+      "sha256": "dda4abee13fbd507deaddef6ea49b16249121974b7b4d777db603608649e4fbe",
+      "size": [
+        512,
+        512
+      ],
+      "visibleBounds": [
+        143,
+        60,
+        354,
+        426
+      ],
+      "headTop": 60,
+      "headCenterX": 256,
+      "anchor": [
+        256,
+        436
+      ],
+      "bytes": 109884
+    },
+    {
+      "name": "run-04",
+      "image": "run-04.png",
+      "sourceCell": 2,
+      "sha256": "2b9bc4ff6a6c6eca5f52100c257c8a1cfb7033189cda07e9194dcf238b2c180e",
+      "size": [
+        512,
+        512
+      ],
+      "visibleBounds": [
+        142,
+        60,
+        351,
+        435
+      ],
+      "headTop": 60,
+      "headCenterX": 256,
+      "anchor": [
+        256,
+        436
+      ],
+      "bytes": 113809
+    },
+    {
+      "name": "run-05",
+      "image": "run-05.png",
+      "sourceCell": 6,
+      "sha256": "8a6ec3335a87a46bd707e2f90254b06c8fd63a4799c196eabe45f446d4fb9c78",
+      "size": [
+        512,
+        512
+      ],
+      "visibleBounds": [
+        140,
+        60,
+        359,
+        397
+      ],
+      "headTop": 60,
+      "headCenterX": 256,
+      "anchor": [
+        256,
+        436
+      ],
+      "bytes": 103529
+    },
+    {
+      "name": "run-06",
+      "image": "run-06.png",
+      "sourceCell": 5,
+      "sha256": "51ceb7236b32fe9b0c4a6416d91a604fe76e165f7047f9ea8e1fb4b82f457627",
+      "size": [
+        512,
+        512
+      ],
+      "visibleBounds": [
+        142,
+        60,
+        354,
+        429
+      ],
+      "headTop": 60,
+      "headCenterX": 256,
+      "anchor": [
+        256,
+        436
+      ],
+      "bytes": 112268
+    },
+    {
+      "name": "jump-ascent",
+      "image": "jump-ascent.png",
+      "sourceCell": 7,
+      "sha256": "f103cba8aa5630cf08766be0ada591abf804ec2661795a32dbcc01a206bcb974",
+      "size": [
+        512,
+        512
+      ],
+      "visibleBounds": [
+        136,
+        60,
+        361,
+        364
+      ],
+      "headTop": 60,
+      "headCenterX": 256,
+      "anchor": [
+        256,
+        436
+      ],
+      "bytes": 103219
+    },
+    {
+      "name": "jump-descent",
+      "image": "jump-descent.png",
+      "sourceCell": 8,
+      "sha256": "3b0036b0a365eb8bccf956afa3547cec2b41dd1a11d897810a8b46e56e9027cf",
+      "size": [
+        512,
+        512
+      ],
+      "visibleBounds": [
+        143,
+        60,
+        365,
+        412
+      ],
+      "headTop": 60,
+      "headCenterX": 256,
+      "anchor": [
+        256,
+        436
+      ],
+      "bytes": 114903
+    }
+  ]
+}
