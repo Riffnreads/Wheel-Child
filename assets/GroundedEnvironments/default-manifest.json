@@ -83,9 +83,9 @@
       "fileBytes": 522902,
       "sha256": "7b24aae463a21d4ee703c2417427d42a601d621a306c3ca90796f88fa9c027b3",
       "placementReference": {
-        "baselineY": 0.86,
+        "baselineY": 0.91,
         "maxVisibleHeight": 0.66,
-        "note": "lower wolf pup onto flat clearing, do not float"
+        "note": "owner said earlier .86 reference slightly high; lower by 5% rendered scene height to seat paws on path, verify at each stage/viewport"
       }
     },
     {
@@ -197,6 +197,7 @@
     "default-batch-1.jpg",
     "default-batch-2.jpg",
     "default-batch-3.jpg",
-    "anchor-adjustment-preview.jpg"
+    "anchor-adjustment-preview.jpg",
+    "wolf-anchor-refinement.jpg"
   ]
 }
