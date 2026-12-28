@@ -79,13 +79,13 @@ with ns['sync_playwright']() as playwright:
     for page in (host,reader):
         page.evaluate('window.WheelChildArt.renderCurrent()')
         form(page,'Otter Pup',1)
-        page.locator('#companionEditOpen').click()
-        editor=page.locator('#companionEditOverlay')
-        image=editor.get_by_role('img',name='Otter Pup · Stage 1',exact=True)
-        expect(image).to_have_attribute('src',fixture['re'].compile('Baby_otter_idle',fixture['re'].I))
-        page.keyboard.press('Escape')
-        expect(editor).to_be_hidden()
-
+    host.locator('#companionEditOpen').click()
+    editor=host.locator('#companionEditOverlay')
+    image=editor.get_by_role('img',name='Otter Pup · Stage 1',exact=True)
+    expect(image).to_have_attribute('src',fixture['re'].compile('Baby_otter_idle',fixture['re'].I))
+    host.keyboard.press('Escape')
+    expect(editor).to_be_hidden()
+    expect(reader.locator('#companionEditOpen')).to_be_hidden()
     original=request(pointer)
     creature=original['careId']['stringValue']
     assert number(original,'stage')==1
@@ -148,8 +148,16 @@ with ns['sync_playwright']() as playwright:
     assert number(request(care_path),'earned')==number(care_before,'earned')
     assert number(request(pointer),'tokens')==number(original,'tokens')
     assert number(request(reward_path),'completed')==2
+    group_fields=request(root_path)
+    group_fields.update(hostId={'stringValue':ids['reader']},memberIds={'arrayValue':{
+        'values':[{'stringValue':ids['reader']}] }},
+        ownershipTransferredAt={'timestampValue':'2026-12-28T04:00:00Z'})
+    request(root_path,'PATCH',group_fields)
+    expect(host.locator('#menuLanding')).to_be_visible()
+    form(reader,'River Guardian',3)
+    expect(guest_button).to_be_hidden()
     assert not ns['page_errors'],ns['page_errors']
     previews.mkdir(exist_ok=True,parents=True)
     reader.screenshot(path=str(previews/'buddy-reveal-reader-phone.png'))
-    print('Browser: two private sequential reveals, no spoilers on saved cards or reopen, reused Tide scene and reduced-motion Guardian, equal shared token/care/reading credit.',flush=True)
+    print('Browser: two private sequential reveals, no spoilers on saved cards or reopen, reused Tide scene and reduced-motion Guardian, equal shared token/care/reading credit; inherited host retains its receipt.',flush=True)
     browser.close()
