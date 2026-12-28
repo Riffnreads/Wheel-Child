@@ -46,12 +46,13 @@
     let selection, stop, cancel, shown = 0, receipt, pending = false;
 
     function close() {
-      stop?.();
-      cancel?.();
+      const unsubscribe=stop,abort=cancel;
       stop = cancel = selection = receipt = undefined;
       shown = 0;
       pending = false;
       button.hidden = true;
+      unsubscribe?.();
+      abort?.();
     }
 
     function same(next) {
