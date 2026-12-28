@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "scope": "account-wide collection gallery; read-only presentation",
+  "categories": [
+    "companions",
+    "costumes",
+    "backdrops",
+    "icons",
+    "emotes",
+    "auras",
+    "banners"
+  ],
+  "companionCatalog": "assets/CompanionSelection/manifest.json",
+  "dataSources": "existing authenticated discovery and entitlement data; use canonical current catalogs",
+  "locked": "silhouette for undiscovered forms; dim preview for unowned cosmetics",
+  "buddyExclusiveBadge": true,
+  "countCostumesAsSets": true,
+  "desktopColumns": "responsive 3\u20135",
+  "mobileColumns": 2,
+  "mockupCountsAreSamples": true,
+  "menuIcon": "assets/Collections/menu-icon.png",
+  "futureTab": "achievements"
+}
