@@ -1,0 +1,44 @@
+{
+  "assets": [
+    {
+      "file": "abyssal-rift.png",
+      "dimensions": [
+        644,
+        242
+      ],
+      "bytes": 225207,
+      "alphaMin": 0,
+      "alphaMax": 254
+    },
+    {
+      "file": "upwelling-current.png",
+      "dimensions": [
+        534,
+        644
+      ],
+      "bytes": 514272,
+      "alphaMin": 0,
+      "alphaMax": 253
+    },
+    {
+      "file": "worldquake-floor.png",
+      "dimensions": [
+        644,
+        312
+      ],
+      "bytes": 336028,
+      "alphaMin": 0,
+      "alphaMax": 255
+    },
+    {
+      "file": "rising-boulder.png",
+      "dimensions": [
+        608,
+        644
+      ],
+      "bytes": 531209,
+      "alphaMin": 0,
+      "alphaMax": 255
+    }
+  ]
+}

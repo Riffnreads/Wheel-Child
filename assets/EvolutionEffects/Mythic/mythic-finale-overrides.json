@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "overrideScope": "visual-only final stage 4 to 5; all other transitions unchanged",
+  "overrides": [
+    {
+      "transitionId": "leviathan-4-to-5",
+      "durationSeconds": 10.5,
+      "preset": "abyssal-descent-ascension",
+      "normalGatherCocoon": false,
+      "assets": {
+        "floorRift": "assets/EvolutionEffects/Mythic/abyssal-rift.png",
+        "upwellingCurrent": "assets/EvolutionEffects/Mythic/upwelling-current.png"
+      },
+      "timelineSeconds": {
+        "riftBegins": 1.0,
+        "descentBegins": 1.85,
+        "oldHidden": 3.5,
+        "upwellingBegins": 4.0,
+        "ascentBegins": 4.65,
+        "surfaceRipples": 6.15,
+        "title": 7.45,
+        "finish": 10.5
+      }
+    },
+    {
+      "transitionId": "behemoth-4-to-5",
+      "durationSeconds": 10.5,
+      "preset": "worldquake-eruption",
+      "normalGatherCocoon": false,
+      "assets": {
+        "fracturedFloor": "assets/EvolutionEffects/Mythic/worldquake-floor.png",
+        "risingBoulder": "assets/EvolutionEffects/Mythic/rising-boulder.png"
+      },
+      "timelineSeconds": {
+        "fractureBegins": 1.05,
+        "stonesRise": 1.7,
+        "oldOccluded": 4.35,
+        "eruptionBegins": 4.65,
+        "landing": 6.15,
+        "title": 7.35,
+        "finish": 10.5
+      }
+    }
+  ]
+}
