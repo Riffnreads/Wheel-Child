@@ -107,7 +107,17 @@ with namespace['sync_playwright']() as playwright:
     assert host.locator('.wc-emote-scene i').count() > 0
     assert host.evaluate('window.emoteFrames') == ['make-a-wish']
     assert reader.evaluate('window.emoteFrames') == ['make-a-wish']
-    reader.screenshot(path=str(preview/'emote-phone-reduced.png'),animations='allow')
+    for page,filename in ((reader,'emote-phone-reduced.png'),(host,'emote-desktop-active.png')):
+        layer = page.locator('.wc-emote-scene[data-emote="make-a-wish"]')
+        layer.evaluate('''async node => {
+          await node.querySelector('img').decode();
+          for (const animation of node.getAnimations({subtree:true})) {
+            animation.pause();
+            animation.currentTime = 800;
+          }
+        }''')
+        layer.locator('..').screenshot(path=str(preview/filename),animations='allow')
+        layer.evaluate("node=>node.getAnimations({subtree:true}).forEach(animation=>animation.play())")
     assert latest(group)['product']['stringValue'] == 'make-a-wish'
     for page, stats in zip((host,reader),baseline):
         assert plain_stats(page)==stats

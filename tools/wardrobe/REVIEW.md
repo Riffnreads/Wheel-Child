@@ -29,4 +29,6 @@ The rules use emulator fixtures to verify the owner import preconditions, alread
 
 Build the complete emulator rules with `node tools/wardrobe/build-proof.cjs /path/to/exact-296-298-rules`. The builder checks the exact baseline checksum. Use the generated rules only with a loopback Firestore emulator on port 8796 and project `demo-wheel-child-wardrobe-accrual`. The lifecycle commands are `node tools/wardrobe/check-lifecycle.cjs /path/to/emulator.rules` and `node tools/wardrobe/check-accrual.cjs /path/to/emulator.rules`. The offline and loopback opening tests are `node tools/wardrobe/check-opening.cjs` and `node tools/wardrobe/check-opening-commit.cjs`.
 
-Fantasy Emotes remain queued. The supplied assets are checkpointed independently. Activating emotes requires the separate current-scene, ownership, freshness and no-replay permission tests.
+Fantasy Emotes are included in the unpublished candidate. Solo uses locally rendered owned artwork. Each Buddy Read uses one latest-reaction document, with a server timestamp and a cooldown per accepted sender. The local evidence covers membership, ownership, freshness, no replay after returning to the scene, and no changes to XP or rewards. Aura Collection and Professor Atlas polish are queued separately.
+
+See [Wheel Child balance review](OWNER-OPENING-HANDOFF.md) for the owner-facing read-only preview and separate import approvals.
