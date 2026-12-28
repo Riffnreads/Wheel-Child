@@ -27,6 +27,7 @@ html:where(:not([data-wc-theme]),[data-wc-theme="fantasy"]) {
   --wc-ui-success: #a4c39c;
   --wc-ui-danger: #e8a4a1;
   --wc-ui-coffee: #49372f;
+  --wc-ui-scrim: #120d0bc0;
   --wc-ui-heading: 'Playfair Display', Georgia, serif;
   --wc-ui-body: system-ui, sans-serif;
   --wc-ui-panel: linear-gradient(155deg, var(--wc-ui-surface), var(--wc-ui-canvas));
@@ -68,8 +69,26 @@ html:where(:not([data-wc-theme]),[data-wc-theme="fantasy"]) {
   & body #companionMenu :is(#startAdventurePanel,#adventuresPanel):not([hidden]) {
     background-color: var(--wc-ui-canvas) !important;
   }
+  & body[data-wc-screen="menu"] #companionMenu:has(:is(#startAdventurePanel,#adventuresPanel):not([hidden])) {
+    background: linear-gradient(#21191673,#211916ad),var(--wc-entry-room) center / cover no-repeat fixed !important;
+    & :is(#startAdventurePanel,#adventuresPanel) .menu-action {
+      background: linear-gradient(transparent 38%, #281c17e0 73%, var(--wc-ui-canvas)),
+        var(--wc-card-art) center / cover no-repeat !important;
+    }
+  }
+  & body :is(#wcSocialButtons,.wc-social-fab,#wc291InviteDock,#wc235AuthMute,.stage #wcCompanionEmotes) {
+    & button:not(.wc-link), &:is(.wc-social-fab,#wc291InviteDock,#wc235AuthMute,#wcCompanionEmotes) {
+      background: var(--wc-ui-control) !important;
+      border-color: var(--wc-ui-border) !important;
+      color: var(--wc-ui-text) !important;
+    }
+  }
+  & body :is(#wcSocialOverlay,#wcProfileOverlay,#wcSettingsOverlay) {
+    background: var(--wc-ui-scrim) !important;
+  }
   & body #wcAccountGate .wc-account-card,
-  & body #wcSettingsOverlay .wc-settings-panel,
+  & body #wcSettingsOverlay:not([hidden]) .wc-settings-panel,
+  & body #wcProfileOverlay[role="dialog"] .wc-profile-card,
   & body #gameShell #wcShopScreen,
   & body #wcSocialOverlay #wcSocialWindow,
   & body :is(#newCreatureDialog,#selectCreatureDialog) > .card,
@@ -82,11 +101,55 @@ html:where(:not([data-wc-theme]),[data-wc-theme="fantasy"]) {
   & body #gameShell :is(#companionName,#activeBuddyGroupName,h2,h3,.wc181-care-heading),
   & body #wcSocialOverlay #wcSocialWindow #wcSocialHeading,
   & body #wcSettingsOverlay #wcSettingsHeading,
+  & body #wcProfileOverlay #wcProfileHeading,
   & body :is(#newCreatureDialog,#selectCreatureDialog) > .card h2,
   & body :is(#wcSocialOverlay,#wcSettingsOverlay,dialog) :is(h2,h3) {
     font-family: var(--wc-ui-heading) !important;
     color: var(--wc-ui-accent) !important;
     overflow-wrap: anywhere;
+  }
+  & body :is(#wcProfileOverlay,#wcSettingsOverlay) {
+    & :is(.wc-profile-stat,.wc-profile-actions > button,.wc-settings-account > button:not(.danger),#wcSettingsClose,
+            .wc206-tabs > button,.wc233-editor > button,.wc-audio-mute) {
+      background: var(--wc-ui-control) !important;
+      border-color: var(--wc-ui-border) !important;
+      color: var(--wc-ui-text) !important;
+    }
+    & .wc206-tabs > button[aria-selected=true] {
+      background: var(--wc-ui-selected) !important;
+      color: var(--wc-ui-accent) !important;
+      border-bottom-color: var(--wc-ui-accent) !important;
+    }
+    & :is(.wc206-tabs,.wc225-achievements) {border-color: var(--wc-ui-divider)}
+    & :is(.wc-profile-detail,.wc225-achievements p,.wc225-soon) {color: var(--wc-ui-muted)}
+    & #wc225Avatar:not(:has(img)) {background-color: var(--wc-ui-control)}
+  }
+  & body #wcSocialWindow:not([data-wc-message-ui]) {
+    & :is(.wc-social-card,.wc-action-pop,.wc-request-panel,.wc234-card,.wc234-stat) {
+      background: var(--wc-ui-card) !important;
+      color: var(--wc-ui-text) !important;
+      border-color: var(--wc-ui-border) !important;
+    }
+    & :is(.wc-social-card.wc-unread,#wcSocialNav button[aria-pressed=true],button.wc-recipient-row[aria-pressed=true]) {
+      background: var(--wc-ui-selected) !important;
+      color: var(--wc-ui-accent) !important;
+      border-color: var(--wc-ui-accent) !important;
+    }
+    & :is(header > button,#wcSocialNav button,.wc-send button,.wc-action-pop button,
+           .wc-request-panel button,.wc-detail-actions button,.wc-recipient-chip):not(.wc-link,.danger) {
+      background: var(--wc-ui-control) !important;
+      color: var(--wc-ui-text) !important;
+      border-color: var(--wc-ui-border) !important;
+    }
+    & #wcSocialNav button[aria-pressed=true] {
+      background: var(--wc-ui-selected) !important;
+      color: var(--wc-ui-accent) !important;
+    }
+    & :is(.wc-chatline,.wc-row,.wc-detail-actions,.wc-replybar) {border-color: var(--wc-ui-divider)}
+    & .wc-chatline.wc-theirs {background: var(--wc-ui-incoming); color: var(--wc-ui-text)}
+    & .wc-chatline.wc-mine {background: var(--wc-ui-outgoing); color: var(--wc-ui-text)}
+    & :is(.wc-muted,.wc-social-card span,.wc-request-panel span,.wc-replybar span) {color: var(--wc-ui-muted)}
+    & .wc231-avatar:not(:has(img)) {background-color: var(--wc-ui-control) !important}
   }
   & body #companionMenu .menu-subview .menu-action,
   & body #wcAccountGate button:is(#wcAuthSubmit,#wcAuthGoogle) {
@@ -104,6 +167,25 @@ html:where(:not([data-wc-theme]),[data-wc-theme="fantasy"]) {
     & .selection-stage {background: var(--wc-ui-canvas)}
   }
   & body[data-wc-screen="game"] #gameShell {
+    &:has([data-panel]:not([hidden]),#wcShopScreen:not([hidden]))::before {
+      background: linear-gradient(180deg,
+        color-mix(in srgb, var(--wc-ui-coffee) 40%, var(--wc-ui-canvas) 60%) 0%,
+        var(--wc-ui-canvas) 100%);
+      opacity: .84;
+    }
+    & [data-panel="home"] .bar:has(> #xpFill) {background: var(--wc-ui-divider) !important}
+    & [data-panel="home"] #xpFill {
+      background: linear-gradient(90deg, #a28a9b, var(--wc-ui-accent) 75%) !important;
+    }
+    & [data-panel="home"] :is(#xpText,.progress-subtext) {color: var(--wc-ui-text)}
+    & table.wc-hub-care-breakdown {
+      background: var(--wc-ui-surface);
+      color: var(--wc-ui-text);
+      border-color: var(--wc-ui-divider);
+      & th {color: var(--wc-ui-accent)}
+      & small {color: var(--wc-ui-muted)}
+      & tr + tr :is(th,td) {border-color: var(--wc-ui-divider)}
+    }
     & nav.tabbar {background: var(--wc-ui-surface) !important}
     & nav.tabbar button {color: var(--wc-ui-muted) !important}
     & nav.tabbar button[aria-selected=true] {
@@ -118,6 +200,164 @@ html:where(:not([data-wc-theme]),[data-wc-theme="fantasy"]) {
     }
     & .wc-shop-item-body :is(small,p), & .wc-shop-intro {color: var(--wc-ui-muted) !important}
     & #wcShopScreen .wc-shop-top h2 {font-family: var(--wc-ui-heading) !important}
+    & :is([data-panel="wheel"],[data-panel="library"]) {
+      & :is(.small-btn,.bookbtn,.wc292-add-title,#addBookButton,#spinWheel,
+              .wc292-reading button:not(.wc210-dots,.wc187-link)) {
+        background: var(--wc-ui-control) !important;
+        border-color: var(--wc-ui-border) !important;
+        color: var(--wc-ui-text) !important;
+        &:enabled:hover {background: var(--wc-ui-coffee) !important}
+      }
+      & :is(button.wc210-dots,#wc178BookMore) {
+        background: transparent !important;
+        color: var(--wc-ui-accent) !important;
+        &:enabled:hover {background: var(--wc-ui-selected) !important}
+      }
+      & :is(.wc183-read-summary,.wc292-history li,.tbr-list li,details,.history-entry,hr) {
+        border-color: var(--wc-ui-divider) !important;
+      }
+      & hr {background-color: var(--wc-ui-divider)}
+      & :is(.history-meta,.wc210-author,.wc183-read-summary small) {color: var(--wc-ui-muted) !important}
+      & select option {background: var(--wc-ui-canvas); color: var(--wc-ui-text)}
+    }
+    & [data-panel="library"] .bar {
+      background: var(--wc-ui-divider) !important;
+      & .fill {background: linear-gradient(90deg, #a28a9b, var(--wc-ui-accent)) !important}
+    }
+    & .card[data-panel="lounge"] {
+      background: var(--wc-ui-panel) !important;
+      border-color: var(--wc-ui-border) !important;
+      box-shadow: inset 0 0 0 1px var(--wc-ui-divider), 0 9px 26px #09060566;
+    }
+    & #readingLounge {
+      & :is(.wc-noticeboard,.post,#finalReviewBox,.dots-options) {
+        background: var(--wc-ui-card) !important;
+        border-color: var(--wc-ui-divider) !important;
+      }
+      & :is(button,summary):not(.wc-lounge-recovery,.thread-open,#backToThreads,#wcNoticeToggle,
+          .dots-menu > summary,.dots-options > button,#archiveFolder > summary,.post button) {
+        background: var(--wc-ui-control) !important;
+        border-color: var(--wc-ui-border) !important;
+        color: var(--wc-ui-text) !important;
+        &:hover {background: var(--wc-ui-coffee) !important}
+      }
+      & :is(.thread-row,#archiveFolder > summary) {border-bottom-color: var(--wc-ui-divider) !important}
+      & :is(select,#loungeBook option) {background-color: var(--wc-ui-canvas) !important; color: var(--wc-ui-text) !important}
+    }
+  }
+  /* Readers & Invitations opens with a title, tab rail and a single content section. */
+  & body #wcSocialWindow:has(#wcSocialBody > h3:first-child + .wc-tabs + div:last-child) {
+    & :is(#wcSocialClose,#wcSocialBody > .wc-tabs > button,#wcWardrobeGroupIcon,.wc247e-save) {
+      background: var(--wc-ui-control) !important;
+      color: var(--wc-ui-text) !important;
+      border: 1px solid var(--wc-ui-border) !important;
+      border-radius: 8px;
+      box-shadow: none;
+      min-height: 44px !important;
+      padding: 8px 12px !important;
+      font: 700 14px var(--wc-ui-heading) !important;
+      &:enabled:hover {background: var(--wc-ui-coffee) !important}
+      &[aria-pressed=true] {
+        color: var(--wc-ui-accent) !important;
+        border-color: var(--wc-ui-accent) !important;
+        background: var(--wc-ui-selected) !important;
+      }
+    }
+    & #wcSocialBody > .wc-tabs {gap: 6px}
+    /* The existing reader count is a text node. Flex lays it out as the first item. */
+    & #wcSocialBody > .wc-tabs + div:has(> #wcWardrobeGroupIcon) {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px 12px;
+      & > #wcWardrobeGroupIcon {margin: 0 0 0 auto}
+      & > :is(.wc247-permissions,.wc247e-reader) {flex: 1 0 100%; min-width: 0}
+    }
+  }
+  & body dialog#wc244Dialog {
+    background: var(--wc-ui-panel);
+    color: var(--wc-ui-text);
+    border-color: var(--wc-ui-border);
+    &::backdrop {background: var(--wc-ui-scrim)}
+    & > #wc244Title {
+      font-family: var(--wc-ui-heading);
+      color: var(--wc-ui-text) !important;
+    }
+    & > #wc244Message {overflow-wrap: anywhere}
+    & > :is(input,textarea) {color-scheme: dark}
+    & .wc244Actions > button {
+      background: var(--wc-ui-control);
+      border-color: var(--wc-ui-border);
+      color: var(--wc-ui-text);
+      font-family: var(--wc-ui-heading);
+      &:enabled:hover {background: var(--wc-ui-coffee)}
+    }
+    & .wc244Actions > button[data-ok] {
+      background: var(--wc-ui-coffee);
+      border-color: var(--wc-ui-accent);
+      color: var(--wc-ui-text);
+      &:enabled:hover {background: color-mix(in srgb, var(--wc-ui-coffee) 88%, var(--wc-ui-accent))}
+    }
+  }
+  & body :is(dialog.wc292-modal,dialog#wcBookStartDialog,dialog#wcWheelPagesDialog,
+             dialog#wc219Composer,dialog#wc219Review) {
+    background: var(--wc-ui-panel) !important;
+    color: var(--wc-ui-text) !important;
+    border-color: var(--wc-ui-border) !important;
+    & :is(.small-btn,.bookbtn,button[type="submit"]):not(.danger,.wc223-star) {
+      background: var(--wc-ui-control) !important;
+      color: var(--wc-ui-text) !important;
+      border-color: var(--wc-ui-border) !important;
+      &:enabled:hover {background: var(--wc-ui-coffee) !important}
+      &[aria-pressed=true] {
+        background: var(--wc-ui-coffee) !important;
+        border-color: var(--wc-ui-accent) !important;
+      }
+    }
+  }
+  & body #newCreatureDialog > .card {
+    & :is(select#newCreatureSpecies,input#newCreatureName) {
+      background-color: var(--wc-ui-canvas) !important;
+      border-color: var(--wc-ui-border) !important;
+      color: var(--wc-ui-text) !important;
+      -webkit-text-fill-color: currentColor !important;
+      &::placeholder {
+        color: var(--wc-ui-muted) !important;
+        -webkit-text-fill-color: currentColor !important;
+      }
+      & option {
+        background: var(--wc-ui-canvas) !important;
+        color: var(--wc-ui-text) !important;
+      }
+    }
+    & :is(#confirmNewCreature,#cancelNewCreature) {
+      background: var(--wc-ui-control) !important;
+      border-color: var(--wc-ui-border) !important;
+      color: var(--wc-ui-text) !important;
+      -webkit-text-fill-color: currentColor !important;
+      &:enabled:hover {background: var(--wc-ui-coffee) !important}
+    }
+    & #confirmNewCreature {border-color: var(--wc-ui-accent) !important}
+    & :is(#newCreatureSpecies,#newCreatureName,#confirmNewCreature,#cancelNewCreature):focus-visible {
+      outline: 2px solid var(--wc-ui-accent) !important;
+      outline-offset: 2px !important;
+    }
+  }
+  & body #gameShell #wcShopScreen {
+    & .wc-shop-balance {background: var(--wc-ui-canvas); border-color: var(--wc-ui-border)}
+    & #wcShopSpecies option {background: var(--wc-ui-canvas); color: var(--wc-ui-text)}
+    & :is(.wc-shop-coming,.wc-shop-foot) {color: var(--wc-ui-muted); border-color: var(--wc-ui-divider)}
+  }
+  & body :is(dialog.wc-shop-icon-dialog,dialog.wc-emote-picker,dialog#companionEditOverlay) {
+    background: var(--wc-ui-panel) !important;
+    color: var(--wc-ui-text) !important;
+    border-color: var(--wc-ui-border) !important;
+    &::backdrop {background: var(--wc-ui-scrim)}
+    & button:not(.danger,[role="option"]) {
+      background-color: var(--wc-ui-control);
+      border-color: var(--wc-ui-border);
+      color: var(--wc-ui-text);
+    }
   }
   & body #wcAccountGate button:is(#wcAuthSubmit,#wcAuthGoogle),
   & body #companionMenu #createPanel button.menu-action,

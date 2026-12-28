@@ -12,14 +12,29 @@
     return el;
   };
 
+  function hasSavedPrivateLounge() {
+    const stored = key => {
+      try { return JSON.parse(localStorage.getItem(key)); } catch { return null; }
+    };
+    const threads = stored('wheel-child-discussions-v01');
+    if (Array.isArray(threads) && threads.some(thread => thread?.id && thread.title)) return true;
+    const books = stored('wheel-child-lounge-books-v01');
+    if (Array.isArray(books) && books.some(title => typeof title === 'string' && title.trim())) return true;
+    const adventure = localStorage.getItem('wheel-child-active-companion-v01') || 'original';
+    const notices = stored('wheel-child-host-notices-v01');
+    return Object.entries(notices || {}).some(([key, note]) =>
+      key.startsWith(adventure + '::') && typeof note?.text === 'string' && note.text.trim());
+  }
+
   function mount(service, {uid, host, can, privateSave, getName}) {
     const root = $('readingLounge');
     const tabs = document.querySelector('#gameShell [data-panel="lounge"]');
     const control = new AbortController();
     const picker = $('loungeBook');
-    const legacyButton = button('Private Lounge on this device', togglePrivate);
-    legacyButton.hidden = !privateSave;
-    picker.after(legacyButton);
+    const legacyLabel = 'View saved local discussions';
+    const legacyButton = privateSave && host() && hasSavedPrivateLounge()
+      ? button(legacyLabel, togglePrivate, 'wc-lounge-recovery') : null;
+    if (legacyButton) root.append(legacyButton);
 
     let closed = false, space = general, current = '', books = [], threads = [], sequence = [], messages = [], ballots = [];
     let active = '', moveFocus = '', ownBallot, parent = '', chapterCount = 0, drag = '', noticeDraft, picking = false, selectingArchive = false;
@@ -586,10 +601,11 @@
     bind('wcAnnouncementJump', 'click', () => noticeJump(current || general));
 
     function togglePrivate() {
+      if (closed || (!privateMode && !host())) return;
       privateMode = !privateMode;
       root.dataset.sharedLounge = privateMode ? 'legacy' : 'true';
       clearDrafts();
-      legacyButton.textContent = privateMode ? 'Return to shared Lounge' : 'Private Lounge on this device';
+      legacyButton.textContent = privateMode ? 'Return to shared Lounge' : legacyLabel;
       if (privateMode) {
         stopReads();
         resetSelection();
@@ -603,6 +619,9 @@
         picker.dispatchEvent(new Event('change'));
         feedback('Read-only private Lounge on this device. These discussions and notices are not shared.');
       } else {
+        $('conversationTitle').textContent = '';
+        $('conversationMessages').replaceChildren();
+        $('pollPanel').replaceChildren();
         watchNotices();
         enter(current || general);
       }
@@ -659,7 +678,7 @@
         root.querySelector('[data-wc219-open="poll"]').hidden = false;
         $('chapterTools').hidden = $('archiveFolder').hidden = $('wc218NoticeMenu').hidden = false;
         delete $('pollComposer').dataset.wcLoungeHide;
-        legacyButton.remove();
+        legacyButton?.remove();
         delete root.dataset.sharedLounge;
         for (const id of ['loungeThreads','archivedThreads','conversationMessages','finalReviewList','pollPanel']) $(id).replaceChildren();
         $('wcGeneralBanner').hidden = $('wcAnnouncementBanner').hidden = true;

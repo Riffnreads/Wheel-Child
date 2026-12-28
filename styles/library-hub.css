@@ -434,3 +434,16 @@ html body[data-wc-joined-hub] #gameShell [data-panel="home"] .wc-scene-actions {
   & #creatureCollectionControls, & #companionEditOpen {display:none!important}
   &:has(#wcCompanionEmotes[hidden]) {display:none}
 }
+#readingLounge button.wc-lounge-recovery {
+  display: block;
+  margin-block-start: 12px;
+  max-width: 100%;
+  text-align: start;
+}
+html body #gameShell #readingLounge button[type="button"].wc-lounge-recovery {
+  background: transparent !important;
+  border-color: transparent !important;
+  color: #d6ba89 !important;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
