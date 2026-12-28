@@ -31,18 +31,18 @@ function sourceVersions(scope) {
   });
 }
 
-function bookPath(wallet,title,collection = 'books') {
+function bookPath(wallet,adventure,title,collection = 'books') {
   assert(typeof title === 'string' && title.length <= 130,'Invalid book title.');
   const key = title.trim().toLowerCase().replace(/\s+/g,' ').replace(/%/g,'%25').replace(/\//g,'%2f');
   assert(key,'A book title is required.');
-  return wallet+'/'+collection+'/b~'+key;
+  return wallet+'/'+collection+'/'+adventure+'~b~'+key;
 }
 
 function openingBooks(wallet,scope) {
   assert(scope.booksReviewed === true && Array.isArray(scope.books),'Review all Solo read history before opening.');
   const seen = new Set();
   const current = scope.books.map(data => {
-    const path = bookPath(wallet,data.title);
+    const path = bookPath(wallet,scope.adventure,data.title);
     assert(!seen.has(path),'Book title repeats. Reconcile active and historical milestone marks.');
     seen.add(path);
     const {title,pages,start,position,peak,marks,started,done} = data;
@@ -63,13 +63,36 @@ function openingBooks(wallet,scope) {
   const retired = scope.retiredBooks ?? [];
   assert(Array.isArray(retired),'Review retired Solo title checkpoints.');
   const kept = retired.map(({title,marks}) => {
-    const active = bookPath(wallet,title);
+    const active = bookPath(wallet,scope.adventure,title);
     assert(!seen.has(active),'Reconcile duplicate active and retired title marks first.');
     seen.add(active);
     assert(Number.isInteger(marks) && marks >= 1 && marks <= 4,'Invalid retired milestone marks.');
-    return {path:bookPath(wallet,title,'retiredBooks'),data:{marks}};
+    return {path:bookPath(wallet,scope.adventure,title,'retiredBooks'),data:{marks}};
   });
   return [...current,...kept];
+}
+
+function creatureCheckpoints(wallet,scope,group) {
+  const {creatures,adventure}=scope;
+  assert(Array.isArray(creatures) && creatures.length && new Set(creatures.map(source=>source.id)).size===creatures.length,
+    'Source creatures must have distinct, stable IDs within the adventure.');
+  return creatures.map(source=>{
+    assert(stableId.test(source.id) && source.id !== '_current' && uint(source.xp),'Invalid creature checkpoint.');
+    const data={xp:source.xp};
+    if (source.species) {
+      assert(['cat','otter','wolf','griffin','dragon','phoenix','leviathan','behemoth'].includes(source.species),
+        'Invalid reviewed companion species.');
+      data.species=source.species;
+    }
+    if (group) {
+      assert(uint(source.careAt) && uint(source.readAt),'Missing shared authoritative cursors.');
+      Object.assign(data,{xpAt:source.xp,careAt:source.careAt,readAt:source.readAt});
+    } else {
+      assert(['pet','play','feed'].every(key=>uint(source.care?.[key])),'Missing Solo care timestamps.');
+      Object.assign(data,{care:source.care,action:'',book:''});
+    }
+    return {path:wallet+'/sources/'+(group?'':adventure+'~')+source.id,data};
+  });
 }
 
 function plan(scopes) {
@@ -78,35 +101,34 @@ function plan(scopes) {
     assert(scope.approved === true && !scope.unresolved,'Scope requires reconciliation and explicit approval.');
     assert(uint(scope.opening),'Opening must be a safe nonnegative integer.');
     const group = scope.group || '', uid = scope.uid || '';
-    assert(Boolean(group) !== Boolean(uid),'Use exactly one account or group.');
-    assert(group ? stableId.test(group) : stableId.test(uid) && stableId.test(scope.adventure), 'Invalid scope.');
-    const id = group ? 'g~'+group : 's~'+uid+'~'+scope.adventure;
+    assert(Boolean(group) !== Boolean(uid) && stableId.test(group||uid),'Use exactly one account or group.');
+    const id = group ? 'g~'+group : 's~'+uid;
     assert(!seen.has(id),'Scope repeats in the cutover.');
     seen.add(id);
-    assert(scope.creatures.length && new Set(scope.creatures.map(source => source.id)).size === scope.creatures.length,
-      'Source creatures must have distinct, stable IDs.');
     const wallet = 'wcWardrobeWallets/'+id;
     const creates = [{path:wallet,data:{group,uid,opening:scope.opening,earned:0,spent:0,revision:0,source:'',product:'',
       provenance:'grandfathered',stage:'closed'}}];
-    for (const source of scope.creatures) {
-      assert(stableId.test(source.id) && source.id !== '_current' && uint(source.xp),'Invalid creature checkpoint.');
-      const data = {xp:source.xp};
-      if (source.species) {
-        assert(['cat','otter','wolf','griffin','dragon','phoenix','leviathan','behemoth'].includes(source.species),
-          'Invalid reviewed companion species.');
-        data.species=source.species;
+    const conditions=sourceVersions(scope);
+    if (group) {
+      creates.push(...creatureCheckpoints(wallet,scope,true));
+    } else {
+      assert(Array.isArray(scope.adventures) && scope.adventures.length && scope.adventures.length<=10,
+        'Document the reviewed active Solo adventures in this account.');
+      const ids=new Set();
+      let total=0;
+      for(const item of scope.adventures){
+        assert(stableId.test(item.adventure)&&!ids.has(item.adventure),'Duplicate or invalid Solo adventure.');
+        ids.add(item.adventure);
+        assert(uint(item.opening),'Invalid reviewed Solo contribution.');
+        total+=item.opening;
+        const checkpoints=creatureCheckpoints(wallet,item,false);
+        assert(item.creatures.some(source=>source.id===item.activeCreature),'Unknown selected companion.');
+        creates.push({path:wallet+'/soloAdventures/'+item.adventure,data:{
+          creature:item.activeCreature,stage:'active',provenance:'grandfathered'
+        }},...checkpoints,...openingBooks(wallet,{...item,observed:scope.observed}));
       }
-      if (group) {
-        assert(uint(source.careAt) && uint(source.readAt),'Missing shared authoritative cursors.');
-        Object.assign(data,{xpAt:source.xp,careAt:source.careAt,readAt:source.readAt});
-      } else {
-        assert(['pet','play','feed'].every(key => uint(source.care?.[key])),'Missing Solo care timestamps.');
-        Object.assign(data,{care:source.care,action:'',book:''});
-      }
-      creates.push({path:wallet+'/sources/'+source.id,data});
+      assert(total===scope.opening,'Account opening must be the exact sum of reviewed Solo adventures.');
     }
-    const conditions = sourceVersions(scope);
-    if (!group) creates.push(...openingBooks(wallet,scope));
     assert(creates.length+conditions.length <= 500,'The whole scope must fit in one atomic commit.');
     return {scope:id,opening:scope.opening,conditions,
       creates:creates.map(write => ({...write,currentDocument:{exists:false}}))};
@@ -126,7 +148,8 @@ function planCapacity(uid, reviewed, observed) {
     const key = scope.id;
     assert(typeof key === 'string' && (scope.group ? /^g~[A-Za-z0-9_-]+$/.test(key)
       : key.startsWith('s~'+uid+'~') && stableId.test(key.split('~')[2])), 'Invalid capacity scope ID.');
-    checks.push({verify:'wcWardrobeWallets/'+key,currentDocument:{updateTime:scope.updateTime}});
+    const path=scope.group?'wcWardrobeWallets/'+key:'wcWardrobeWallets/s~'+uid+'/soloAdventures/'+key.split('~')[2];
+    checks.push({verify:path,currentDocument:{updateTime:scope.updateTime}});
     if (versions.has(key)) continue;
     const kind = scope.group ? 'b' : 's';
     const slot = Array.from({length:scope.group?20:10},(_,i)=>kind+i).find(id=>!slots[id]);
