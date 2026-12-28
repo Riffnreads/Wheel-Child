@@ -29,7 +29,7 @@ process.stdout.write(JSON.stringify(tests));
 """
 ], cwd=root, text=True))
 out = Path(sys.argv[1]) if len(sys.argv) > 1 else None
-viewports = [(1280, 800), (320, 568), (375, 812), (414, 896)]
+viewports = [(1280, 800), (320, 568), (375, 812), (390, 844), (414, 896)]
 if len(sys.argv) > 2:
     viewports = [(width, height) for width, height in viewports if width == int(sys.argv[2])]
 
@@ -97,6 +97,7 @@ def touch_drag(page, board, move):
 with sync_playwright() as playwright:
     browser = playwright.chromium.launch(executable_path=shutil.which("chromium"), args=["--no-proxy-server"])
     for width, height in viewports:
+        print("Testing", width)
         page, errors = fixture["page_for"](browser, width, True)
         page.set_viewport_size({"width": width, "height": height})
         fixture["signin"](page, "host")
@@ -136,6 +137,26 @@ with sync_playwright() as playwright:
             page.keyboard.press("Escape")
             expect(page.get_by_role("dialog", name="Shelf Fit")).to_be_visible()
 
+        item(page, answer[0]["id"]).tap()
+        page.get_by_role("button", name="Cancel", exact=True).tap()
+        expect(tray.locator("button")).to_have_count(len(board["tray"]))
+        expect(page.locator("#wcShelfUndo")).to_be_disabled()
+
+        if width == 390:
+            # The four-unit gap starts at 8. Tap near its left edge after rotation.
+            move = next(m for m in answer if m["row"] == 0 and m["x"] == 8)
+            item(page, move["id"]).tap()
+            page.set_viewport_size({"width": height, "height": width})
+            shelf = page.locator('.wc-shelf-row[data-row="0"]')
+            shelf.scroll_into_view_if_needed()
+            box = shelf.bounding_box()
+            page.touchscreen.tap(box["x"] + box["width"] * 8.9 / board["rows"][0]["width"],
+                                 box["y"] + box["height"] * .4)
+            expect(shelf.locator('[data-shelf-piece]')).to_have_count(1)
+            page.set_viewport_size({"width": width, "height": height})
+            page.locator("#wcShelfUndo").tap()
+            expect(tray.locator("button")).to_have_count(len(board["tray"]))
+
         # A legal-looking decoy is allowed and can be explicitly returned.
         decoy = sample["decoy"]
         if width == 1280:
@@ -153,6 +174,22 @@ with sync_playwright() as playwright:
             expect(tray.locator("button")).to_have_count(len(board["tray"]) - 1)
         else:
             tap_place(page, board, answer[0])
+        # Cancelling a pick and returning an earlier placement leave the other item intact.
+        other = item(page, answer[1]["id"])
+        other.tap()
+        expect(page.locator("#wcShelfUndo")).to_have_text("Cancel")
+        page.locator("#wcShelfUndo").tap()
+        expect(page.locator(f'.wc-shelf-row [data-shelf-piece="{answer[0]["id"]}"]')).to_have_count(1)
+        tap_place(page, board, answer[1])
+        previous = item(page, answer[1]["id"], False).get_attribute("style")
+        item(page, answer[0]["id"], False).tap()
+        expect(page.locator("#wcShelfReturn")).to_be_enabled(timeout=2200)
+        page.locator("#wcShelfReturn").tap()
+        expect(item(page, answer[0]["id"])).to_have_count(1)
+        assert item(page, answer[1]["id"], False).get_attribute("style") == previous
+        tap_place(page, board, answer[0])
+        expect(tray.locator("button")).to_have_count(len(board["tray"]) - 2)
+        expect(page.locator("[data-shelf-piece]")).to_have_count(len(board["tray"]))
         page.get_by_role("button", name="Reset board").click()
         expect(tray.locator("button")).to_have_count(len(board["tray"]))
 

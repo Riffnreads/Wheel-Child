@@ -4,14 +4,33 @@
 
   const LANE_CHANGE = 170;
   const RECOVERY = 240;
-  const JUMP = 860;
-  const COLLISION = 105;
-  const LOOKAHEAD = 2300;
+  const JUMP = 900;
+  // Feet and obstacles share the same projected floor at the instant a row arrives.
+  const LIFT = .56;
+
+  // Keep the running stride for take-off and landing, with a fixed head anchor.
+  function airborne(run) {
+    const elapsed = run.time - run.jumpedAt;
+    return elapsed >= 60 && elapsed <= JUMP - 60;
+  }
+
+  // Tucked boots clear the ground by 72 / 512 on ascent, 24 / 512 on descent.
+  // Keep the physics independent of animation rate and reduced-motion settings.
+  function clearance(run) {
+    const tuck = !airborne(run) ? 0 : (run.time - run.jumpedAt < JUMP / 2 ? 72 : 24) / 512;
+    return height(run) * LIFT + tuck;
+  }
+
+  const desktop = { atlas: .265, prop: .252 };
+  const mobile = { atlas: .46, prop: .33 };
+  const sizes = narrow => narrow ? mobile : desktop;
   const LANES = [0, 1, 2];
+  // Milliseconds. Each tier keeps a fixed scroll speed. Leave enough approach
+  // time for two lane changes and a jump even on the shortest third-tier gap.
   const ROUNDS = [
-    { count: 5, gap: 2350, lookahead: LOOKAHEAD },
-    { count: 6, gap: 2010, lookahead: 2100 },
-    { count: 7, gap: 1770, lookahead: 1920 },
+    { count: 6, gap: 2160, lookahead: 2300, moveLead: 1240, jumps: [] },
+    { count: 9, gap: 1550, lookahead: 1870, moveLead: 1050, jumps: [3, 7] },
+    { count: 12, gap: 1170, lookahead: 1630, moveLead: 880, jumps: [1, 4, 6, 9, 11] },
   ];
 
   function seededRandom(seed) {
@@ -50,17 +69,22 @@
     run.steppedAt = run.time;
   }
 
-  function advance(run, target, rows) {
-    while (run.time < target) {
-      run.time = Math.min(run.time + 12, target);
-      for (const row of rows) {
-        if (Math.abs(row.time - run.time) > COLLISION) continue;
-        const lane = position(run);
-        const hit = row.props.find(prop => Math.abs(prop.lane - lane) < .39 &&
-          (prop.category === 'blocker' || height(run) < .78));
-        if (hit) return hit;
-      }
+  function advance(run, target, rows, size = desktop) {
+    // Sweep every crossed row, including frames that skipped its exact timestamp.
+    for (const row of rows) {
+      if (row.time <= run.time || row.time > target) continue;
+      run.time = row.time;
+      const lane = position(run);
+      const feet = clearance(run) * size.atlas;
+      const hit = row.props.find(prop => {
+        if (Math.abs(prop.lane - lane) >= .39) return false;
+        if (prop.category === 'blocker') return true;
+        const top = prop.anchorNormalized[1] - prop.alphaBounds[1] / prop.dimensions[1];
+        return feet < top * size.prop * .95; // Allow the soft upper fringe.
+      });
+      if (hit) return hit;
     }
+    run.time = target;
     return null;
   }
 
@@ -74,7 +98,7 @@
       const next = options.sort((a, b) => Math.abs(lane - a) - Math.abs(lane - b))[0];
       const action = next < lane ? 'left' : 'right';
       for (let step = 0; step < Math.abs(next - lane); step++) {
-        actions.push({ time: row.time - 1240 + step * 340, action });
+        actions.push({ time: row.time - row.moveLead + step * 340, action });
       }
       if (!clear.length) actions.push({ time: row.time - JUMP / 2, action: 'jump' });
       lane = next;
@@ -88,7 +112,7 @@
       if (advance(run, time + offset, rows)) return false;
       input(run, action);
     }
-    return !advance(run, rows.at(-1).time + COLLISION + 12, rows);
+    return !advance(run, rows.at(-1).time + 12, rows);
   }
 
   function course(seed, sprites) {
@@ -97,19 +121,21 @@
     const tall = sprites.filter(sprite => sprite.category === 'blocker');
     const low = sprites.filter(sprite => sprite.category === 'jumpable');
     if (!tall.length || !low.length) throw new Error('Obstacle artwork is incomplete');
-    return ROUNDS.map(({ count, gap, lookahead }, round) => {
+    return ROUNDS.map(({ count, gap, lookahead, moveLead, jumps }, round) => {
+      let lastRoute = 1;
       const rows = Array.from({ length: count }, (_, index) => {
         const time = 2850 + index * gap + Math.floor(random() * 100);
-        const lane = choose(LANES);
-        const props = [{ ...choose(index % 2 ? low : tall), lane }];
-        if (round === 2 && index % 3 === 2) {
-          props.length = 0;
-          LANES.forEach(position => props.push({ ...choose(position === lane ? low : tall), lane: position }));
-        } else if (round > 0 && index % 2) {
-          const second = choose(LANES.filter(other => other !== lane));
-          props.push({ ...choose(tall), lane: second });
-        }
-        return { time, props };
+        const required = jumps.includes(index);
+        const pair = round === 2 || (round === 1 && index % 3 !== 0) || index === 5;
+        // Alternate the open lane or low hurdle. A mixed pair also offers a shortcut.
+        const route = choose(LANES.filter(lane => lane !== lastRoute));
+        lastRoute = route;
+        const others = LANES.filter(lane => lane !== route);
+        const lane = choose(others);
+        const props = [{ ...choose(!required && index % 2 ? low : tall), lane }];
+        if (pair || required) props.push({ ...choose(tall), lane: others.find(i => i !== lane) });
+        if (required) props.push({ ...choose(low), lane: route });
+        return { time, props, moveLead };
       });
       const path = solution(rows);
       if (![-85, 0, 85].every(offset => verify(rows, path, offset))) throw new Error('Course timing is unreachable');
@@ -117,7 +143,7 @@
     });
   }
 
-  const api = { JUMP, makeRun, input, position, height, advance, course, solution, verify };
+  const api = { JUMP, LIFT, airborne, sizes, makeRun, input, position, height, advance, course, solution, verify };
   if (typeof module === 'object' && module.exports) module.exports = api;
   else root.WheelChildDashCourse = api;
 })(globalThis);

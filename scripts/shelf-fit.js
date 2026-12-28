@@ -122,16 +122,19 @@
       empty.textContent = 'All items placed.';
       tray.append(empty);
     }
-    undo.disabled = history.length === 0;
-    returnButton.hidden = !picked || !placed.some(entry => entry.id === picked.id);
+    markSelection();
     status.textContent = message || `${remaining.length} item${remaining.length === 1 ? '' : 's'} left.`;
   }
 
   function markSelection() {
+    clearGhost();
+    undo.textContent = picked ? 'Cancel' : 'Undo';
+    undo.disabled = !picked && history.length === 0;
     panel.querySelectorAll('[data-shelf-piece]').forEach(button => {
       button.setAttribute('aria-pressed', String(button.dataset.shelfPiece === picked?.id));
     });
-    returnButton.hidden = !picked || !placed.some(piece => piece.id === picked.id);
+    returnButton.hidden = false;
+    returnButton.disabled = !picked || !placed.some(piece => piece.id === picked.id);
   }
 
   function choose(id) {
@@ -139,7 +142,7 @@
     const current = placed.find(piece => piece.id === id);
     cursor = current ? { row: current.row, x: current.x } : { row: 0, x: 0 };
     markSelection();
-    status.textContent = `${describe(picked)} selected. Choose a shelf position.`;
+    status.textContent = current ? 'Move this item or choose Return to tray.' : `${name(picked)} selected. Tap a gap.`;
   }
 
   function checkWin() {
@@ -183,8 +186,17 @@
     if (row < 0) return null;
     const box = rows[row].getBoundingClientRect();
     const { width } = board.rows[row];
-    const x = Math.round((clientX - box.left) * width / box.width - picked.width / 2);
-    return { row, x: Math.max(0, Math.min(width - picked.width, x)) };
+    const unit = (clientX - box.left) * width / box.width;
+    const x = Math.max(0, Math.min(width - picked.width, Math.round(unit - picked.width / 2)));
+    // Nudge edge taps by at most one slot, only within the gap under the finger.
+    if (puzzle.error(board, placed, picked, row, x)) {
+      for (const near of [x - 1, x + 1]) {
+        if (unit >= near && unit < near + picked.width && !puzzle.error(board, placed, picked, row, near)) {
+          return { row, x: near };
+        }
+      }
+    }
+    return { row, x };
   }
 
   function clearGhost() {
@@ -199,6 +211,7 @@
     ghost = document.createElement('span');
     ghost.className = 'wc-shelf-ghost';
     ghost.dataset.fit = issue ? 'invalid' : 'valid';
+    ghost.dataset.hint = issue ? 'Blocked' : 'Fits';
     ghost.setAttribute('aria-hidden', 'true');
     ghost.append(image(picked));
     placeGeometry(ghost, picked, point.row, point.x);
@@ -254,12 +267,18 @@
 
   play.addEventListener('click', start);
   undo.addEventListener('click', () => {
+    if (picked) {
+      const button = panel.querySelector(`[data-shelf-piece="${picked.id}"]`);
+      clearSelection();
+      button?.focus();
+      return;
+    }
     if (!history.length) return;
     placed = history.pop();
     picked = undefined;
     render('Last move undone.');
     checkWin();
-    if (undo.disabled) byId('wcShelfReset').focus();
+    if (undo.disabled) tray.querySelector('button')?.focus();
   });
   byId('wcShelfReset').addEventListener('click', () => {
     history = [];
@@ -270,7 +289,7 @@
   });
   returnButton.addEventListener('click', () => {
     const piece = picked;
-    if (!piece) return;
+    if (!piece || !placed.some(entry => entry.id === piece.id)) return;
     history.push(placed);
     placed = placed.filter(entry => entry.id !== piece.id);
     picked = undefined;
@@ -297,9 +316,16 @@
   });
   document.addEventListener('pointerup', event => {
     if (pointer?.id !== event.pointerId) return;
-    const dragging = pointer.dragging;
+    const { dragging, button } = pointer;
     pointer = undefined;
-    if (!dragging) return;
+    if (!dragging) {
+      // A browser may suppress the first synthetic click after a touch drag.
+      if (event.pointerType === 'touch' && button.isConnected && !panel.hidden) {
+        skipClick = true;
+        togglePiece(button, false);
+      }
+      return;
+    }
     clearGhost();
     skipClick = true;
     const point = positionAt(event.clientX, event.clientY);
@@ -311,6 +337,13 @@
     pointer = undefined;
     clearGhost();
   });
+  function togglePiece(button, keyboard) {
+    if (picked?.id === button.dataset.shelfPiece) clearSelection();
+    else {
+      choose(button.dataset.shelfPiece);
+      if (keyboard) rows[cursor.row].focus({ preventScroll: true });
+    }
+  }
   panel.addEventListener('click', event => {
     if (skipClick && event.detail !== 0) {
       skipClick = false;
@@ -318,11 +351,7 @@
     }
     const button = event.target.closest('[data-shelf-piece]');
     if (button) {
-      if (picked?.id === button.dataset.shelfPiece) clearSelection();
-      else {
-        choose(button.dataset.shelfPiece);
-        if (event.detail === 0) rows[cursor.row].focus({ preventScroll: true });
-      }
+      togglePiece(button, event.detail === 0);
     } else if (picked && event.target.closest('.wc-shelf-row') && event.detail !== 0) {
       const point = positionAt(event.clientX, event.clientY);
       if (point) commitPiece(point.row, point.x);
@@ -330,6 +359,7 @@
   });
 
   function announceCursor() {
+    moveGhost(cursor);
     const issue = puzzle.error(board, placed, picked, cursor.row, cursor.x);
     status.textContent = `${rowNames[cursor.row]} shelf, position ${cursor.x + 1}. ${issue || 'Fits here.'}`;
   }

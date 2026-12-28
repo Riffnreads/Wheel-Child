@@ -93,8 +93,8 @@
     if (reduced.matches || mode !== 'running') return;
     // A few moving patches of lamplight help convey movement without a camera shake.
     for (let i = 6; i >= 0; i--) {
-      const distance = ((run.time / 1800 + i / 7) % 1);
-      const { x, y, scale } = projection(i % 2 ? .15 : 1.85, distance ** 1.65, w, h);
+      const distance = ((run.time / rounds[round].lookahead + i / 7) % 1);
+      const { x, y, scale } = projection(i % 2 ? .15 : 1.85, distance, w, h);
       ctx.fillStyle = `rgba(233,176,101,${.10 * Math.sin(distance * Math.PI)})`;
       ctx.beginPath();
       ctx.ellipse(x, y, w * .065 * scale, w * .023 * scale, 0, 0, Math.PI * 2);
@@ -108,10 +108,9 @@
     for (const row of [...track.rows].reverse()) {
       const distance = 1 - (row.time - run.time) / track.lookahead;
       if (distance < 0 || distance > 1.19) continue;
-      const depth = distance ** 1.50;
       for (const prop of row.props) {
-        const { x, y, scale } = projection(prop.lane, depth, w, h);
-        const size = w * (narrow.matches ? .33 : .252) * scale;
+        const { x, y, scale } = projection(prop.lane, distance, w, h);
+        const size = w * engine.sizes(narrow.matches).prop * scale;
         shadow(x, y, size * .30, .40);
         ctx.drawImage(picture.get('obstacles/' + prop.filename),
           x - size * prop.anchorNormalized[0], y - size * prop.anchorNormalized[1], size, size);
@@ -129,10 +128,10 @@
     const { rear, front, frames } = art;
     const grounded = ['ready', 'loading', 'intro', 'between', 'victory', 'won'].includes(mode);
     const { x, y } = projection(grounded ? 1 : engine.position(run), 1, w, h);
-    const size = w * (narrow.matches ? .46 : .265);
+    const size = w * engine.sizes(narrow.matches).atlas;
     const jump = grounded ? 0 : engine.height(run);
     shadow(x, y, size * (.21 - .05 * jump), .52 - .24 * jump);
-    const floor = y - jump * size * .56;
+    const floor = y - jump * size * engine.LIFT;
     if (grounded) {
       const sequence = mode === 'intro' ? front.intro : mode === 'victory' ? front.victory : ['idle'];
       const name = reduced.matches ? (mode === 'victory' || mode === 'won' ? 'wave-2' : 'idle')
@@ -148,7 +147,7 @@
         x - front.anchor[0] * ratio, floor - front.anchor[1] * ratio, cw * ratio, ch * ratio);
       return;
     }
-    const frame = jump > 0 ? rear.jumpPhases[run.time - run.jumpedAt < engine.JUMP / 2 ? 0 : 1]
+    const frame = engine.airborne(run) ? rear.jumpPhases[run.time - run.jumpedAt < engine.JUMP / 2 ? 0 : 1]
       : rear.runOrder[reduced.matches ? 0 : Math.floor(run.time / rear.frameDurationSuggestionMs) % rear.runOrder.length];
     drawRear(frames.get(frame), x, floor, size);
   }
@@ -175,6 +174,7 @@
   }
 
   function setMode(next) {
+    if (next !== 'running') pointerStart = null;
     mode = next;
     panel.dataset.dashMode = next;
   }
@@ -215,7 +215,8 @@
 
   function tick(now) {
     pendingFrame = 0;
-    const delta = lastFrame === undefined ? 0 : Math.min(now - lastFrame, 45);
+    const delta = lastFrame === undefined ? 0 : Math.max(0, now - lastFrame);
+    if (delta > 450 && mode === 'running') return suspend();
     lastFrame = now;
     if (mode === 'intro') {
       phaseTime += delta;
@@ -230,7 +231,7 @@
       }
     } else if (mode === 'running') {
       const track = rounds[round];
-      const hit = engine.advance(run, run.time + delta, track.rows);
+      const hit = engine.advance(run, run.time + delta, track.rows, engine.sizes(narrow.matches));
       if (hit) stopWithHit(hit);
       else if (run.time >= track.duration) finishRound();
       else describeApproach(track);
@@ -342,7 +343,14 @@
 
   play.addEventListener('click', start);
   pause.addEventListener('click', () => mode === 'paused' ? resume() : suspend());
+  controls.addEventListener('pointerdown', event => {
+    if (!event.isPrimary || event.button !== 0 || !event.target.closest('[data-dash-action]')) return;
+    event.preventDefault();
+    stage.focus({ preventScroll: true });
+    move(event.target.closest('[data-dash-action]').dataset.dashAction);
+  });
   controls.addEventListener('click', event => {
+    if (event.detail) return; // Pointer presses already moved. Keep keyboard activation.
     const button = event.target.closest('[data-dash-action]');
     if (button) move(button.dataset.dashAction);
   });
@@ -354,17 +362,26 @@
     move(action);
   });
   stage.addEventListener('pointerdown', event => {
-    if (mode !== 'running' || !event.isPrimary) return;
-    pointerStart = { x: event.clientX, y: event.clientY, id: event.pointerId };
+    if (mode !== 'running' || !event.isPrimary || event.button !== 0) return;
+    pointerStart = { x: event.clientX, y: event.clientY, id: event.pointerId, at: event.timeStamp, tap: true };
     stage.setPointerCapture(event.pointerId);
   });
-  stage.addEventListener('pointerup', event => {
+  function swipe(event) {
     if (pointerStart?.id !== event.pointerId) return;
     const x = event.clientX - pointerStart.x;
     const y = event.clientY - pointerStart.y;
-    pointerStart = null;
+    if (Math.hypot(x, y) > 10) pointerStart.tap = false;
     if (y < -20 && Math.abs(y) > Math.abs(x)) move('jump');
     else if (Math.abs(x) > 20 && Math.abs(x) > Math.abs(y)) move(x < 0 ? 'left' : 'right');
+    else return;
+    pointerStart = null;
+  }
+  stage.addEventListener('pointermove', swipe);
+  stage.addEventListener('pointerup', event => {
+    swipe(event);
+    if (pointerStart?.id !== event.pointerId) return;
+    if (pointerStart.tap && event.timeStamp - pointerStart.at <= 300) move('jump');
+    pointerStart = null;
   });
   stage.addEventListener('pointercancel', () => { pointerStart = null; });
   document.addEventListener('visibilitychange', () => { if (document.hidden) suspend(); });

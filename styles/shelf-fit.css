@@ -159,3 +159,23 @@
   #wcShelfFit .wc-shelf-tray-wrap { gap: .2rem; padding: .35rem; }
   #wcShelfFit .wc-shelf-actions button { padding-inline: .45rem; }
 }
+
+/* Keep the placement message above a fingertip and reserve space for selection text. */
+#wcShelfFit .wc-shelf-ghost::after {
+  content: attr(data-hint);
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 50%;
+  transform: translateX(-50%);
+  background: #211c20;
+  color: #fff1da;
+  padding: 2px 5px;
+  font: 600 12px/1.4 system-ui, sans-serif;
+  border-radius: 5px;
+}
+#wcMiniGames #wcShelfFit .wc-shelf-actions button:disabled { opacity: .55; }
+#wcMiniGames #wcShelfFit .wc-shelf-actions #wcShelfUndo { min-width: 5.5em; }
+#wcMiniGames #wcShelfFit #wcShelfTray button[aria-pressed="true"] { background: var(--wc-ui-selected); }
+@media (max-width: 550px) {
+  #wcShelfStatus { min-height: 2.95em; }
+}

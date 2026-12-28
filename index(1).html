@@ -594,7 +594,7 @@ let queue=Promise.resolve();function ask(kind,message,value=''){const run=()=>ne
   </section>
   <section id="wcLibraryDash" aria-label="Library Dash" hidden>
     <p class="wc-dash-practice">Daily practice · Rewards unavailable</p>
-    <p class="wc-dash-help" id="wcDashHelp">Use arrows, swipes or the buttons to change lanes. Jump with Space or swipe up. Dodge tall obstacles and jump over low ones.</p>
+    <p class="wc-dash-help" id="wcDashHelp">Tap the track, swipe up or press Space to jump low obstacles. Swipe sideways or use arrows to dodge tall ones.</p>
     <div class="wc-dash-readout">
       <span id="wcDashRound">Round 1 of 3</span>
       <span id="wcDashLane">Center lane</span>
@@ -642,10 +642,10 @@ let queue=Promise.resolve();function ask(kind,message,value=''){const run=()=>ne
       </div>
       <div class="wc-shelf-actions">
         <button id="wcShelfUndo" type="button" disabled>Undo</button>
-        <button id="wcShelfReset" type="button">Reset board</button>
         <button id="wcShelfReturn" type="button" hidden>Return to tray</button>
+        <button id="wcShelfReset" type="button">Reset board</button>
       </div>
-      <p id="wcShelfHelp">Drag an item, or select it and tap a shelf. With the keyboard, use the arrows to choose a position, Enter to place, and Escape to cancel.</p>
+      <p id="wcShelfHelp">Tap an item, then tap a gap or drag it into place. Select a placed item to return it to the tray. Use arrows to move, Enter to place or Escape to cancel.</p>
     </div>
   </section>
   <section id="wcReadingBingo" aria-label="Monthly card preview" hidden>
@@ -902,14 +902,15 @@ function savedScene(p,stage,art=document.createElement('span')){
 window.wc247gCardCompanion=(c,group)=>{
  const p={joined:true,mode:'buddy',sharedGroupId:group,species:c.species,careId:c.careId};
  if(!Object.hasOwn(WC_SAVE_ASSETS,p.species))return null;
- return {portrait:savedScene(p,c.stage),detail:wcStageName(p,c.stage)+' · Stage '+(c.stage+1)+(c.level?' · Level '+c.level:'')};
+ return {portrait:savedScene(p,c.stage),detail:wcStageName(p,c.stage)+' · Stage '+(c.stage+1)};
 };
 window.wcBuddySavedRevealSource=p=>{const state=wcSavedState(p);return {stage:wcSavedStage(p),creature:state.activeCreatureId||'creature-original',wc287CareXP:state.wc287CareXP};};
 function wcSavedStats(p){const st=wcSavedState(p),cycles=Math.max(0,Number(st.rewardCycle)||0),xp=Math.max(0,Number(st.xp)||0),target=Math.min(200,100+25*cycles);let earned=0;for(let i=0;i<cycles;i++)earned+=Math.min(200,100+25*i);return {level:cycles+1,xp,target,lifetime:earned+xp,reads:Math.max(0,Number(st.actualBooks)||0),testReads:['dragon','phoenix','leviathan'].includes(p.species)&&st.battleReadOverride!=null?Math.max(0,Number(st.battleReadOverride)||0):null}}
 function savedLabel(p,stage){
- return wcStageName(p,stage)+' · Stage '+(stage+1)+' · Level '+wcSavedStats(p).level;
+ return wcStageName(p,stage)+' · Stage '+(stage+1)+(isSoloAdventure(p)?' · Level '+wcSavedStats(p).level:'');
 }
-function drawMenu(){const list=$('companionList');const preview=$('existingPreview');$('existingPanel').append(preview);preview.hidden=true;list.replaceChildren();const oldPager=document.getElementById('wcSavePagination');if(oldPager)oldPager.remove();const entries=window.wc234OwnAdventures()[adventureSaveMode];const joinedCount=adventureSaveMode==='buddy'?(window.wc247gJoinedCards?.(list)||0):0;if(!entries.length&&joinedCount)return;if(!entries.length){const empty=document.createElement('div');empty.className='wc-saves-empty';empty.innerHTML='<span aria-hidden="true">✧</span><strong>No saved adventures yet</strong><p>Your next story is waiting to be written.</p>';list.append(empty);return}const pageCount=adventureSaveMode==='buddy'?Math.ceil(entries.length/10):1;adventureSavePage=Math.min(Math.max(1,adventureSavePage),Math.max(1,pageCount));const visibleEntries=adventureSaveMode==='buddy'?entries.slice((adventureSavePage-1)*10,adventureSavePage*10):entries;visibleEntries.forEach(p=>{const b=document.createElement('button');b.type='button';b.className='companion-tile wc-save-card';b.setAttribute('aria-pressed',String(selectedProfile===p.id));const icon=document.createElement('span');icon.className='creature-icon wc-save-art';const solo=isSoloAdventure(p);icon.append(savedScene(p,solo?wcSavedStage(p):0));const info=document.createElement('span');info.className='wc-save-details';const kicker=document.createElement('span');kicker.className='wc-save-kicker';kicker.textContent=isSoloAdventure(p)?'✦ SOLO ADVENTURE':'✦ BUDDY READ';const strong=document.createElement('strong');strong.textContent=p.group||'Untitled Adventure';const pet=document.createElement('span');pet.className='wc-save-pet';pet.textContent=p.name||'Reading Companion';const small=document.createElement('small');small.textContent=savedLabel(p,solo?wcSavedStage(p):0);const arrow=document.createElement('span');arrow.className='wc-save-arrow';arrow.textContent='›';arrow.setAttribute('aria-hidden','true');info.append(kicker,strong,pet,small);b.append(icon,info,arrow);b.addEventListener('click',()=>{selectedProfile=selectedProfile===p.id?null:p.id;
+const buddyPreviewRequests=new WeakMap();
+function drawMenu(){const list=$('companionList');const preview=$('existingPreview');buddyPreviewRequests.delete(preview);$('existingPanel').append(preview);preview.hidden=true;list.replaceChildren();const oldPager=document.getElementById('wcSavePagination');if(oldPager)oldPager.remove();const entries=window.wc234OwnAdventures()[adventureSaveMode];const joinedCount=adventureSaveMode==='buddy'?(window.wc247gJoinedCards?.(list)||0):0;if(!entries.length&&joinedCount)return;if(!entries.length){const empty=document.createElement('div');empty.className='wc-saves-empty';empty.innerHTML='<span aria-hidden="true">✧</span><strong>No saved adventures yet</strong><p>Your next story is waiting to be written.</p>';list.append(empty);return}const pageCount=adventureSaveMode==='buddy'?Math.ceil(entries.length/10):1;adventureSavePage=Math.min(Math.max(1,adventureSavePage),Math.max(1,pageCount));const visibleEntries=adventureSaveMode==='buddy'?entries.slice((adventureSavePage-1)*10,adventureSavePage*10):entries;visibleEntries.forEach(p=>{const b=document.createElement('button');b.type='button';b.className='companion-tile wc-save-card';b.setAttribute('aria-pressed',String(selectedProfile===p.id));const icon=document.createElement('span');icon.className='creature-icon wc-save-art';const solo=isSoloAdventure(p);icon.append(savedScene(p,solo?wcSavedStage(p):0));const info=document.createElement('span');info.className='wc-save-details';const kicker=document.createElement('span');kicker.className='wc-save-kicker';kicker.textContent=isSoloAdventure(p)?'✦ SOLO ADVENTURE':'✦ BUDDY READ';const strong=document.createElement('strong');strong.textContent=p.group||'Untitled Adventure';const pet=document.createElement('span');pet.className='wc-save-pet';pet.textContent=p.name||'Reading Companion';const small=document.createElement('small');small.textContent=savedLabel(p,solo?wcSavedStage(p):0);const arrow=document.createElement('span');arrow.className='wc-save-arrow';arrow.textContent='›';arrow.setAttribute('aria-hidden','true');info.append(kicker,strong,pet,small);b.append(icon,info,arrow);b.addEventListener('click',()=>{selectedProfile=selectedProfile===p.id?null:p.id;
  const index=Array.from(list.querySelectorAll('.wc-save-card')).indexOf(b);
  drawMenu();
  list.querySelectorAll('.wc-save-card')[index]?.focus({preventScroll:true})});const wrap=document.createElement('div');wrap.className='wc178-save-wrap';const more=document.createElement('button');more.type='button';more.className='wc178-more';more.textContent='⋯';more.setAttribute('aria-label','Manage '+p.group);more.onclick=async()=>{more.disabled=true;try{await wc178AdventureMenu(p);}finally{more.disabled=false;}};wrap.append(b,more);list.append(wrap);if(selectedProfile===p.id){wrap.append(preview);showExistingPreview(p,solo?undefined:0)}if(!solo)window.wcBuddyOwnedVisibleStage?.(p).then(stage=>{
@@ -955,10 +956,17 @@ function savedMeter(parent,label,value,percent){
  bar.value=Math.min(100,percent);
  parent.append(bar);
 }
-function savedReading(state,joined){
+function savedReading(state,shared,reading){
  const section=savedText('div','','wc180-preview-reads');
  section.append(savedText('h4','Currently reading'));
- if(joined){section.append('Not available');return section;}
+ if(shared){
+  if(!reading){section.append('Loading shared reads…');return section;}
+  if(!reading.books){section.append('Shared reads unavailable.');return section;}
+  for(const book of reading.books)section.append(savedText('p',book.title+(book.author?' · '+book.author:'')));
+  if(reading.partial)section.append('More titles may be available in the Bookshelf.');
+  else if(!reading.books.length)section.append('No active reads.');
+  return section;
+ }
  const books=[state,...(Array.isArray(state.soloParkedReads)?state.soloParkedReads:[])].filter(book=>book?.title);
  for(const book of books){
   const tracked=book.progressMode==='percent'?savedNumber(book.progressPercent):savedNumber(book.page)&&book.total>0;
@@ -968,25 +976,27 @@ function savedReading(state,joined){
  if(!books.length)section.append('No active reads.');
  return section;
 }
-function savedDetails(p,state,st,known){
+function savedDetails(p,state,st,known,projection){
  const details=document.createElement('details');
  details.className='saved-details';
  details.append(savedText('summary','Details & Care Status'));
  const scope=savedScope(p),solo=isSoloAdventure(p);
- const shared=savedCare.get(savedKey(scope.uid,scope.group,scope.creature));
+ const care=projection?.care;
+ const shared=projection?(care?{xp:care.xpAt,happy:care.happyAt?.[scope.uid],count:projection.members}:null)
+  :savedCare.get(savedKey(scope.uid,scope.group,scope.creature));
  const wallet=window.wcSavedWardrobe?.(scope,1)?.balance;
  // Match the pilot's per-adventure authority. A legacy Solo record only
  // knows its own tokens. A protected account can be unavailable on cold entry.
  const store=window.wcWardrobeStore;
  const protectedWallet=solo?store?.protectedSolo?.(scope):store?.protectedActive?.();
- const balance=protectedWallet?wallet:p.joined?null:state.tokens;
+ const balance=scope.group&&!projection?.local?projection?.balance:protectedWallet?wallet:p.joined?null:state.tokens;
  const number=n=>savedNumber(n)?n.toLocaleString():'Not available';
  for(const [label,value] of [['Completed reads',state.actualBooks],['Lifetime XP',known?st.lifetime:null],
   [solo?(protectedWallet?'Solo Pages · account':'Solo Pages'):'Buddy Pages · group',balance]]){
   savedMeter(details,label,number(value));
  }
  if(st.testReads!=null)details.append(savedText('p','Prototype evolution progress · '+st.testReads+' reads'));
- const personal=solo||(!p.joined&&state.wc287CareXP==null&&!shared);
+ const personal=solo||projection?.local;
  const buddy='buddy'+Math.max(1,Math.min(4,Number(state.wcCareParticipant)||1));
  const now=Date.now();
  for(const [key,rule] of Object.entries(window.wc287SharedCare.rules)){
@@ -1008,32 +1018,75 @@ function savedDetails(p,state,st,known){
  return details;
 }
 function showExistingPreview(p,stage=wcSavedStage(p),box=$('existingPreview')){
- const state=wcSavedState(p),st=wcSavedStats(p);
- const known=savedNumber(state.xp)&&(!p.joined||savedNumber(state.rewardCycle));
- const art=box.querySelector('#existingPreviewArt'),info=box.querySelector('#existingPreviewInfo');
+ const scope=savedScope(p);
+ const renders=projection=>paintExistingPreview(p,stage,box,projection);
+ if(!scope.group||!window.wcReadBuddySavePreview){renders();return;}
+ let request=buddyPreviewRequests.get(box);
+ const key=JSON.stringify([scope.uid,scope.group,p.id]);
+ if(request?.key!==key){
+  request={key};
+  buddyPreviewRequests.set(box,request);
+  const current=()=>buddyPreviewRequests.get(box)===request&&box.isConnected&&!box.hidden
+   &&!$('existingPanel').hidden&&window.wcAccountActions?.getUser?.()?.uid===scope.uid;
+  request.render=renders;
+  renders();
+  window.wcReadBuddySavePreview(scope).then(result=>{
+   if(!current())return;
+   request.result=result;
+   request.render(result);
+  },()=>{
+   if(!current())return;
+   request.result={};
+   request.render(request.result);
+  });
+ }else{
+  request.render=renders;
+  renders(request.result);
+ }
+}
+function paintExistingPreview(p,stage,box,projection){
+ const shared=!isSoloAdventure(p)&&!projection?.local;
+ const fallback=wcSavedState(p);
+ const model=projection?.companion;
+ const state=shared?(model?{xp:model.xp,rewardCycle:model.level-1,happiness:model.happiness,
+  actualBooks:model.evolution?.completed}:{}):fallback;
+ let lifetime=0;
+ for(let i=0;i<(state.rewardCycle||0);i++)lifetime+=window.wc287SharedCare.target(i);
+ const st=shared?{level:(state.rewardCycle||0)+1,xp:state.xp,
+  target:window.wc287SharedCare.target(state.rewardCycle||0),lifetime:lifetime+(state.xp||0)}:wcSavedStats(p);
+ const known=savedNumber(state.xp)&&savedNumber(st.level);
+ const find=id=>box.querySelector('#'+id+', .wc-joined-'+id);
+ const selectedCard=box.closest('.wc178-save-wrap')?.querySelector('.wc-save-details small');
+ const art=find('existingPreviewArt'),info=find('existingPreviewInfo');
  const open=box.isConnected&&!box.hidden&&box.querySelector('details')?.open;
  box.hidden=false;
  savedScene(p,stage,art);
- box.querySelector('#existingPreviewName').textContent=p.group||'Untitled Adventure';
- info.replaceChildren(savedText('span',p.name||'Reading Companion','wc194-preview-pet'),
-  savedText('span',(species[p.species]?.[0]||'Companion')+' · '+wcStageName(p,stage)+' · Stage '+(stage+1)+(known?' · Level '+st.level:'')));
- let stats=box.querySelector('#wcSaveProgress');
+ find('existingPreviewName').textContent=p.group||'Untitled Adventure';
+ const visible=model&&projection?.care?{...p,species:model.species,careId:model.careId,joined:true}:p;
+ const sameCreature=!model||model.species===p.species&&(!projection?.care||savedScope(p).creature===model.careId);
+ const visibleStage=sameCreature?stage:0;
+ if(!sameCreature)savedScene(visible,visibleStage,art);
+ const label=wcStageName(visible,visibleStage)+' · Stage '+(visibleStage+1)+(known?' · Level '+st.level:'');
+ info.replaceChildren(savedText('span',model?.name||p.name||'Reading Companion','wc194-preview-pet'),
+  savedText('span',(species[visible.species]?.[0]||'Companion')+' · '+label));
+ if(shared&&selectedCard)selectedCard.textContent=label;
+ let stats=find('wcSaveProgress');
  if(!stats){stats=document.createElement('div');stats.id='wcSaveProgress';info.after(stats)}
  stats.replaceChildren();
  savedMeter(stats,'Reward XP',known?st.xp+' / '+st.target:'Not available',known?100*st.xp/st.target:null);
  const happy=savedNumber(state.happiness)?Math.min(100,Math.round(state.happiness)):null;
  savedMeter(stats,'Happiness',happy==null?'Not available':happy+'%',happy);
- if(!p.joined&&happy!=null&&stage===wcSavedStage(p)){
+ if(!shared&&happy!=null&&stage===wcSavedStage(p)){
   const steps=({dragon:[3,5,8],phoenix:[3,5,8],leviathan:[2,5,10,15],behemoth:[2,5,10,15],wolf:[3,6],griffin:[3,6],otter:[2,4],cat:[2,4]})[p.species];
   const count=['dragon','phoenix','leviathan'].includes(p.species)
    ? st.testReads??(state.history||[]).filter(b=>b.earned!==false).length : Number(state.books)||0;
   if(count>=steps?.[stage])stats.append(savedText('small',state.happiness>=90||st.testReads!=null?'Ready to evolve!':'Reach 90% to evolve'));
  }
- stats.append(savedReading(state,p.joined));
- const details=savedDetails(p,state,st,known);
+ stats.append(savedReading(state,shared,projection===undefined?undefined:projection.reading||{}));
+ const details=savedDetails(p,state,st,known,projection);
  details.open=Boolean(open);
  box.querySelector('.saved-details')?.remove();
- box.querySelector('#enterCompanion').after(details);
+ find('enterCompanion').after(details);
 }
 $('enterCompanion').onclick=()=>{if(selectedProfile)openProfile(selectedProfile)};
 const deletingAdventures=new Set();
@@ -3277,6 +3330,42 @@ function wc292SharedProjection(snapshot,ledger,reading){
  return window.WheelChildReading.rewards(snapshot,ledger,reading,
   window.wc292EvolutionUsesReads(snapshot.species),window.wc292EvolutionLimit(snapshot.species));
 }
+window.wcReadBuddySavePreview=async scope=>{
+ const {uid,group}=scope;
+ if(!uid||wc287UID()!==uid)throw Error('Account changed.');
+ const roster=await getDocFromServer(doc(db,'wcGroups',group));
+ if(wc287UID()!==uid)throw Error('Account changed.');
+ const data=roster.data();
+ if(!data)return {local:true};
+ if(!data.memberIds?.includes(uid)||data.hostId!==uid&&!wc247gAcceptedGroups.has(group))
+  throw Error('Membership unavailable.');
+ const pointer=getDocFromServer(wc287Store.pointer(group));
+ const booksRef=collection(db,'wcGroups',group,'readingBooks');
+ const reading=getDocsFromServer(query(booksRef,where('archivedAt','==',null),limit(31))).then(snap=>({
+  books:snap.docs.map(entry=>entry.data()).filter(book=>book.startedAt&&!book.removedAt&&!book.deletedAt),
+  partial:snap.size===31
+ }),()=>({}));
+ const wallet=window.wcWardrobeStore?.protectedActive?.()
+  ? getDocFromServer(doc(db,'wcWardrobeWallets','g~'+group)).then(snap=>{
+   const purse=snap.data();
+   return purse?purse.opening+purse.earned-purse.spent:undefined;
+  },()=>null) : Promise.resolve(undefined);
+ const stats=pointer.then(async snap=>{
+  const active=snap.data();
+  if(!active?.careId)return {companion:(await getDocFromServer(wc287Store.current(group))).data()};
+  const [care,rewards]=await Promise.all([
+   getDocFromServer(wc287Store.care(group,active.careId)),
+   getDocFromServer(wc292RewardDoc(group,active.careId))
+  ]);
+  if(!care.exists())return {};
+  const ledger=care.data();
+  return {care:ledger,companion:wc292SharedProjection(active,ledger,rewards.data())};
+ }).catch(()=>({}));
+ const [state,reads,balance]=await Promise.all([stats,reading,wallet]);
+ if(wc287UID()!==uid)throw Error('Account changed.');
+ return {...state,reading:reads,members:data.memberIds.length,
+  balance:balance===undefined?state.companion?.tokens:balance};
+};
 function wc287ListenHost(g,uid,source){
  if(wc287Host?.id===g.id&&wc287Host.uid===uid&&wc287Host.creature===source.id)return;
  wc287StopHost();
@@ -4458,10 +4547,10 @@ html body #menuLanding #wcCloudToolbar{top:91%!important}
 html body #menuLanding #menuNotice{top:82%!important}
 html body #menuLanding #wcCloudToolbar button{background:#30233f!important;border:1px solid #92764f!important;box-shadow:none!important;color:#f0d5a3!important}
 #menuLanding.wc208-intro{animation:wc208Arrival 1.6s ease-out both}
-#menuLanding.wc208-intro .menu-buttons{animation:wc208Buttons .8s .55s both}
+#menuLanding.wc208-intro .menu-buttons,#menuLanding.wc208-intro #wcMiniGamesOpen{animation:wc208Buttons .8s .55s both}
 @keyframes wc208Arrival{from{opacity:0;background-size:102% 102%}to{opacity:1;background-size:100% 100%}}
 @keyframes wc208Buttons{from{opacity:0;translate:0 5px}to{opacity:1;translate:0 0}}
-@media(prefers-reduced-motion:reduce){#menuLanding.wc208-intro,#menuLanding.wc208-intro .menu-buttons{animation:none!important}}
+@media(prefers-reduced-motion:reduce){#menuLanding.wc208-intro,#menuLanding.wc208-intro .menu-buttons,#menuLanding.wc208-intro #wcMiniGamesOpen{animation:none!important}}
 </style><style id="wc211-social-menus">
 /* Menu-only polish; conversation body and message action menus retain existing rules. */
 #wcSocialWindow:not(:has(.wc-chathead)){background:#21172e;border:1px solid #a98a58;box-shadow:0 12px 40px #0008}
@@ -4779,3 +4868,25 @@ html body #wcSocialBody .wc247e-checks input[type=checkbox]:disabled{opacity:.58
 <!-- Deployment 283: preserve completed manual otter evolution and recover saved stage markers. -->
 
 <link rel="stylesheet" href="styles/messages-ui.css">
+<style>
+/* Keep the Messages header independent of cached social button styles. */
+#wcSocialOverlay #wcSocialWindow[data-wc-message-ui] > header > #wcSocialClose {
+  background: #3c2d25 !important;
+  color: var(--message-text, #f0e7da) !important;
+  border-color: var(--message-border, #8b6e48) !important;
+  box-shadow: none !important;
+}
+#wcSocialOverlay #wcSocialWindow[data-wc-message-ui] > header > #wcSocialClose:enabled:is(:hover,:active,[aria-pressed=true]) {
+  background: #49372f !important;
+  border-color: var(--message-accent, #d7b579) !important;
+}
+#wcSocialOverlay #wcSocialWindow[data-wc-message-ui] > header > #wcSocialClose:focus-visible {
+  outline: 2px solid var(--message-accent, #d7b579) !important;
+  outline-offset: 2px;
+}
+#wcSocialOverlay #wcSocialWindow[data-wc-message-ui] > header > #wcSocialClose:disabled {
+  background: var(--message-shell, #282227) !important;
+  color: var(--message-muted, #b8aaa2) !important;
+  border-color: var(--message-divider, #53413b) !important;
+}
+</style>

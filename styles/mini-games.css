@@ -4,7 +4,7 @@
   justify-content: center;
   gap: .55rem;
   min-height: 44px;
-  margin-top: .65rem;
+  margin-top: clamp(9px, 1.6dvh, 16px); /* Match the primary menu grid gap. */
   padding: .2rem .8rem;
   border: 1px solid var(--wc-ui-border);
   border-radius: 9px;
@@ -24,6 +24,7 @@
   padding: clamp(14px, 4vw, 28px);
   overflow: auto;
   overscroll-behavior: contain;
+  scrollbar-color: #8b6e48 #211c20;
   border: 1px solid var(--wc-ui-border);
   border-radius: 16px;
   background: var(--wc-ui-panel);
@@ -31,6 +32,23 @@
   font: .95rem/1.45 var(--wc-ui-body);
   text-align: center;
   box-shadow: 0 16px 70px #0f090bc9;
+}
+#wcMiniGames::-webkit-scrollbar-track { background: #211c20; }
+#wcMiniGames::-webkit-scrollbar-thumb { background: #8b6e48; border-radius: 8px; }
+@media (max-width: 650px) {
+  /* Keep the last preview reachable with browser chrome and the home indicator visible.
+     Put real scroll space inside the hall, independent of dialog overflow padding. */
+  #wcMiniGames:has(.wc-mini-hall:not([hidden])) {
+    --hall-top: max(12px, env(safe-area-inset-top, 0px));
+    --hall-bottom: max(12px, env(safe-area-inset-bottom, 0px));
+    top: var(--hall-top);
+    bottom: auto;
+    margin-block: 0;
+    max-height: calc(100dvh - var(--hall-top) - var(--hall-bottom));
+    max-height: calc(min(100svh, 100dvh) - var(--hall-top) - var(--hall-bottom));
+    scroll-padding-bottom: 2rem;
+  }
+  #wcMiniGames .wc-mini-hall { padding-bottom: 2rem; }
 }
 #wcMiniGames::backdrop { background: #130c10c9; }
 #wcMiniGames [hidden] { display: none !important; }

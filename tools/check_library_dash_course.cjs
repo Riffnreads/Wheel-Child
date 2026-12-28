@@ -14,7 +14,11 @@ for (let index = 0; index < 1000; index++) {
     const route = solution(rows);
     assert([-85, 0, 85].every(offset => verify(rows, route, offset)));
     assert(verify(rows, route.map(({ time, action }, i) => ({ time: time + (i % 2 ? 45 : -45), action }))));
-    assert(lookahead - 1240 >= 680, 'reaction time even for the earliest planned move');
+    assert(rows.every(r => lookahead - r.moveLead - 85 >= 660), 'reaction time including 85ms early input');
+    assert(rows.every((r,i) => !i || r.time - rows[i-1].time >= 1070), 'space to land');
+    assert(route.every((r,i) => !i || r.time > route[i-1].time));
+    assert(!verify(rows, []) || rows === run[0].rows);
+
   }
 
   const required = run[2].rows.find(row => row.props.length === 3);
@@ -23,7 +27,7 @@ for (let index = 0; index < 1000; index++) {
 }
 
 for (const category of ['blocker', 'jumpable']) {
-  const prop = { lane: 1, category };
+  const prop = { ...sprites.find(item => item.category === category), lane: 1 };
   const row = [{ time: 1500, props: [prop] }];
   assert.equal(advance(makeRun(), 2200, row), prop);
   const jumper = makeRun();
@@ -36,3 +40,25 @@ for (const category of ['blocker', 'jumpable']) {
   assert.equal(advance(dodger, 2200, row), null);
 }
 console.log('PASS: daily/replay seeds, 3,000 verified round paths, timing tolerances and tall/low collision behavior.');
+
+const { sizes, JUMP } = require('../scripts/library-dash-course.js');
+for (const narrow of [false, true]) {
+  for (const item of sprites.filter(sprite => sprite.category === 'jumpable')) {
+    const obstacle = { ...item, lane: 1 };
+    const rows = [{ time: 1500, props: [obstacle] }];
+    const clears = lead => {
+      const run = makeRun();
+      if (advance(run, 1500 - lead, rows, sizes(narrow))) return false;
+      input(run, 'jump');
+      const hit = advance(run, 1800, rows, sizes(narrow));
+      if (hit) assert.equal(run.time, 1500, 'freeze on the contact frame');
+      return !hit;
+    };
+    const window = [];
+    for (let ms = 0; ms <= JUMP; ms++) if (clears(ms)) window.push(ms);
+    assert.equal(window.length, window.at(-1) - window[0] + 1);
+    assert(!clears(20) && !clears(JUMP - 20) && !clears(JUMP + 20));
+    assert(clears(220) && clears(650));
+    console.log(narrow ? 'mobile' : 'desktop', item.id, window[0], window.at(-1), 'ms lead');
+  }
+}

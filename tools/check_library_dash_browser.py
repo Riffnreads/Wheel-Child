@@ -27,7 +27,7 @@ process.stdout.write(JSON.stringify(course('library-dash:2026-12-28', sprites).m
 """
 ], cwd=root, text=True))
 out = Path(sys.argv[1]) if len(sys.argv) > 1 else None
-viewports = [(1280, 800), (320, 568), (375, 812), (414, 896)]
+viewports = [(1280, 800), (320, 568), (375, 812), (390, 844), (414, 896)]
 if len(sys.argv) > 2:
     viewports = [(width, height) for width, height in viewports if width == int(sys.argv[2])]
 
@@ -70,6 +70,9 @@ def complete_round(page, track, method, screenshot=None):
         action = move["action"]
         if method == "key":
             page.keyboard.press({"left": "ArrowLeft", "right": "ArrowRight", "jump": "Space"}[action])
+        elif method == "touch" and action == "jump" and page.viewport_size["width"] == 390:
+            box = page.locator("#wcDashStage").bounding_box()
+            page.touchscreen.tap(box["x"] + box["width"] / 2, box["y"] + box["height"] / 2)
         elif method == "touch":
             swipe(page, action)
         else:
@@ -118,7 +121,7 @@ with sync_playwright() as playwright:
             page.locator("#wcDashPause").evaluate("(button) => button.click()")
             assert value(page) == "running"
 
-        if width in (1280, 375):
+        if width in (1280, 375, 390):
             for number, track in enumerate(paths):
                 screenshot = out / f"library-dash-{width}.png" if out and number == 2 else None
                 complete_round(page, track, method="key" if width == 1280 else "touch", screenshot=screenshot)
