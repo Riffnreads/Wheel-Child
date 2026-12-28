@@ -113,8 +113,10 @@
           shown = result.stage;
           repaint();
         };
-        if (result.animate && selected.species === 'otter' && window.wcPlayOtterEvolution) {
-          cancel = window.wcPlayOtterEvolution(scene,result.stage,unveil,finish);
+        if (result.animate && window.WheelChildEvolution) {
+          cancel = window.WheelChildEvolution.play(scene,{
+            species:selected.species,from:shown,to:result.stage,current
+          },unveil,finish);
         } else {
           finish();
         }
