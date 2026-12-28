@@ -184,6 +184,12 @@ The candidate adds 88 evolved companion interaction sprites, the Library Home me
 - Persist the equipped backdrop by its own ID through all companion evolution stages. The original species/stage backdrop is always free and selectable in Customize. Reverting preserves all unlocks. Solo ownership is personal. Shared purchases debit once and grant permanent ownership to accepted readers present at purchase. Later members see the synchronized shared backdrop. Readers retain their unlocks when leaving.
 - Use manifest placement and lightweight ambient effects behind the companion, with reduced-motion and offscreen handling. Verify desktop/mobile positioning and pose interactions, early and final evolution, paired accounts, purchase races and duplicates, equip persistence and reload. Use the test entry and preserve existing gameplay and data.
 
+### Queued after protected Shop and wardrobe — Fantasy Icons
+
+- Use the supplied assets-only branch `codex/fantasy-icons` and read `assets/Icons/manifest.json` and `assets/Icons/README.md`. Offer 32 emblems at 75 tokens under Companion Sigils, Arcane Symbols, Heraldic Crests and Reader Sigils. Icons are independent of species, stage and costume. Keep the original free profile portraits, add the free Stoneborn Calf default if missing, and exclude paid companion portraits.
+- Allow owners to equip personal avatars in Profile Settings and host or permitted admins to equip a separate Buddy Read group icon. Changing one must leave the other intact. Shared purchases debit once and grant permanent personal ownership to accepted members present at purchase. Later joiners see the selected group icon without a grant, and owners keep their unlock across adventures, evolution and reload.
+- Reuse protected, fixed-price cosmetic purchase receipts after the Shop is ready. Verify paired account views, private and shared choices, atomic debit, duplicate prevention, reload, free defaults and mobile/desktop layout. Keep the test entry and existing gameplay and data boundaries.
+
 ## 5. Daily rewards, prize wheels, and mini-games
 
 **Future, after core Buddy Read and basic companion lifecycle/economy are reliable.** These are requested features, not already implemented: no daily reward/prize wheel or mini-game implementation was identified in the current test HTML/scripts. Separate the existing book-selection wheel from a new reward wheel. Avoid designing optional diversions ahead of the core reading loop.
