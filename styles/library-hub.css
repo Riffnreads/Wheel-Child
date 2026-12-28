@@ -247,8 +247,21 @@ body[data-wc-joined-hub] #gameShell .wc-hub-token-chip::after {display:none}
   #gameShell #wcHubCareStatus summary {scroll-margin-bottom:86px}
 }
 
-:is(#existingPreview,.wc-joined-existingPreview) .wc-save-scene[data-species="otter"][data-stage="2"] > img {
-  top:-11%;
+/* Expanded saves use the same clearing as the hub. The preview has no
+   controls over the artwork and keeps its existing responsive frame. */
+html body :is(#existingPreview,.wc-joined-existingPreview) .wc-save-scene[data-ground] {
+  background-image:var(--wc-landscape)!important;
+  background-position:center var(--wc-origin)!important;
+  background-size:cover!important;
+  & > img {
+    position:absolute;inset:auto 0 var(--wc-gap) 0!important;
+    translate:none;transform:none!important;margin:0 auto;
+    width:91%!important;height:var(--wc-height)!important;
+    max-width:none!important;max-height:none!important;
+    object-fit:contain;object-position:center bottom;
+  }
+  &[data-ground=otter3] {--wc-height:60%!important;--wc-gap:29%!important}
+  &[data-wc-toned] > img {filter:drop-shadow(0 12px 9px #100c1a80) saturate(.84) brightness(.98) contrast(.97)}
 }
 
 /* Default art only. The fantasy overlay and its placement belong to the
