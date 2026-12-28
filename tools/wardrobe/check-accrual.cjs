@@ -6,11 +6,12 @@ const {Timestamp, doc, getDoc, setDoc, writeBatch, serverTimestamp, runTransacti
 
 const group = 'wardrobe-group';
 const shared = 'shared';
-const solo = 'solo';
+const solo = 's~solo-user';
+const soloSource='fixture~cat';
 const petCooldown = 4 * 3600 * 1000;
 const wallet = (db,id) => doc(db,'wcWardrobeWallets',id);
-const source = (db,id,creature) => doc(wallet(db,id),'sources',creature);
-const book = (db,id) => doc(wallet(db,solo),'books','b~'+id);
+const source = (db,id,creature) => doc(wallet(db,id),'sources',id===solo?'fixture~'+creature:creature);
+const book = (db,id) => doc(wallet(db,solo),'books','fixture~b~'+id);
 const care = (db,id) => doc(db,'wcGroups',group,'companionCare',id);
 const receipt = (db,id,product) => doc(db,'wcWardrobeReceipts',id+'~'+product);
 const grant = (db,uid,product) => doc(db,'wcWardrobeGrants',uid+'~'+product);
@@ -52,6 +53,7 @@ async function main() {
       }
       batch.set(care(db,'_current'),{careId:'wolf',tokens:500000,careXP:0,
         species:'wolf',name:'Wolf',stage:0,xp:0,level:1,happiness:100});
+      batch.set(doc(wallet(db,solo),'soloAdventures','fixture'),{stage:'active',creature:'cat'});
       batch.set(source(db,solo,'cat'),{xp:95,care:{pet:before-petCooldown-5000,play:0,feed:0},action:'',book:''});
       batch.set(book(db,'after the hour'),{title:'After the Hour',pages:90,start:0,position:0,peak:0,
         done:false,started:Timestamp.fromMillis(before-oneHour-5000),revision:0,creature:'',marks:0});
@@ -87,7 +89,7 @@ async function main() {
     // Stamp the transaction with request.time, which rules compare as a timestamp.
     const soloCare = writeBatch(owner);
     soloCare.update(source(owner,solo,'cat'),{xp:100,action:'pet','care.pet':serverTimestamp()});
-    soloCare.update(wallet(owner,solo),{source:'cat',earned:10,revision:1});
+    soloCare.update(wallet(owner,solo),{source:soloSource,earned:10,revision:1});
     await soloCare.commit();
     const early = writeBatch(owner);
     early.update(source(owner,solo,'cat'),{xp:105,action:'pet','care.pet':serverTimestamp()});
@@ -97,13 +99,13 @@ async function main() {
 
     await setDoc(book(owner,'new book'),{title:'New Book',pages:90,start:0,position:0,peak:0,
       done:false,started:serverTimestamp(),revision:0,creature:'',marks:0});
-    await assertFails(setDoc(book(owner,'new book'),{position:90000,peak:90000,done:true,revision:1,creature:'cat'},{merge:true}));
-    await assertFails(setDoc(book(owner,'new book'),{pages:1,position:1000,peak:1000,revision:1,creature:'cat'},{merge:true}));
+    await assertFails(setDoc(book(owner,'new book'),{position:90000,peak:90000,done:true,revision:1,creature:soloSource},{merge:true}));
+    await assertFails(setDoc(book(owner,'new book'),{pages:1,position:1000,peak:1000,revision:1,creature:soloSource},{merge:true}));
     const progress = async (position,peak,revision,done=false,xp=null,aggregate=null) => {
       const batch = writeBatch(owner);
-      batch.update(book(owner,'after the hour'),{position,peak,revision,done,creature:'cat',marks:Math.floor(peak/22500)});
-      if(xp!==null) batch.update(source(owner,solo,'cat'),{xp,action:'read',book:'b~after the hour'});
-      if(aggregate) batch.update(wallet(owner,solo),{source:'cat',...aggregate});
+      batch.update(book(owner,'after the hour'),{position,peak,revision,done,creature:soloSource,marks:Math.floor(peak/22500)});
+      if(xp!==null) batch.update(source(owner,solo,'cat'),{xp,action:'read',book:'fixture~b~after the hour'});
+      if(aggregate) batch.update(wallet(owner,solo),{source:soloSource,...aggregate});
       await batch.commit();
     };
     await assertFails(progress(45000,45000,1));
@@ -118,7 +120,7 @@ async function main() {
     await setDoc(book(owner,'after the hour'),{pages:90,start:0,position:0,peak:0,done:false,
       started:serverTimestamp(),revision:5,creature:'',marks:4},{merge:true});
     await assertFails(progress(90000,90000,6,true,250));
-    await setDoc(book(owner,'from eighty'),{position:90000,peak:90000,done:true,revision:1,creature:'cat'},{merge:true});
+    await setDoc(book(owner,'from eighty'),{position:90000,peak:90000,done:true,revision:1,creature:soloSource},{merge:true});
     assert.equal((await getDoc(wallet(owner,solo))).data().earned,25);
     assert.equal((await getDoc(source(owner,solo,'cat'))).data().xp,225);
     console.log('Solo reading: paced 50% +50 XP, correction/re-advance +0, finish +75 XP, +15 tokens at second rollover; early finish, page-count edit, replay and unpaired reward denied. Above-75% tracking +0.');
@@ -201,7 +203,7 @@ async function main() {
     await purchase(owner,solo,'solo-user','moonlit-orangerie',['solo-user'],200);
     await purchase(owner,solo,'solo-user','cat-emblem',['solo-user'],75);
     assert.equal(await purchase(owner,solo,'solo-user','cat-emblem',['solo-user'],75),'existing');
-    const look = doc(wallet(owner,solo),'appearance','cat');
+    const look = doc(wallet(owner,solo),'appearance',soloSource);
     await assertFails(setDoc(look,{species:'wolf',costume:'',backdrop:'moonlit-orangerie'}));
     await setDoc(look,{species:'cat',costume:'',backdrop:'moonlit-orangerie'});
     await setDoc(look,{species:'cat',costume:'',backdrop:''});
@@ -222,7 +224,7 @@ async function main() {
       batch.set(doc(db,'wcBuddyInvites',group+'_late'),{groupId:group,toId:'late',status:'accepted'});
       await batch.commit();
     });
-    const sharedLook = db=>doc(wallet(db,shared),'appearance','cat');
+    const sharedLook = db=>doc(wallet(db,shared),'appearance',soloSource);
     await setDoc(sharedLook(host),{costume:starter,backdrop:'',species:'cat'});
     const late = as('late');
     assert.equal((await getDoc(sharedLook(late))).data().costume,starter);

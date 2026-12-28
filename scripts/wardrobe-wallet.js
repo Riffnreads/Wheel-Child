@@ -37,29 +37,52 @@
 
     const unlockRef = uid => doc(db,'wcWardrobeUnlocks',uid);
     const wallet = scope => doc(db, 'wcWardrobeWallets', scope.id);
-    const source = (scope, creature = scope.creature) => doc(wallet(scope), 'sources', creature);
-    const appearance = scope => doc(wallet(scope), 'appearance', scope.creature);
+    const sourceKey = (scope,creature=scope.creature) => scope.group?creature:scope.adventure+'~'+creature;
+    const source = (scope, creature = scope.creature) => doc(wallet(scope), 'sources', sourceKey(scope,creature));
+    const appearance = scope => doc(wallet(scope),'appearance',sourceKey(scope));
+    const soloAdventure = (uid,id) => doc(wallet({id:'s~'+uid}),'soloAdventures',id);
+    const decor = scope => doc(wallet(scope),'decor',scope.group?'current':scope.adventure);
+    const bookKey = (scope,title) => scope.adventure+'~'+booksKey(title);
     const grant = (uid, product) => doc(db, 'wcWardrobeGrants', uid + '~' + product);
     const group = scope => doc(db, 'wcGroups', scope.group);
-    const same = (scope, active) => active && scope.uid === active.uid && scope.id === active.id && scope.creature === active.creature;
+    const same = (scope, active) => active && scope.uid === active.uid && scope.id === active.id && scope.adventure === active.adventure && scope.creature === active.creature;
     const check = scope => {
       if (!same(scope, currentScope())) throw Error('The account, adventure or companion changed.');
     };
     const guarded = async (scope, work, enrollNew = false) => {
       if (enabled && enrollNew) await enroll(scope, scope.newAdventure, false);
-      const outcome = await runTransaction(db, async tx => {
-        check(scope);
-        const account = (await tx.get(wallet(scope))).data();
-        if (!account) {
-          if (enabled && enrollNew && scope.newAdventure) throw Error('Wallet enrollment is still in progress. Please retry.');
-          return {legacy: true};
+      for (let attempt=0;attempt<3;attempt++) {
+        let revision;
+        try {
+          const outcome=await runTransaction(db,async tx=>{
+            check(scope);
+            const account=(await tx.get(wallet(scope))).data();
+            if(!account){
+              if(enabled&&enrollNew&&scope.newAdventure)throw Error('Wallet enrollment is still in progress. Please retry.');
+              return {legacy:true};
+            }
+            revision=account.revision;
+            if(enrollNew&&!scope.group){
+              const adventure=(await tx.get(soloAdventure(scope.uid,scope.adventure))).data();
+              if(!adventure)return {legacy:true};
+              if(adventure.stage!=='active')throw Error('This adventure has been deleted.');
+            }
+            const result=await work(tx,account);
+            check(scope);
+            return result;
+          });
+          check(scope);
+          return outcome;
+        } catch(error) {
+          // A conflicting atomic write can be ruled against the newer wallet before
+          // Firestore labels it a retry. Retry only on proof of a committed revision.
+          if(error.code!=='permission-denied'||attempt===2||!Number.isInteger(revision))throw error;
+          check(scope);
+          const latest=await getDocFromServer(wallet(scope)).catch(()=>null);
+          if(!(latest?.data()?.revision>revision))throw error;
         }
-        const result = await work(tx, account);
-        check(scope);
-        return result;
-      });
-      check(scope);
-      return outcome;
+      }
+
     };
 
     async function certify(scope) {
@@ -67,7 +90,7 @@
       try {
         const certified=await guarded(scope,async tx=>{
           const ref=unlockRef(scope.uid);
-          if (!(await tx.get(ref)).exists()) tx.set(ref,{wallet:scope.id,creature:scope.creature});
+          if (!(await tx.get(ref)).exists()) tx.set(ref,{wallet:scope.id,creature:sourceKey(scope)});
           return true;
         });
         if (certified===true&&unlockUid===scope.uid) {
@@ -83,7 +106,7 @@
     function credit(tx, scope, account, old, xp, changes, creature = scope.creature) {
       tx.update(source(scope, creature), {xp, ...changes});
       const delta = barTokens(xp) - barTokens(old.xp);
-      if (delta) tx.update(wallet(scope), {earned: account.earned + delta, revision: account.revision + 1, source: creature});
+      if (delta) tx.update(wallet(scope), {earned: account.earned + delta, revision: account.revision + 1, source: sourceKey(scope,creature)});
       return delta;
     }
 
@@ -158,7 +181,7 @@
       return guarded(scope, async tx => {
         if (!scope.host) throw Error('Only the host can change shared appearance.');
         if (type === 'aura' || type === 'banner') {
-          tx.set(doc(wallet(scope), 'decor', 'current'), {[type]:product}, {merge:true});
+          tx.set(decor(scope), {[type]:product}, {merge:true});
           return;
         }
         const ref = appearance(scope);
@@ -229,8 +252,8 @@
       }
       const outfit = subscribe(appearance(scope), data => publish({costume:data?.costume || '',backdrop:data?.backdrop || ''}));
       const balance = subscribe(wallet(scope), data => publishBalance(data ? funds(data) : null));
-      const decor = subscribe(doc(wallet(scope), 'decor', 'current'), data => publish({aura:data?.aura || '',banner:data?.banner || ''}));
-      return () => { outfit(); balance(); decor(); };
+      const decoration = subscribe(decor(scope), data => publish({aura:data?.aura || '',banner:data?.banner || ''}));
+      return () => { outfit(); balance(); decoration(); };
     }
 
     async function soloCare(scope, action) {
@@ -261,7 +284,7 @@
     async function soloBook(scope, event) {
       if (!enabled) return {legacy: true};
       const result = await guarded(scope, async (tx, account) => {
-        const key = booksKey(event.title);
+        const key = bookKey(scope,event.title);
         const ref = doc(wallet(scope), 'books', key);
         const book = (await tx.get(ref)).data();
         if (event.type === 'resume') {
@@ -297,18 +320,18 @@
           if(old.species==='leviathan'&&Number.isInteger(old.eligible))changes.eligible=old.eligible+Number(done);
           credit(tx, scope, account, old, old.xp + xp, changes);
         }
-        tx.update(ref, {position: event.position, peak, marks: next, done, revision: book.revision + 1, creature: scope.creature});
+        tx.update(ref, {position: event.position, peak, marks: next, done, revision:book.revision+1, creature:sourceKey(scope)});
         return {xp, done};
       }, true);
       if(result.done&&scope.species==='leviathan')await certify(scope);
       if (event.type !== 'start' || result.legacy) return result;
-      const ref = doc(wallet(scope), 'books', booksKey(event.title));
+      const ref = doc(wallet(scope),'books',bookKey(scope,event.title));
       const server = (await getDocFromServer(ref)).data();
       check(scope);
       return {started:server.started.toMillis(),marks:server.marks};
     }
 
-    const draftKey = scope => 'wc-solo-reading-drafts-v1:' + scope.uid + ':' + scope.id;
+    const draftKey = scope => 'wc-solo-reading-drafts-v1:' + scope.uid + ':s~' + scope.uid + '~' + scope.adventure;
     function readDrafts(scope) {
       try { return JSON.parse(localStorage.getItem(draftKey(scope)) || '{}'); } catch { return {}; }
     }
@@ -379,7 +402,7 @@
         for (const name of candidates) {
           const existing = slots[name];
           if (kind==='s') {
-            if ((await tx.get(wallet({id:existing}))).data()?.stage==='retired') { slot=name; break; }
+            if ((await tx.get(soloAdventure(uid,existing.split('~')[2]))).data()?.stage==='retired') { slot=name; break; }
           } else {
             const id = existing.slice(2);
             try {
@@ -410,7 +433,7 @@
 
     async function retireSolo(uid, adventure) {
       if (!enabled) return;
-      const ref = wallet({id:'s~'+uid+'~'+adventure});
+      const ref = soloAdventure(uid,adventure);
       await runTransaction(db,async tx=>{
         const data = (await tx.get(ref)).data();
         if (data && data.stage!=='retired') tx.update(ref,{stage:'retired'});
@@ -432,37 +455,52 @@
       };
     }
 
+    async function ensureSoloAccount(uid) {
+      if (!enabled||!enrollment) return;
+      return runTransaction(db,async tx=>{
+        const ref=wallet({id:'s~'+uid});
+        if((await tx.get(ref)).exists())return;
+        const snapshot=(await tx.get(doc(db,'users',uid,'adventures','main'))).data()?.snapshot;
+        if(snapshot?.['wheel-child-companions-v01']!=='[]')return;
+        tx.set(ref,{uid,group:'',opening:0,earned:0,spent:0,revision:0,source:'',product:'',
+          provenance:'new',stage:'open'});
+      });
+    }
+
     function enroll(scope, newAdventure, select = true) {
       if (!enabled || !scope?.host || scope.group) return Promise.resolve();
       return runTransaction(db, async tx => {
         check(scope);
         const ref = wallet(scope);
         const record = await tx.get(ref);
-        if (!record.exists() && (!enrollment || !newAdventure || scope.creature !== 'creature-original')) return;
-        const next = source(scope);
-        const selection = doc(ref,'selection','current');
-        const existing = record.exists() ? await tx.get(next) : null;
-        const current = record.exists() ? (await tx.get(selection)).data()?.creature : '';
-        if (!existing?.exists() && (!enrollment || record.exists() && !scope.newCreature)) return;
-        if (scope.creature === current) return;
-        if (record.data()?.stage==='retired')throw Error('This adventure has been deleted.');
-        if (current && !select) throw Error('The selected companion changed in another tab. Select it again to continue.');
-        const capacity = record.exists() ? null : await prepareCapacity(tx,scope.uid,scope.id,'s');
+        if (!record.exists()) return;
+        const adventureRef=soloAdventure(scope.uid,scope.adventure);
+        const adventure=(await tx.get(adventureRef)).data();
+        if(!adventure&&(!enrollment||!newAdventure||scope.creature!=='creature-original'))return;
+        if(adventure&&adventure.stage!=='active')throw Error('This adventure has been deleted.');
+        const next=source(scope);
+        const existing=await tx.get(next);
+        if(!existing.exists()&&(!enrollment||adventure&&!scope.newCreature))return;
+        if(adventure?.creature===scope.creature&&existing.exists())return;
+        if(adventure?.creature&&!select)throw Error('The selected companion changed in another tab. Select it again to continue.');
+        const key=scope.id+'~'+scope.adventure;
+        const capacity=adventure?null:await prepareCapacity(tx,scope.uid,key,'s');
         check(scope);
-        if (capacity) {
+        if(capacity){
           capacity.write();
-          tx.set(ref,zero(scope.uid,scope.adventure,'',scope.creature,scope.uid,capacity.slot));
+          tx.set(adventureRef,{creature:scope.creature,stage:'active',provenance:'new',slot:capacity.slot});
+        }else{
+          tx.update(adventureRef,{creature:scope.creature});
         }
-        if (!existing?.exists()) {
+        if(!existing.exists()){
           const data={species:scope.species,xp:0,action:'',book:'',care:{pet:0,play:0,feed:0}};
-          if (scope.species==='leviathan')Object.assign(data,{eligible:0,happy:864000000,updated:serverTimestamp()});
+          if(scope.species==='leviathan')Object.assign(data,{eligible:0,happy:864000000,updated:serverTimestamp()});
           tx.set(next,data);
         }
-        tx.set(selection,{creature:scope.creature});
       });
     }
 
-    return {load, watch, settle, sharedUpdated, buy, equip, soloCare, soloBook, currentScope, configure, enroll, prepareGroupEnrollment, retireSolo, prepareSharedSource, deferSolo, flushSolo, hasPending, icons, selectIcon, watchIcon, watchEmote, sendEmote, enrollmentEnabled:()=>enrollment, protectedActive:()=>enabled, behemothUnlocked:uid=>uid===unlockUid&&behemoth};
+    return {load, watch, settle, sharedUpdated, buy, equip, soloCare, soloBook, currentScope, configure, ensureSoloAccount, enroll, prepareGroupEnrollment, retireSolo, prepareSharedSource, deferSolo, flushSolo, hasPending, icons, selectIcon, watchIcon, watchEmote, sendEmote, enrollmentEnabled:()=>enrollment, protectedActive:()=>enabled, behemothUnlocked:uid=>uid===unlockUid&&behemoth};
   }
 
   window.WheelChildWallet = {connect};

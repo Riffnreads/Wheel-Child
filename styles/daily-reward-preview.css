@@ -1,0 +1,21 @@
+.wc-daily-wheel-card {
+  display:none;
+  text-align:center;
+  color:#f3dcac;
+  background:#282226;
+  border:1px solid #967448;
+  border-radius:12px;
+  padding:12px;
+  margin:0 0 14px;
+}
+body[data-wc-solo="true"] .wc-daily-wheel-card { display:block }
+.wc-daily-wheel-card summary { cursor:pointer; font-family:Georgia,serif; font-size:1.15rem }
+.wc-daily-wheel-card summary:focus-visible { outline:2px solid #f3dcac; outline-offset:3px }
+.wc-daily-wheel-stage { position:relative; width:min(68vw,245px); aspect-ratio:1; margin:18px auto 6px }
+.wc-daily-wheel-stage svg,.wc-daily-wheel-stage img { position:absolute; pointer-events:none }
+.wc-daily-wheel-stage svg,.wc-daily-rim { inset:0; width:100%; height:100% }
+.wc-daily-wheel-stage text { font:700 13px Georgia,serif }
+.wc-daily-pointer { width:12%; top:-3%; left:44% }
+.wc-daily-medallion { width:23%; left:38.5%; top:38.5% }
+.wc-daily-token { width:20px; height:20px; vertical-align:middle; margin-right:7px }
+.wc-daily-wheel-card button:disabled { cursor:default; background:#51392d; color:#f3dcac; opacity:.75 }

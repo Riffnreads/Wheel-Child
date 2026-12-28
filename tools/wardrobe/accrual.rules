@@ -101,7 +101,7 @@
    let book = get(path).data;
    let next = getAfter(path).data;
    let xp = wardrobeReadingXp(book,next);
-   return after.action == 'read' && (before.get('species','') == 'leviathan' && 'eligible' in before
+   return after.action == 'read' && after.book.split('~')[0] == creature.split('~')[0] && (before.get('species','') == 'leviathan' && 'eligible' in before
      ? after.diff(before).affectedKeys().hasOnly(['action','book','xp','eligible'])
       && after.eligible == before.eligible+(next.done ? 1 : 0)
      : after.diff(before).affectedKeys().hasOnly(['action','book','xp']))
@@ -114,7 +114,7 @@
    let source = get(path).data;
    let next = getAfter(path).data;
    let xp = wardrobeReadingXp(before,after);
-   return xp == 0 || next.action == 'read' && next.book == book && next.xp == source.xp+xp;
+   return xp == 0 || after.creature.split('~')[0] == book.split('~')[0] && next.action == 'read' && next.book == book && next.xp == source.xp+xp;
   }
   function wardrobeTitle(title) {
    return 'b~'+title.lower().replace('^\\s+|\\s+$','').replace('\\s+',' ').replace('%','%25').replace('/','%2f');
@@ -136,7 +136,7 @@
    return data.keys().hasOnly(['pages','start','position','peak','started','done','revision','creature','title','marks','attempt'])
     && data.title is string && data.title.size() <= 130 && id != 'b~'
     && (!('attempt' in data) || data.attempt.matches('[0-9a-f-]{36}'))
-    && id == wardrobeTitle(data.title)
+    && id == id.split('~')[0]+'~'+wardrobeTitle(data.title)
     && data.pages is int && data.pages >= 1 && data.pages <= 100000
     && data.start is int && data.start >= 0 && data.start < data.pages*1000
     && data.started == request.time && data.position == data.start && data.peak == data.start
@@ -181,42 +181,55 @@
   function wardrobeSlot(group,slot) {
    return slot is string && (group == '' ? slot.matches('s[0-9]') : slot.matches('b([0-9]|1[0-9])'));
   }
-  function wardrobeSlotAvailable(prior) {
-   let previous = get(wardrobeWallet(prior)).data;
-   return previous.group == '' ? previous.uid == self() && previous.stage == 'retired'
-    : buddyGroup(previous.group).hostId != self() || 'closedAt' in buddyGroup(previous.group);
+  function wardrobeSoloAdventure(wallet,adventure) {
+   return /databases/$(database)/documents/wcWardrobeWallets/$(wallet)/soloAdventures/$(adventure);
+  }
+  function wardrobeCapacityTarget(uid,key,slot) {
+   return slot.matches('s[0-9]') ? wardrobeSoloAdventure('s~'+uid,key.split('~')[2]) : wardrobeWallet(key);
+  }
+  function wardrobeSlotAvailable(uid,prior,slot) {
+   let previous = get(wardrobeCapacityTarget(uid,prior,slot)).data;
+   return slot.matches('s[0-9]') ? previous.stage == 'retired'
+    : buddyGroup(previous.group).hostId != uid || 'closedAt' in buddyGroup(previous.group);
   }
   function wardrobeCapacityChange(uid,before,after) {
-   let path = wardrobeWallet(after.wallet);
-   let newWallet = getAfter(path).data;
+   let solo = after.slot.matches('s[0-9]');
+   let path = wardrobeCapacityTarget(uid,after.wallet,after.slot);
+   let next = getAfter(path).data;
    let prior = before.get(after.slot,'');
    return after.keys().hasOnly(['slots','wallet','slot'])
+    && (solo ? after.wallet.matches('s~'+uid+'~[A-Za-z0-9][A-Za-z0-9_-]{0,99}')
+      : after.slot.matches('b([0-9]|1[0-9])') && after.wallet.matches('g~[A-Za-z0-9_-]+') && next.createdBy == uid)
     && after.slots.diff(before).affectedKeys().hasOnly([after.slot])
     && after.slots[after.slot] == after.wallet
-    && !exists(path) && newWallet.createdBy == uid && newWallet.slot == after.slot
-    && (prior == '' || wardrobeSlotAvailable(prior));
+    && !exists(path) && next.slot == after.slot
+    && (prior == '' || wardrobeSlotAvailable(uid,prior,after.slot));
   }
   match /wcWardrobeCapacity/{uid} {
    allow get: if logged() && uid == self();
    allow create: if logged() && uid == self() && wardrobeCapacityChange(uid,{},request.resource.data);
    allow update: if logged() && uid == self() && wardrobeCapacityChange(uid,resource.data.slots,request.resource.data);
   }
-  function wardrobeRetireSolo(before,after) {
-   return before.group == '' && before.uid == self() && before.stage != 'retired'
-    && after.diff(before).affectedKeys().hasOnly(['stage']) && after.stage == 'retired';
+  function wardrobeZeroSoloWallet(id,data) {
+   let save = /databases/$(database)/documents/users/$(self())/adventures/main;
+   return id == 's~'+self()
+    && get(save).data.snapshot['wheel-child-companions-v01'] == '[]'
+    && getAfter(save).data.snapshot['wheel-child-companions-v01'] == '[]'
+    && data == {'uid':self(),'group':'','opening':0,'earned':0,'spent':0,'revision':0,
+      'source':'','product':'','stage':'open','provenance':'new'};
   }
   function wardrobeZeroWallet(id,data) {
-   return data.keys().hasOnly(['uid','adventure','group','initialCreature','opening','earned','spent','revision','source','product','stage','provenance','createdBy','slot'])
+   return data.group == '' ? wardrobeZeroSoloWallet(id,data) :
+    data.keys().hasOnly(['uid','adventure','group','initialCreature','opening','earned','spent','revision','source','product','stage','provenance','createdBy','slot'])
     && data.initialCreature == 'creature-original'
     && data.createdBy == self() && wardrobeSlot(data.group,data.slot)
     && getAfter(wardrobeCapacity(self())).data.slots[data.slot] == id
     && data.opening == 0 && data.earned == 0 && data.spent == 0 && data.revision == 0 && data.stage == 'open'
     && data.source == '' && data.product == '' && data.provenance == 'new'
-    && (data.group == '' ? data.uid == self() && data.adventure.matches('[A-Za-z0-9][A-Za-z0-9_-]{0,99}')
-     && id == 's~'+self()+'~'+data.adventure : data.uid == '' && data.adventure == '' && id == 'g~'+data.group
-      && data.group.matches(self()+'_pet-[0-9]+-[a-z0-9]+')
-      && !exists(/databases/$(database)/documents/wcGroups/$(data.group))
-      && getAfter(/databases/$(database)/documents/wcGroups/$(data.group)).data.hostId == self());
+    && data.uid == '' && data.adventure == '' && id == 'g~'+data.group
+    && data.group.matches(self()+'_pet-[0-9]+-[a-z0-9]+')
+    && !exists(/databases/$(database)/documents/wcGroups/$(data.group))
+    && getAfter(/databases/$(database)/documents/wcGroups/$(data.group)).data.hostId == self();
   }
   function wardrobeUnlock(uid) {
    return /databases/$(database)/documents/wcWardrobeUnlocks/$(uid);
@@ -265,47 +278,64 @@
    return wardrobeManagedGroup(group) && roster.memberIds == [self()]
     && getAfter(wardrobeSource('g~'+group,creature)).data.xp == 0;
   }
+  function wardrobeZeroSoloSource(wallet,key,data) {
+   let parts = key.split('~');
+   let adventure = getAfter(wardrobeSoloAdventure(wallet,parts[0])).data;
+   return wallet == 's~'+self() && parts.size() == 2 && wardrobeNewCreatureId(parts[1])
+    && adventure.stage == 'active' && adventure.creature == parts[1]
+    && (adventure.provenance == 'new' || parts[1] != 'creature-original')
+    && wardrobeSoloZero(data);
+  }
   function wardrobeZeroSource(wallet,creature,data) {
    let scope = getAfter(wardrobeWallet(wallet)).data;
    let group = scope.group;
    let care = /databases/$(database)/documents/wcGroups/$(group)/companionCare/$(creature);
    let pointer = /databases/$(database)/documents/wcGroups/$(group)/companionCare/_current;
    let reading = /databases/$(database)/documents/wcGroups/$(group)/readingRewards/$(creature);
-   return scope.stage != 'retired' && wardrobeNewCreatureId(creature) && wardrobeSpeciesForNewSource(data.species)
-    && (group == '' ? scope.uid == self()
-     && (scope.provenance == 'new' || creature != 'creature-original')
-     && getAfter(wardrobeSelection(wallet)).data.creature == creature
-     && wardrobeSoloZero(data)
-     : buddyIsHost(group) && getAfter(/databases/$(database)/documents/wcGroups/$(group)).data.hostId == self()
+   return scope.stage != 'retired' && wardrobeSpeciesForNewSource(data.species)
+    && (group == '' ? wardrobeZeroSoloSource(wallet,creature,data)
+     : wardrobeNewCreatureId(creature) && buddyIsHost(group)
+     && getAfter(/databases/$(database)/documents/wcGroups/$(group)).data.hostId == self()
      && (scope.provenance == 'new' || creature != 'creature-original')
      && !exists(care) && getAfter(care).data.earned == 0 && !exists(reading)
      && getAfter(pointer).data.careId == creature && getAfter(pointer).data.species == data.species
      && data == {'species':data.species,'xp':0,'xpAt':0,'careAt':0,'readAt':0});
   }
-  function wardrobeSelection(wallet) {
-   return /databases/$(database)/documents/wcWardrobeWallets/$(wallet)/selection/current;
-  }
   function wardrobeSoloSelected(wallet,creature) {
-   let path = wardrobeSelection(wallet);
-   let scope = get(wardrobeWallet(wallet)).data;
-   return !exists(path) && scope.get('provenance','grandfathered') != 'new'
-    || get(path).data.creature == creature && getAfter(path).data.creature == creature;
+   let parts = creature.split('~');
+   let path = wardrobeSoloAdventure(wallet,parts[0]);
+   let prior = get(path).data;
+   let next = getAfter(path).data;
+   return parts.size() == 2 && prior.stage == 'active' && next.stage == 'active'
+    && prior.creature == parts[1] && next.creature == parts[1];
+  }
+  function wardrobeSoloBookActive(wallet,book) {
+   let path = wardrobeSoloAdventure(wallet,book.split('~')[0]);
+   return get(path).data.stage == 'active' && getAfter(path).data.stage == 'active';
   }
   match /wcWardrobeWallets/{wallet} {
    allow get: if logged() && (resource == null
-    ? wallet.matches('s~'+self()+'~[A-Za-z0-9_-]+')
+    ? wallet == 's~'+self()
      || wallet.matches('g~[A-Za-z0-9_-]+') && self() in buddyGroup(wallet.split('~')[1]).memberIds
     : wardrobeReader(resource.data));
    allow create: if logged() && wardrobeEnrollmentOn() && wardrobeZeroWallet(wallet,request.resource.data);
-   allow update: if logged() && wardrobeWriter(resource.data)
-    && (wardrobeRetireSolo(resource.data,request.resource.data)
-     || resource.data.stage != 'retired' && (wardrobeSettle(wallet,resource.data,request.resource.data)
-      || wardrobeSpend(wallet,resource.data,request.resource.data)));
-   match /selection/current {
-    allow get: if logged() && get(wardrobeWallet(wallet)).data.uid == self();
-    allow create, update: if logged() && getAfter(wardrobeWallet(wallet)).data.uid == self()
-     && request.resource.data.keys().hasOnly(['creature'])
-     && existsAfter(wardrobeSource(wallet,request.resource.data.creature));
+   allow update: if logged() && wardrobeWriter(resource.data) && resource.data.stage != 'retired'
+    && (wardrobeSettle(wallet,resource.data,request.resource.data) || wardrobeSpend(wallet,resource.data,request.resource.data));
+   match /soloAdventures/{adventure} {
+    allow get: if logged() && wallet == 's~'+self();
+    allow create: if logged() && wallet == 's~'+self() && wardrobeEnrollmentOn()
+     && getAfter(wardrobeWallet(wallet)).data.uid == self()
+     && adventure.matches('[A-Za-z0-9][A-Za-z0-9_-]{0,99}')
+     && request.resource.data.keys().hasOnly(['creature','stage','provenance','slot'])
+     && request.resource.data.creature == 'creature-original'
+     && request.resource.data.stage == 'active' && request.resource.data.provenance == 'new'
+     && request.resource.data.slot.matches('s[0-9]')
+     && getAfter(wardrobeCapacity(self())).data.slots[request.resource.data.slot] == wallet+'~'+adventure
+     && existsAfter(wardrobeSource(wallet,adventure+'~creature-original'));
+    allow update: if logged() && wallet == 's~'+self() && resource.data.stage == 'active'
+     && (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['stage']) && request.resource.data.stage == 'retired'
+       || request.resource.data.diff(resource.data).affectedKeys().hasOnly(['creature'])
+        && existsAfter(wardrobeSource(wallet,adventure+'~'+request.resource.data.creature)));
    }
    match /sources/{creature} {
     allow get, list: if logged() && wardrobeReader(get(wardrobeWallet(wallet)).data);
@@ -321,9 +351,10 @@
       || getAfter(wardrobeWallet(wallet)).data.revision == get(wardrobeWallet(wallet)).data.revision+1
        && getAfter(wardrobeWallet(wallet)).data.source == creature);
    }
-   match /decor/current {
+   match /decor/{adventure} {
     allow get: if logged() && wardrobeReader(get(wardrobeWallet(wallet)).data);
-    allow create, update: if logged() && wardrobeDecor(wallet,request.resource.data);
+    allow create, update: if logged() && wardrobeDecor(wallet,request.resource.data)
+     && (get(wardrobeWallet(wallet)).data.group == '' ? wardrobeSoloBookActive(wallet,adventure) : adventure == 'current');
    }
    match /appearance/{creature} {
     allow get: if logged() && wardrobeReader(get(wardrobeWallet(wallet)).data);
@@ -338,10 +369,11 @@
     allow get: if logged() && get(wardrobeWallet(wallet)).data.uid == self()
      && get(wardrobeWallet(wallet)).data.group == '';
     allow create: if logged() && get(wardrobeWallet(wallet)).data.uid == self()
-     && get(wardrobeWallet(wallet)).data.group == '' && wardrobeSoloEntry(book,request.resource.data)
+     && get(wardrobeWallet(wallet)).data.group == '' && wardrobeSoloBookActive(wallet,book)
+     && wardrobeSoloEntry(book,request.resource.data)
      && request.resource.data.marks == wardrobeStartFloor(wallet,book,request.resource.data,0);
     allow update: if logged() && get(wardrobeWallet(wallet)).data.uid == self()
-     && get(wardrobeWallet(wallet)).data.group == ''
+     && get(wardrobeWallet(wallet)).data.group == '' && wardrobeSoloBookActive(wallet,book)
      && (wardrobeProgress(resource.data,request.resource.data)
       && wardrobeReadingPaid(wallet,book,resource.data,request.resource.data)
       || wardrobeRestart(wallet,book,resource.data,request.resource.data));

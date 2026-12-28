@@ -5,7 +5,7 @@ const plan = require('./plan-opening.cjs');
 const base = 'http://127.0.0.1:8796/v1/projects/demo-wheel-child-wardrobe-accrual/databases/(default)/documents';
 const name = 'projects/demo-wheel-child-wardrobe-accrual/databases/(default)/documents/';
 const path = 'users/cutover-demo/adventures/main';
-const wallet = 'wcWardrobeWallets/s~cutover-demo~night-library';
+const wallet = 'wcWardrobeWallets/s~cutover-demo';
 
 async function request(method, suffix, body) {
   const response = await fetch(base+suffix,{method,headers:{
@@ -25,11 +25,11 @@ function firestoreValue(value) {
 }
 
 function commit(updateTime,opening) {
-  const [draft] = plan([{uid:'cutover-demo',adventure:'night-library',approved:true,opening,
-    observed:[{path,updateTime}],booksReviewed:true,
+  const [draft] = plan([{uid:'cutover-demo',approved:true,opening,
+    observed:[{path,updateTime}],adventures:[{adventure:'night-library',activeCreature:'cat',opening,booksReviewed:true,
     creatures:[{id:'cat',xp:95,care:{pet:0,play:0,feed:0}}],
     books:[{title:'Current Read',pages:90,start:0,position:45000,peak:67500,marks:3,
-      started:'2026-12-27T01:00:00Z',done:false}]}]);
+      started:'2026-12-27T01:00:00Z',done:false}]}]}]);
   return request('POST',':commit',{writes:[
     ...draft.conditions.map(step=>({...step,verify:name+step.verify})),
     ...draft.creates.map(step=>({update:{name:name+step.path,fields:Object.fromEntries(
@@ -50,7 +50,7 @@ async function main() {
   assert.notEqual((await commit(latest.data.updateTime,410)).status,200);
   assert.equal((await request('GET','/'+wallet)).data.fields.opening.integerValue,'410');
   assert.equal((await request('GET','/'+path)).data.fields.tokens.integerValue,'410');
-  const protectedBook = await request('GET','/'+wallet+'/books/b~current read');
+  const protectedBook = await request('GET','/'+wallet+'/books/night-library~b~current read');
   assert.equal(protectedBook.data.fields.marks.integerValue,'3');
   assert.equal(protectedBook.data.fields.started.timestampValue,'2026-12-27T01:00:00Z');
   console.log('Cutover REST on loopback: stale source rejected atomically, 410 opened once, replay denied, legacy document unchanged.');

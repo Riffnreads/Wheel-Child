@@ -207,7 +207,7 @@
     window.wcWardrobeVisibleBalance = () => balance;
     function bindScope() {
       const next = wallet()?.currentScope();
-      const key = item => item && [item.uid, item.id, item.creature, item.host].join('/');
+      const key = item => item && [item.uid,item.id,item.adventure,item.creature,item.host].join('/');
       if (key(next) === key(scope)) return;
       unsubscribe?.();
       scope = next;
@@ -517,7 +517,7 @@
         node.hidden = true;
       }
       $('wcShopTokens').textContent = $('tokensText').textContent.trim();
-      $('wc180ShopLabel').textContent = document.body.dataset.wcSolo === 'true' ? 'Tokens' : 'Shared Tokens';
+      $('wc180ShopLabel').textContent = document.body.dataset.wcSolo === 'true' ? 'Solo Tokens' : 'Shared Tokens';
       look = activeLook();
       filter.value = Object.hasOwn(speciesNames, look.species) ? look.species : 'cat';
       category = emotesShortcut ? 'Emotes' : 'Costumes';

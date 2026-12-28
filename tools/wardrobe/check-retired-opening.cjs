@@ -6,13 +6,13 @@ const {doc,getDoc,setDoc,updateDoc,deleteDoc,serverTimestamp,Timestamp} = firest
 const plan = require('./plan-opening.cjs');
 const projectId = 'demo-wheel-child-wardrobe-accrual';
 const uid = 'retired-reader';
-const scope = {uid,id:'s~retired-reader~study',adventure:'study',group:'',creature:'otter',host:true};
+const scope = {uid,id:'s~retired-reader',adventure:'study',group:'',creature:'otter',host:true};
 const title = 'Old / Read';
-const titleKey = 'b~old %2f read';
+const titleKey = 'study~b~old %2f read';
 const wallet = db => doc(db,'wcWardrobeWallets',scope.id);
 const book = db => doc(wallet(db),'books',titleKey);
 const retired = db => doc(wallet(db),'retiredBooks',titleKey);
-const source = db => doc(wallet(db),'sources',scope.creature);
+const source = db => doc(wallet(db),'sources',scope.adventure+'~'+scope.creature);
 global.window = {wc287SharedCare:require('../../scripts/shared-companion-care.js')};
 global.document = {dispatchEvent() {}};
 global.localStorage = {getItem:()=>null,setItem() {}};
@@ -27,14 +27,16 @@ async function main() {
   const admin = callback => env.withSecurityRulesDisabled(ctx=>callback(ctx.firestore()));
   try {
     const observed = [{path:'users/'+uid+'/adventures/main',updateTime:'2026-12-28T03:01:02.123456789Z'}];
-    const input = {uid,adventure:scope.adventure,approved:true,opening:20,observed,booksReviewed:true,books:[],
-      retiredBooks:[{title,marks:2}],creatures:[{id:scope.creature,xp:95,care:{pet:0,play:0,feed:0}}]};
+    const input = {uid,approved:true,opening:20,observed,adventures:[{
+      adventure:scope.adventure,activeCreature:scope.creature,opening:20,booksReviewed:true,books:[],
+      retiredBooks:[{title,marks:2}],creatures:[{id:scope.creature,xp:95,care:{pet:0,play:0,feed:0}}]
+    }]};
     const [opening] = plan([input]);
     assert.equal(opening.opening,20);
-    assert.deepEqual(opening.creates[2].data,{marks:2});
+    assert.deepEqual(opening.creates[3].data,{marks:2});
     assert(opening.creates.every(write=>write.currentDocument.exists===false));
     assert.equal(opening.conditions[0].currentDocument.updateTime,observed[0].updateTime);
-    assert.throws(()=>plan([{...input,retiredBooks:[...input.retiredBooks,{title:' old  /   read ',marks:3}]}]));
+    assert.throws(()=>plan([{...input,adventures:[{...input.adventures[0],retiredBooks:[{title,marks:2},{title:' old  /   read ',marks:3}]}]}]));
     await admin(async db=>{
       for (const write of opening.creates) await setDoc(doc(db,write.path),write.data);
       await setDoc(doc(db,'wcWardrobeSettings','cutover'),{enabled:true,enroll:false,purchases:false});
