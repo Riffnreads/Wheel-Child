@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "name": "Reading Circle",
+  "menuIcon": "assets/ReadingFeed/menu-icon.png",
+  "mainFeed": {
+    "audience": "authorized friends only",
+    "chronological": true,
+    "textOnly": true,
+    "proposedMaxCharacters": 500,
+    "initialLimit": 15,
+    "optionalExistingBookReference": true,
+    "likes": "one per eligible account",
+    "comments": "plain text, on demand",
+    "externalMediaUploads": false
+  },
+  "profileNote": {
+    "onePerAccount": true,
+    "proposedMaxCharacters": 60,
+    "expiresHours": 24,
+    "adjacentToAvatar": true,
+    "hideExpired": true,
+    "paidTTL": false
+  },
+  "buddyNewsFeed": {
+    "location": "existing Buddy Home News Feed placeholder",
+    "audience": "current authorized group members only",
+    "milestones": [
+      "reading_progress",
+      "book_completed",
+      "shared_evolution",
+      "member_joined",
+      "shared_cosmetic_unlock"
+    ],
+    "progressThresholds": [
+      25,
+      50,
+      75,
+      100
+    ],
+    "idempotentCommittedEvents": true,
+    "rewards": false,
+    "userAuthoredPosts": false
+  },
+  "theme": "warm espresso/coffee and antique gold; existing art preserved",
+  "noBilling": true,
+  "mockups": [
+    "assets/ReadingFeed/concept.jpg",
+    "assets/ReadingFeed/buddy-activity-concept.jpg",
+    "assets/ReadingFeed/home-navigation-concept.jpg"
+  ]
+}
