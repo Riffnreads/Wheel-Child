@@ -1,0 +1,202 @@
+{
+  "version": 1,
+  "scope": "default companion environment visual refresh only",
+  "status": "owner approved balanced art direction and all three default batches; anchor corrections required in runtime QA",
+  "assets": [
+    {
+      "id": "cat",
+      "oldAsset": "assets/Backgrounds/Kitten-environment.png",
+      "newAsset": "assets/GroundedEnvironments/defaults/cat.webp",
+      "sourceDimensions": [
+        1182,
+        1330
+      ],
+      "newDimensions": [
+        1182,
+        1330
+      ],
+      "aspectDeltaPercent": 0.0,
+      "fileBytes": 523664,
+      "sha256": "fdab8863f3f29fd7bd1a0122f077c2bfe23315b9355e21df89a943d73d597f29"
+    },
+    {
+      "id": "otter-pup",
+      "oldAsset": "assets/Backgrounds/Otter_Environment.png",
+      "newAsset": "assets/GroundedEnvironments/defaults/otter-pup.webp",
+      "sourceDimensions": [
+        1233,
+        1275
+      ],
+      "newDimensions": [
+        1233,
+        1276
+      ],
+      "aspectDeltaPercent": 0.078,
+      "fileBytes": 416526,
+      "sha256": "a46abe3d19aa950a503337a4ee41d9268f4f3ee101eda3ee829b87086213a48c"
+    },
+    {
+      "id": "tide-otter",
+      "oldAsset": "assets/Backgrounds/Tide_otter_environment.png",
+      "newAsset": "assets/GroundedEnvironments/defaults/tide-otter.webp",
+      "sourceDimensions": [
+        1536,
+        864
+      ],
+      "newDimensions": [
+        1672,
+        941
+      ],
+      "aspectDeltaPercent": 0.053,
+      "fileBytes": 443698,
+      "sha256": "a7557f30b7ea04ea97bd3f6b3378a17e9c019184c488db30c663ee3ca3388064"
+    },
+    {
+      "id": "river-guardian",
+      "oldAsset": "assets/Backgrounds/Riverguard_environment.png",
+      "newAsset": "assets/GroundedEnvironments/defaults/river-guardian.webp",
+      "sourceDimensions": [
+        1254,
+        1254
+      ],
+      "newDimensions": [
+        1254,
+        1254
+      ],
+      "aspectDeltaPercent": 0.0,
+      "fileBytes": 506942,
+      "sha256": "0e6c20152b86ed58392b4b58cf134fa0ea5f1fadb02bb33246ee4c2a29f7035c"
+    },
+    {
+      "id": "wolf",
+      "oldAsset": "assets/Backgrounds/Wolf-pup-environment.png",
+      "newAsset": "assets/GroundedEnvironments/defaults/wolf.webp",
+      "sourceDimensions": [
+        1254,
+        1254
+      ],
+      "newDimensions": [
+        1254,
+        1254
+      ],
+      "aspectDeltaPercent": 0.0,
+      "fileBytes": 522902,
+      "sha256": "7b24aae463a21d4ee703c2417427d42a601d621a306c3ca90796f88fa9c027b3",
+      "placementReference": {
+        "baselineY": 0.86,
+        "maxVisibleHeight": 0.66,
+        "note": "lower wolf pup onto flat clearing, do not float"
+      }
+    },
+    {
+      "id": "griffin",
+      "oldAsset": "assets/Backgrounds/Griffin-hatchling-environment.png",
+      "newAsset": "assets/GroundedEnvironments/defaults/griffin.webp",
+      "sourceDimensions": [
+        1254,
+        1254
+      ],
+      "newDimensions": [
+        1254,
+        1254
+      ],
+      "aspectDeltaPercent": 0.0,
+      "fileBytes": 481040,
+      "sha256": "b2729caf4b28b18a399863504d4d07b46ff452ca5ca9bf7c7d9936ebb4eabbd4"
+    },
+    {
+      "id": "dragon",
+      "oldAsset": "assets/Backgrounds/Dragon-hatchling-background.png",
+      "newAsset": "assets/GroundedEnvironments/defaults/dragon.webp",
+      "sourceDimensions": [
+        1672,
+        941
+      ],
+      "newDimensions": [
+        1672,
+        941
+      ],
+      "aspectDeltaPercent": 0.0,
+      "fileBytes": 461606,
+      "sha256": "0c2d8fa952ae74d3a575aa692049178fc76faaf9e4f1e26e439130925064eeb0",
+      "placementReference": {
+        "baselineY": 0.74,
+        "maxVisibleHeight": 0.65,
+        "note": "egg grounded on rear solid basalt platform, not front lava fissures"
+      }
+    },
+    {
+      "id": "phoenix",
+      "oldAsset": "assets/Backgrounds/Pheonix-hatchling-environment.png",
+      "newAsset": "assets/GroundedEnvironments/defaults/phoenix.webp",
+      "sourceDimensions": [
+        1672,
+        941
+      ],
+      "newDimensions": [
+        1672,
+        941
+      ],
+      "aspectDeltaPercent": 0.0,
+      "fileBytes": 473520,
+      "sha256": "2e1a4bbded8252a5b98f55c21b61fbab817124c50bec810ee6b1569291e9a96d",
+      "placementReference": {
+        "baselineY": 0.73,
+        "maxVisibleHeight": 0.66,
+        "note": "keep tall spread wings inside frame and hovering above platform where appropriate; tail tips not a foot anchor"
+      }
+    },
+    {
+      "id": "leviathan",
+      "oldAsset": "assets/Backgrounds/Leviathan-hatchling-environment.png",
+      "newAsset": "assets/GroundedEnvironments/defaults/leviathan.webp",
+      "sourceDimensions": [
+        1671,
+        941
+      ],
+      "newDimensions": [
+        1670,
+        941
+      ],
+      "aspectDeltaPercent": 0.06,
+      "fileBytes": 464896,
+      "sha256": "066c893ff72f4ece7615c001339193a8f9600d061a61ce03b665e1a4c570b1d2",
+      "placementReference": {
+        "baselineY": 0.75,
+        "maxVisibleHeight": 0.68,
+        "note": "coil or body base centered on underwater stone platform"
+      }
+    },
+    {
+      "id": "behemoth",
+      "oldAsset": "assets/Backgrounds/Behemoth-calf-environment.png",
+      "newAsset": "assets/GroundedEnvironments/defaults/behemoth.webp",
+      "sourceDimensions": [
+        1671,
+        941
+      ],
+      "newDimensions": [
+        1670,
+        941
+      ],
+      "aspectDeltaPercent": 0.06,
+      "fileBytes": 457568,
+      "sha256": "c7829777087bdf7e793d1549530fea57f28cc4b75f5ef853823f5ce4158a0fdc",
+      "placementReference": {
+        "baselineY": 0.74,
+        "maxVisibleHeight": 0.64,
+        "note": "all feet on platform, respect bigger-stage scale and headroom"
+      }
+    }
+  ],
+  "allCurrentStages": true,
+  "preserveExistingSourceArt": true,
+  "companionSpriteChanges": false,
+  "placementReference": "normalized relative to example rendered scene; illustrative stage-specific guides only, final authoritative renderer QA all stages and responsive widths",
+  "previews": [
+    "default-batch-1.jpg",
+    "default-batch-2.jpg",
+    "default-batch-3.jpg",
+    "anchor-adjustment-preview.jpg"
+  ]
+}
