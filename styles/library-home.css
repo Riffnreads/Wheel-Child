@@ -1,3 +1,4 @@
+@import url('./espresso-library.css');
 /* The account and inbox controls live outside the landing view. Keep their
    original parents, notification badges and tutorial targets intact. */
 body[data-wc-screen="menu"]:has(#menuLanding:not([hidden])) {

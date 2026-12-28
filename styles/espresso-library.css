@@ -1,0 +1,152 @@
+/* Fantasy defaults. Other genre skins may supply their own palette. */
+@font-face {
+  font-family: 'Playfair Display';
+  src: url('../assets/UITheme/fonts/PlayfairDisplay-400.ttf') format('truetype');
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Playfair Display';
+  src: url('../assets/UITheme/fonts/PlayfairDisplay-700.ttf') format('truetype');
+  font-weight: 700;
+  font-display: swap;
+}
+html:where(:not([data-wc-theme]),[data-wc-theme="fantasy"]) {
+  --wc-ui-canvas: #211c20;
+  --wc-ui-surface: #282227;
+  --wc-ui-card: #30292b;
+  --wc-ui-selected: #39302f;
+  --wc-ui-control: #3c3035;
+  --wc-ui-divider: #53413b;
+  --wc-ui-border: #8b6e48;
+  --wc-ui-accent: #d7b579;
+  --wc-ui-text: #f0e7da;
+  --wc-ui-muted: #b8aaa2;
+  --wc-ui-incoming: #332d31;
+  --wc-ui-outgoing: #4a3a42;
+  --wc-ui-success: #a4c39c;
+  --wc-ui-danger: #e8a4a1;
+  --wc-ui-coffee: #49372f;
+  --wc-ui-heading: 'Playfair Display', Georgia, serif;
+  --wc-ui-body: system-ui, sans-serif;
+  --wc-ui-panel: linear-gradient(155deg, var(--wc-ui-surface), var(--wc-ui-canvas));
+
+  /* Preserve illustrated choices, the title, compass, bevel and original hit areas. */
+  & body[data-wc-screen="menu"] #companionMenu #menuLanding .menu-buttons button.menu-action {
+    background: radial-gradient(ellipse at top, var(--wc-ui-coffee), var(--wc-ui-canvas) 90%) !important;
+    font-family: var(--wc-ui-heading) !important;
+    color: var(--wc-ui-text) !important;
+    letter-spacing: .025em !important;
+  }
+  & body #companionMenu #menuLanding button#showStartReading.menu-action {
+    --wc-ui-coffee: #614538;
+    color: #f7dca6 !important;
+  }
+  & body #companionMenu #menuLanding .menu-action:disabled {opacity: .8 !important}
+  & body :is(#wcAccountGate,#companionMenu,#gameShell,#wcSocialWindow,#wcSettingsOverlay,dialog) {
+    font-family: var(--wc-ui-body);
+    & :is(input,textarea,select,small,time,.muted,.wc-shop-intro,.difficulty-description) {
+      font-family: var(--wc-ui-body) !important;
+    }
+    & :is(input:not([type=checkbox],[type=radio],[type=range],[type=color]),textarea,select) {
+      background-color: var(--wc-ui-canvas) !important;
+      border-color: var(--wc-ui-border) !important;
+      color: var(--wc-ui-text) !important;
+    }
+    & :is(input,textarea)::placeholder {color: var(--wc-ui-muted); opacity: 1}
+    & :is(button,input,textarea,select,summary):focus-visible {
+      outline: 2px solid var(--wc-ui-accent) !important;
+      outline-offset: 2px;
+    }
+  }
+  & body[data-wc-screen="menu"] #companionMenu #menuLanding #wcSignedInAs:not([hidden]),
+  & body[data-wc-screen="menu"] :is(#wcMusicToggle,#wcGameInbox),
+  & body #gameShell [data-panel="home"] .companion-meta {
+    background-color: var(--wc-ui-surface) !important;
+    border-color: var(--wc-ui-border) !important;
+  }
+  & body #companionMenu :is(#startAdventurePanel,#adventuresPanel):not([hidden]) {
+    background-color: var(--wc-ui-canvas) !important;
+  }
+  & body #wcAccountGate .wc-account-card,
+  & body #wcSettingsOverlay .wc-settings-panel,
+  & body #gameShell #wcShopScreen,
+  & body #wcSocialOverlay #wcSocialWindow,
+  & body :is(#newCreatureDialog,#selectCreatureDialog) > .card,
+  & body dialog#companionEditOverlay {
+    background: var(--wc-ui-panel) !important;
+    color: var(--wc-ui-text) !important;
+    border-color: var(--wc-ui-border) !important;
+  }
+  & body #companionMenu :is(.menu-section-title,.reader-question,.difficulty-heading,#speciesPreviewName),
+  & body #gameShell :is(#companionName,#activeBuddyGroupName,h2,h3,.wc181-care-heading),
+  & body #wcSocialOverlay #wcSocialWindow #wcSocialHeading,
+  & body #wcSettingsOverlay #wcSettingsHeading,
+  & body :is(#newCreatureDialog,#selectCreatureDialog) > .card h2,
+  & body :is(#wcSocialOverlay,#wcSettingsOverlay,dialog) :is(h2,h3) {
+    font-family: var(--wc-ui-heading) !important;
+    color: var(--wc-ui-accent) !important;
+    overflow-wrap: anywhere;
+  }
+  & body #companionMenu .menu-subview .menu-action,
+  & body #wcAccountGate button:is(#wcAuthSubmit,#wcAuthGoogle) {
+    font-family: var(--wc-ui-heading) !important;
+    font-weight: 700;
+  }
+  & body #companionMenu #createPanel #speciesGrid {
+    & .difficulty-section {background: var(--wc-ui-surface)}
+    & .species-choice, & #speciesPreview {background: var(--wc-ui-card) !important}
+    & .species-choice strong {font-family: var(--wc-ui-heading)}
+    & .species-choice[aria-pressed=true] {
+      background: var(--wc-ui-selected) !important;
+      border-color: var(--wc-ui-accent) !important;
+    }
+    & .selection-stage {background: var(--wc-ui-canvas)}
+  }
+  & body[data-wc-screen="game"] #gameShell {
+    & nav.tabbar {background: var(--wc-ui-surface) !important}
+    & nav.tabbar button {color: var(--wc-ui-muted) !important}
+    & nav.tabbar button[aria-selected=true] {
+      color: var(--wc-ui-accent) !important;
+      border-bottom-color: currentColor !important;
+      background: var(--wc-ui-selected) !important;
+    }
+    & .wc247b-block, & .wc-shop-item, & #wcHubCareStatus {
+      background: var(--wc-ui-card) !important;
+      color: var(--wc-ui-text);
+      border-color: var(--wc-ui-divider) !important;
+    }
+    & .wc-shop-item-body :is(small,p), & .wc-shop-intro {color: var(--wc-ui-muted) !important}
+    & #wcShopScreen .wc-shop-top h2 {font-family: var(--wc-ui-heading) !important}
+  }
+  & body #wcAccountGate button:is(#wcAuthSubmit,#wcAuthGoogle),
+  & body #companionMenu #createPanel button.menu-action,
+  & body #wcSettingsOverlay .wc-settings-panel button:not(.danger),
+  & body #gameShell #wcShopScreen button,
+  & body #gameShell :is(#newGroupCreature,#selectGroupCreature,#pet,#play,#feed),
+  & body :is(#newCreatureDialog,#selectCreatureDialog,#companionEditOverlay) button:not(.danger) {
+    background: var(--wc-ui-control) !important;
+    color: var(--wc-ui-text) !important;
+    border-color: var(--wc-ui-border) !important;
+    &:enabled:hover {background: var(--wc-ui-coffee) !important}
+    &:enabled:active {box-shadow: inset 0 2px 4px #0008 !important}
+    &[aria-pressed=true] {
+      background: var(--wc-ui-selected) !important;
+      border-color: var(--wc-ui-accent) !important;
+      box-shadow: inset 0 -2px var(--wc-ui-accent) !important;
+    }
+  }
+  & body #wcSocialOverlay #wcSocialWindow[data-wc-message-ui] {
+    --message-shell: var(--wc-ui-surface);
+    --message-list: var(--wc-ui-card);
+    --message-thread: var(--wc-ui-canvas);
+    --message-incoming: var(--wc-ui-incoming);
+    --message-outgoing: var(--wc-ui-outgoing);
+    --message-text: var(--wc-ui-text);
+    --message-muted: var(--wc-ui-muted);
+    --message-accent: var(--wc-ui-accent);
+    --message-selected: var(--wc-ui-selected);
+    --message-divider: var(--wc-ui-divider);
+    --message-border: var(--wc-ui-border);
+  }
+}
