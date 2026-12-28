@@ -27,3 +27,15 @@ Use direct Firestore REST document GETs or `documents:batchGet` with an explicit
 - If an existing capacity record requires an update, separate it from the create-only import and review its exact version and change before authorizing anything. Existing saves, care and reading records are read-only throughout. The import is not a rules upload and does not enable purchases. Compare the actual new wallet openings with the approved preview before separately deciding when to enable spending.
 
 The local emulator has rehearsed stale-version rejection and an opening imported exactly once. No production Firebase reads or writes were performed for this handoff.
+
+## Prepare one create-only request offline
+
+Use the private V3 preview already produced by the pinned offline helper. After separately approved destination preflight, select one reviewed `s~<account-id>` or `g~<group-id>` scope. Run the following locally with a new private output path.
+
+```sh
+node tools/wardrobe/prepare-opening-request.cjs PRIVATE_V3_PLAN ONE_REVIEWED_SCOPE NEW_PRIVATE_REQUEST
+```
+
+This writes a new mode-0600 REST request without contacting Firebase. The summary prints the opening amount, the number of source checks and proposed creates, and both checksums. The output carries exact source `updateTime` or expected-absence checks and an `exists:false` precondition on every destination. It cannot update cutover settings or another scope. Review the output on the owner’s device. A separately authorized operator may later submit it to the approved project’s Firestore `documents:commit` endpoint with their own project identity. Do not submit prepared requests before exact approval. A failed precondition requires a new scoped preview, with no retry against stale versions.
+
+Each imported wallet starts **closed**. Keep `wcWardrobeSettings/cutover.purchases` false during import and reconciliation. Compare actual opening amounts and checkpoints with the approved preview and resolve any stale owner tab or unsynced activity first. Enrollment and application cutover have separate gates. Opening reviewed wallets and changing the global purchases flag to true require explicit separate approval. The global flag controls all purchases, including the Shared Chapter pack, independently of daily rewards.

@@ -408,11 +408,11 @@
   }
   function wardrobeAura(product) {
    return product in ['arcane-violet','frost','ember','tidal-mist',
-    'forest-fireflies','rose-petals','celestial-stars','shadow-magic'];
+    'forest-fireflies','rose-petals','celestial-stars','shadow-magic','buddy-bonded-stars-aura'];
   }
   function wardrobeBanner(product) {
    return product in ['enchanted-library','dragonfire','moonlit-forest','celestial',
-    'gothic-rose','ocean-tales','royal-court','cozy-reading-club'];
+    'gothic-rose','ocean-tales','royal-court','cozy-reading-club','buddy-twin-flame-banner'];
   }
   function wardrobeDecor(wallet,data) {
    let account = get(wardrobeWallet(wallet)).data;
@@ -452,7 +452,7 @@
    return /databases/$(database)/documents/wcWardrobeGrants/$(uid+'~'+product);
   }
   function wardrobeEmotePrice(product) {
-   return product in ['love','laugh','surprised','confused','grumpy','sleepy'] ? 100
+   return product in ['love','laugh','surprised','confused','grumpy','sleepy','buddy-high-five-emote'] ? 100
     : product in ['reading-magic','celebrate','music','enchanted-love','stormy-mood','make-a-wish'] ? 150 : 0;
   }
   function wardrobeSceneMember(group) {
@@ -482,6 +482,10 @@
    allow create: if wardrobeEmote(group,request.resource.data,{});
    allow update: if wardrobeEmote(group,request.resource.data,resource.data);
   }
+  function wardrobeSharedChapter(product) {
+   return product in ['buddy-twin-flame-banner','buddy-shared-chapter-crest',
+     'buddy-bonded-stars-aura','buddy-high-five-emote'];
+  }
   function wardrobePrice(product) {
    return product in ['royal-archivist','river-court','frostbound-ranger','storm-herald',
     'ember-monarch','solar-regent','abyssal-sovereign','gilded-sentinel','starlit-sorcerer',
@@ -499,7 +503,7 @@
     'royal-crown','castle','tree-of-life','compass',
     'lock-and-key','mountain','linked-rings','constellation',
     'book-stack','reading-glasses','bookmark','tea-and-book',
-    'candlelit-book','bookshelf','audiobook','buddy-books'] ? 75 : wardrobeEmotePrice(product);
+    'candlelit-book','bookshelf','audiobook','buddy-books','buddy-shared-chapter-crest'] ? 75 : wardrobeEmotePrice(product);
   }
   function wardrobeMemberAt(group,roster,at) {
    return roster.size() <= at || roster[at] == self() || buddyAccepted(group,roster[at]);
@@ -529,6 +533,7 @@
    let path = wardrobeReceipt(wallet,after.product);
    let receipt = getAfter(path).data;
    return wardrobePurchasesEnabled() && before.stage == 'open' && cost > 0 && before.opening+before.earned-before.spent >= cost
+    && (!wardrobeSharedChapter(after.product) || before.group != '' && wallet == 'g~'+before.group)
     && after.diff(before).affectedKeys().hasOnly(['spent','revision','product'])
     && after.spent == before.spent+cost && after.revision == before.revision+1
     && !exists(path) && receipt.at == request.time
@@ -541,6 +546,7 @@
    let cost = wardrobePrice(data.product);
    return id == data.wallet+'~'+data.product && data.keys().hasOnly(['wallet','product','price','actor','at','recipients','newRecipient'])
     && cost > 0 && data.price == cost && data.at == request.time && data.actor == self()
+    && (!wardrobeSharedChapter(data.product) || before.group != '' && data.wallet == 'g~'+before.group)
     && data.newRecipient == self() && self() in data.recipients && !exists(wardrobeGrant(self(),data.product))
     && (before.group == '' ? before.uid == self() && data.recipients == [self()] : wardrobeRoster(before.group,data.recipients))
     && after.product == data.product && after.revision == before.revision+1

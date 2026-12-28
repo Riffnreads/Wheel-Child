@@ -56,16 +56,13 @@ with ns['sync_playwright']() as playwright:
     for page in (desktop,phone):
         page.locator('#companionShop').click()
         expect(page.locator('#wcShopTokens')).to_have_text('40')
-        daily=page.locator('.wc-daily-wheel-card')
-        daily.locator('summary').click()
-        expect(daily.get_by_role('button',name='Spin')).to_be_disabled()
-        expect(daily.get_by_role('img',name='Eight token sectors, clockwise: 5, 10, 5, 15, 10, 20, 5, 30')).to_be_visible()
+        expect(page.locator('.wc-daily-wheel-card')).to_have_count(0)
         assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
     assert document(wallet)['earned']['integerValue']=='20'
     assert document('wcWardrobeWallets/g~'+group)['earned']['integerValue']=='0'
     assert not ns['page_errors'],ns['page_errors']
     preview.mkdir(parents=True,exist_ok=True)
-    phone.screenshot(path=str(preview/'daily-wheel-disabled-phone.png'))
+    phone.screenshot(path=str(preview/'solo-account-shop-phone.png'))
     desktop.context.close()
     phone.locator('#wcShopBack').click()
     phone.emulate_media(reduced_motion='no-preference')
@@ -86,5 +83,5 @@ with ns['sync_playwright']() as playwright:
     expect(phone.locator('[data-wc-evolution-transition]')).to_have_count(0)
     expect(phone.locator('#tokensText')).to_have_text('40')
     assert document(wallet)['earned']['integerValue']=='20'
-    print('Desktop/mobile real entry: two Solo adventures display 20→30→40 together, Shop matches, daily controls disabled, Buddy balance stayed separate. Solo evolution persisted through an interrupted animation and reload without a reward or replay.')
+    print('Desktop/mobile real entry: two Solo adventures display 20→30→40 together, Shop matches, daily wheel outside core, Buddy balance stayed separate. Solo evolution persisted through an interrupted animation and reload without a reward or replay.')
     browser.close()

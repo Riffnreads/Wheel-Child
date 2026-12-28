@@ -162,6 +162,9 @@
     function buy(scope, product, price) {
       return guarded(scope, async (tx, account) => {
         if (!purchases || !scope.host || account.stage !== 'open') throw Error('Purchases are unavailable for this adventure.');
+        if (!scope.group && window.WheelChildSharedChapter?.exclusive(product)) {
+          throw Error('Shared Chapter purchases use a Buddy Read wallet.');
+        }
         const receipt = doc(db, 'wcWardrobeReceipts', scope.id + '~' + product);
         if ((await tx.get(receipt)).exists()) return {owned: true};
         if ((await tx.get(grant(scope.uid, product))).exists()) return {owned: true};

@@ -1,7 +1,7 @@
 (() => {
   'use strict';
 
-  const catalog = fetch('./assets/Banners/manifest.json').then(async response => {
+  const catalog = window.WheelChildSharedChapter.extend(fetch('./assets/Banners/manifest.json').then(async response => {
     if (!response.ok) throw Error('Banner catalog unavailable.');
     const {bannerItems:items} = await response.json();
     if (!Array.isArray(items) || items.length !== 8 || new Set(items.map(item => item.id)).size !== 8) {
@@ -15,7 +15,7 @@
       }
     }
     return items.map(item => ({...item,priceTokens:item.tokenPrice}));
-  }).catch(() => []);
+  }).catch(() => []),'banner');
 
   function paint(node,item) {
     if (item) {

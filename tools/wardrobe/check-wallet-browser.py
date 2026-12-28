@@ -34,6 +34,8 @@ if os.environ.get("WC_BROWSER_LIFECYCLE") == "1":
     scenario = "lifecycle-browser-scenario.py"
 if os.environ.get("WC_BROWSER_EMOTES") == "1":
     scenario = "emotes-browser-scenario.py"
+if os.environ.get("WC_BROWSER_SHARED_CHAPTER") == "1":
+    scenario = "shared-chapter-browser-scenario.py"
 if os.environ.get("WC_BROWSER_AURAS") == "1":
     scenario = "auras-browser-scenario.py"
 code = code.split("with namespace['sync_playwright']() as playwright:")[0]+Path(__file__).with_name(scenario).read_text()

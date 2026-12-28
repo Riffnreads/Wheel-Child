@@ -1,9 +1,9 @@
 // Exercises Firestore's actual preconditions on synthetic loopback documents only.
 const assert = require('node:assert/strict');
 const plan = require('./plan-opening.cjs');
+const prepare = require('./prepare-opening-request.cjs');
 
 const base = 'http://127.0.0.1:8796/v1/projects/demo-wheel-child-wardrobe-accrual/databases/(default)/documents';
-const name = 'projects/demo-wheel-child-wardrobe-accrual/databases/(default)/documents/';
 const path = 'users/cutover-demo/adventures/main';
 const wallet = 'wcWardrobeWallets/s~cutover-demo';
 
@@ -14,28 +14,17 @@ async function request(method, suffix, body) {
   return {status:response.status,data:await response.json()};
 }
 
-function firestoreValue(value) {
-  if (typeof value === 'string') return {stringValue:value};
-  if (typeof value === 'boolean') return {booleanValue:value};
-  if (Number.isSafeInteger(value)) return {integerValue:String(value)};
-  if (value && typeof value === 'object') {
-    return {mapValue:{fields:Object.fromEntries(Object.entries(value).map(([k,v])=>[k,firestoreValue(v)]))}};
-  }
-  throw Error('Unexpected dry-run value.');
-}
-
 function commit(updateTime,opening) {
   const [draft] = plan([{uid:'cutover-demo',approved:true,opening,
     observed:[{path,updateTime}],adventures:[{adventure:'night-library',activeCreature:'cat',opening,booksReviewed:true,
     creatures:[{id:'cat',xp:95,care:{pet:0,play:0,feed:0}}],
     books:[{title:'Current Read',pages:90,start:0,position:45000,peak:67500,marks:3,
       started:'2026-12-27T01:00:00Z',done:false}]}]}]);
-  return request('POST',':commit',{writes:[
-    ...draft.conditions.map(step=>({...step,verify:name+step.verify})),
-    ...draft.creates.map(step=>({update:{name:name+step.path,fields:Object.fromEntries(
-      Object.entries(step.data).map(([key,value])=>[key,step.timestampFields?.includes(key)
-        ? {timestampValue:value} : firestoreValue(value)]))},currentDocument:step.currentDocument}))
-  ]});
+  const body=prepare('demo-wheel-child-wardrobe-accrual',draft);
+  assert.throws(()=>prepare('demo-wheel-child-wardrobe-accrual',{
+    ...draft,creates:[...draft.creates,{path:'wcWardrobeSettings/cutover',data:{purchases:true},currentDocument:{exists:false}}]
+  }));
+  return request('POST',':commit',body);
 }
 
 async function main() {

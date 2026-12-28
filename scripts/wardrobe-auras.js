@@ -7,7 +7,7 @@
     bubbles: [-7,-38,1.4], fireflies: [23,-16,.75], petals: [-22,31,1.15],
     stars: [18,-23,1.2], shadow: [-13,-35,1.4]
   };
-  const catalog = fetch('./assets/Auras/manifest.json').then(async response => {
+  const catalog = window.WheelChildSharedChapter.extend(fetch('./assets/Auras/manifest.json').then(async response => {
     if (!response.ok) throw Error('Aura catalog unavailable.');
     const {auraItems:items} = await response.json();
     if (!Array.isArray(items) || items.length !== 8 || new Set(items.map(item => item.id)).size !== 8) {
@@ -27,7 +27,7 @@
       }
     }
     return items.map(item => ({...item,priceTokens:item.tokenPrice}));
-  }).catch(() => []);
+  }).catch(() => []),'aura');
 
   // Use the same idle/costume artwork for each care frame. The alpha footprint
   // keeps breathing, blinking and other pose swaps from moving the ring.

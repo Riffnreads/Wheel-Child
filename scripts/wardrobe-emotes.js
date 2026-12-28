@@ -16,7 +16,7 @@
     'shooting-star': ['translate(-10px,9px) scale(.74)', 'translate(0px,-2px)', 'translate(9px,-13px)', 'translate(17px,-28px)']
   };
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
-  const catalog = fetch('./assets/Emotes/manifest.json').then(async response => {
+  const catalog = window.WheelChildSharedChapter.extend(fetch('./assets/Emotes/manifest.json').then(async response => {
     if (!response.ok) throw Error('Emote catalog unavailable.');
     const {emotes} = await response.json();
     if (!Array.isArray(emotes) || emotes.length !== 12 ||
@@ -33,7 +33,7 @@
     }
     if (emotes.filter(item => item.tier === 'basic').length !== 6) throw Error('Invalid emote tiers.');
     return emotes;
-  }).catch(() => []);
+  }).catch(() => []),'emote');
 
   function image(item) {
     const img = new Image();

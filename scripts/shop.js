@@ -5,7 +5,7 @@
     cat: 'Cat', otter: 'Otter', wolf: 'Wolf', griffin: 'Griffin',
     dragon: 'Dragon', phoenix: 'Phoenix', leviathan: 'Leviathan', behemoth: 'Behemoth'
   };
-  const categories = ['Costumes', 'Backdrops', 'Auras', 'Emotes', 'Banners', 'Icons', 'Effects'];
+  const categories = ['Costumes', 'Backdrops', 'Auras', 'Emotes', 'Banners', 'Icons', 'Shared Chapter', 'Effects'];
   const actions = ['pet', 'play', 'feed'];
   const poses = ['idle', 'blink', ...actions];
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -56,7 +56,7 @@
   }
 
   const backdropsReady = assetCatalog('Backdrops','backdrops',200).catch(() => []);
-  const iconsReady = assetCatalog('Icons','icons',75).catch(() => []);
+  const iconsReady = window.WheelChildSharedChapter.extend(assetCatalog('Icons','icons',75).catch(() => []),'icon');
   window.WheelChildIcons = iconsReady;
   const iconGroups = {'companion-sigils':'Companion Sigils','arcane-symbols':'Arcane Symbols',
     'heraldic-crests':'Heraldic Crests','reader-sigils':'Reader Sigils'};
@@ -382,15 +382,36 @@
       grid.append(card);
     }
 
+    const buddyPreview=()=>document.body.dataset.wcScreen==='game' && document.body.dataset.wcSolo==='false'
+      && !!window.wc247bActiveBuddy?.()?.id;
     function render(updateStatus = true) {
       $('wcShopSpeciesRow').hidden = !['Costumes','Backdrops'].includes(category);
       menu.querySelectorAll('button').forEach((entry, i) => {
-        entry.hidden = Boolean(scope?.group && !scope.host && categories[i] !== 'Emotes');
+        entry.hidden = categories[i] === 'Shared Chapter' ? !buddyPreview()
+          : Boolean(scope?.group && !scope.host && categories[i] !== 'Emotes');
         entry.setAttribute('aria-pressed', String(category === categories[i]));
       });
       grid.replaceChildren();
       $('wcShopTokens').textContent = account?.balance ?? $('tokensText').textContent.trim();
-      const available = item => account?.open && scope?.host && !account.owned.has(item.id);
+      const available = item => account?.open && scope?.host && !account.owned.has(item.id)
+        && (!item.buddyExclusive || !!scope.group);
+      if (category === 'Shared Chapter') {
+        result.textContent = account?.open && scope?.host ? '' : 'Shared Chapter purchases are currently unavailable.';
+        if (buddyPreview()) window.WheelChildSharedChapter.catalog.then(items => {
+          if (category !== 'Shared Chapter' || !buddyPreview() || shop.hidden) return;
+          grid.replaceChildren();
+          for (const item of items) {
+            const preview = item.type === 'emote' ? () => window.WheelChildEmotes.preview(item)
+              : item.type === 'icon' ? null : () => openEditor(item,activeLook(),item.type);
+            const equipped = item.id === selectedAura || item.id === selectedBanner
+              || item.id === window.WheelChildIconSelection?.()?.group;
+            addCard(item.name, './' + item.image, item.priceTokens + ' shared tokens',
+              equipped ? 'Equipped' : account?.owned.has(item.id) ? 'Owned' : 'Locked',
+              preview, available(item) ? () => purchase(item) : null,item.priceTokens);
+          }
+        });
+        return;
+      }
       if (category === 'Backdrops') {
         if (updateStatus) result.textContent = backdrops.length ? '' : 'Loading backdrops…';
         const companion = activeLook();
@@ -427,7 +448,7 @@
         if (updateStatus) result.textContent = banners.length ? '' : 'Banner catalog unavailable.';
         addCard('Default Header',null,'Free',selectedBanner ? 'Always available' : 'Equipped',
           () => openEditor(null,activeLook(),'banner'));
-        for (const item of banners) {
+        for (const item of banners.filter(entry=>!entry.buddyExclusive||account?.owned.has(entry.id)||selectedBanner===entry.id)) {
           addCard(item.displayName,'./'+item.image,'Adventure banner',
             selectedBanner === item.id ? 'Equipped' : account?.owned.has(item.id) ? 'Owned' : '150 tokens · Locked',
             () => openEditor(item,activeLook(),'banner'),
@@ -439,7 +460,7 @@
         if (updateStatus) result.textContent = auras.length ? '' : 'Aura catalog unavailable.';
         addCard('No Aura',null,'Free',selectedAura ? 'Always available' : 'Equipped',
           () => openEditor(null,activeLook(),'aura'));
-        for (const item of auras) {
+        for (const item of auras.filter(entry=>!entry.buddyExclusive||account?.owned.has(entry.id)||selectedAura===entry.id)) {
           addCard(item.displayName,'./'+item.texture,'Fantasy aura',
             selectedAura === item.id ? 'Equipped' : account?.owned.has(item.id) ? 'Owned' : '150 tokens · Locked',
             () => openEditor(item,activeLook(),'aura'),
@@ -454,7 +475,7 @@
         for (const [tier, label] of [['basic', 'Basic'], ['premium', 'Magical']]) {
           if (!emotes?.length) break;
           grid.append(element('h3', label, 'wc-shop-group'));
-          for (const item of emotes.filter(entry => entry.tier === tier)) {
+          for (const item of emotes.filter(entry => entry.tier === tier && (!entry.buddyExclusive || account?.owned.has(entry.id)))) {
             addCard(item.name, './' + item.image, 'Companion reaction',
               account?.owned.has(item.id) ? 'Owned' : item.priceTokens + ' tokens · Locked',
               () => window.WheelChildEmotes.preview(item), available(item) ? () => purchase(item) : null,
