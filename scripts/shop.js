@@ -50,9 +50,15 @@ function show(){
  body.append(title,description,fit,status);card.append(art,body);grid.append(card);
  }
 }
+const tokens=document.getElementById('tokensText');
+function showBalance(){
+ document.getElementById('wcShopTokens').textContent=tokens?.textContent?.trim()||'0';
+ document.getElementById('wc180ShopLabel').textContent=document.body.dataset.wcSolo==='true'?'Tokens':'Shared Tokens';
+}
+if(tokens)new MutationObserver(()=>{if(!shop.hidden)showBalance();}).observe(tokens,{childList:true,characterData:true,subtree:true});
 open.onclick=()=>{
  original.clear();for(const el of children){if(el!==shop){original.set(el,el.hidden);el.hidden=true}}
- const tokens=document.getElementById('tokensText');document.getElementById('wcShopTokens').textContent=tokens?.textContent?.trim()||'0';document.getElementById('wc180ShopLabel').textContent=document.body.dataset.wcSolo==='true'?'Tokens':'Shared Tokens';
+ showBalance();
  const current=document.getElementById('speciesDisplay')?.textContent||'';
  chosen=species.find(x=>current.toLowerCase().includes(x.toLowerCase()))||'Cat';category='all';show();shop.hidden=false;shop.scrollIntoView({block:'start'});back.focus()
 };
