@@ -165,6 +165,23 @@ async function main() {
     assert.equal((await getDoc(grant(reader,'reader',starter))).data().uid,'reader');
     await assertFails(getDoc(wallet(reader,shared)));
     console.log('Spend: closed Solo, pending or omitted roster, wrong price, insufficient funds and grant rewrite denied. Five grants and one 300-token spend under race; retry stable and departed grant retained.');
+    await env.withSecurityRulesDisabled(ctx=>setDoc(wallet(ctx.firestore(),solo),{stage:'open'},{merge:true}));
+    await assertFails(purchase(owner,solo,'solo-user','moonlit-orangerie',['solo-user'],75));
+    await purchase(owner,solo,'solo-user','moonlit-orangerie',['solo-user'],200);
+    await purchase(owner,solo,'solo-user','cat-emblem',['solo-user'],75);
+    assert.equal(await purchase(owner,solo,'solo-user','cat-emblem',['solo-user'],75),'existing');
+    const look = doc(wallet(owner,solo),'appearance','cat');
+    await assertFails(setDoc(look,{species:'wolf',costume:'',backdrop:'moonlit-orangerie'}));
+    await setDoc(look,{species:'cat',costume:'',backdrop:'moonlit-orangerie'});
+    await setDoc(look,{species:'cat',costume:'',backdrop:''});
+    await assertFails(setDoc(doc(owner,'wcWardrobeProfileIcons','solo-user'),{product:'wolf-emblem'}));
+    await setDoc(doc(owner,'wcWardrobeProfileIcons','solo-user'),{product:'cat-emblem'});
+    await assertFails(setDoc(doc(reader,'wcWardrobeProfileIcons','solo-user'),{product:''}));
+    await assertFails(setDoc(doc(host,'wcWardrobeGroupIcons',group),{product:'cat-emblem'}));
+    assert.equal((await getDoc(wallet(owner,solo))).data().spent,275);
+    assert.equal((await getDoc(grant(owner,'solo-user','moonlit-orangerie'))).data().product,'moonlit-orangerie');
+    console.log('Catalog rules: backdrop costs 200, icon costs 75, wrong price/species denied, reverting retains ownership, personal icon isolated.');
+
   } finally { await env.cleanup(); }
 }
 

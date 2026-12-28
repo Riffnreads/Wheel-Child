@@ -190,6 +190,12 @@ The candidate adds 88 evolved companion interaction sprites, the Library Home me
 - Allow owners to equip personal avatars in Profile Settings and host or permitted admins to equip a separate Buddy Read group icon. Changing one must leave the other intact. Shared purchases debit once and grant permanent personal ownership to accepted members present at purchase. Later joiners see the selected group icon without a grant, and owners keep their unlock across adventures, evolution and reload.
 - Reuse protected, fixed-price cosmetic purchase receipts after the Shop is ready. Verify paired account views, private and shared choices, atomic debit, duplicate prevention, reload, free defaults and mobile/desktop layout. Keep the test entry and existing gameplay and data boundaries.
 
+### Queued after protected Shop and wardrobe — Fantasy Emotes
+
+- Use the supplied assets-only branch `codex/fantasy-emotes` and verify `assets/Emotes/manifest.json` and `assets/Emotes/README.md`. Six basic reactions cost 100 tokens and six magical reactions cost 150. Use the existing permanent personal/accepted-roster grant model and keep the companion scene's accessible Emotes control compact.
+- Show owned reactions one time beside the companion while preserving the sprite, care controls, stage, costume and rewards. Solo reactions stay local. Buddy reactions go only to current viewers of the same scene, with server timestamps, short freshness, unique event IDs, verified ownership and membership, throttling and deduplication. Ignore initial snapshots and pre-entry events. Stop subscriptions on scene, adventure and account changes. Preserve reduced-motion support and skip notifications and visible history.
+- Verify two simultaneous viewers, away/return, account and adventure switches, unauthorized/unowned/revoked access, races and responsive care isolation with free local tools on the test entry.
+
 ## 5. Daily rewards, prize wheels, and mini-games
 
 **Future, after core Buddy Read and basic companion lifecycle/economy are reliable.** These are requested features, not already implemented: no daily reward/prize wheel or mini-game implementation was identified in the current test HTML/scripts. Separate the existing book-selection wheel from a new reward wheel. Avoid designing optional diversions ahead of the core reading loop.

@@ -41,6 +41,26 @@
     });
   }
 
+  async function assetCatalog(directory, list, price) {
+    const response = await fetch('./assets/' + directory + '/manifest.json');
+    if (!response.ok) throw Error(directory + ' catalog unavailable.');
+    const data = await response.json();
+    if (!Array.isArray(data[list]) || data.priceTokens !== price) throw Error('Invalid ' + directory + ' catalog.');
+    return data[list].filter(item => item.priceTokens === price).map(item => {
+      if (!/^[a-z][a-z0-9-]+$/.test(item.id) || typeof item.name !== 'string'
+          || !new RegExp('^assets/' + directory + '/[a-z0-9-]+/[a-z0-9-]+\\.(png|webp)$').test(item.image)) {
+        throw Error('Invalid ' + directory + ' product.');
+      }
+      return {...item, displayName:item.name};
+    });
+  }
+
+  const backdropsReady = assetCatalog('Backdrops','backdrops',200).catch(() => []);
+  const iconsReady = assetCatalog('Icons','icons',75).catch(() => []);
+  window.WheelChildIcons = iconsReady;
+  const iconGroups = {'companion-sigils':'Companion Sigils','arcane-symbols':'Arcane Symbols',
+    'heraldic-crests':'Heraldic Crests','reader-sigils':'Reader Sigils'};
+
   function element(tag, text, className) {
     const node = document.createElement(tag);
     if (text) node.textContent = text;
@@ -155,7 +175,79 @@
     const menu = $('wcShopCategories'), shell = $('gameShell');
     const options = editor.querySelector('.wc-wardrobe-options');
     const original = new Map();
-    let sets, pending, category = 'Costumes', look;
+    let sets, backdrops = [], icons = [], pending, category = 'Costumes', look;
+    let scope, unsubscribe, equipped = '', selectedBackdrop = '', account, balance = null, busy = false;
+    const wallet = () => window.wcWardrobeStore;
+    function showOutfit(value) {
+      const costume = value.costume || '', backdrop = value.backdrop || '';
+      if (equipped === costume && selectedBackdrop === backdrop) return;
+      equipped = costume;
+      selectedBackdrop = backdrop;
+      document.dispatchEvent(new Event('wc:wardrobe-outfit'));
+      if (!shop.hidden) render();
+    }
+    window.wcWardrobeVisibleBalance = () => balance;
+    function bindScope() {
+      const next = wallet()?.currentScope();
+      const key = item => item && [item.uid, item.id, item.creature, item.host].join('/');
+      if (key(next) === key(scope)) return;
+      unsubscribe?.();
+      scope = next;
+      account = undefined;
+      balance = null;
+      showOutfit({});
+      if (editor.open) editor.close();
+      const watching = scope;
+      if (watching) unsubscribe = wallet().watch(watching, value => {
+        if (scope === watching) showOutfit(value);
+      }, amount => {
+        if (scope !== watching) return;
+        balance = amount;
+        if (amount !== null) $('tokensText').textContent = String(amount);
+        if (account && amount !== null) account.balance = amount;
+        if (!shop.hidden) render(false);
+      });
+      if (!shop.hidden) closeShop();
+      document.dispatchEvent(new Event('wc:wardrobe-scope'));
+      if (scope && !scope.group) document.dispatchEvent(new Event('wc:wardrobe-bound'));
+    }
+    backdropsReady.then(items => {backdrops = items;document.dispatchEvent(new Event('wc:wardrobe-outfit'));if (!shop.hidden) render();});
+    iconsReady.then(items => {icons = items;if (!shop.hidden) render();});
+    window.WheelChildBackdrop = () => backdrops.find(item => item.id === selectedBackdrop && item.species === document.body.dataset.wcSpecies);
+    window.WheelChildCostumeFrames = (species, stage) =>
+      sets?.find(set => set.id === equipped && set.species === species)?.stages[stage];
+    function announce(error) {
+      const message = error?.code === 'permission-denied' ? 'Your access or wallet changed. Reopen the wardrobe to try again.'
+        : error?.message || 'Wardrobe unavailable.';
+      (editor.open ? $('wcWardrobeStatus') : result).textContent = message;
+    }
+    async function getAccount() {
+      bindScope();
+      const active = scope;
+      if (!active) return;
+      if (active.group) await wallet().settle(active).catch(() => {});
+      const state = await wallet().load(active);
+      if (scope !== active) return;
+      account = state;
+      if (balance !== null) account.balance = balance;
+      return state;
+    }
+    async function purchase(set) {
+      if (busy || !scope || !account?.open) return;
+      const active = scope;
+      busy = true;
+      render();
+      try {
+        const bought = await wallet().buy(active, set.id, set.priceTokens);
+        if (bought?.legacy) throw Error('This adventure is awaiting wallet reconciliation.');
+        if (scope === active) await getAccount();
+      } catch (error) {
+        if (scope === active) announce(error);
+      } finally {
+        busy = false;
+        if (scope === active && !shop.hidden) render(false);
+      }
+    }
 
     function load() {
       if (sets) return Promise.resolve(sets);
@@ -163,19 +255,67 @@
       return pending;
     }
 
-    function openEditor(initial, previewLook = activeLook()) {
+    function openEditor(initial, previewLook = activeLook(), initialType = 'costume') {
       const opened = document.activeElement;
-      const browsing = Boolean(initial);
-      $('companionEditTitle').textContent = browsing ? initial.displayName : 'Customize';
+      const browsing = Boolean(initial) || initialType === 'backdrop';
+      $('companionEditTitle').textContent = browsing ? initial?.displayName || 'Default Backdrop' : 'Customize';
       for (const section of editor.querySelectorAll('section')) section.hidden = browsing;
-      const defaultLook = element('span', 'Default Look · Equipped', 'wc-shop-coming');
-      options.replaceChildren(defaultLook);
+      const active = scope;
+      options.replaceChildren();
       editor.showModal();
-      preview.show(previewLook, initial);
+      const draw = (set, type = 'costume') => {
+        const backdrop = type === 'backdrop' ? set : backdrops.find(item => item.id === selectedBackdrop);
+        const costume = type === 'costume' ? set : sets?.find(item => item.id === equipped);
+        const scene = backdrop ? {...previewLook, background: 'url("./' + backdrop.image + '")'} : previewLook;
+        preview.show(scene,costume);
+        const id = set?.id || '';
+        const current = type === 'costume' ? equipped : selectedBackdrop;
+        const owned = !id || account?.owned.has(id);
+        $('wcWardrobeStatus').textContent = id === current ? 'Equipped' : owned ? 'Available to equip' : 'Locked preview';
+        options.querySelector('[data-wc-equip]')?.remove();
+        if (owned && id !== current && active?.host && previewLook.species === activeLook().species && account?.balance !== null && account) {
+          const save = button('Equip', async () => {
+            save.disabled = true;
+            try {
+              const result = await wallet().equip(active, type, id, previewLook.species);
+              if (result?.legacy) throw Error('This adventure is awaiting wardrobe reconciliation.');
+              if (scope === active && editor.open) {
+                showOutfit({costume:equipped,backdrop:selectedBackdrop,[type]:id});
+                draw(set,type);
+              }
+            } catch (error) {
+              if (scope === active && editor.open) announce(error);
+            } finally { save.disabled = false; }
+          });
+          save.dataset.wcEquip = '';
+          options.append(save);
+        }
+      };
+      const build = () => {
+        if (!editor.open || scope !== active) return;
+        options.replaceChildren();
+        if (!browsing) {
+          options.append(button('Default Look', () => draw(null)));
+          for (const set of sets || []) {
+            if (set.species === previewLook.species && (account?.owned.has(set.id) || set.id === equipped)) {
+              options.append(button(set.displayName, () => draw(set)));
+            }
+          }
+          options.append(button('Default Backdrop', () => draw(null,'backdrop')));
+          for (const backdrop of backdrops) {
+            if (backdrop.species === previewLook.species && (account?.owned.has(backdrop.id) || backdrop.id === selectedBackdrop)) {
+              options.append(button(backdrop.name, () => draw(backdrop,'backdrop')));
+            }
+          }
+        }
+        draw(initialType==='backdrop' ? initial : initial || sets?.find(set => set.id === equipped),initialType);
+      };
+      build();
+      Promise.all([load(), getAccount()]).then(build).catch(announce);
       editor.addEventListener('close', () => opened?.focus(), {once: true});
     }
 
-    function addCard(name, src, detail, statusText, action) {
+    function addCard(name, src, detail, statusText, action, sale, price = 300) {
       const card = element('article', '', 'wc-shop-item');
       const art = element('div', '', 'wc-shop-art');
       if (src) {
@@ -187,30 +327,67 @@
       const body = element('div', '', 'wc-shop-item-body');
       body.append(element('h3', name), element('p', detail), element('p', statusText, 'wc-shop-eligibility'));
       if (action) body.append(button('Preview', action));
+      if (sale) {
+        const buy = button('Buy for '+price+' tokens', sale);
+        buy.disabled = busy || account.balance < price;
+        body.append(buy);
+      }
       card.append(art, body);
       grid.append(card);
     }
 
-    function render() {
-      $('wcShopSpeciesRow').hidden = category !== 'Costumes';
+    function render(updateStatus = true) {
+      $('wcShopSpeciesRow').hidden = !['Costumes','Backdrops'].includes(category);
       menu.querySelectorAll('button').forEach((entry, i) => entry.setAttribute('aria-pressed', String(category === categories[i])));
       grid.replaceChildren();
+      $('wcShopTokens').textContent = account?.balance ?? $('tokensText').textContent.trim();
+      const available = item => account?.open && scope?.host && !account.owned.has(item.id);
+      if (category === 'Backdrops') {
+        if (updateStatus) result.textContent = backdrops.length ? '' : 'Loading backdrops…';
+        const companion = activeLook();
+        if (companion.species === filter.value) {
+          const image = companion.background.match(/^url\("(.*)"\)$/)?.[1];
+          addCard('Default Backdrop',image,'Free',selectedBackdrop ? 'Always available' : 'Equipped',
+            () => openEditor(null,companion,'backdrop'));
+        }
+        for (const item of backdrops.filter(entry => entry.species === filter.value)) {
+          addCard(item.name,'./'+item.image,'Fantasy backdrop',
+            selectedBackdrop === item.id ? 'Equipped' : account?.owned.has(item.id) ? 'Owned' : '200 tokens · Locked',
+            () => openEditor(item, companion.species === item.species ? companion : {...companion,
+              species:item.species,stage:1,label:speciesNames[item.species]+' · Stage 1',
+              original:window.WheelChildPoseArt?.idle(item.species,1)},'backdrop'),
+            available(item) && selectedBackdrop !== item.id ? () => purchase(item) : null,200);
+        }
+        return;
+      }
+      if (category === 'Icons') {
+        if (updateStatus) result.textContent = icons.length ? '' : 'Loading icons…';
+        for (const [group,label] of Object.entries(iconGroups)) {
+          grid.append(element('h3',label,'wc-shop-group'));
+          for (const item of icons.filter(icon => icon.collection === group)) {
+            addCard(item.name,'./'+item.image,'Fantasy icon',account?.owned.has(item.id) ? 'Owned' : '75 tokens · Locked',
+              null,available(item) ? () => purchase(item) : null,75);
+          }
+        }
+        return;
+      }
       if (category !== 'Costumes') {
         result.textContent = category + ' · Coming Soon';
         return;
       }
-      result.textContent = sets ? 'Costume purchases are currently unavailable.' : 'Loading costumes…';
+      if (updateStatus) result.textContent = !sets ? 'Loading costumes…' : account?.open ? '' : 'Costume purchases are currently unavailable.';
       const currentSpecies = filter.value === look.species;
       const stage = currentSpecies ? look.stage : 1;
       const plain = currentSpecies && look.original || window.WheelChildPoseArt?.idle(filter.value, stage);
-      addCard('Default Look', plain, 'Free · ' + speciesNames[filter.value], currentSpecies ? 'Equipped' : 'Always available');
+      addCard('Default Look', plain, 'Free · ' + speciesNames[filter.value], currentSpecies && !equipped ? 'Equipped' : 'Always available');
       for (const set of (sets || []).filter(item => item.species === filter.value && item.stages[stage])) {
         addCard(set.displayName, './' + set.stages[stage].idle,
           set.collection + ' · ' + speciesNames[set.species],
-          set.priceTokens + ' tokens · Locked',
+          (set.id === equipped ? 'Equipped' : account?.owned.has(set.id) ? 'Owned' : set.priceTokens + ' tokens · Locked'),
           () => openEditor(set, currentSpecies ? look : {
             species: set.species, stage, label: speciesNames[set.species] + ' · Stage 1', background: look.background
-          }));
+          }), account?.open && scope?.host && !account.owned.has(set.id) && set.id !== equipped
+            ? () => purchase(set) : null);
       }
     }
 
@@ -227,10 +404,11 @@
     actions.forEach(action => editor.querySelector('.wc-wardrobe-actions').append(
       button('Preview ' + action[0].toUpperCase() + action.slice(1), () => preview.react(action))));
     editor.addEventListener('close', preview.dispose);
-    customize.addEventListener('click', () => openEditor());
+    customize.addEventListener('click', () => { bindScope(); openEditor(); });
     back.addEventListener('click', () => { closeShop(); open.focus(); });
     open.addEventListener('click', () => {
       if (!shop.hidden) return;
+      bindScope();
       original.clear();
       for (const node of shell.children) {
         if (node === shop) continue;
@@ -246,15 +424,26 @@
       render();
       shop.scrollIntoView({block: 'start'});
       back.focus({preventScroll: true});
-      load().then(() => { if (!shop.hidden) render(); })
+      Promise.all([load(), getAccount()]).then(() => { if (!shop.hidden) render(); })
         .catch(() => { if (!shop.hidden && category === 'Costumes') result.textContent = 'Costume catalog unavailable.'; });
     });
     document.addEventListener('wc:pose-catalog-ready', () => { if (!shop.hidden) render(); });
+    document.addEventListener('wc:pose-catalog-ready', bindScope);
+    window.addEventListener('wheelchild:account-hydrated', bindScope);
+    window.addEventListener('wc229-avatar-clear', bindScope);
+    document.addEventListener('wc:wardrobe-ready', () => {
+      unsubscribe?.();
+      scope = undefined;
+      bindScope();
+    });
+    window.addEventListener('wheelchild:creature-changed', bindScope);
+    load().then(() => document.dispatchEvent(new Event('wc:wardrobe-outfit'))).catch(() => {});
     new MutationObserver(() => {
+      bindScope();
       if (document.body.dataset.wcScreen === 'game') return;
       if (editor.open) editor.close();
       closeShop();
-    }).observe(document.body, {attributeFilter: ['data-wc-screen']});
+    }).observe(document.body, {attributeFilter: ['data-wc-screen', 'data-wc-wardrobe-creature', 'data-wc-species']});
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init, {once: true});

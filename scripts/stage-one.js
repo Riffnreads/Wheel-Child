@@ -39,12 +39,13 @@
   function paint(session) {
     const { img, pose, assets, species, model } = session;
     session.animation?.cancel();
-    if (pose === 'idle') img.removeAttribute('srcset');
+    if (pose === 'idle' && !session.costume) img.removeAttribute('srcset');
+    else if (pose === 'idle') img.srcset = './' + session.costume.idle;
     else img.srcset = assets[pose];
     img.dataset.pose = pose;
     // Original calf art is rectangular. Its square poses include the missing padding.
     // The crouching Kitten has 24 more transparent pixels below the yarn.
-    img.style.translate = !model.placement && species === 'cat' && pose === 'play' ? '0 4.7%' : '';
+    img.style.translate = !session.costume && !model.placement && species === 'cat' && pose === 'play' ? '0 4.7%' : '';
     img.style.transformOrigin = '50% 94%';
     if (motion.matches || !img.animate) return;
 
@@ -134,7 +135,8 @@
   async function prepare(session, pose) {
     const { model, species } = session;
     try {
-      const frame = await decodeFrame(sourceFor(model, species, pose), model);
+      const costume = session.costume?.[pose];
+      const frame = await decodeFrame(costume ? './' + costume : sourceFor(model, species, pose), costume ? null : model);
       if (current !== session) {
         if (frame?.startsWith('blob:')) URL.revokeObjectURL(frame);
         return;
@@ -161,7 +163,8 @@
     const idlePath = sourceFor(model, species, 'idle');
     const active = visible && idlePath && img?.src.endsWith(idlePath.slice(1));
     const id = active && window.WheelChildArt?.read()?.activeCreatureId;
-    if (current && (!active || current.model !== model || current.id !== id)) {
+    const costume = active && window.WheelChildCostumeFrames?.(species, stage);
+    if (current && (!active || current.model !== model || current.id !== id || current.costume !== costume)) {
       clearTimeout(current.timer);
       release(current);
       if (current.model.placement) Object.values(current.assets).forEach(url => URL.revokeObjectURL(url));
@@ -177,7 +180,7 @@
       }
       return current;
     }
-    current = { img, id, species, model, assets: {}, loading: new Set(poses) };
+    current = { img, id, species, model, costume, assets: {}, loading: new Set(poses) };
     for (const pose of poses) prepare(current, pose);
     idle(current);
     return current;
@@ -200,6 +203,7 @@
   observer.observe(document.body, { attributeFilter:['data-wc-screen','data-wc-species'] });
   for (const el of [panel, document.getElementById('gameShell')]) observer.observe(el, { attributeFilter:['hidden'] });
   document.addEventListener('visibilitychange', sync);
+  document.addEventListener('wc:wardrobe-outfit', sync);
   motion.addEventListener('change', () => { if (current) idle(current); });
   sync();
 })();

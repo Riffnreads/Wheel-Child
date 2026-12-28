@@ -37,3 +37,30 @@
 }
 #companionEditOverlay h2,#companionEditOverlay h3{color:#f5d8a5}
 .stage #wcCompanionEmotes{position:absolute;z-index:4;right:8px;top:8px;pointer-events:auto;min-width:35px;min-height:35px;padding:0;opacity:.7;cursor:not-allowed}
+
+.wc-shop-group{grid-column:1/-1;margin:14px 0 4px}
+.wc-fantasy-scene{position:absolute;inset:0;overflow:hidden;pointer-events:none;background-size:cover;background-repeat:no-repeat;z-index:0}
+.stage[data-wc-fantasy-backdrop] #petPlaceholder{position:absolute!important;z-index:1;left:var(--wc-fantasy-x)!important;bottom:var(--wc-fantasy-bottom)!important;top:auto!important;right:auto!important;transform:translateX(-50%);width:var(--wc-fantasy-w)!important;height:var(--wc-fantasy-h)!important;max-width:none!important;max-height:none!important;display:flex;align-items:flex-end!important;justify-content:center;overflow:visible}
+.stage[data-wc-fantasy-backdrop] #petPlaceholder img{max-width:100%!important;max-height:100%!important;object-fit:contain;margin:0!important}
+.wc-fantasy-effects{position:absolute;overflow:hidden;pointer-events:none}
+.wc-fantasy-effects i{position:absolute;width:var(--size);height:var(--size);background:currentColor;border-radius:50%;box-shadow:0 0 7px currentColor;opacity:.36}
+.wc-fantasy-effects[data-running="true"] i{animation:wc-fantasy-float var(--duration) var(--delay) ease-in-out infinite}
+.wc-fantasy-effects[data-effect="falling-snow"][data-running="true"] i{animation-name:wc-fantasy-fall;animation-timing-function:linear}
+.wc-fantasy-effects:is([data-effect="water-ripples"],[data-effect="underwater-caustics"]) i{width:32px;height:8px;border:1px solid currentColor;background:transparent;box-shadow:none}
+.wc-fantasy-effects:is([data-effect="water-ripples"],[data-effect="underwater-caustics"])[data-running="true"] i{animation-name:wc-fantasy-ripple}
+.wc-fantasy-effects:is([data-effect="candle-glow"],[data-effect="storm-glow"],[data-effect="drifting-clouds"]) i{width:20px;height:20px;filter:blur(7px)}
+@keyframes wc-fantasy-float{0%,100%{transform:translate(0,7px);opacity:.19}50%{transform:translate(13px,-12px);opacity:.67}}
+@keyframes wc-fantasy-fall{0%{transform:translate(0,-30px);opacity:0}15%,80%{opacity:.7}100%{transform:translate(13px,55px);opacity:0}}
+@keyframes wc-fantasy-ripple{0%{transform:scale(.35);opacity:0}32%{opacity:.43}100%{transform:scale(1.6);opacity:0}}
+@media(prefers-reduced-motion:reduce){.wc-fantasy-effects i{animation:none!important}}
+
+.wc-fantasy-icon{object-fit:contain!important;max-width:44px;max-height:44px;vertical-align:middle;padding:2px}
+.wc-fantasy-icon:not([hidden]):has(+ #activeBuddyGroupName){margin-inline-end:6px}
+.wc-shop-icon-dialog{box-sizing:border-box;max-width:min(92vw,520px);border:1px solid #c19a68;border-radius:12px;background:#251a33;color:#ffe4ba;padding:18px}
+.wc-shop-icon-dialog::backdrop{background:#100b17b5}
+.wc-shop-icon-dialog .wc226-grid img{display:block;width:42px;height:42px;object-fit:contain;margin:auto}
+
+.wc-fantasy-effects[data-effect="falling-leaves"] i{border-radius:1px 90%;transform:rotate(25deg)}
+.wc-fantasy-effects[data-effect="falling-leaves"][data-running="true"] i{animation-name:wc-fantasy-fall}
+.wc-fantasy-effects[data-effect="embers"][data-running="true"] i{animation-name:wc-fantasy-rise}
+@keyframes wc-fantasy-rise{0%{transform:translate(0,16px);opacity:0}24%{opacity:.75}100%{transform:translate(17px,-28px);opacity:0}}
