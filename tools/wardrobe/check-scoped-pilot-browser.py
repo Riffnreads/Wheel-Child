@@ -60,13 +60,18 @@ with ns['sync_playwright']() as playwright:
     expect(phone.locator('#tokensText')).to_have_text('47')
     phone.context.close()
 
+    host=ns['page_for'](browser,1280)
+    kit['account'](host,'host')
+    test['open_buddy'](host)
+    expect(host.locator('#tokensText')).to_have_text('20')
     guest=ns['page_for'](browser,390)
     kit['account'](guest,'reader')
-    test['open_buddy'](guest)
+    fixture['joined_enter'](guest)
     expect(guest.locator('#tokensText')).to_have_text('20')
+    guest.locator('#returnMenu').click()
     guest.reload()
-    expect(guest.locator('#wcAccountGate')).to_be_hidden()
-    guest.locator('#gameShell [data-tab="home"]').click()
+    expect(guest.locator('#menuLanding')).to_be_visible()
+    fixture['joined_enter'](guest)
     expect(guest.locator('#tokensText')).to_have_text('20')
     for path in (wallet,'wcWardrobeWallets/g~'+group):
         try:
