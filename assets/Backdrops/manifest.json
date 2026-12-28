@@ -1,0 +1,522 @@
+{
+  "version": 1,
+  "theme": "fantasy",
+  "priceTokens": 200,
+  "ownership": "One purchase per backdrop, persistent across all evolutions and future adventures. Shared purchases grant current members persistent personal entitlements; shared equipped backdrop syncs to all members.",
+  "defaultBackdrop": "Preserve existing species/stage background when not equipped.",
+  "equipPersistence": "Persist the equipped backdrop ID per adventure and companion species, independent of evolution index. On evolution, retain valid equipped ID; never reset it. On species switch, remember previously equipped backdrop for that species and fall back only if no eligible selection.",
+  "backdrops": [
+    {
+      "id": "moonlit-orangerie",
+      "name": "Moonlit Orangerie",
+      "species": "cat",
+      "theme": "fantasy",
+      "priceTokens": 200,
+      "image": "assets/Backdrops/cat/moonlit-orangerie.webp",
+      "allEvolutionStages": true,
+      "placement": {
+        "backgroundSize": "cover",
+        "backgroundPosition": "50% 55%",
+        "petCenterX": 0.5,
+        "petBaselineY": 0.78,
+        "petMaxHeight": 0.68,
+        "petMaxWidth": 0.72
+      },
+      "effect": {
+        "id": "fireflies",
+        "enabled": true,
+        "layer": "behind-companion",
+        "reducedMotion": "static",
+        "color": "#d1b6ff",
+        "particleBudget": 12,
+        "sourceImageRegion": [
+          0.05,
+          0.15,
+          0.95,
+          0.64
+        ],
+        "description": "Soft drifting violet motes; occasional brighter luminescence by the flowers."
+      }
+    },
+    {
+      "id": "witchs-reading-nook",
+      "name": "Witch's Reading Nook",
+      "species": "cat",
+      "theme": "fantasy",
+      "priceTokens": 200,
+      "image": "assets/Backdrops/cat/witchs-reading-nook.webp",
+      "allEvolutionStages": true,
+      "placement": {
+        "backgroundSize": "cover",
+        "backgroundPosition": "50% 55%",
+        "petCenterX": 0.5,
+        "petBaselineY": 0.78,
+        "petMaxHeight": 0.68,
+        "petMaxWidth": 0.72
+      },
+      "effect": {
+        "id": "candle-glow",
+        "enabled": true,
+        "layer": "behind-companion",
+        "reducedMotion": "static",
+        "color": "#ffc57c",
+        "particleBudget": 5,
+        "sourceImageRegion": [
+          0.04,
+          0.11,
+          0.96,
+          0.6
+        ],
+        "description": "Warm localized irregular candle/firelight pulses plus occasional dust motes; no full-scene flash."
+      }
+    },
+    {
+      "id": "lilypond-haven",
+      "name": "Lilypond Haven",
+      "species": "otter",
+      "theme": "fantasy",
+      "priceTokens": 200,
+      "image": "assets/Backdrops/otter/lilypond-haven.webp",
+      "allEvolutionStages": true,
+      "placement": {
+        "backgroundSize": "cover",
+        "backgroundPosition": "50% 55%",
+        "petCenterX": 0.5,
+        "petBaselineY": 0.78,
+        "petMaxHeight": 0.68,
+        "petMaxWidth": 0.72
+      },
+      "effect": {
+        "id": "water-ripples",
+        "enabled": true,
+        "layer": "behind-companion",
+        "reducedMotion": "static",
+        "color": "#fff2be",
+        "particleBudget": 8,
+        "sourceImageRegion": [
+          0.19,
+          0.39,
+          0.82,
+          0.66
+        ],
+        "description": "Soft narrow moving water highlights and spreading ripple rings only on pond."
+      }
+    },
+    {
+      "id": "lantern-riverwalk",
+      "name": "Lantern Riverwalk",
+      "species": "otter",
+      "theme": "fantasy",
+      "priceTokens": 200,
+      "image": "assets/Backdrops/otter/lantern-riverwalk.webp",
+      "allEvolutionStages": true,
+      "placement": {
+        "backgroundSize": "cover",
+        "backgroundPosition": "50% 55%",
+        "petCenterX": 0.5,
+        "petBaselineY": 0.78,
+        "petMaxHeight": 0.68,
+        "petMaxWidth": 0.72
+      },
+      "effect": {
+        "id": "fireflies",
+        "enabled": true,
+        "layer": "behind-companion",
+        "reducedMotion": "static",
+        "color": "#ffdca0",
+        "particleBudget": 13,
+        "sourceImageRegion": [
+          0.08,
+          0.22,
+          0.92,
+          0.66
+        ],
+        "description": "Warm drifting fireflies; subtle lantern glow pulse."
+      }
+    },
+    {
+      "id": "aurora-pines",
+      "name": "Aurora Pines",
+      "species": "wolf",
+      "theme": "fantasy",
+      "priceTokens": 200,
+      "image": "assets/Backdrops/wolf/aurora-pines.webp",
+      "allEvolutionStages": true,
+      "placement": {
+        "backgroundSize": "cover",
+        "backgroundPosition": "50% 30%",
+        "petCenterX": 0.5,
+        "petBaselineY": 0.79,
+        "petMaxHeight": 0.68,
+        "petMaxWidth": 0.72
+      },
+      "effect": {
+        "id": "falling-snow",
+        "enabled": true,
+        "layer": "behind-companion",
+        "reducedMotion": "static",
+        "color": "#e7f4ff",
+        "particleBudget": 18,
+        "sourceImageRegion": [
+          0.05,
+          0.02,
+          0.95,
+          0.88
+        ],
+        "description": "Visible drifting snow with varied size and depth; gentle aurora shimmer only in sky."
+      }
+    },
+    {
+      "id": "autumn-hearth",
+      "name": "Autumn Hearth",
+      "species": "wolf",
+      "theme": "fantasy",
+      "priceTokens": 200,
+      "image": "assets/Backdrops/wolf/autumn-hearth.webp",
+      "allEvolutionStages": true,
+      "placement": {
+        "backgroundSize": "cover",
+        "backgroundPosition": "50% 55%",
+        "petCenterX": 0.5,
+        "petBaselineY": 0.78,
+        "petMaxHeight": 0.68,
+        "petMaxWidth": 0.72
+      },
+      "effect": {
+        "id": "falling-leaves",
+        "enabled": true,
+        "layer": "behind-companion",
+        "reducedMotion": "static",
+        "color": "#d59448",
+        "particleBudget": 12,
+        "sourceImageRegion": [
+          0.04,
+          0.04,
+          0.96,
+          0.85
+        ],
+        "description": "Small amber leaves drifting diagonally; occasional soft campfire ember."
+      }
+    },
+    {
+      "id": "cloudspire-roost",
+      "name": "Cloudspire Roost",
+      "species": "griffin",
+      "theme": "fantasy",
+      "priceTokens": 200,
+      "image": "assets/Backdrops/griffin/cloudspire-roost.webp",
+      "allEvolutionStages": true,
+      "placement": {
+        "backgroundSize": "cover",
+        "backgroundPosition": "50% 38%",
+        "petCenterX": 0.5,
+        "petBaselineY": 0.78,
+        "petMaxHeight": 0.68,
+        "petMaxWidth": 0.72
+      },
+      "effect": {
+        "id": "drifting-clouds",
+        "enabled": true,
+        "layer": "behind-companion",
+        "reducedMotion": "static",
+        "color": "#ebf3ff",
+        "particleBudget": 5,
+        "sourceImageRegion": [
+          0.12,
+          0.16,
+          0.92,
+          0.54
+        ],
+        "description": "Low-opacity slow horizontal cloud bands in the sky; no opaque overlay on character."
+      }
+    },
+    {
+      "id": "stormwatch-ruins",
+      "name": "Stormwatch Ruins",
+      "species": "griffin",
+      "theme": "fantasy",
+      "priceTokens": 200,
+      "image": "assets/Backdrops/griffin/stormwatch-ruins.webp",
+      "allEvolutionStages": true,
+      "placement": {
+        "backgroundSize": "cover",
+        "backgroundPosition": "50% 45%",
+        "petCenterX": 0.5,
+        "petBaselineY": 0.78,
+        "petMaxHeight": 0.68,
+        "petMaxWidth": 0.72
+      },
+      "effect": {
+        "id": "storm-glow",
+        "enabled": true,
+        "layer": "behind-companion",
+        "reducedMotion": "static",
+        "color": "#c2a0ff",
+        "particleBudget": 6,
+        "sourceImageRegion": [
+          0.48,
+          0.08,
+          0.94,
+          0.39
+        ],
+        "description": "Slow distant purple cloud glow and faint drifting wisps; no strobe or rapid flashes."
+      }
+    },
+    {
+      "id": "emberfall-forge",
+      "name": "Emberfall Forge",
+      "species": "dragon",
+      "theme": "fantasy",
+      "priceTokens": 200,
+      "image": "assets/Backdrops/dragon/emberfall-forge.webp",
+      "allEvolutionStages": true,
+      "placement": {
+        "backgroundSize": "cover",
+        "backgroundPosition": "50% 45%",
+        "petCenterX": 0.5,
+        "petBaselineY": 0.78,
+        "petMaxHeight": 0.68,
+        "petMaxWidth": 0.72
+      },
+      "effect": {
+        "id": "embers",
+        "enabled": true,
+        "layer": "behind-companion",
+        "reducedMotion": "static",
+        "color": "#ffac60",
+        "particleBudget": 18,
+        "sourceImageRegion": [
+          0.04,
+          0.22,
+          0.96,
+          0.82
+        ],
+        "description": "Small rising embers and sparks; localized furnace and lava glow."
+      }
+    },
+    {
+      "id": "amethyst-vault",
+      "name": "Amethyst Vault",
+      "species": "dragon",
+      "theme": "fantasy",
+      "priceTokens": 200,
+      "image": "assets/Backdrops/dragon/amethyst-vault.webp",
+      "allEvolutionStages": true,
+      "placement": {
+        "backgroundSize": "cover",
+        "backgroundPosition": "50% 48%",
+        "petCenterX": 0.5,
+        "petBaselineY": 0.66,
+        "petMaxHeight": 0.58,
+        "petMaxWidth": 0.72
+      },
+      "effect": {
+        "id": "crystal-shimmer",
+        "enabled": true,
+        "layer": "behind-companion",
+        "reducedMotion": "static",
+        "color": "#ba8cff",
+        "particleBudget": 9,
+        "sourceImageRegion": [
+          0.05,
+          0.08,
+          0.95,
+          0.64
+        ],
+        "description": "Slow pulsing crystal reflections plus faint glimmering motes by cave walls."
+      }
+    },
+    {
+      "id": "sunrise-sanctuary",
+      "name": "Sunrise Sanctuary",
+      "species": "phoenix",
+      "theme": "fantasy",
+      "priceTokens": 200,
+      "image": "assets/Backdrops/phoenix/sunrise-sanctuary.webp",
+      "allEvolutionStages": true,
+      "placement": {
+        "backgroundSize": "cover",
+        "backgroundPosition": "50% 40%",
+        "petCenterX": 0.5,
+        "petBaselineY": 0.78,
+        "petMaxHeight": 0.68,
+        "petMaxWidth": 0.72
+      },
+      "effect": {
+        "id": "solar-motes",
+        "enabled": true,
+        "layer": "behind-companion",
+        "reducedMotion": "static",
+        "color": "#ffe9b0",
+        "particleBudget": 12,
+        "sourceImageRegion": [
+          0.1,
+          0.12,
+          0.92,
+          0.67
+        ],
+        "description": "Golden dust motes drifting through sunbeams; gentle ray movement."
+      }
+    },
+    {
+      "id": "dusklight-garden",
+      "name": "Dusklight Garden",
+      "species": "phoenix",
+      "theme": "fantasy",
+      "priceTokens": 200,
+      "image": "assets/Backdrops/phoenix/dusklight-garden.webp",
+      "allEvolutionStages": true,
+      "placement": {
+        "backgroundSize": "cover",
+        "backgroundPosition": "50% 45%",
+        "petCenterX": 0.5,
+        "petBaselineY": 0.72,
+        "petMaxHeight": 0.64,
+        "petMaxWidth": 0.72
+      },
+      "effect": {
+        "id": "floating-stars",
+        "enabled": true,
+        "layer": "behind-companion",
+        "reducedMotion": "static",
+        "color": "#d5c0ff",
+        "particleBudget": 12,
+        "sourceImageRegion": [
+          0.07,
+          0.06,
+          0.94,
+          0.66
+        ],
+        "description": "Tiny glowing star motes drift and fade; edge lantern glow."
+      }
+    },
+    {
+      "id": "coral-palace",
+      "name": "Coral Palace",
+      "species": "leviathan",
+      "theme": "fantasy",
+      "priceTokens": 200,
+      "image": "assets/Backdrops/leviathan/coral-palace.webp",
+      "allEvolutionStages": true,
+      "placement": {
+        "backgroundSize": "cover",
+        "backgroundPosition": "50% 55%",
+        "petCenterX": 0.5,
+        "petBaselineY": 0.76,
+        "petMaxHeight": 0.68,
+        "petMaxWidth": 0.72
+      },
+      "effect": {
+        "id": "underwater-caustics",
+        "enabled": true,
+        "layer": "behind-companion",
+        "reducedMotion": "static",
+        "color": "#c6ffff",
+        "particleBudget": 10,
+        "sourceImageRegion": [
+          0.05,
+          0.04,
+          0.95,
+          0.84
+        ],
+        "description": "Slow underwater light caustics and sparse buoyant bubbles."
+      }
+    },
+    {
+      "id": "moon-tide-grotto",
+      "name": "Moon Tide Grotto",
+      "species": "leviathan",
+      "theme": "fantasy",
+      "priceTokens": 200,
+      "image": "assets/Backdrops/leviathan/moon-tide-grotto.webp",
+      "allEvolutionStages": true,
+      "placement": {
+        "backgroundSize": "cover",
+        "backgroundPosition": "50% 45%",
+        "petCenterX": 0.5,
+        "petBaselineY": 0.72,
+        "petMaxHeight": 0.64,
+        "petMaxWidth": 0.72
+      },
+      "effect": {
+        "id": "water-ripples",
+        "enabled": true,
+        "layer": "behind-companion",
+        "reducedMotion": "static",
+        "color": "#80e8fa",
+        "particleBudget": 9,
+        "sourceImageRegion": [
+          0.15,
+          0.4,
+          0.9,
+          0.64
+        ],
+        "description": "Gentle sea shimmer plus blue bioluminescent motes along rocks."
+      }
+    },
+    {
+      "id": "mosswood-sanctuary",
+      "name": "Mosswood Sanctuary",
+      "species": "behemoth",
+      "theme": "fantasy",
+      "priceTokens": 200,
+      "image": "assets/Backdrops/behemoth/mosswood-sanctuary.webp",
+      "allEvolutionStages": true,
+      "placement": {
+        "backgroundSize": "cover",
+        "backgroundPosition": "50% 50%",
+        "petCenterX": 0.5,
+        "petBaselineY": 0.71,
+        "petMaxHeight": 0.63,
+        "petMaxWidth": 0.72
+      },
+      "effect": {
+        "id": "spore-motes",
+        "enabled": true,
+        "layer": "behind-companion",
+        "reducedMotion": "static",
+        "color": "#e0f2aa",
+        "particleBudget": 12,
+        "sourceImageRegion": [
+          0.1,
+          0.12,
+          0.93,
+          0.7
+        ],
+        "description": "Sunlit floating pollen/spores; low opacity waterfall shimmer on right."
+      }
+    },
+    {
+      "id": "celestial-mesa",
+      "name": "Celestial Mesa",
+      "species": "behemoth",
+      "theme": "fantasy",
+      "priceTokens": 200,
+      "image": "assets/Backdrops/behemoth/celestial-mesa.webp",
+      "allEvolutionStages": true,
+      "placement": {
+        "backgroundSize": "cover",
+        "backgroundPosition": "50% 40%",
+        "petCenterX": 0.5,
+        "petBaselineY": 0.72,
+        "petMaxHeight": 0.64,
+        "petMaxWidth": 0.72
+      },
+      "effect": {
+        "id": "drifting-dust",
+        "enabled": true,
+        "layer": "behind-companion",
+        "reducedMotion": "static",
+        "color": "#f2cdab",
+        "particleBudget": 10,
+        "sourceImageRegion": [
+          0.08,
+          0.12,
+          0.92,
+          0.76
+        ],
+        "description": "Wind-swept dust motes and subtle star twinkle in sky."
+      }
+    }
+  ]
+}

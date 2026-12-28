@@ -1,0 +1,173 @@
+{
+  "count": 16,
+  "files": [
+    {
+      "path": "assets/Backdrops/cat/moonlit-orangerie.webp",
+      "sha256": "4a37ad68cd313d6fbb3c06403e84d38d2a0c28e7890164a2326d4ae3ee2415b9",
+      "sizeBytes": 369528,
+      "dimensions": [
+        1536,
+        1024
+      ]
+    },
+    {
+      "path": "assets/Backdrops/cat/witchs-reading-nook.webp",
+      "sha256": "0522dfc8b8d4b065943990e3e990e0a3270151f7d32ed00e46fa1b738075027a",
+      "sizeBytes": 353174,
+      "dimensions": [
+        1536,
+        1024
+      ]
+    },
+    {
+      "path": "assets/Backdrops/otter/lilypond-haven.webp",
+      "sha256": "6ee1bd9660c9488e35f6969326dbc1db393289b61f529b6426891c5a91f20c9b",
+      "sizeBytes": 434532,
+      "dimensions": [
+        1536,
+        1024
+      ]
+    },
+    {
+      "path": "assets/Backdrops/otter/lantern-riverwalk.webp",
+      "sha256": "57798de8cb3fb9e78952e7bba0596ddc68e538262a9cc1db784423e0ee8b5cfa",
+      "sizeBytes": 412794,
+      "dimensions": [
+        1536,
+        1024
+      ]
+    },
+    {
+      "path": "assets/Backdrops/wolf/aurora-pines.webp",
+      "sha256": "04ee64a608e9a4f9b5a517a89946769ce2c78fdbe95cc8e574002260c3e0173d",
+      "sizeBytes": 363662,
+      "dimensions": [
+        1536,
+        1024
+      ]
+    },
+    {
+      "path": "assets/Backdrops/wolf/autumn-hearth.webp",
+      "sha256": "479471cdcd44489166fcc22facd7518b9d0f824e2ebd5064f3235fd263b39218",
+      "sizeBytes": 418340,
+      "dimensions": [
+        1536,
+        1024
+      ]
+    },
+    {
+      "path": "assets/Backdrops/griffin/cloudspire-roost.webp",
+      "sha256": "fcbbe163cb4ad766e40b945c6ab55b78016090f461f97d5587d172f95b8d04c3",
+      "sizeBytes": 341556,
+      "dimensions": [
+        1536,
+        1024
+      ]
+    },
+    {
+      "path": "assets/Backdrops/griffin/stormwatch-ruins.webp",
+      "sha256": "71f56c5b51f11ae944fa0f44633728903faa1e8c0de601b35abf6c6e7a5313cb",
+      "sizeBytes": 440854,
+      "dimensions": [
+        1536,
+        1024
+      ]
+    },
+    {
+      "path": "assets/Backdrops/dragon/emberfall-forge.webp",
+      "sha256": "3e933ee73aa08009469ecb5e0bfbd0c8d36d0b590a27602b8000611c78a9dcb4",
+      "sizeBytes": 384288,
+      "dimensions": [
+        1536,
+        1024
+      ]
+    },
+    {
+      "path": "assets/Backdrops/dragon/amethyst-vault.webp",
+      "sha256": "d9f5f7a7358c990e948421dae1d3de8a36fcb9117288e002ae5cb763a8eb9fc6",
+      "sizeBytes": 325666,
+      "dimensions": [
+        1536,
+        1024
+      ]
+    },
+    {
+      "path": "assets/Backdrops/phoenix/sunrise-sanctuary.webp",
+      "sha256": "a3396df6dd3585dd5a65b5bb04c34b9ffd558a16e2990016c055e21f151e3061",
+      "sizeBytes": 355390,
+      "dimensions": [
+        1536,
+        1024
+      ]
+    },
+    {
+      "path": "assets/Backdrops/phoenix/dusklight-garden.webp",
+      "sha256": "26397145109a7227c048c80b5673fc953131251fdce55a4762eb13e9569be790",
+      "sizeBytes": 368330,
+      "dimensions": [
+        1536,
+        1024
+      ]
+    },
+    {
+      "path": "assets/Backdrops/leviathan/coral-palace.webp",
+      "sha256": "4942b29bbe9f8ab53fbd3775630fc84a60c4d1d876cbcd629047507730d07094",
+      "sizeBytes": 378666,
+      "dimensions": [
+        1536,
+        1024
+      ]
+    },
+    {
+      "path": "assets/Backdrops/leviathan/moon-tide-grotto.webp",
+      "sha256": "d2f2846bd95d2b18867fb9c1bc825098887c6b91dce18a01a72a58fc202fd212",
+      "sizeBytes": 326488,
+      "dimensions": [
+        1536,
+        1024
+      ]
+    },
+    {
+      "path": "assets/Backdrops/behemoth/mosswood-sanctuary.webp",
+      "sha256": "43f11df9a8da21cff8008960a61426f897dfd3e082b4250321760b74f94eb4c7",
+      "sizeBytes": 493864,
+      "dimensions": [
+        1536,
+        1024
+      ]
+    },
+    {
+      "path": "assets/Backdrops/behemoth/celestial-mesa.webp",
+      "sha256": "113c8fa97324478e558a4552563a248866677d308851df6e6773f90a1fa19ffb",
+      "sizeBytes": 388346,
+      "dimensions": [
+        1536,
+        1024
+      ]
+    }
+  ],
+  "ok": true,
+  "geometryChecks": {
+    "poseBackdropViewportCombinations": 2400,
+    "viewportSizes": [
+      [
+        320,
+        270
+      ],
+      [
+        375,
+        270
+      ],
+      [
+        414,
+        270
+      ],
+      [
+        616,
+        270
+      ]
+    ],
+    "passed": true,
+    "scope": "Image bounds only; actual app renderer still needs integration testing."
+  }
+}

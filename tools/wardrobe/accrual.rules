@@ -1,0 +1,547 @@
+  // Emulator review only. Client enrollments start at zero.
+  function wardrobeWallet(wallet) {
+   return /databases/$(database)/documents/wcWardrobeWallets/$(wallet);
+  }
+  function wardrobeSource(wallet, creature) {
+   return /databases/$(database)/documents/wcWardrobeWallets/$(wallet)/sources/$(creature);
+  }
+  function wardrobeReader(wallet) {
+   return wallet.group == '' ? wallet.uid == self()
+    : self() in buddyGroup(wallet.group).memberIds
+      && (self() == buddyGroup(wallet.group).hostId || buddyAccepted(wallet.group,self()));
+  }
+  function wardrobeWriter(wallet) {
+   let group = wallet.group;
+   return wardrobeReader(wallet) && (group == ''
+    || self() in getAfter(/databases/$(database)/documents/wcGroups/$(group)).data.memberIds
+    && (self() == getAfter(/databases/$(database)/documents/wcGroups/$(group)).data.hostId
+     || buddyAccepted(group,self())));
+  }
+  function wardrobeGross(xp) {
+   let bars = xp < 100 ? 0 : xp < 225 ? 1 : xp < 375 ? 2 : xp < 550 ? 3 : 4+int((xp - 550) / 200);
+   return bars < 8 ? [0,10,25,50,80,115,155,200][bars] : 250+(bars-8)*50;
+  }
+  function wardrobeSourceLinked(wallet, creature, source) {
+   let path = wardrobeWallet(wallet);
+   let before = get(path).data;
+   let after = getAfter(path).data;
+   let delta = wardrobeGross(source.xp) - wardrobeGross(resource.data.xp);
+   return after == before || after.diff(before).affectedKeys().hasOnly(['earned','revision','source'])
+    && after.earned == before.earned+delta && after.revision == before.revision+1
+    && after.source == creature;
+  }
+  function wardrobeSettle(wallet, before, after) {
+   let path = wardrobeSource(wallet,after.source);
+   let source = get(path).data;
+   let next = getAfter(path).data;
+   let delta = wardrobeGross(next.xp) - wardrobeGross(source.xp);
+   return delta > 0 && after.earned == before.earned+delta
+    && after.revision == before.revision+1
+    && after.diff(before).affectedKeys().hasOnly(['earned','revision','source']);
+  }
+  function wardrobeSharedXp(group, creature, source) {
+   let care = get(/databases/$(database)/documents/wcGroups/$(group)/companionCare/$(creature)).data.earned;
+   let path = /databases/$(database)/documents/wcGroups/$(group)/readingRewards/$(creature);
+   let reading = exists(path) ? get(path).data.xp : 0;
+   return care >= source.careAt && reading >= source.readAt
+    ? source.xpAt+care-source.careAt+reading-source.readAt : -1;
+  }
+  function wardrobeSharedAccrual(group,creature,before,after) {
+   return after.diff(before).affectedKeys().hasOnly(['xp'])
+    && after.xp > before.xp && after.xp == wardrobeSharedXp(group,creature,before);
+  }
+  function wardrobeSoloCooldown(action) {
+   return action == 'pet' ? 14400000 : action == 'play' ? 21600000 : 43200000;
+  }
+  function wardrobeClock(value) {
+   return value is timestamp ? value.toMillis() : value;
+  }
+  function wardrobeDecay(happiness,elapsed) {
+   return elapsed >= happiness ? 0 : elapsed < 0 ? happiness : happiness - elapsed;
+  }
+  function wardrobeLeviathanCare(before,after,action) {
+   let previous = wardrobeClock(before.updated);
+   let at = request.time.toMillis();
+   let happiness = wardrobeDecay(before.happy,after.updated - previous)
+    + (action == 'pet' ? 34560000 : action == 'play' ? 51840000 : 69120000);
+   return after.updated is int && after.updated >= previous && after.updated >= at - 30000
+    && after.updated <= at + 10000 && after.happy == (happiness > 864000000 ? 864000000 : happiness);
+  }
+  function wardrobeSoloCare(before,after) {
+   let action = after.action;
+   let at = request.time.toMillis();
+   let prior = before.care.get(action,0);
+   let old = prior is timestamp ? prior.toMillis() : prior;
+   let amount = action == 'pet' ? 5 : action == 'play' ? 10 : 15;
+   return action in ['pet','play','feed']
+    && (before.get('species','') == 'leviathan' && 'happy' in before
+     ? after.diff(before).affectedKeys().hasOnly(['action','care','xp','happy','updated'])
+      && wardrobeLeviathanCare(before,after,action)
+     : after.diff(before).affectedKeys().hasOnly(['action','care','xp']))
+    && after.care.diff(before.care).affectedKeys().hasOnly([action])
+    && after.care[action] == request.time && (old == 0 || at-old >= wardrobeSoloCooldown(action))
+    && after.xp == before.xp+amount;
+  }
+  function wardrobeSoloBook(wallet,book) {
+   return /databases/$(database)/documents/wcWardrobeWallets/$(wallet)/books/$(book);
+  }
+  function wardrobeMilestones(units,pages) {
+   return units >= pages*1000 ? 4 : units >= pages*750 ? 3 : units >= pages*500 ? 2 : units >= pages*250 ? 1 : 0;
+  }
+  function wardrobeCompletion(pages) {
+   return pages < 100 ? 25 : pages < 200 ? 75 : pages < 400 ? 150 : pages < 600 ? 200 : pages < 800 ? 250 : 300;
+  }
+  function wardrobeReadingXp(book,after) {
+   return book.start > book.pages*750 ? 0
+    : 25*(after.marks-book.marks)
+      +(after.done ? wardrobeCompletion(book.pages) : 0);
+  }
+  function wardrobeSoloReading(wallet,creature,before,after) {
+   let path = wardrobeSoloBook(wallet,after.book);
+   let book = get(path).data;
+   let next = getAfter(path).data;
+   let xp = wardrobeReadingXp(book,next);
+   return after.action == 'read' && (before.get('species','') == 'leviathan' && 'eligible' in before
+     ? after.diff(before).affectedKeys().hasOnly(['action','book','xp','eligible'])
+      && after.eligible == before.eligible+(next.done ? 1 : 0)
+     : after.diff(before).affectedKeys().hasOnly(['action','book','xp']))
+    && !book.done && next.revision == book.revision+1 && next.creature == creature
+    && next.started == book.started
+    && xp > 0 && after.xp == before.xp+xp;
+  }
+  function wardrobeReadingPaid(wallet,book,before,after) {
+   let path = wardrobeSource(wallet,after.creature);
+   let source = get(path).data;
+   let next = getAfter(path).data;
+   let xp = wardrobeReadingXp(before,after);
+   return xp == 0 || next.action == 'read' && next.book == book && next.xp == source.xp+xp;
+  }
+  function wardrobeTitle(title) {
+   return 'b~'+title.lower().replace('^\\s+|\\s+$','').replace('\\s+',' ').replace('%','%25').replace('/','%2f');
+  }
+  function wardrobeStartMarks(data) {
+   return data.start > data.pages*750 ? 0 : wardrobeMilestones(data.start,data.pages);
+  }
+  function wardrobeSoloEntry(id,data) {
+   return data.keys().hasOnly(['pages','start','position','peak','started','done','revision','creature','title','marks','attempt'])
+    && data.title is string && data.title.size() <= 130 && id != 'b~'
+    && (!('attempt' in data) || data.attempt.matches('[0-9a-f-]{36}'))
+    && id == wardrobeTitle(data.title)
+    && data.pages is int && data.pages >= 1 && data.pages <= 100000
+    && data.start is int && data.start >= 0 && data.start < data.pages*1000
+    && data.started == request.time && data.position == data.start && data.peak == data.start
+    && data.done == false && data.revision == 0 && data.creature == ''
+    && data.marks == wardrobeStartMarks(data);
+  }
+  function wardrobeRestart(id,before,after) {
+   return after.revision == before.revision+1 && after.diff(before).affectedKeys()
+    .hasOnly(['pages','start','position','peak','started','done','revision','creature','marks','attempt'])
+    && wardrobeSoloEntry(id,{'title':after.title,'pages':after.pages,'start':after.start,'position':after.position,
+       'peak':after.peak,'started':after.started,'done':after.done,'revision':0,
+       'creature':after.creature,'marks':wardrobeStartMarks(after)})
+    && (after.get('attempt','') == '' && before.get('attempt','') == ''
+     || after.get('attempt','') != before.get('attempt','') && after.attempt.matches('[0-9a-f-]{36}'))
+    && after.marks == (before.marks > wardrobeStartMarks(after) ? before.marks : wardrobeStartMarks(after));
+  }
+  function wardrobeProgress(before,after) {
+   let elapsed = request.time.toMillis()-before.started.toMillis();
+   let remaining = before.pages*1000-before.start;
+   return !before.done && after.diff(before).affectedKeys().hasOnly(['position','peak','done','revision','creature','marks'])
+    && after.revision == before.revision+1 && after.position is int && after.position >= 0
+    && after.position <= before.pages*1000
+    && after.peak == (after.position > before.peak ? after.position : before.peak)
+    && after.marks == (before.start > before.pages*750 ? before.marks
+     : wardrobeMilestones(after.peak,before.pages) > before.marks
+      ? wardrobeMilestones(after.peak,before.pages) : before.marks)
+    && after.done is bool && (!after.done || after.position == before.pages*1000)
+    && (before.start > before.pages*750 || (
+     (after.position-before.start)*40 <= elapsed
+     && (after.position < before.pages*1000 || elapsed >= 3600000
+      && remaining <= int(elapsed / 60000)*1500)));
+  }
+  match /wcWardrobeSettings/cutover {
+   allow get: if logged();
+  }
+  function wardrobeEnrollmentOn() {
+   return get(/databases/$(database)/documents/wcWardrobeSettings/cutover).data.get('enroll',false) == true;
+  }
+  function wardrobeCapacity(uid) {
+   return /databases/$(database)/documents/wcWardrobeCapacity/$(uid);
+  }
+  function wardrobeSlot(group,slot) {
+   return slot is string && (group == '' ? slot.matches('s[0-9]') : slot.matches('b([0-9]|1[0-9])'));
+  }
+  function wardrobeSlotAvailable(prior) {
+   let previous = get(wardrobeWallet(prior)).data;
+   return previous.group == '' ? previous.uid == self() && previous.stage == 'retired'
+    : buddyGroup(previous.group).hostId != self() || 'closedAt' in buddyGroup(previous.group);
+  }
+  function wardrobeCapacityChange(uid,before,after) {
+   let path = wardrobeWallet(after.wallet);
+   let newWallet = getAfter(path).data;
+   let prior = before.get(after.slot,'');
+   return after.keys().hasOnly(['slots','wallet','slot'])
+    && after.slots.diff(before).affectedKeys().hasOnly([after.slot])
+    && after.slots[after.slot] == after.wallet
+    && !exists(path) && newWallet.createdBy == uid && newWallet.slot == after.slot
+    && (prior == '' || wardrobeSlotAvailable(prior));
+  }
+  match /wcWardrobeCapacity/{uid} {
+   allow get: if logged() && uid == self();
+   allow create: if logged() && uid == self() && wardrobeCapacityChange(uid,{},request.resource.data);
+   allow update: if logged() && uid == self() && wardrobeCapacityChange(uid,resource.data.slots,request.resource.data);
+  }
+  function wardrobeRetireSolo(before,after) {
+   return before.group == '' && before.uid == self() && before.stage != 'retired'
+    && after.diff(before).affectedKeys().hasOnly(['stage']) && after.stage == 'retired';
+  }
+  function wardrobeZeroWallet(id,data) {
+   return data.keys().hasOnly(['uid','adventure','group','initialCreature','opening','earned','spent','revision','source','product','stage','provenance','createdBy','slot'])
+    && data.initialCreature == 'creature-original'
+    && data.createdBy == self() && wardrobeSlot(data.group,data.slot)
+    && getAfter(wardrobeCapacity(self())).data.slots[data.slot] == id
+    && data.opening == 0 && data.earned == 0 && data.spent == 0 && data.revision == 0 && data.stage == 'open'
+    && data.source == '' && data.product == '' && data.provenance == 'new'
+    && (data.group == '' ? data.uid == self() && data.adventure.matches('[A-Za-z0-9][A-Za-z0-9_-]{0,99}')
+     && id == 's~'+self()+'~'+data.adventure : data.uid == '' && data.adventure == '' && id == 'g~'+data.group
+      && data.group.matches(self()+'_pet-[0-9]+-[a-z0-9]+')
+      && !exists(/databases/$(database)/documents/wcGroups/$(data.group))
+      && getAfter(/databases/$(database)/documents/wcGroups/$(data.group)).data.hostId == self());
+  }
+  function wardrobeUnlock(uid) {
+   return /databases/$(database)/documents/wcWardrobeUnlocks/$(uid);
+  }
+  function wardrobeProvenLeviathan(wallet,creature) {
+   let scope = get(wardrobeWallet(wallet)).data;
+   let source = get(wardrobeSource(wallet,creature)).data;
+   let group = scope.group;
+   let read = /databases/$(database)/documents/wcGroups/$(group)/readingRewards/$(creature);
+   let care = /databases/$(database)/documents/wcGroups/$(group)/companionCare/$(creature);
+   return source.species == 'leviathan' && (group == '' ? scope.uid == self()
+    && source.eligible >= 10 && wardrobeDecay(source.happy,request.time.toMillis() - wardrobeClock(source.updated)) >= 777600000
+    : buddyIsHost(group) && get(read).data.completed >= 10
+     && get(care).data.happiness - (request.time.toMillis() - get(care).data.updated) >= 777600000);
+  }
+  match /wcWardrobeUnlocks/{uid} {
+   allow get: if logged() && uid == self();
+   allow create: if logged() && uid == self()
+    && request.resource.data.keys().hasOnly(['wallet','creature'])
+    && wardrobeProvenLeviathan(request.resource.data.wallet,request.resource.data.creature);
+  }
+  function wardrobeSpeciesForNewSource(species) {
+   return species in ['cat','otter','wolf','griffin','dragon','phoenix','leviathan']
+    || species == 'behemoth' && exists(wardrobeUnlock(self()));
+  }
+  function wardrobeSoloZero(data) {
+   let basic = {'species':data.species,'xp':0,'action':'','book':'','care':{'pet':0,'play':0,'feed':0}};
+   return data.species == 'leviathan'
+    ? data.diff(basic).affectedKeys().hasOnly(['eligible','happy','updated'])
+     && data.eligible == 0 && data.happy == 864000000 && data.updated == request.time
+    : data == basic;
+  }
+  function wardrobeNewCreatureId(creature) {
+   return creature == 'creature-original' || creature.matches('creature-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}');
+  }
+  function wardrobeManagedGroup(group) {
+   let path = wardrobeWallet('g~'+group);
+   return exists(path) && get(path).data.get('provenance','grandfathered') == 'new';
+  }
+  function wardrobeCarePointer(group,pointer) {
+   let path = wardrobeSource('g~'+group,pointer.careId);
+   return !wardrobeManagedGroup(group) || getAfter(path).data.species == pointer.species;
+  }
+  function wardrobeEarlyCare(group,creature) {
+   let roster = getAfter(/databases/$(database)/documents/wcGroups/$(group)).data;
+   return wardrobeManagedGroup(group) && roster.memberIds == [self()]
+    && getAfter(wardrobeSource('g~'+group,creature)).data.xp == 0;
+  }
+  function wardrobeZeroSource(wallet,creature,data) {
+   let scope = getAfter(wardrobeWallet(wallet)).data;
+   let group = scope.group;
+   let care = /databases/$(database)/documents/wcGroups/$(group)/companionCare/$(creature);
+   let pointer = /databases/$(database)/documents/wcGroups/$(group)/companionCare/_current;
+   let reading = /databases/$(database)/documents/wcGroups/$(group)/readingRewards/$(creature);
+   return scope.stage != 'retired' && wardrobeNewCreatureId(creature) && wardrobeSpeciesForNewSource(data.species)
+    && (group == '' ? scope.uid == self()
+     && (scope.provenance == 'new' || creature != 'creature-original')
+     && getAfter(wardrobeSelection(wallet)).data.creature == creature
+     && wardrobeSoloZero(data)
+     : buddyIsHost(group) && getAfter(/databases/$(database)/documents/wcGroups/$(group)).data.hostId == self()
+     && (scope.provenance == 'new' || creature != 'creature-original')
+     && !exists(care) && getAfter(care).data.earned == 0 && !exists(reading)
+     && getAfter(pointer).data.careId == creature && getAfter(pointer).data.species == data.species
+     && data == {'species':data.species,'xp':0,'xpAt':0,'careAt':0,'readAt':0});
+  }
+  function wardrobeSelection(wallet) {
+   return /databases/$(database)/documents/wcWardrobeWallets/$(wallet)/selection/current;
+  }
+  function wardrobeSoloSelected(wallet,creature) {
+   let path = wardrobeSelection(wallet);
+   let scope = get(wardrobeWallet(wallet)).data;
+   return !exists(path) && scope.get('provenance','grandfathered') != 'new'
+    || get(path).data.creature == creature && getAfter(path).data.creature == creature;
+  }
+  match /wcWardrobeWallets/{wallet} {
+   allow get: if logged() && (resource == null
+    ? wallet.matches('s~'+self()+'~[A-Za-z0-9_-]+')
+     || wallet.matches('g~[A-Za-z0-9_-]+') && self() in buddyGroup(wallet.split('~')[1]).memberIds
+    : wardrobeReader(resource.data));
+   allow create: if logged() && wardrobeEnrollmentOn() && wardrobeZeroWallet(wallet,request.resource.data);
+   allow update: if logged() && wardrobeWriter(resource.data)
+    && (wardrobeRetireSolo(resource.data,request.resource.data)
+     || resource.data.stage != 'retired' && (wardrobeSettle(wallet,resource.data,request.resource.data)
+      || wardrobeSpend(wallet,resource.data,request.resource.data)));
+   match /selection/current {
+    allow get: if logged() && get(wardrobeWallet(wallet)).data.uid == self();
+    allow create, update: if logged() && getAfter(wardrobeWallet(wallet)).data.uid == self()
+     && request.resource.data.keys().hasOnly(['creature'])
+     && existsAfter(wardrobeSource(wallet,request.resource.data.creature));
+   }
+   match /sources/{creature} {
+    allow get, list: if logged() && wardrobeReader(get(wardrobeWallet(wallet)).data);
+    allow create: if logged() && wardrobeEnrollmentOn() && wardrobeZeroSource(wallet,creature,request.resource.data);
+    allow update: if logged() && wardrobeWriter(get(wardrobeWallet(wallet)).data)
+     && getAfter(wardrobeWallet(wallet)).data.stage != 'retired'
+     && (get(wardrobeWallet(wallet)).data.group != ''
+      ? wardrobeSharedAccrual(get(wardrobeWallet(wallet)).data.group,creature,resource.data,request.resource.data)
+      : wardrobeSoloSelected(wallet,creature) && (wardrobeSoloCare(resource.data,request.resource.data)
+       || wardrobeSoloReading(wallet,creature,resource.data,request.resource.data)))
+     && wardrobeSourceLinked(wallet,creature,request.resource.data)
+     && (wardrobeGross(request.resource.data.xp) == wardrobeGross(resource.data.xp)
+      || getAfter(wardrobeWallet(wallet)).data.revision == get(wardrobeWallet(wallet)).data.revision+1
+       && getAfter(wardrobeWallet(wallet)).data.source == creature);
+   }
+   match /decor/current {
+    allow get: if logged() && wardrobeReader(get(wardrobeWallet(wallet)).data);
+    allow create, update: if logged() && wardrobeDecor(wallet,request.resource.data);
+   }
+   match /appearance/{creature} {
+    allow get: if logged() && wardrobeReader(get(wardrobeWallet(wallet)).data);
+    allow create, update: if logged() && wardrobeEquip(wallet,creature,request.resource.data);
+   }
+   match /books/{book} {
+    allow get: if logged() && get(wardrobeWallet(wallet)).data.uid == self()
+     && get(wardrobeWallet(wallet)).data.group == '';
+    allow create: if logged() && get(wardrobeWallet(wallet)).data.uid == self()
+     && get(wardrobeWallet(wallet)).data.group == '' && wardrobeSoloEntry(book,request.resource.data);
+    allow update: if logged() && get(wardrobeWallet(wallet)).data.uid == self()
+     && get(wardrobeWallet(wallet)).data.group == ''
+     && (wardrobeProgress(resource.data,request.resource.data)
+      && wardrobeReadingPaid(wallet,book,resource.data,request.resource.data)
+      || wardrobeRestart(book,resource.data,request.resource.data));
+   }
+  }
+
+  // Closed openings support reconciliation/accrual rehearsals. Only reviewed openings
+  // may eventually switch to open through the owner-controlled cutover.
+  function wardrobeSpecies(product, species) {
+   return species == 'cat' && product in ['royal-archivist','starlit-sorcerer']
+    || species == 'otter' && product in ['river-court','wayfarers-journal']
+    || species == 'wolf' && product in ['frostbound-ranger','hearthbound-scout']
+    || species == 'griffin' && product in ['storm-herald','aether-navigator']
+    || species == 'dragon' && product in ['ember-monarch','runesmith']
+    || species == 'phoenix' && product in ['solar-regent','twilight-muse']
+    || species == 'leviathan' && product in ['abyssal-sovereign','reef-bloom']
+    || species == 'behemoth' && product in ['gilded-sentinel','wildwood-keeper'];
+  }
+  function wardrobeBackdropSpecies(product,species) {
+   return species == 'cat' && product in ['moonlit-orangerie','witchs-reading-nook']
+    || species == 'otter' && product in ['lilypond-haven','lantern-riverwalk']
+    || species == 'wolf' && product in ['aurora-pines','autumn-hearth']
+    || species == 'griffin' && product in ['cloudspire-roost','stormwatch-ruins']
+    || species == 'dragon' && product in ['emberfall-forge','amethyst-vault']
+    || species == 'phoenix' && product in ['sunrise-sanctuary','dusklight-garden']
+    || species == 'leviathan' && product in ['coral-palace','moon-tide-grotto']
+    || species == 'behemoth' && product in ['mosswood-sanctuary','celestial-mesa'];
+  }
+  function wardrobeMayEquip(wallet,group,product) {
+   return product == '' || exists(wardrobeGrant(self(),product))
+    || group != '' && exists(wardrobeReceipt(wallet,product));
+  }
+  function wardrobeAura(product) {
+   return product in ['arcane-violet','frost','ember','tidal-mist',
+    'forest-fireflies','rose-petals','celestial-stars','shadow-magic'];
+  }
+  function wardrobeBanner(product) {
+   return product in ['enchanted-library','dragonfire','moonlit-forest','celestial',
+    'gothic-rose','ocean-tales','royal-court','cozy-reading-club'];
+  }
+  function wardrobeDecor(wallet,data) {
+   let account = get(wardrobeWallet(wallet)).data;
+   let group = account.group;
+   let path = /databases/$(database)/documents/wcGroups/$(group);
+   let before = resource == null ? {} : resource.data;
+   let aura = data.get('aura','');
+   let banner = data.get('banner','');
+   return account.stage != 'retired'
+    && (group == '' ? account.uid == self()
+     : buddyIsHost(group) && getAfter(path).data.hostId == self()
+      && self() in getAfter(path).data.memberIds && !('closedAt' in getAfter(path).data))
+    && data.keys().hasOnly(['aura','banner'])
+    && (aura == before.get('aura','') || aura == '' || wardrobeAura(aura) && wardrobeMayEquip(wallet,group,aura))
+    && (banner == before.get('banner','') || banner == '' || wardrobeBanner(banner) && wardrobeMayEquip(wallet,group,banner));
+  }
+  function wardrobeEquip(wallet,creature,data) {
+   let scope = get(wardrobeWallet(wallet)).data;
+   let group = scope.group;
+   let backdrop = data.get('backdrop','');
+   return data.keys().hasOnly(['costume','backdrop','species']) && data.keys().hasAll(['costume','species'])
+    && get(wardrobeSource(wallet,creature)).data.get('species',data.species) == data.species
+    && (group == '' ? scope.uid == self()
+     : buddyIsHost(group)
+      && getAfter(/databases/$(database)/documents/wcGroups/$(group)).data.hostId == self()
+      && get(/databases/$(database)/documents/wcGroups/$(group)/companionCare/_current).data.careId == creature
+      && get(/databases/$(database)/documents/wcGroups/$(group)/companionCare/_current).data.species == data.species)
+    && (resource != null && data.costume == resource.data.costume
+     || (data.costume == '' || wardrobeSpecies(data.costume,data.species)) && wardrobeMayEquip(wallet,group,data.costume))
+    && (resource != null && backdrop == resource.data.get('backdrop','')
+     || (backdrop == '' || wardrobeBackdropSpecies(backdrop,data.species)) && wardrobeMayEquip(wallet,group,backdrop));
+  }
+  function wardrobeReceipt(wallet,product) {
+   return /databases/$(database)/documents/wcWardrobeReceipts/$(wallet+'~'+product);
+  }
+  function wardrobeGrant(uid,product) {
+   return /databases/$(database)/documents/wcWardrobeGrants/$(uid+'~'+product);
+  }
+  function wardrobeEmotePrice(product) {
+   return product in ['love','laugh','surprised','confused','grumpy','sleepy'] ? 100
+    : product in ['reading-magic','celebrate','music','enchanted-love','stormy-mood','make-a-wish'] ? 150 : 0;
+  }
+  function wardrobeSceneMember(group) {
+   let roster = buddyGroup(group);
+   return logged() && self() in roster.memberIds && (roster.hostId == self() || buddyAccepted(group,self()));
+  }
+  function wardrobeEmote(group,event,before) {
+   let groupPath = /databases/$(database)/documents/wcGroups/$(group);
+   let companion = /databases/$(database)/documents/wcGroups/$(group)/companionCare/_current;
+   let roster = get(groupPath).data.memberIds.toSet();
+   let older = before.get('cooldowns',{});
+   return wardrobeSceneMember(group) && get(groupPath).data == getAfter(groupPath).data
+    && event.keys().hasOnly(['id','pressed','product','actor','creature','at','cooldowns'])
+    && event.id is string && event.id.matches('[0-9a-f-]{36}') && event.id != before.get('id','')
+    && event.actor == self() && wardrobeEmotePrice(event.product) > 0
+    && exists(wardrobeGrant(self(),event.product))
+    && event.creature == get(companion).data.careId && event.creature == getAfter(companion).data.careId
+    && event.at == request.time && event.pressed is int
+    && event.pressed >= request.time.toMillis()-4000 && event.pressed <= request.time.toMillis()+1000
+    && event.cooldowns is map && event.cooldowns.keys().toSet().hasOnly(roster)
+    && event.cooldowns.diff(older).affectedKeys().hasOnly(older.keys().toSet().difference(roster).union([self()].toSet()))
+    && event.cooldowns[self()] == request.time
+    && (!(self() in older) || request.time >= older[self()] + duration.value(3,'s'));
+  }
+  match /wcWardrobeSceneEmotes/{group} {
+   allow get: if wardrobeSceneMember(group);
+   allow create: if wardrobeEmote(group,request.resource.data,{});
+   allow update: if wardrobeEmote(group,request.resource.data,resource.data);
+  }
+  function wardrobePrice(product) {
+   return product in ['royal-archivist','river-court','frostbound-ranger','storm-herald',
+    'ember-monarch','solar-regent','abyssal-sovereign','gilded-sentinel','starlit-sorcerer',
+    'wayfarers-journal','hearthbound-scout','aether-navigator','runesmith','twilight-muse',
+    'reef-bloom','wildwood-keeper'] ? 300
+    : (wardrobeAura(product) || wardrobeBanner(product)) ? 150
+    : product in ['moonlit-orangerie','witchs-reading-nook','lilypond-haven','lantern-riverwalk',
+    'aurora-pines','autumn-hearth','cloudspire-roost','stormwatch-ruins',
+    'emberfall-forge','amethyst-vault','sunrise-sanctuary','dusklight-garden',
+    'coral-palace','moon-tide-grotto','mosswood-sanctuary','celestial-mesa'] ? 200
+    : product in ['cat-emblem','otter-emblem','wolf-emblem','griffin-emblem',
+    'dragon-emblem','phoenix-emblem','leviathan-emblem','behemoth-emblem',
+    'enchanted-book','quill-and-ink','lantern','blade',
+    'potion','rose','hourglass','crescent',
+    'royal-crown','castle','tree-of-life','compass',
+    'lock-and-key','mountain','linked-rings','constellation',
+    'book-stack','reading-glasses','bookmark','tea-and-book',
+    'candlelit-book','bookshelf','audiobook','buddy-books'] ? 75 : wardrobeEmotePrice(product);
+  }
+  function wardrobeMemberAt(group,roster,at) {
+   return roster.size() <= at || roster[at] == self() || buddyAccepted(group,roster[at]);
+  }
+  function wardrobeRoster(group,receivers) {
+   let path = /databases/$(database)/documents/wcGroups/$(group);
+   let now = get(path).data;
+   return now.hostId == self() && now == getAfter(path).data && self() in now.memberIds
+    && receivers == now.memberIds && receivers.size() <= 5 && receivers.size() == receivers.toSet().size()
+    && wardrobeMemberAt(group,receivers,0) && wardrobeMemberAt(group,receivers,1)
+    && wardrobeMemberAt(group,receivers,2) && wardrobeMemberAt(group,receivers,3)
+    && wardrobeMemberAt(group,receivers,4);
+  }
+  function wardrobeGrantAt(receivers,at,product) {
+   return receivers.size() <= at || getAfter(wardrobeGrant(receivers[at],product)).data.uid == receivers[at];
+  }
+  function wardrobeAllGrants(receivers,product) {
+   return wardrobeGrantAt(receivers,0,product) && wardrobeGrantAt(receivers,1,product)
+    && wardrobeGrantAt(receivers,2,product) && wardrobeGrantAt(receivers,3,product)
+    && wardrobeGrantAt(receivers,4,product);
+  }
+  function wardrobePurchasesEnabled() {
+   return get(/databases/$(database)/documents/wcWardrobeSettings/cutover).data.get('purchases',false) == true;
+  }
+  function wardrobeSpend(wallet,before,after) {
+   let cost = wardrobePrice(after.product);
+   let path = wardrobeReceipt(wallet,after.product);
+   let receipt = getAfter(path).data;
+   return wardrobePurchasesEnabled() && before.stage == 'open' && cost > 0 && before.opening+before.earned-before.spent >= cost
+    && after.diff(before).affectedKeys().hasOnly(['spent','revision','product'])
+    && after.spent == before.spent+cost && after.revision == before.revision+1
+    && !exists(path) && receipt.at == request.time
+    && wardrobeAllGrants(receipt.recipients,after.product);
+  }
+  function wardrobeBuy(id,data) {
+   let path = wardrobeWallet(data.wallet);
+   let before = get(path).data;
+   let after = getAfter(path).data;
+   let cost = wardrobePrice(data.product);
+   return id == data.wallet+'~'+data.product && data.keys().hasOnly(['wallet','product','price','actor','at','recipients','newRecipient'])
+    && cost > 0 && data.price == cost && data.at == request.time && data.actor == self()
+    && data.newRecipient == self() && self() in data.recipients && !exists(wardrobeGrant(self(),data.product))
+    && (before.group == '' ? before.uid == self() && data.recipients == [self()] : wardrobeRoster(before.group,data.recipients))
+    && after.product == data.product && after.revision == before.revision+1
+    && after.spent == before.spent+cost;
+  }
+  match /wcWardrobeReceipts/{id} {
+   allow get: if logged() && (resource == null || self() in resource.data.recipients);
+   allow create: if logged() && wardrobeBuy(id,request.resource.data);
+  }
+  function wardrobePurchaseLink(uid) {
+   return /databases/$(database)/documents/wcWardrobePurchaseLinks/$(uid);
+  }
+  function wardrobeNewPurchase(wallet,product) {
+   let path = wardrobeReceipt(wallet,product);
+   let receipt = getAfter(path).data;
+   return !exists(path) && receipt.at == request.time && receipt.actor == self();
+  }
+  match /wcWardrobePurchaseLinks/{uid} {
+   allow create, update: if logged() && uid == self()
+    && request.resource.data.keys().hasOnly(['wallet','product'])
+    && wardrobeNewPurchase(request.resource.data.wallet,request.resource.data.product);
+  }
+  function wardrobeGrantFromReceipt(id,data) {
+   let link = getAfter(wardrobePurchaseLink(self())).data;
+   return id == data.uid+'~'+data.product && data.keys().hasOnly(['uid','product'])
+    && link.product == data.product && wardrobeNewPurchase(link.wallet,data.product)
+    && data.uid in getAfter(wardrobeReceipt(link.wallet,data.product)).data.recipients;
+  }
+  match /wcWardrobeGrants/{id} {
+   allow get: if logged() && (resource == null || self() == resource.data.uid);
+   allow list: if logged() && self() == resource.data.uid;
+   allow create: if logged() && wardrobeGrantFromReceipt(id,request.resource.data);
+   allow update: if logged() && request.resource.data == resource.data
+    && wardrobeGrantFromReceipt(id,request.resource.data);
+  }
+
+  match /wcWardrobeProfileIcons/{uid} {
+   allow get: if logged();
+   allow create, update: if logged() && self() == uid
+    && request.resource.data.keys().hasOnly(['product'])
+    && (request.resource.data.product in ['', 'behemoth-default'] || wardrobePrice(request.resource.data.product) == 75
+     && exists(wardrobeGrant(self(),request.resource.data.product)));
+  }
+  match /wcWardrobeGroupIcons/{group} {
+   allow get: if logged() && self() in buddyGroup(group).memberIds
+    && (buddyIsHost(group) || buddyAccepted(group,self()));
+   allow create, update: if logged() && buddyIsHost(group)
+    && getAfter(/databases/$(database)/documents/wcGroups/$(group)).data.hostId == self()
+    && request.resource.data.keys().hasOnly(['product'])
+    && (request.resource.data.product == '' || wardrobePrice(request.resource.data.product) == 75
+     && wardrobeMayEquip('g~'+group,group,request.resource.data.product));
+  }

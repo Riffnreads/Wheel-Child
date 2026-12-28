@@ -1,0 +1,114 @@
+[
+  {
+    "species": "cat",
+    "id": "moonlit-orangerie",
+    "name": "Moonlit Orangerie",
+    "scene": "Victorian glass conservatory at midnight, tall arching glass windows, pale moon and hanging wisteria, lavender foliage, a broad plush plum cushion-free rug on a low wooden floor; silver moonlight and small warm lamps",
+    "effect": "fireflies"
+  },
+  {
+    "species": "cat",
+    "id": "witchs-reading-nook",
+    "name": "Witch's Reading Nook",
+    "scene": "Cozy cottage witch's reading nook, amber candles, old uneven books, shelves, crescent window, dark green velvet and warm oak, broad open antique woven rug in front; a few dried herbs and tiny glass potion jars at the sides, understated magical atmosphere",
+    "effect": "candle-glow"
+  },
+  {
+    "species": "otter",
+    "id": "lilypond-haven",
+    "name": "Lilypond Haven",
+    "scene": "Lush secret lily pond during golden sunrise, pale pink water lilies and ripples, willow reeds, moss-covered stepping stones, broad flat warm stone bank in the center foreground, soft fern textures",
+    "effect": "water-ripples"
+  },
+  {
+    "species": "otter",
+    "id": "lantern-riverwalk",
+    "name": "Lantern Riverwalk",
+    "scene": "Peaceful evening riverside woodland walkway, hanging paper lanterns, tiny reflections on a slow stream, old wooden bridge distant, broad smooth mossy stone terrace on river bank centered foreground, blue-green dusk and golden lights",
+    "effect": "fireflies"
+  },
+  {
+    "species": "wolf",
+    "id": "aurora-pines",
+    "name": "Aurora Pines",
+    "scene": "Snowy evergreen forest where soft blue-green auroras illuminate a distant frozen lake; a broad flat snowy clearing at center foreground with scattered snow-dusted stones on sides",
+    "effect": "falling-snow"
+  },
+  {
+    "species": "wolf",
+    "id": "autumn-hearth",
+    "name": "Autumn Hearth",
+    "scene": "Old woodland ranger campsite at autumn dusk, copper and amber birch leaves, softly glowing campfire in far-left midground and cozy shelter far right, broad open leaf-covered clearing in center foreground",
+    "effect": "falling-leaves"
+  },
+  {
+    "species": "griffin",
+    "id": "cloudspire-roost",
+    "name": "Cloudspire Roost",
+    "scene": "High mountain sky temple above the cloud sea, ivory stone pillars, distant cloud-shrouded floating islands, pale blue sunbeams; broad flat carved stone terrace spanning center foreground",
+    "effect": "drifting-clouds"
+  },
+  {
+    "species": "griffin",
+    "id": "stormwatch-ruins",
+    "name": "Stormwatch Ruins",
+    "scene": "Ancient skywatch observatory at twilight, blue slate ruins and weathered brass astronomical instruments at edges, distant rolling thunderclouds with violet lightning far away, broad dry flat stone landing terrace center foreground",
+    "effect": "distant-lightning"
+  },
+  {
+    "species": "dragon",
+    "id": "emberfall-forge",
+    "name": "Emberfall Forge",
+    "scene": "Ancient open-air dwarven forge carved into black volcanic stone, warm orange furnace light and glowing molten channels toward the edges, deep mountain vista and broad level black basalt landing courtyard in center foreground, atmospheric gold embers",
+    "effect": "embers"
+  },
+  {
+    "species": "dragon",
+    "id": "amethyst-vault",
+    "name": "Amethyst Vault",
+    "scene": "Mysterious quiet cavern with massive violet amethyst geodes at the edges, subdued blue-purple mineral light, distant crystal columns and shallow pale reflective water, broad flat dark slate dais center foreground, sophisticated jewel tones",
+    "effect": "crystal-shimmer"
+  },
+  {
+    "species": "phoenix",
+    "id": "sunrise-sanctuary",
+    "name": "Sunrise Sanctuary",
+    "scene": "Golden dawn at a ruined sun temple high above distant mountains, glowing amber horizon, weathered sandstone arches and soft flowing sunbeams, broad open sun-warmed sandstone platform center foreground; sparse flowers at edges",
+    "effect": "solar-motes"
+  },
+  {
+    "species": "phoenix",
+    "id": "dusklight-garden",
+    "name": "Dusklight Garden",
+    "scene": "Twilight garden of an ancient celestial temple, sweeping indigo sky and crescent moon, violet evening flowers, warm brass lanterns, subtle star reflections in a narrow stream, broad flat pale stone terrace center foreground",
+    "effect": "floating-stars"
+  },
+  {
+    "species": "leviathan",
+    "id": "coral-palace",
+    "name": "Coral Palace",
+    "scene": "An underwater ancient coral palace with sun rays filtering from the ocean surface, pale coral gardens and turquoise columns at sides, distant deep ocean archways, broad level pale sandy stone platform center foreground, tranquil and luminous",
+    "effect": "underwater-caustics"
+  },
+  {
+    "species": "leviathan",
+    "id": "moon-tide-grotto",
+    "name": "Moon Tide Grotto",
+    "scene": "Moonlit sea grotto with a wide opening to the luminous night ocean, blue bioluminescent algae along side rocks, waterfall far to one side, centered broad flat dark blue stone shelf near water, serene navy and teal reflections",
+    "effect": "bubble-motes"
+  },
+  {
+    "species": "behemoth",
+    "id": "mosswood-sanctuary",
+    "name": "Mosswood Sanctuary",
+    "scene": "Ancient primeval forest sanctuary with massive gnarled roots, moss, ferns, soft shafts of green and golden sunlight, distant gentle falls, wide low flat meadow and bedrock platform at center foreground, warm woodland ambience",
+    "effect": "spore-motes"
+  },
+  {
+    "species": "behemoth",
+    "id": "celestial-mesa",
+    "name": "Celestial Mesa",
+    "scene": "Grand rocky mesa under a starry violet and dusty gold sky, monumental mountain formations and weathered stone arch at sides, sparse desert grass and a few mineral crystals, broad flat warm sandstone platform center foreground; atmospheric calm",
+    "effect": "drifting-dust"
+  }
+]

@@ -1,0 +1,269 @@
+{
+  "schemaVersion": 1,
+  "genre": "fantasy",
+  "currency": "tokens",
+  "freeDefault": {
+    "id": "none",
+    "displayName": "No Aura",
+    "tokenPrice": 0
+  },
+  "scope": "universal",
+  "auraItems": [
+    {
+      "id": "arcane-violet",
+      "displayName": "Arcane Violet",
+      "tokenPrice": 150,
+      "texture": "assets/Auras/arcane-violet.png",
+      "thumbnail": "assets/Auras/arcane-violet.png",
+      "appliesTo": "all",
+      "textureSize": [
+        512,
+        512
+      ],
+      "textureAnchor": {
+        "x": 0.5,
+        "y": 0.8046875
+      },
+      "motion": {
+        "preset": "arcane",
+        "loopSeconds": 5.6,
+        "pulseScale": [
+          0.985,
+          1.025
+        ],
+        "opacity": [
+          0.77,
+          1.0
+        ],
+        "particleColor": "#bca0ff",
+        "particleLimit": 8
+      }
+    },
+    {
+      "id": "frost",
+      "displayName": "Frostbound",
+      "tokenPrice": 150,
+      "texture": "assets/Auras/frost.png",
+      "thumbnail": "assets/Auras/frost.png",
+      "appliesTo": "all",
+      "textureSize": [
+        512,
+        512
+      ],
+      "textureAnchor": {
+        "x": 0.5,
+        "y": 0.8046875
+      },
+      "motion": {
+        "preset": "snow",
+        "loopSeconds": 6.5,
+        "pulseScale": [
+          0.985,
+          1.025
+        ],
+        "opacity": [
+          0.77,
+          1.0
+        ],
+        "particleColor": "#a4e5ff",
+        "particleLimit": 8
+      }
+    },
+    {
+      "id": "ember",
+      "displayName": "Emberheart",
+      "tokenPrice": 150,
+      "texture": "assets/Auras/ember.png",
+      "thumbnail": "assets/Auras/ember.png",
+      "appliesTo": "all",
+      "textureSize": [
+        512,
+        512
+      ],
+      "textureAnchor": {
+        "x": 0.5,
+        "y": 0.8046875
+      },
+      "motion": {
+        "preset": "embers",
+        "loopSeconds": 4.4,
+        "pulseScale": [
+          0.985,
+          1.025
+        ],
+        "opacity": [
+          0.77,
+          1.0
+        ],
+        "particleColor": "#ff9d41",
+        "particleLimit": 8
+      }
+    },
+    {
+      "id": "tidal-mist",
+      "displayName": "Tidal Mist",
+      "tokenPrice": 150,
+      "texture": "assets/Auras/tidal-mist.png",
+      "thumbnail": "assets/Auras/tidal-mist.png",
+      "appliesTo": "all",
+      "textureSize": [
+        512,
+        512
+      ],
+      "textureAnchor": {
+        "x": 0.5,
+        "y": 0.8046875
+      },
+      "motion": {
+        "preset": "bubbles",
+        "loopSeconds": 6.2,
+        "pulseScale": [
+          0.985,
+          1.025
+        ],
+        "opacity": [
+          0.77,
+          1.0
+        ],
+        "particleColor": "#8eeeff",
+        "particleLimit": 8
+      }
+    },
+    {
+      "id": "forest-fireflies",
+      "displayName": "Forest Fireflies",
+      "tokenPrice": 150,
+      "texture": "assets/Auras/forest-fireflies.png",
+      "thumbnail": "assets/Auras/forest-fireflies.png",
+      "appliesTo": "all",
+      "textureSize": [
+        512,
+        512
+      ],
+      "textureAnchor": {
+        "x": 0.5,
+        "y": 0.8046875
+      },
+      "motion": {
+        "preset": "fireflies",
+        "loopSeconds": 7.8,
+        "pulseScale": [
+          0.985,
+          1.025
+        ],
+        "opacity": [
+          0.77,
+          1.0
+        ],
+        "particleColor": "#c6eb83",
+        "particleLimit": 8
+      }
+    },
+    {
+      "id": "rose-petals",
+      "displayName": "Rose Petals",
+      "tokenPrice": 150,
+      "texture": "assets/Auras/rose-petals.png",
+      "thumbnail": "assets/Auras/rose-petals.png",
+      "appliesTo": "all",
+      "textureSize": [
+        512,
+        512
+      ],
+      "textureAnchor": {
+        "x": 0.5,
+        "y": 0.8046875
+      },
+      "motion": {
+        "preset": "petals",
+        "loopSeconds": 7.1,
+        "pulseScale": [
+          0.985,
+          1.025
+        ],
+        "opacity": [
+          0.77,
+          1.0
+        ],
+        "particleColor": "#f9b9d0",
+        "particleLimit": 8
+      }
+    },
+    {
+      "id": "celestial-stars",
+      "displayName": "Celestial Stars",
+      "tokenPrice": 150,
+      "texture": "assets/Auras/celestial-stars.png",
+      "thumbnail": "assets/Auras/celestial-stars.png",
+      "appliesTo": "all",
+      "textureSize": [
+        512,
+        512
+      ],
+      "textureAnchor": {
+        "x": 0.5,
+        "y": 0.8046875
+      },
+      "motion": {
+        "preset": "stars",
+        "loopSeconds": 6.9,
+        "pulseScale": [
+          0.985,
+          1.025
+        ],
+        "opacity": [
+          0.77,
+          1.0
+        ],
+        "particleColor": "#f9d78a",
+        "particleLimit": 8
+      }
+    },
+    {
+      "id": "shadow-magic",
+      "displayName": "Shadow Magic",
+      "tokenPrice": 150,
+      "texture": "assets/Auras/shadow-magic.png",
+      "thumbnail": "assets/Auras/shadow-magic.png",
+      "appliesTo": "all",
+      "textureSize": [
+        512,
+        512
+      ],
+      "textureAnchor": {
+        "x": 0.5,
+        "y": 0.8046875
+      },
+      "motion": {
+        "preset": "shadow",
+        "loopSeconds": 7.5,
+        "pulseScale": [
+          0.985,
+          1.025
+        ],
+        "opacity": [
+          0.77,
+          1.0
+        ],
+        "particleColor": "#b090ed",
+        "particleLimit": 8
+      }
+    }
+  ],
+  "runtime": {
+    "passiveEquippedCosmetic": true,
+    "exclusiveSlot": "aura",
+    "independentOf": [
+      "costume",
+      "backdrop",
+      "emote",
+      "evolutionStage"
+    ],
+    "sharedGroupCosmetic": true,
+    "persistOnEvolution": true,
+    "assetLayer": "behind current companion sprite and above backdrop",
+    "respectReducedMotion": true,
+    "maxParticles": 8,
+    "noExtraPolling": true
+  }
+}

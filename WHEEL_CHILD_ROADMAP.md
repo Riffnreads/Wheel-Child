@@ -170,13 +170,50 @@ The candidate adds 88 evolved companion interaction sprites, the Library Home me
 - **Cosmetics milestone:** approved direction is hats, glasses, glows/auras/effects and costumes; do not add unrequested body accessories. Complete ownership, equip/unequip and persistence for allowed cosmetics, species fit, separate layers, existing token economy, no duplicate purchase/reward, correct effect on desktop/mobile and stage transitions. No paid purchases or microtransactions. Where creative style/price balance is unknown, present a small set of options to Chris rather than inventing it.
 - **Tutorial preservation:** Professor Otto is the mascot. Preserve approved Main Menu and Solo Hub tutorial flow/layout: offer on first entry to both new and existing readers after deployment; repeat on later sessions until 'Don't show again'; settings can toggle. Buddy Hub tutorial waits until the Hub overhaul in Section 3, then covers the actual completed flows. Verify dismissal/settings persistence and accessibility.
 
-### Queued after Buddy Read and visual release acceptance — Costume Collections I and II
+### Unpublished wardrobe candidate — Costume Collections I and II
+
+- Based on Deployment 298. Local Auth and Firestore emulator QA exercises zero-opening Solo and Buddy creation, continued Buddy accrual after invite acceptance, companion switching, protected reconnect, and the permanent costume, backdrop and icon transactions. Legacy balances remain subject to a bounded owner-reviewed opening reconciliation. The separate purchase switch stays closed until that review and cutover are authorized.
 
 - Start after the Buddy Read repair is verified and the visual release is approved. Use an isolated branch from then-current main and both supplied assets-only branches, `codex/costume-collection-i` and `codex/costume-collection-ii`. Read `assets/Costumes/README.md` and `assets/Costumes/manifest.json`, then `assets/Costumes/README-collection-ii.md` and `assets/Costumes/manifest-collection-ii.json`. Add Collection II alongside Collection I and the free defaults. Resolve idle, blink, pet, play and feed by species, stage and costume in the manifests. The Shop previews the default and both real costumes and handles purchases. Customize handles equipping.
 - Simplify Enchanted Emporium into Costumes, Backdrops, Emotes, Banners, Icons and Effects. Show art, price, eligibility, ownership and equip state with previews. Offer a species filter where applicable. Costume sets cost 300 tokens, backdrops 200, icons 75 and emotes 100–150. Unfinished categories stay inert and display Coming Soon. Banner and effect prices are undecided.
 - Default appearances are free. One purchase permanently unlocks the entire species costume set across evolution stages. Solo purchases belong to the reader. For any eligible shared cosmetic, a purchase spends shared tokens once and permanently grants the item to each accepted reader at purchase, including use in later adventures. Later joiners see the equipped shared cosmetics and receive no retroactive permanent grant for future adventures. Readers keep their unlocks if they leave the group. Keep shared appearance synchronized through existing host/admin permissions. Protect against concurrent charges and preserve balances, XP, happiness, evolution and existing data.
 - Replace Edit with a Customize wardrobe showing the actual animated companion and backdrop with owned costumes, backdrops and effects. Preview before equipping. Preserve the separate rename pencil and add a compact emote button at the top right of the companion picture. Keep tasteful animated backdrop effects for later and avoid heavy video.
 - Verify signed-in host and joined flows, persistence and later-adventure use, race-safe purchases, evolution, all five interactions and desktop/mobile positioning. Use the test entry, keep the original public entry and current reading mechanics intact, scope rules changes to what is necessary, and wait for QA and release approval.
+
+### Included in the unpublished wardrobe candidate — Fantasy Backdrops
+
+- Use the supplied assets-only branch `codex/fantasy-backdrops`. Read `assets/Backdrops/manifest.json` and `assets/Backdrops/README.md`. Offer all 16 backdrops at 200 tokens each with actual previews, eligibility and ownership/equip states. Reuse the protected cosmetics purchase and entitlement model after it is ready.
+- Persist the equipped backdrop by its own ID through all companion evolution stages. The original species/stage backdrop is always free and selectable in Customize. Reverting preserves all unlocks. Solo ownership is personal. Shared purchases debit once and grant permanent ownership to accepted readers present at purchase. Later members see the synchronized shared backdrop. Readers retain their unlocks when leaving.
+- Use manifest placement and lightweight ambient effects behind the companion, with reduced-motion and offscreen handling. Verify desktop/mobile positioning and pose interactions, early and final evolution, paired accounts, purchase races and duplicates, equip persistence and reload. Use the test entry and preserve existing gameplay and data.
+
+### Included in the unpublished wardrobe candidate — Fantasy Icons
+
+- Use the supplied assets-only branch `codex/fantasy-icons` and read `assets/Icons/manifest.json` and `assets/Icons/README.md`. Offer 32 emblems at 75 tokens under Companion Sigils, Arcane Symbols, Heraldic Crests and Reader Sigils. Icons are independent of species, stage and costume. Keep the original free profile portraits, add the free Stoneborn Calf default if missing, and exclude paid companion portraits.
+- Allow owners to equip personal avatars in Profile Settings and host or permitted admins to equip a separate Buddy Read group icon. Changing one must leave the other intact. Shared purchases debit once and grant permanent personal ownership to accepted members present at purchase. Later joiners see the selected group icon without a grant, and owners keep their unlock across adventures, evolution and reload.
+- Reuse protected, fixed-price cosmetic purchase receipts after the Shop is ready. Verify paired account views, private and shared choices, atomic debit, duplicate prevention, reload, free defaults and mobile/desktop layout. Keep the test entry and existing gameplay and data boundaries.
+
+### Included in the unpublished wardrobe candidate — Fantasy Emotes
+
+- The candidate adds the supplied 12 emotes, previews, permanent unlocks and a current-scene-only Buddy relay. Purchases remain subject to the wardrobe cutover gate.
+
+- Use the supplied assets-only branch `codex/fantasy-emotes` and verify `assets/Emotes/manifest.json` and `assets/Emotes/README.md`. Six basic reactions cost 100 tokens and six magical reactions cost 150. Use the existing permanent personal/accepted-roster grant model and keep the companion scene's accessible Emotes control compact.
+- Show owned reactions one time beside the companion while preserving the sprite, care controls, stage, costume and rewards. Solo reactions stay local. Buddy reactions go only to current viewers of the same scene, with server timestamps, short freshness, unique event IDs, verified ownership and membership, throttling and deduplication. Ignore initial snapshots and pre-entry events. Stop subscriptions on scene, adventure and account changes. Preserve reduced-motion support and skip notifications and visible history.
+- Verify two simultaneous viewers, away/return, account and adventure switches, unauthorized/unowned/revoked access, races and responsive care isolation with free local tools on the test entry.
+
+### Included in the unpublished wardrobe candidate — Fantasy Aura Collection
+
+- Use the supplied `codex/fantasy-auras` asset branch and its `assets/Auras/manifest.json` and README. Add a distinct Auras category, 150 tokens per universal aura, and free No Aura. Use the same private ownership and atomic current-accepted-roster grant policy. Preserve the equipped aura across evolutions, independently of costume and backdrop, and synchronize the shared selection under existing permissions.
+- Use manifest placement and lightweight looping particles, respect reduced motion and pause offscreen. Verify all species and stages at desktop and mobile widths. Confirm picture layers, care and emotes remain usable, and test Solo and Buddy purchase, equip, reload and synchronization locally. Keep the Aura checkpoint separate.
+
+### Included as a separate commit — Professor Atlas tutorial polish
+
+- On the Deployment 298 base, map the existing Atlas sheet rows to their actual gestures, thinking, reading, glances, jump and neutral idle. Plan a cue for each Main Menu and Solo tutorial step with slower deliberate poses. A natural upward glance can remain. Ease into useful look directions and back to front without prolonged extreme poses, rapid reading or abrupt geometry-driven snapping.
+- Preserve original dialogue, highlights, layout, navigation and completion. Verify 9 Main Menu and 11 Solo steps, slow dwell, rapid back and forward, resize, reduced motion and replay. Keep this isolated from wardrobe and aura work.
+
+### Included as a separate commit — Fantasy Adventure Banners
+
+- The eight supplied 880 × 220 WebP banners are 150 tokens each, with a free Default Header. Store the banner independently from the adventure's aura and the companion's costume or backdrop.
+- The existing title strip centers the live name and pencil. Paid banners are decorative backgrounds in the same strip. The protected purchase flow grants only the current accepted roster. Solo and shared equipment remain separate.
 
 ## 5. Daily rewards, prize wheels, and mini-games
 

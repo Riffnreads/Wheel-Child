@@ -1,0 +1,67 @@
+{
+  "count": 12,
+  "ok": true,
+  "files": [
+    {
+      "path": "assets/Emotes/love.png",
+      "sha256": "690a18059100541bc7868a407f07b9ce49433dfb36f5442d393a5869ef6885e9",
+      "sizeBytes": 71124
+    },
+    {
+      "path": "assets/Emotes/laugh.png",
+      "sha256": "1a01ea4c83c0c8d6fc038011b49d2e11348fdd27e4ec03abf619a94378974aad",
+      "sizeBytes": 67151
+    },
+    {
+      "path": "assets/Emotes/surprised.png",
+      "sha256": "83afe051ba55645813fc06b34fe8f4544e4971dcb61b15e20666306be1b2a536",
+      "sizeBytes": 54941
+    },
+    {
+      "path": "assets/Emotes/confused.png",
+      "sha256": "8f53d91c451433c7ebdb9d4baf26a2619239ee1d7bbe208e75d89223ef1a773d",
+      "sizeBytes": 59694
+    },
+    {
+      "path": "assets/Emotes/grumpy.png",
+      "sha256": "eee02c3e7db44f5e80bc853a98426b594e57a41cbbee4fff39457357c14c4c29",
+      "sizeBytes": 59624
+    },
+    {
+      "path": "assets/Emotes/sleepy.png",
+      "sha256": "3703f8f7469a8ea678aef6dc26cb3550ca277458f0f07b1e8bf4d22290d61d28",
+      "sizeBytes": 76771
+    },
+    {
+      "path": "assets/Emotes/reading-magic.png",
+      "sha256": "721a873d82fda12b96fd5e2ae73ac3c3b551ced3815c42fba4ecae1bc407d38f",
+      "sizeBytes": 74982
+    },
+    {
+      "path": "assets/Emotes/celebrate.png",
+      "sha256": "f38812d322349489304cb6e8970a943d02f802b42d5fb4a8c2e45cd69170990b",
+      "sizeBytes": 92249
+    },
+    {
+      "path": "assets/Emotes/music.png",
+      "sha256": "04dfe923e0246b68b0ed0e4ae7b63c988d21792a8b37f00cbc7d2a1ef55f967c",
+      "sizeBytes": 67223
+    },
+    {
+      "path": "assets/Emotes/enchanted-love.png",
+      "sha256": "1624d8a21bc78814a9308cf68c82b804fcd6d4f9294fb2d395a1dbd8af80f216",
+      "sizeBytes": 87280
+    },
+    {
+      "path": "assets/Emotes/stormy-mood.png",
+      "sha256": "7916b47d4c2303f499ee185427a121fcc7f7c41c7ff0de6233899b1a393183dd",
+      "sizeBytes": 68778
+    },
+    {
+      "path": "assets/Emotes/make-a-wish.png",
+      "sha256": "ce7e4d0e880991fbbf8904bd4de6d421d4f9d9b1af931a0201994dc81c03da47",
+      "sizeBytes": 57582
+    }
+  ],
+  "scope": "256x256 RGBA sprites, transparent corners, unique SHA, separated source sheet gutters."
+}

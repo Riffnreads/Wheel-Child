@@ -1,0 +1,172 @@
+{
+  "ok": true,
+  "count": 33,
+  "files": [
+    {
+      "path": "assets/Icons/cat/cat-emblem.png",
+      "sha256": "0c4c758d0e440b4fc36e1f17637e8c3ddf048219a41577ff86ffae38051b06e1",
+      "sizeBytes": 399171
+    },
+    {
+      "path": "assets/Icons/otter/otter-emblem.png",
+      "sha256": "a554267335ba54c091d770fc1ac1c31827c906025e739f8e711695b584b03f66",
+      "sizeBytes": 412445
+    },
+    {
+      "path": "assets/Icons/wolf/wolf-emblem.png",
+      "sha256": "9058fd8b1dbb677efaaa87c9284d68df92af580fa7e4d25ba7b4d14af2f71879",
+      "sizeBytes": 406513
+    },
+    {
+      "path": "assets/Icons/griffin/griffin-emblem.png",
+      "sha256": "2c0af3ebd0fd40a6464111359e5a93382b2695c7e1f4c2c0cb55d32ce1957bce",
+      "sizeBytes": 423343
+    },
+    {
+      "path": "assets/Icons/dragon/dragon-emblem.png",
+      "sha256": "0403836e55eb43dd52a3b39d7863a5bfac85c1d7ea1451a48c62fc3dc26d8c5f",
+      "sizeBytes": 408855
+    },
+    {
+      "path": "assets/Icons/phoenix/phoenix-emblem.png",
+      "sha256": "b1497e7b3421ab088456639b017b10dcdbaf4c4646292847b947ef7e693ffdda",
+      "sizeBytes": 415609
+    },
+    {
+      "path": "assets/Icons/leviathan/leviathan-emblem.png",
+      "sha256": "344c71759d4b96ec0a5b4f90462e09a458b459456642000395742ec8b485a535",
+      "sizeBytes": 414916
+    },
+    {
+      "path": "assets/Icons/behemoth/behemoth-emblem.png",
+      "sha256": "3250c41c5171654d726b260b8245ff637c5bd9b2614a85d0537fa4658a24579c",
+      "sizeBytes": 418087
+    },
+    {
+      "path": "assets/Icons/behemoth/behemoth-default.png",
+      "sha256": "6d48c1587265f021ce7bcb6d23643f3464cc30553ad0604a45f62118b3b9b4b1",
+      "sizeBytes": 479650
+    },
+    {
+      "path": "assets/Icons/arcane-symbols/enchanted-book.png",
+      "sha256": "962e8ea2892772ac865bb03281fb5bce60386f354649616a7524dc8e95aff7dc",
+      "sizeBytes": 282730
+    },
+    {
+      "path": "assets/Icons/arcane-symbols/quill-and-ink.png",
+      "sha256": "eed937610a68744dcfd80ebd99ba5dde2da5a3a85ec3e04cc240c00bfa0b3ae8",
+      "sizeBytes": 264282
+    },
+    {
+      "path": "assets/Icons/arcane-symbols/lantern.png",
+      "sha256": "8aafeb6a6734d1d60ef5bb6728ee8266db58b754938315e1aaa0c6ffc0e432ee",
+      "sizeBytes": 255649
+    },
+    {
+      "path": "assets/Icons/arcane-symbols/blade.png",
+      "sha256": "a42d28940196f3bcafad6dfc50e4df1b3ac1abd612a123217c898a84a05decc4",
+      "sizeBytes": 229139
+    },
+    {
+      "path": "assets/Icons/arcane-symbols/potion.png",
+      "sha256": "200cde2e7d7fc55c9c85fab814ce5e3a232149c55514782eb5736e4a750f69a3",
+      "sizeBytes": 284947
+    },
+    {
+      "path": "assets/Icons/arcane-symbols/rose.png",
+      "sha256": "f69fae22fa716069534150120f037e8a61373ee118e274e1a04fa3f6ca3ce910",
+      "sizeBytes": 269486
+    },
+    {
+      "path": "assets/Icons/arcane-symbols/hourglass.png",
+      "sha256": "7b66b871845165fc67f046bb10c07ccaf4529c75ba4f92fbf6196ce3a14e9ffb",
+      "sizeBytes": 288421
+    },
+    {
+      "path": "assets/Icons/arcane-symbols/crescent.png",
+      "sha256": "b0f79d18e29a774f3a1a0f74cf6eeaced0db06b4d9cf1f57b18ac5ae47b53942",
+      "sizeBytes": 278225
+    },
+    {
+      "path": "assets/Icons/heraldic-crests/royal-crown.png",
+      "sha256": "571ab1ab4abe472973fb17a9e7ea95a27b8833758312f4fe2aa372645509843b",
+      "sizeBytes": 383066
+    },
+    {
+      "path": "assets/Icons/heraldic-crests/castle.png",
+      "sha256": "b1d9706ddc795cd260795690f7d99c49a5267afeed4a258ef9b08f5fdfc6e7f4",
+      "sizeBytes": 382938
+    },
+    {
+      "path": "assets/Icons/heraldic-crests/tree-of-life.png",
+      "sha256": "c20b97918ec24ad41aaa1a7de2b2364f8202529036375a523b502a4d39b27ad3",
+      "sizeBytes": 383868
+    },
+    {
+      "path": "assets/Icons/heraldic-crests/compass.png",
+      "sha256": "ff7235573fbc11b5acf6317d4250891f18cfdce63c1c80d63eb3506e4e354ce9",
+      "sizeBytes": 359863
+    },
+    {
+      "path": "assets/Icons/heraldic-crests/lock-and-key.png",
+      "sha256": "b5b7e0b12db4dfacd73b6750eee771012eaf4322113cf8d292b75c562d2a337b",
+      "sizeBytes": 391151
+    },
+    {
+      "path": "assets/Icons/heraldic-crests/mountain.png",
+      "sha256": "e43cbb8ab7d33a22b26b7db877b65facee596a1a7f5178dfd664ce9b49bed9e1",
+      "sizeBytes": 397491
+    },
+    {
+      "path": "assets/Icons/heraldic-crests/linked-rings.png",
+      "sha256": "95582d03f6b090ba2fc8278dd28bb50cad5dcd4fca8c0555ecb119d244619767",
+      "sizeBytes": 380526
+    },
+    {
+      "path": "assets/Icons/heraldic-crests/constellation.png",
+      "sha256": "284cb433fd9a496a356b80f56a662294a64c9610275aa73a692a15127bbcc86f",
+      "sizeBytes": 383211
+    },
+    {
+      "path": "assets/Icons/reader-sigils/book-stack.png",
+      "sha256": "527f41166a9a496880c01f2740d5b9d8f5ff7940aeb3dfaab8951fba278fec77",
+      "sizeBytes": 432742
+    },
+    {
+      "path": "assets/Icons/reader-sigils/reading-glasses.png",
+      "sha256": "9aea68cc3604684ffa7c83cf7fd97594134dab610e5685ed9e6610d95c49ca72",
+      "sizeBytes": 411193
+    },
+    {
+      "path": "assets/Icons/reader-sigils/bookmark.png",
+      "sha256": "96c262a3374df0f29209becf5d3ad9271096f31683a4cb8076edb65b790af384",
+      "sizeBytes": 405141
+    },
+    {
+      "path": "assets/Icons/reader-sigils/tea-and-book.png",
+      "sha256": "bf76f31639f2985cde44faf1cb4aa107618dd6d871b10058f887f0060660a766",
+      "sizeBytes": 407312
+    },
+    {
+      "path": "assets/Icons/reader-sigils/candlelit-book.png",
+      "sha256": "169c4fc5aaa972d1589adbf95e88fff4ee6f4d2989a24369df1d7335c1137026",
+      "sizeBytes": 404115
+    },
+    {
+      "path": "assets/Icons/reader-sigils/bookshelf.png",
+      "sha256": "c140cf55a2eb0494b993d2d1e15409a2d26592a1209464ce5b0a9d5b84a89f66",
+      "sizeBytes": 398642
+    },
+    {
+      "path": "assets/Icons/reader-sigils/audiobook.png",
+      "sha256": "2c75452ebcc8d70d34b03a8e2352cb125f9ff172f524f90e76f83e1e573e7ec9",
+      "sizeBytes": 403143
+    },
+    {
+      "path": "assets/Icons/reader-sigils/buddy-books.png",
+      "sha256": "910115a5eb05ca4eee6579654a9372da3f0d7906f9cd389e048b94c21caac346",
+      "sizeBytes": 403950
+    }
+  ],
+  "conditions": "32 paid sigils and crests, 1 free default. Exact RGBA, transparent corner pixels, unique SHA, individual circular crop."
+}

@@ -1,0 +1,13 @@
+# Wheel Child — Fantasy icon catalog
+
+32 unlockable 512×512 RGBA medallions priced at 75 tokens each. Four groups of eight: Companion Sigils, Arcane Symbols, Heraldic Crests, and Reader Sigils. All can be equipped by any reader or eligible Buddy Read group, regardless of companion species, stage or costume. Species names only describe the visual motif. Paid companion face portraits are deliberately **not included**. Keep existing free profile portraits unchanged. The additional Stoneborn Calf default is free and fills the previously missing Behemoth icon slot; only add it if a default is not already present.
+
+## Catalog and ownership
+- Use manifest.json as source of stable IDs, names, image paths, groups, price and eligibility. Use an appropriately sized image tag with object-fit: contain and transparent padding; the ring is baked into the image so do not overlay another gold frame or clip the points. Icons are readable at 32 px; prefer 40+ px for active profile buttons and cards.
+- Put purchased icons under the existing Shop Icons tab, with section headers or compact filters for all four groups and owned/equipped states. Profile avatar selection lives in Profile Settings and group icon selection in the Buddy Read settings; use separate selection fields. Do not force a group icon onto member profiles.
+- Solo purchases are personal persistent entitlements. Shared group purchases spend shared tokens once and grant each current group member a permanent personal entitlement, usable even in future adventures. Preserve host/admin permissions for managing the shared icon; personal avatar selection is independent. Do not assume future joiner entitlement rules. Use atomic/idempotent purchase behavior, prevent negative balances/duplicate debits.
+- Users can freely return to existing default icons; this does not remove any purchases. Personal and equipped shared icon IDs survive reload, evolution, costume switching and adventure changes. Maintain correct per-avatar fallback if a saved ID is missing or not owned.
+- No paid services, no changes to the live prototype index.html, no overwriting existing assets or data. Integrate into the current test build after verified Buddy Read repairs.
+
+## Acceptance
+Validate all asset paths, icon visibility and crispness at 32/40/64 px and shop sizes, purchase and ownership persistence, permanent grants to both host and joined readers, correct separate equipment for individual vs group, and all default icons remain usable. Ensure a reader can select any owned icon without requiring that species or its stage. Verify the other account sees group icon changes without the user's personal icon changing. No UI or database implementation included in this assets-only branch.

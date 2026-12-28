@@ -1,0 +1,77 @@
+{
+  "assets": [
+    {
+      "id": "enchanted-library",
+      "dimensions": [
+        880,
+        220
+      ],
+      "bytes": 52686,
+      "centerLuminance95": 0.0103
+    },
+    {
+      "id": "dragonfire",
+      "dimensions": [
+        880,
+        220
+      ],
+      "bytes": 44416,
+      "centerLuminance95": 0.0103
+    },
+    {
+      "id": "moonlit-forest",
+      "dimensions": [
+        880,
+        220
+      ],
+      "bytes": 48514,
+      "centerLuminance95": 0.0124
+    },
+    {
+      "id": "celestial",
+      "dimensions": [
+        880,
+        220
+      ],
+      "bytes": 40306,
+      "centerLuminance95": 0.0076
+    },
+    {
+      "id": "gothic-rose",
+      "dimensions": [
+        880,
+        220
+      ],
+      "bytes": 48650,
+      "centerLuminance95": 0.0089
+    },
+    {
+      "id": "ocean-tales",
+      "dimensions": [
+        880,
+        220
+      ],
+      "bytes": 56546,
+      "centerLuminance95": 0.0138
+    },
+    {
+      "id": "royal-court",
+      "dimensions": [
+        880,
+        220
+      ],
+      "bytes": 53444,
+      "centerLuminance95": 0.0105
+    },
+    {
+      "id": "cozy-reading-club",
+      "dimensions": [
+        880,
+        220
+      ],
+      "bytes": 56374,
+      "centerLuminance95": 0.0155
+    }
+  ],
+  "count": 8
+}

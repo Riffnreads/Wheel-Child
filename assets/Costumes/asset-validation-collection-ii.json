@@ -1,0 +1,1506 @@
+{
+  "ok": true,
+  "files": [
+    {
+      "dest": "assets/Costumes/cat/starlit-sorcerer/stage-1/idle.png",
+      "sha256": "bae438f412b8c8081c84aa5e4f9471fe21389202cfb8b0dec484de8468c461ce",
+      "alphaBounds": [
+        76,
+        40,
+        436,
+        487
+      ]
+    },
+    {
+      "dest": "assets/Costumes/cat/starlit-sorcerer/stage-1/blink.png",
+      "sha256": "06e44bbea2411a9d2e57c387b6b9b2036775dddec97143781db2e335c9dfefed",
+      "alphaBounds": [
+        77,
+        44,
+        434,
+        487
+      ]
+    },
+    {
+      "dest": "assets/Costumes/cat/starlit-sorcerer/stage-1/pet.png",
+      "sha256": "796c889a60cf8e465bce17f2d52c5d314424f75bdc16ae35ad700733b806c62f",
+      "alphaBounds": [
+        80,
+        39,
+        432,
+        487
+      ]
+    },
+    {
+      "dest": "assets/Costumes/cat/starlit-sorcerer/stage-1/play.png",
+      "sha256": "6c7cd70b4c946be690a0ba1c7939dd018e595ccc8d2e1c8e9dc8eb4f80609d5e",
+      "alphaBounds": [
+        39,
+        84,
+        473,
+        488
+      ]
+    },
+    {
+      "dest": "assets/Costumes/cat/starlit-sorcerer/stage-1/feed.png",
+      "sha256": "96db4ab8e2dc10d8edc892e9e9c7d88e0ed1ff4fbbe54fbe7d7e9968c8bd9b58",
+      "alphaBounds": [
+        82,
+        39,
+        429,
+        487
+      ]
+    },
+    {
+      "dest": "assets/Costumes/otter/wayfarers-journal/stage-1/idle.png",
+      "sha256": "f4cfe49c2074ddfcbcb1084fc9373da8e827643ea83c694eb902a28dec22ef79",
+      "alphaBounds": [
+        66,
+        47,
+        444,
+        486
+      ]
+    },
+    {
+      "dest": "assets/Costumes/otter/wayfarers-journal/stage-1/blink.png",
+      "sha256": "99244592731b8c4ac4e7b77e0d341100c9be13c91e136f245d456fb51a9a498a",
+      "alphaBounds": [
+        70,
+        46,
+        441,
+        487
+      ]
+    },
+    {
+      "dest": "assets/Costumes/otter/wayfarers-journal/stage-1/pet.png",
+      "sha256": "ed2deb9af6fdf877013c1ea7e355a0383c7f8cb01d962cf20c67b597d2f45f52",
+      "alphaBounds": [
+        75,
+        52,
+        436,
+        487
+      ]
+    },
+    {
+      "dest": "assets/Costumes/otter/wayfarers-journal/stage-1/play.png",
+      "sha256": "91f5de510091ba6d87fa1d2b34b6faec197ffea74a9082722f6716fd6c2f8b09",
+      "alphaBounds": [
+        71,
+        42,
+        441,
+        487
+      ]
+    },
+    {
+      "dest": "assets/Costumes/otter/wayfarers-journal/stage-1/feed.png",
+      "sha256": "22d47550fe5162f1ffe2cd0ad7805cadea445b626e61d17f71370ea62ab1fca6",
+      "alphaBounds": [
+        80,
+        39,
+        432,
+        488
+      ]
+    },
+    {
+      "dest": "assets/Costumes/wolf/hearthbound-scout/stage-1/idle.png",
+      "sha256": "707c67071bbc139c64f08751404698352b41b5d13485f188eb5dcf8d3f6dd837",
+      "alphaBounds": [
+        74,
+        39,
+        437,
+        487
+      ]
+    },
+    {
+      "dest": "assets/Costumes/wolf/hearthbound-scout/stage-1/blink.png",
+      "sha256": "4995e71bb9dcf629bf63867e8354a7da0acaf105065463ac062e14ecd89823b4",
+      "alphaBounds": [
+        70,
+        43,
+        440,
+        487
+      ]
+    },
+    {
+      "dest": "assets/Costumes/wolf/hearthbound-scout/stage-1/pet.png",
+      "sha256": "c93148f93aeb4a8b4140cff6d1f7d75e2ae605f1c70f336eef7495cfb8b95b39",
+      "alphaBounds": [
+        67,
+        71,
+        443,
+        487
+      ]
+    },
+    {
+      "dest": "assets/Costumes/wolf/hearthbound-scout/stage-1/play.png",
+      "sha256": "785e6bcd178d54f12f3a7c69cf4e8df919d8ff67075bb3f71a598ebfbe85d8bd",
+      "alphaBounds": [
+        35,
+        49,
+        477,
+        487
+      ]
+    },
+    {
+      "dest": "assets/Costumes/wolf/hearthbound-scout/stage-1/feed.png",
+      "sha256": "c233de13a19c3bbf13b014696c4c5b4c0f544892d06ed6ed259e1ed7481ea4df",
+      "alphaBounds": [
+        63,
+        46,
+        447,
+        487
+      ]
+    },
+    {
+      "dest": "assets/Costumes/griffin/aether-navigator/stage-1/idle.png",
+      "sha256": "4b3efdd0cf14747440cbfea314e2b7961ee611a76865106b271b886730dfdfec",
+      "alphaBounds": [
+        58,
+        48,
+        454,
+        488
+      ]
+    },
+    {
+      "dest": "assets/Costumes/griffin/aether-navigator/stage-1/blink.png",
+      "sha256": "84d9f12ae646fe1478cbbb9a29260eff196b27be442127e4f6478f176c42e432",
+      "alphaBounds": [
+        59,
+        56,
+        453,
+        487
+      ]
+    },
+    {
+      "dest": "assets/Costumes/griffin/aether-navigator/stage-1/pet.png",
+      "sha256": "c4bab73014e344652484bc852876bddfbcdc4902b2572e97ec6e24749da2b659",
+      "alphaBounds": [
+        32,
+        48,
+        480,
+        488
+      ]
+    },
+    {
+      "dest": "assets/Costumes/griffin/aether-navigator/stage-1/play.png",
+      "sha256": "0eb7a7210425129b01a951707d766ebf38173b6788dfbcb8fa6b93b24d6c6618",
+      "alphaBounds": [
+        31,
+        75,
+        480,
+        487
+      ]
+    },
+    {
+      "dest": "assets/Costumes/griffin/aether-navigator/stage-1/feed.png",
+      "sha256": "426fe1885204c66c1641f9c21c255c8e0b478ed05081a2326e1a3f76a5ebda7f",
+      "alphaBounds": [
+        53,
+        67,
+        457,
+        487
+      ]
+    },
+    {
+      "dest": "assets/Costumes/dragon/runesmith/stage-1/idle.png",
+      "sha256": "0d16254bf4140718606b0424d7ed4424c261d9a810cf40a6cf87942bc743c33f",
+      "alphaBounds": [
+        64,
+        39,
+        448,
+        487
+      ]
+    },
+    {
+      "dest": "assets/Costumes/dragon/runesmith/stage-1/blink.png",
+      "sha256": "8bd17a15a66d24cfb42ca063754ac20684b7328c802072c1c870dedff0eae59f",
+      "alphaBounds": [
+        65,
+        40,
+        446,
+        487
+      ]
+    },
+    {
+      "dest": "assets/Costumes/dragon/runesmith/stage-1/pet.png",
+      "sha256": "3225c08451d2645db8b165c96ff86a1f624ded680c8aea4d36cf4b5335da6c4c",
+      "alphaBounds": [
+        64,
+        42,
+        448,
+        487
+      ]
+    },
+    {
+      "dest": "assets/Costumes/dragon/runesmith/stage-1/play.png",
+      "sha256": "874304d904f0e2c67a47277284f0941236af303f688ff986d9804a8be330ea57",
+      "alphaBounds": [
+        58,
+        39,
+        454,
+        487
+      ]
+    },
+    {
+      "dest": "assets/Costumes/dragon/runesmith/stage-1/feed.png",
+      "sha256": "615dd106a7ee3adc14f1f98bc5295859f5789340750056b68280476220816565",
+      "alphaBounds": [
+        65,
+        40,
+        446,
+        487
+      ]
+    },
+    {
+      "dest": "assets/Costumes/phoenix/twilight-muse/stage-1/idle.png",
+      "sha256": "19b6076e576afb95c4e261fec49ea274e1527723d7902f93ed2fd7036de9635e",
+      "alphaBounds": [
+        76,
+        38,
+        435,
+        486
+      ]
+    },
+    {
+      "dest": "assets/Costumes/phoenix/twilight-muse/stage-1/blink.png",
+      "sha256": "8815facb141720e96be3bb45ea4ce770e5983bce1ba500c0ed7be1f342370abe",
+      "alphaBounds": [
+        76,
+        39,
+        435,
+        487
+      ]
+    },
+    {
+      "dest": "assets/Costumes/phoenix/twilight-muse/stage-1/pet.png",
+      "sha256": "8f541ab30eab29c8966988f0ac213a3995861514a6ed41699f3f7cad49f8b7ca",
+      "alphaBounds": [
+        75,
+        39,
+        435,
+        487
+      ]
+    },
+    {
+      "dest": "assets/Costumes/phoenix/twilight-muse/stage-1/play.png",
+      "sha256": "6b8d7b51dbd0269dac110eb78d6312a35547008c66057a5914562dfec655d7a3",
+      "alphaBounds": [
+        76,
+        39,
+        435,
+        487
+      ]
+    },
+    {
+      "dest": "assets/Costumes/phoenix/twilight-muse/stage-1/feed.png",
+      "sha256": "8fb9429975efa0f5a992f241a96e82b70d6519345c5327061ebbe09db0df4f88",
+      "alphaBounds": [
+        76,
+        39,
+        435,
+        487
+      ]
+    },
+    {
+      "dest": "assets/Costumes/leviathan/reef-bloom/stage-1/idle.png",
+      "sha256": "c25b419f37cedb7c835406bdd3f0fe0b12c5347e52bf3bf9df84ee9fd48bb609",
+      "alphaBounds": [
+        35,
+        46,
+        476,
+        487
+      ]
+    },
+    {
+      "dest": "assets/Costumes/leviathan/reef-bloom/stage-1/blink.png",
+      "sha256": "0daa4137251fa62a98157ae2682eb4c86f5521041e37943029a55926fdfc4d27",
+      "alphaBounds": [
+        39,
+        47,
+        473,
+        487
+      ]
+    },
+    {
+      "dest": "assets/Costumes/leviathan/reef-bloom/stage-1/pet.png",
+      "sha256": "6bf5ed50fe5a15352e25cc19247497dfd5130a049d0259e76b12a719ada7f37d",
+      "alphaBounds": [
+        38,
+        49,
+        474,
+        487
+      ]
+    },
+    {
+      "dest": "assets/Costumes/leviathan/reef-bloom/stage-1/play.png",
+      "sha256": "c8c31680ef784f8e41952c378494f910732edfcfb6c7372626c95741c20b175a",
+      "alphaBounds": [
+        36,
+        39,
+        476,
+        487
+      ]
+    },
+    {
+      "dest": "assets/Costumes/leviathan/reef-bloom/stage-1/feed.png",
+      "sha256": "a8b0d88597a9178970a1a1362a24f931e75fb9bdff5e9e732422836e183e7cdd",
+      "alphaBounds": [
+        35,
+        45,
+        476,
+        487
+      ]
+    },
+    {
+      "dest": "assets/Costumes/behemoth/wildwood-keeper/stage-1/idle.png",
+      "sha256": "9c28d542ec9e04a492771a0e807fa7b625555a85be840f64df3887fb4aa82ddf",
+      "alphaBounds": [
+        32,
+        42,
+        480,
+        487
+      ]
+    },
+    {
+      "dest": "assets/Costumes/behemoth/wildwood-keeper/stage-1/blink.png",
+      "sha256": "545e1d51cbe47a798b61d695e2545a151aaabca5b78f895b5dd8e3ba67864056",
+      "alphaBounds": [
+        35,
+        44,
+        477,
+        487
+      ]
+    },
+    {
+      "dest": "assets/Costumes/behemoth/wildwood-keeper/stage-1/pet.png",
+      "sha256": "62b2844df29a46aca65c7c54e6435a9a7fcf02c718687583e23800e6bc9061db",
+      "alphaBounds": [
+        35,
+        43,
+        477,
+        487
+      ]
+    },
+    {
+      "dest": "assets/Costumes/behemoth/wildwood-keeper/stage-1/play.png",
+      "sha256": "c4f1fc1f981507541a0a730a99ea76a34a87526fda6378fac845516d2d90022a",
+      "alphaBounds": [
+        40,
+        45,
+        470,
+        487
+      ]
+    },
+    {
+      "dest": "assets/Costumes/behemoth/wildwood-keeper/stage-1/feed.png",
+      "sha256": "9550e2336dd96a17923b71eb624a5d5bff84673d963c9707f1bb0eeea5c766dc",
+      "alphaBounds": [
+        33,
+        46,
+        478,
+        487
+      ]
+    },
+    {
+      "dest": "assets/Costumes/cat/starlit-sorcerer/stage-2/idle.png",
+      "sha256": "b7eb3d3abefdf8b39a931ec599a66e460975453610dd2ab85effec62c9a6ff94",
+      "alphaBounds": [
+        72,
+        38,
+        440,
+        488
+      ]
+    },
+    {
+      "dest": "assets/Costumes/cat/starlit-sorcerer/stage-2/blink.png",
+      "sha256": "0f842df747ed87f5dee486f6e57ae576ae95e712a9255d214131dbfdd2378394",
+      "alphaBounds": [
+        67,
+        40,
+        445,
+        488
+      ]
+    },
+    {
+      "dest": "assets/Costumes/cat/starlit-sorcerer/stage-2/pet.png",
+      "sha256": "e2092b7ce458251d6d161c98f69aae9b7986e5eb157c4a8f5a850f2390ff279e",
+      "alphaBounds": [
+        65,
+        38,
+        446,
+        488
+      ]
+    },
+    {
+      "dest": "assets/Costumes/cat/starlit-sorcerer/stage-2/play.png",
+      "sha256": "3514031414c92852371fc69141b3cdb291d3170f3a41e7567bdb4f2213bd2523",
+      "alphaBounds": [
+        61,
+        39,
+        450,
+        488
+      ]
+    },
+    {
+      "dest": "assets/Costumes/cat/starlit-sorcerer/stage-2/feed.png",
+      "sha256": "8f6dee307b5e9cf7e9136caa4915aff04c17a25bbe6ba37846291abae0738e65",
+      "alphaBounds": [
+        68,
+        41,
+        443,
+        488
+      ]
+    },
+    {
+      "dest": "assets/Costumes/otter/wayfarers-journal/stage-2/idle.png",
+      "sha256": "9d61b21edb3459628002cf07cce1434c77ae34912f24b4a03e97ac70af5f7794",
+      "alphaBounds": [
+        60,
+        39,
+        452,
+        488
+      ]
+    },
+    {
+      "dest": "assets/Costumes/otter/wayfarers-journal/stage-2/blink.png",
+      "sha256": "bb8c97ca41fcf44a242a65c20940bb397f4092489b933c1e0fa8a3823feff04a",
+      "alphaBounds": [
+        58,
+        38,
+        454,
+        488
+      ]
+    },
+    {
+      "dest": "assets/Costumes/otter/wayfarers-journal/stage-2/pet.png",
+      "sha256": "060451ebbbe3350c3f26eda2f186cae98dbaf11812a2fd444824871c585d8057",
+      "alphaBounds": [
+        57,
+        41,
+        453,
+        488
+      ]
+    },
+    {
+      "dest": "assets/Costumes/otter/wayfarers-journal/stage-2/play.png",
+      "sha256": "472f949b9d02dee47bbac7c33ee669a543a0235b5667e7661d4317e211699934",
+      "alphaBounds": [
+        51,
+        39,
+        459,
+        488
+      ]
+    },
+    {
+      "dest": "assets/Costumes/otter/wayfarers-journal/stage-2/feed.png",
+      "sha256": "f1baae819213cc276eafa250ed32833c6c944cf87ca66e06990ad31ac1442b1c",
+      "alphaBounds": [
+        53,
+        44,
+        458,
+        488
+      ]
+    },
+    {
+      "dest": "assets/Costumes/wolf/hearthbound-scout/stage-2/idle.png",
+      "sha256": "36984c080e55bd09a4d19cf8652786c284a31867b63f24bc25953e6a3f43f25a",
+      "alphaBounds": [
+        57,
+        40,
+        454,
+        490
+      ]
+    },
+    {
+      "dest": "assets/Costumes/wolf/hearthbound-scout/stage-2/blink.png",
+      "sha256": "5805504c6ecbae18972fb11e14d0f9a8d067a7ffe1950759e1370c592be01d6f",
+      "alphaBounds": [
+        62,
+        40,
+        451,
+        487
+      ]
+    },
+    {
+      "dest": "assets/Costumes/wolf/hearthbound-scout/stage-2/pet.png",
+      "sha256": "ae755121575b215fcf3dabf62491444efed5432d783e0b90c929f14786559ac8",
+      "alphaBounds": [
+        63,
+        83,
+        449,
+        487
+      ]
+    },
+    {
+      "dest": "assets/Costumes/wolf/hearthbound-scout/stage-2/play.png",
+      "sha256": "4f38596a9a8ad76bb09b99b9c5c86368accbdaa3434bf25a6a93e9d04af58440",
+      "alphaBounds": [
+        35,
+        39,
+        476,
+        487
+      ]
+    },
+    {
+      "dest": "assets/Costumes/wolf/hearthbound-scout/stage-2/feed.png",
+      "sha256": "862ef9fda0c1a4be418372903466ae536068868ace607639ccdd46aad2bda534",
+      "alphaBounds": [
+        63,
+        40,
+        447,
+        487
+      ]
+    },
+    {
+      "dest": "assets/Costumes/griffin/aether-navigator/stage-2/idle.png",
+      "sha256": "ffc44fd2670f0c5ff871fb3918a7be1556233f8c1f23a36684ab6d6b42d0b0f5",
+      "alphaBounds": [
+        37,
+        74,
+        476,
+        488
+      ]
+    },
+    {
+      "dest": "assets/Costumes/griffin/aether-navigator/stage-2/blink.png",
+      "sha256": "5b8f585d20db82fdea7a4f437ab5d53c3f85d9804fb26306432ab4cc5d685109",
+      "alphaBounds": [
+        38,
+        73,
+        473,
+        487
+      ]
+    },
+    {
+      "dest": "assets/Costumes/griffin/aether-navigator/stage-2/pet.png",
+      "sha256": "9fa4e02084fbd56a6f2af2f79b6c0c419941da78913b3915641d944cce7fcdcb",
+      "alphaBounds": [
+        34,
+        74,
+        477,
+        488
+      ]
+    },
+    {
+      "dest": "assets/Costumes/griffin/aether-navigator/stage-2/play.png",
+      "sha256": "83f96e2e0a3ce1d40026e3e2cd6a6eca9e6b35ba2d67c63b4c98c1e8fc3156dc",
+      "alphaBounds": [
+        30,
+        76,
+        480,
+        487
+      ]
+    },
+    {
+      "dest": "assets/Costumes/griffin/aether-navigator/stage-2/feed.png",
+      "sha256": "76a9c5d38f78924e3a8af260fbeefb2927479b2dfe556b344da0efa249b3d6a1",
+      "alphaBounds": [
+        35,
+        79,
+        476,
+        488
+      ]
+    },
+    {
+      "dest": "assets/Costumes/dragon/runesmith/stage-2/idle.png",
+      "sha256": "c18c0ede393202afdd35253a31eb6e017b0aa56399748b57e8a8ae8914f63e9b",
+      "alphaBounds": [
+        45,
+        144,
+        466,
+        486
+      ]
+    },
+    {
+      "dest": "assets/Costumes/dragon/runesmith/stage-2/blink.png",
+      "sha256": "86e5d02101172f5cf969e6d262e44f1cad95eb3f7cc04d4bb88a050f389d716a",
+      "alphaBounds": [
+        44,
+        145,
+        468,
+        486
+      ]
+    },
+    {
+      "dest": "assets/Costumes/dragon/runesmith/stage-2/pet.png",
+      "sha256": "29ee302615fe1e5bab2b55047d9e278854796bb0d801126c194cf940b2545c00",
+      "alphaBounds": [
+        46,
+        151,
+        466,
+        486
+      ]
+    },
+    {
+      "dest": "assets/Costumes/dragon/runesmith/stage-2/play.png",
+      "sha256": "fba5a698448b540d039538467dfe301530986043c935c1bfddbcfdd8f867c48f",
+      "alphaBounds": [
+        32,
+        162,
+        480,
+        486
+      ]
+    },
+    {
+      "dest": "assets/Costumes/dragon/runesmith/stage-2/feed.png",
+      "sha256": "dba7a6d316295a8d15ffbcdf6e65b995a5f8e5d7f872fbdc70ebff9fffd267c7",
+      "alphaBounds": [
+        44,
+        146,
+        468,
+        486
+      ]
+    },
+    {
+      "dest": "assets/Costumes/phoenix/twilight-muse/stage-2/idle.png",
+      "sha256": "f8478ea5d75ab3f68093ecd31b7d7d198491fbbb5708233318c9767af38cb5af",
+      "alphaBounds": [
+        35,
+        164,
+        475,
+        487
+      ]
+    },
+    {
+      "dest": "assets/Costumes/phoenix/twilight-muse/stage-2/blink.png",
+      "sha256": "1b3cc7eec7e6b74873fa49e50fce745d61d199444767c77610ac4d7bbf74c4ed",
+      "alphaBounds": [
+        37,
+        169,
+        476,
+        487
+      ]
+    },
+    {
+      "dest": "assets/Costumes/phoenix/twilight-muse/stage-2/pet.png",
+      "sha256": "9653e2e84e06806d6bec1291bc75e7f60e74e6a5338d532fc308810e6b365726",
+      "alphaBounds": [
+        43,
+        172,
+        468,
+        487
+      ]
+    },
+    {
+      "dest": "assets/Costumes/phoenix/twilight-muse/stage-2/play.png",
+      "sha256": "8b52fcdf4f78c8be303ccf2a8abb7bd201f86d2216334da77b1cfcc75000aae1",
+      "alphaBounds": [
+        42,
+        148,
+        468,
+        486
+      ]
+    },
+    {
+      "dest": "assets/Costumes/phoenix/twilight-muse/stage-2/feed.png",
+      "sha256": "c3dffe49537a9b3e4787471003a2b6359fe4576155eadd1352a659f68794c87e",
+      "alphaBounds": [
+        32,
+        165,
+        479,
+        487
+      ]
+    },
+    {
+      "dest": "assets/Costumes/leviathan/reef-bloom/stage-2/idle.png",
+      "sha256": "714d96fd7a29121c1edf17d28ebcc42d5c983e63d7c8cd2950711a9b14807f1c",
+      "alphaBounds": [
+        35,
+        108,
+        476,
+        487
+      ]
+    },
+    {
+      "dest": "assets/Costumes/leviathan/reef-bloom/stage-2/blink.png",
+      "sha256": "602427f054ff3643e870b116ee7890b06dbd640728c1a928926c1c560e11f07f",
+      "alphaBounds": [
+        36,
+        109,
+        477,
+        487
+      ]
+    },
+    {
+      "dest": "assets/Costumes/leviathan/reef-bloom/stage-2/pet.png",
+      "sha256": "b6bf90a0b26deb955b3ffadb26c2d8fdfaa241c0875425587c766e865a45b562",
+      "alphaBounds": [
+        31,
+        141,
+        480,
+        488
+      ]
+    },
+    {
+      "dest": "assets/Costumes/leviathan/reef-bloom/stage-2/play.png",
+      "sha256": "2793ffb29db7fd52ceec34f48ba099152554717b0ba3291e93522a96be60c985",
+      "alphaBounds": [
+        35,
+        104,
+        476,
+        487
+      ]
+    },
+    {
+      "dest": "assets/Costumes/leviathan/reef-bloom/stage-2/feed.png",
+      "sha256": "34041514d32e27c3ae470fd5ed30a536e930bddb2695ae8c028b23507ff8a177",
+      "alphaBounds": [
+        32,
+        108,
+        477,
+        487
+      ]
+    },
+    {
+      "dest": "assets/Costumes/behemoth/wildwood-keeper/stage-2/idle.png",
+      "sha256": "2f248c1e9a891fd5dfe2017cbf1d68992a0738cc4ff017a79d4ac752f7eea09b",
+      "alphaBounds": [
+        51,
+        144,
+        460,
+        488
+      ]
+    },
+    {
+      "dest": "assets/Costumes/behemoth/wildwood-keeper/stage-2/blink.png",
+      "sha256": "47c100357a4874101be2f7637e30f1e6a95cf323c5658f96c0ba95f1c2b82d10",
+      "alphaBounds": [
+        51,
+        143,
+        462,
+        488
+      ]
+    },
+    {
+      "dest": "assets/Costumes/behemoth/wildwood-keeper/stage-2/pet.png",
+      "sha256": "aec53152dec3744d1c8c15a8f350c41f9e5f0e4cd304eaa059cb3ca60907c998",
+      "alphaBounds": [
+        30,
+        156,
+        481,
+        488
+      ]
+    },
+    {
+      "dest": "assets/Costumes/behemoth/wildwood-keeper/stage-2/play.png",
+      "sha256": "67a94653b1b4b13d83dd7be338e7305480168f14556f0e7427e0c628dc9626f4",
+      "alphaBounds": [
+        47,
+        145,
+        463,
+        488
+      ]
+    },
+    {
+      "dest": "assets/Costumes/behemoth/wildwood-keeper/stage-2/feed.png",
+      "sha256": "7db7dc9ab6f3d6e48b1f4c9ceae398c68e9c29b3c26a38dfffa9a9e1abb01c27",
+      "alphaBounds": [
+        34,
+        149,
+        476,
+        488
+      ]
+    },
+    {
+      "dest": "assets/Costumes/cat/starlit-sorcerer/stage-3/idle.png",
+      "sha256": "299fa6f85422a82223466b1fb9ebf5985292bc4851cc0160d32d29f777b081ca",
+      "alphaBounds": [
+        72,
+        39,
+        440,
+        488
+      ]
+    },
+    {
+      "dest": "assets/Costumes/cat/starlit-sorcerer/stage-3/blink.png",
+      "sha256": "bdc8b91ead4169a544867cbbd66396f1a27cf85e901085e6e551f6c822be6920",
+      "alphaBounds": [
+        71,
+        41,
+        440,
+        489
+      ]
+    },
+    {
+      "dest": "assets/Costumes/cat/starlit-sorcerer/stage-3/pet.png",
+      "sha256": "f93e22dfd42676c732e1eb3b59f546cb39487821073f14a20a708c13ac8f43cf",
+      "alphaBounds": [
+        71,
+        39,
+        440,
+        488
+      ]
+    },
+    {
+      "dest": "assets/Costumes/cat/starlit-sorcerer/stage-3/play.png",
+      "sha256": "215a1ab915cb86d7215d56f44b3da1d2a677a23f83c6a9f62122d0f7e7769d86",
+      "alphaBounds": [
+        69,
+        44,
+        442,
+        488
+      ]
+    },
+    {
+      "dest": "assets/Costumes/cat/starlit-sorcerer/stage-3/feed.png",
+      "sha256": "c6a4754b48442ed05291f3fdcf4b4a589a1120a0dda9ff9b7570013da3685ca9",
+      "alphaBounds": [
+        69,
+        38,
+        442,
+        488
+      ]
+    },
+    {
+      "dest": "assets/Costumes/otter/wayfarers-journal/stage-3/idle.png",
+      "sha256": "73c157ca7709682a7878d300f9537280477b013aaec53ff7eb4fee33140069a3",
+      "alphaBounds": [
+        46,
+        42,
+        465,
+        488
+      ]
+    },
+    {
+      "dest": "assets/Costumes/otter/wayfarers-journal/stage-3/blink.png",
+      "sha256": "f61db33ab7a05ca0e2dafe058fd6588d30855a6813c4608bde94c1ed98543cf7",
+      "alphaBounds": [
+        48,
+        42,
+        463,
+        487
+      ]
+    },
+    {
+      "dest": "assets/Costumes/otter/wayfarers-journal/stage-3/pet.png",
+      "sha256": "df67b83bfb3994c1fbf690249ce1ad147b70b375f556d0a3a72096793c71e731",
+      "alphaBounds": [
+        53,
+        54,
+        457,
+        488
+      ]
+    },
+    {
+      "dest": "assets/Costumes/otter/wayfarers-journal/stage-3/play.png",
+      "sha256": "04aa9ba128a8381fa4b92a4508d0d9d9336b7be8e18b035ccf477e6a9a52bf9d",
+      "alphaBounds": [
+        30,
+        45,
+        481,
+        488
+      ]
+    },
+    {
+      "dest": "assets/Costumes/otter/wayfarers-journal/stage-3/feed.png",
+      "sha256": "5b03c8ebc951af9da01c700e17fa17240d7b0c468fd7a39d98a571c20b5f5f6a",
+      "alphaBounds": [
+        43,
+        47,
+        467,
+        488
+      ]
+    },
+    {
+      "dest": "assets/Costumes/wolf/hearthbound-scout/stage-3/idle.png",
+      "sha256": "52697292a7c3fb1fa3a6a436a430a5107b02c02f7d210881b26c3154ebb18530",
+      "alphaBounds": [
+        46,
+        162,
+        465,
+        487
+      ]
+    },
+    {
+      "dest": "assets/Costumes/wolf/hearthbound-scout/stage-3/blink.png",
+      "sha256": "36f777769af4fee69b263a268a23a5135b3ef9fd7c49e2c9bca96d1a32dd8750",
+      "alphaBounds": [
+        47,
+        162,
+        466,
+        487
+      ]
+    },
+    {
+      "dest": "assets/Costumes/wolf/hearthbound-scout/stage-3/pet.png",
+      "sha256": "bb2151a54beea4a8bd4a03adfcf41c7de78b53238217aaea50bb32453b9f994b",
+      "alphaBounds": [
+        55,
+        181,
+        456,
+        487
+      ]
+    },
+    {
+      "dest": "assets/Costumes/wolf/hearthbound-scout/stage-3/play.png",
+      "sha256": "2c0abeada59e3cd50b71b9e220557d89f698f3564f545015339575f9b0e9d84d",
+      "alphaBounds": [
+        36,
+        183,
+        476,
+        488
+      ]
+    },
+    {
+      "dest": "assets/Costumes/wolf/hearthbound-scout/stage-3/feed.png",
+      "sha256": "d82fd010812e041617535007766a0a87a8fdfc27322df8b5dcd551e8cd48e6b6",
+      "alphaBounds": [
+        32,
+        166,
+        480,
+        488
+      ]
+    },
+    {
+      "dest": "assets/Costumes/griffin/aether-navigator/stage-3/idle.png",
+      "sha256": "5221b4860dd777106fe8cafc1e86d5c111fc151f6e94bf7b6025f8c9c0e17b89",
+      "alphaBounds": [
+        37,
+        95,
+        475,
+        487
+      ]
+    },
+    {
+      "dest": "assets/Costumes/griffin/aether-navigator/stage-3/blink.png",
+      "sha256": "117aa208891bee392cf65fd537ca53e48e21b9a262dd5aa2e92791aff9f76066",
+      "alphaBounds": [
+        39,
+        95,
+        473,
+        487
+      ]
+    },
+    {
+      "dest": "assets/Costumes/griffin/aether-navigator/stage-3/pet.png",
+      "sha256": "c8fc012087b0b7e722f873bb33eb3ccacb0deee64b0821bdc6bb37d33cb0bf8d",
+      "alphaBounds": [
+        37,
+        95,
+        477,
+        487
+      ]
+    },
+    {
+      "dest": "assets/Costumes/griffin/aether-navigator/stage-3/play.png",
+      "sha256": "413154182da3fa71f92a88a9db970d54786085daae189adc52cfb0cfde8a647b",
+      "alphaBounds": [
+        33,
+        97,
+        480,
+        486
+      ]
+    },
+    {
+      "dest": "assets/Costumes/griffin/aether-navigator/stage-3/feed.png",
+      "sha256": "f80c712062fb77e93ff032e7543fd8ab5726a90ea466100999b0228be1a1230e",
+      "alphaBounds": [
+        41,
+        98,
+        471,
+        487
+      ]
+    },
+    {
+      "dest": "assets/Costumes/dragon/runesmith/stage-3/idle.png",
+      "sha256": "58ef31313ce64c27c4fb596ba3b5820af601deb63fe0e13bfa9b2cfe03ea1cf5",
+      "alphaBounds": [
+        50,
+        149,
+        462,
+        487
+      ]
+    },
+    {
+      "dest": "assets/Costumes/dragon/runesmith/stage-3/blink.png",
+      "sha256": "586b4094ad721c968925456c2926f26e99fc5fe2e6e402f886c865695ef18280",
+      "alphaBounds": [
+        49,
+        149,
+        462,
+        487
+      ]
+    },
+    {
+      "dest": "assets/Costumes/dragon/runesmith/stage-3/pet.png",
+      "sha256": "f1e39222408c98bd4757df706981849a760e59b2a8e1888f1a94ad3347b14c1b",
+      "alphaBounds": [
+        50,
+        145,
+        462,
+        487
+      ]
+    },
+    {
+      "dest": "assets/Costumes/dragon/runesmith/stage-3/play.png",
+      "sha256": "c96d67b9b8b80b57204bb259154a537a7811d743f57d37c0b5247fe6da557861",
+      "alphaBounds": [
+        32,
+        149,
+        480,
+        487
+      ]
+    },
+    {
+      "dest": "assets/Costumes/dragon/runesmith/stage-3/feed.png",
+      "sha256": "ed0b0cd7844e3cbd50565cbed454fd27523b758290169a41ab52080c2038d9ce",
+      "alphaBounds": [
+        46,
+        145,
+        465,
+        487
+      ]
+    },
+    {
+      "dest": "assets/Costumes/phoenix/twilight-muse/stage-3/idle.png",
+      "sha256": "4c840507d7741df3b2835a657c4a3f4cae3c1d7086dc2eea0ffba12ce2f21b87",
+      "alphaBounds": [
+        33,
+        166,
+        478,
+        487
+      ]
+    },
+    {
+      "dest": "assets/Costumes/phoenix/twilight-muse/stage-3/blink.png",
+      "sha256": "8f4ac19388483deae7bd128eeeaef4ab49f24f1b690ea3ad101bf60959065a6c",
+      "alphaBounds": [
+        35,
+        165,
+        477,
+        487
+      ]
+    },
+    {
+      "dest": "assets/Costumes/phoenix/twilight-muse/stage-3/pet.png",
+      "sha256": "873004b187883063372d6e17b7e9b9474d8aaa31b56108f4abdec49b566cbcbc",
+      "alphaBounds": [
+        40,
+        176,
+        471,
+        487
+      ]
+    },
+    {
+      "dest": "assets/Costumes/phoenix/twilight-muse/stage-3/play.png",
+      "sha256": "a932eafd54b7eb578dd90c11e07d0f022d89a1f016a00b3cbe4b29067a1ed014",
+      "alphaBounds": [
+        36,
+        153,
+        475,
+        487
+      ]
+    },
+    {
+      "dest": "assets/Costumes/phoenix/twilight-muse/stage-3/feed.png",
+      "sha256": "264a8d84524d5cb9f277dcbb7f2a9c92fe450adcf983bfc7dd001296a5899496",
+      "alphaBounds": [
+        32,
+        169,
+        481,
+        488
+      ]
+    },
+    {
+      "dest": "assets/Costumes/leviathan/reef-bloom/stage-3/idle.png",
+      "sha256": "ffeb0aad76729ab4c052d7c1f6b9315d135f28cae81486b64dedd7559f882c97",
+      "alphaBounds": [
+        37,
+        72,
+        475,
+        488
+      ]
+    },
+    {
+      "dest": "assets/Costumes/leviathan/reef-bloom/stage-3/blink.png",
+      "sha256": "c8b8f9839d7a1bb13a4fc540e76323f2717d039ca4734c5da512446cc31dbb6d",
+      "alphaBounds": [
+        37,
+        73,
+        476,
+        488
+      ]
+    },
+    {
+      "dest": "assets/Costumes/leviathan/reef-bloom/stage-3/pet.png",
+      "sha256": "4a95b93e127f25e8d3bbda847c44431dbe3cf300756c85abc6317b57144b9e6c",
+      "alphaBounds": [
+        35,
+        91,
+        476,
+        488
+      ]
+    },
+    {
+      "dest": "assets/Costumes/leviathan/reef-bloom/stage-3/play.png",
+      "sha256": "c406f9261b2f9f6009cbcaa9a1660835f04100738936d2a1ffe1dbb03b3820d8",
+      "alphaBounds": [
+        31,
+        73,
+        480,
+        488
+      ]
+    },
+    {
+      "dest": "assets/Costumes/leviathan/reef-bloom/stage-3/feed.png",
+      "sha256": "649b1e4dfeaae7d540e1cfcaffd44c39e775b8d86658ed15b4be950f57d8c270",
+      "alphaBounds": [
+        35,
+        73,
+        477,
+        488
+      ]
+    },
+    {
+      "dest": "assets/Costumes/behemoth/wildwood-keeper/stage-3/idle.png",
+      "sha256": "d2e0bd9ca56a3f401a2970cb4d803a09c881f8d1d2c8d20bafcb441a1da69f57",
+      "alphaBounds": [
+        47,
+        144,
+        464,
+        488
+      ]
+    },
+    {
+      "dest": "assets/Costumes/behemoth/wildwood-keeper/stage-3/blink.png",
+      "sha256": "d185e3f30f7583083147d5edef204b439c36d78f308d45d7fb2eef49cb5e39a2",
+      "alphaBounds": [
+        49,
+        145,
+        462,
+        488
+      ]
+    },
+    {
+      "dest": "assets/Costumes/behemoth/wildwood-keeper/stage-3/pet.png",
+      "sha256": "1f346e20cd08998f3dd9f68df762a211b56f707568e24dd12aad7d38b2958a4a",
+      "alphaBounds": [
+        30,
+        159,
+        481,
+        488
+      ]
+    },
+    {
+      "dest": "assets/Costumes/behemoth/wildwood-keeper/stage-3/play.png",
+      "sha256": "40d9ee7f2574dc2b6d7c6f17fd5e4a24f33bd4165fc492c5c7d3545011312700",
+      "alphaBounds": [
+        44,
+        142,
+        466,
+        488
+      ]
+    },
+    {
+      "dest": "assets/Costumes/behemoth/wildwood-keeper/stage-3/feed.png",
+      "sha256": "285bbf237942507bc7c08724cbd47ead188d5eb07258a031ff85998b751cb7b3",
+      "alphaBounds": [
+        35,
+        144,
+        475,
+        487
+      ]
+    },
+    {
+      "dest": "assets/Costumes/dragon/runesmith/stage-4/idle.png",
+      "sha256": "9643f2ad7573db00d68667a8e99d1d737db49dfdc674e49186801a47810f39ad",
+      "alphaBounds": [
+        64,
+        170,
+        447,
+        487
+      ]
+    },
+    {
+      "dest": "assets/Costumes/dragon/runesmith/stage-4/blink.png",
+      "sha256": "3ba3ab73f0313394a1b42a1160ee8eb744f9176efc025256efd0d9f4cb4419bd",
+      "alphaBounds": [
+        64,
+        170,
+        447,
+        487
+      ]
+    },
+    {
+      "dest": "assets/Costumes/dragon/runesmith/stage-4/pet.png",
+      "sha256": "99774344f258a0dba5c0c5155e924181c9ae5f151e2ecc6b0aa47ce2bf7c0207",
+      "alphaBounds": [
+        64,
+        171,
+        446,
+        488
+      ]
+    },
+    {
+      "dest": "assets/Costumes/dragon/runesmith/stage-4/play.png",
+      "sha256": "c03c1a5ecf674d48c6097dacfdb7e9bb109e3f0444bc20e0a179310994786950",
+      "alphaBounds": [
+        31,
+        177,
+        482,
+        488
+      ]
+    },
+    {
+      "dest": "assets/Costumes/dragon/runesmith/stage-4/feed.png",
+      "sha256": "0a092270ce4166c27c39af21b43c7d0ef986ad220c45098b4ecde892c199e846",
+      "alphaBounds": [
+        54,
+        171,
+        459,
+        487
+      ]
+    },
+    {
+      "dest": "assets/Costumes/phoenix/twilight-muse/stage-4/idle.png",
+      "sha256": "0b98d8722f82052813626d4b7781843cc26e016044fd199f4fdcc1521c159405",
+      "alphaBounds": [
+        32,
+        165,
+        479,
+        487
+      ]
+    },
+    {
+      "dest": "assets/Costumes/phoenix/twilight-muse/stage-4/blink.png",
+      "sha256": "4c70295922a075ebe20f8d53c07233313fff437597f2e0c51c97f8b93c010080",
+      "alphaBounds": [
+        35,
+        166,
+        475,
+        487
+      ]
+    },
+    {
+      "dest": "assets/Costumes/phoenix/twilight-muse/stage-4/pet.png",
+      "sha256": "784eb2b125fa25e13f785efae8db1a49154bd54c8ed6eef36e02530dc18fcfdb",
+      "alphaBounds": [
+        38,
+        171,
+        475,
+        487
+      ]
+    },
+    {
+      "dest": "assets/Costumes/phoenix/twilight-muse/stage-4/play.png",
+      "sha256": "214fd81bfbab6cda45d2d6cc86db51f107ff15c303cf066ee001f7a82abe30de",
+      "alphaBounds": [
+        36,
+        156,
+        475,
+        487
+      ]
+    },
+    {
+      "dest": "assets/Costumes/phoenix/twilight-muse/stage-4/feed.png",
+      "sha256": "527d298264ad7289c74b1672a46073b7e22a6e5e97e2d341efdd4867b1c8f994",
+      "alphaBounds": [
+        31,
+        166,
+        481,
+        487
+      ]
+    },
+    {
+      "dest": "assets/Costumes/leviathan/reef-bloom/stage-4/idle.png",
+      "sha256": "178d8609e82e5dce0a77d1c4dd8d535daa2cde981471ea7e6031693c69ae2578",
+      "alphaBounds": [
+        38,
+        80,
+        473,
+        487
+      ]
+    },
+    {
+      "dest": "assets/Costumes/leviathan/reef-bloom/stage-4/blink.png",
+      "sha256": "0e02984fafe93b5f344416bb1419951692eb1c46afb270dd7bf705d79a31466b",
+      "alphaBounds": [
+        38,
+        80,
+        474,
+        487
+      ]
+    },
+    {
+      "dest": "assets/Costumes/leviathan/reef-bloom/stage-4/pet.png",
+      "sha256": "3b40ed45b455f64ed6e561797bb2e21b1dad5756ea65057e8d2d9318003dd50f",
+      "alphaBounds": [
+        39,
+        97,
+        474,
+        487
+      ]
+    },
+    {
+      "dest": "assets/Costumes/leviathan/reef-bloom/stage-4/play.png",
+      "sha256": "1ff746bede4968eca7865409c5b4e760734729bac1592af4bbf57c976d25543e",
+      "alphaBounds": [
+        32,
+        81,
+        479,
+        487
+      ]
+    },
+    {
+      "dest": "assets/Costumes/leviathan/reef-bloom/stage-4/feed.png",
+      "sha256": "cf79fcb441722f7ce673de0a06104a805bdd8ff4878bd64878e49af152d82314",
+      "alphaBounds": [
+        36,
+        83,
+        476,
+        487
+      ]
+    },
+    {
+      "dest": "assets/Costumes/behemoth/wildwood-keeper/stage-4/idle.png",
+      "sha256": "d8b4726aab655f29cb738046dfb90b0f26825aa93c00a869df0c91af2a051c1b",
+      "alphaBounds": [
+        52,
+        132,
+        458,
+        487
+      ]
+    },
+    {
+      "dest": "assets/Costumes/behemoth/wildwood-keeper/stage-4/blink.png",
+      "sha256": "3498ef6cf3e8ed1937325eea0447b529533e4261fa7f42c87a9d068eeeeabbaf",
+      "alphaBounds": [
+        50,
+        131,
+        462,
+        487
+      ]
+    },
+    {
+      "dest": "assets/Costumes/behemoth/wildwood-keeper/stage-4/pet.png",
+      "sha256": "e1ff3e795cb61994527a6600a5849e9c138cc2f9c76a5d0727889370a5af222d",
+      "alphaBounds": [
+        39,
+        131,
+        473,
+        487
+      ]
+    },
+    {
+      "dest": "assets/Costumes/behemoth/wildwood-keeper/stage-4/play.png",
+      "sha256": "1b626e2fe3effa8c8a4cbee04f44ece2f2aaa1784c956376fd3c43e68c56fd73",
+      "alphaBounds": [
+        31,
+        129,
+        480,
+        488
+      ]
+    },
+    {
+      "dest": "assets/Costumes/behemoth/wildwood-keeper/stage-4/feed.png",
+      "sha256": "60f2724f0dc6afe0ed493dce87039d563b9a9bb2a78190a3f2057c878050213c",
+      "alphaBounds": [
+        36,
+        133,
+        477,
+        488
+      ]
+    },
+    {
+      "dest": "assets/Costumes/leviathan/reef-bloom/stage-5/idle.png",
+      "sha256": "6bc4d34d4432ebbf13a77e3ac94f08b2c0089b171fda2432ac177d4b2f991faa",
+      "alphaBounds": [
+        44,
+        66,
+        467,
+        487
+      ]
+    },
+    {
+      "dest": "assets/Costumes/leviathan/reef-bloom/stage-5/blink.png",
+      "sha256": "cee4dc7c9e37c06fee24e8694f85f1bd3c24969e21b1175aeaf7381527e53a4f",
+      "alphaBounds": [
+        44,
+        68,
+        468,
+        488
+      ]
+    },
+    {
+      "dest": "assets/Costumes/leviathan/reef-bloom/stage-5/pet.png",
+      "sha256": "d72567a2c2fe53dc26118709f459f8e2fa39ae2c9a24c232c9fa4e2e71b4eea9",
+      "alphaBounds": [
+        37,
+        75,
+        474,
+        487
+      ]
+    },
+    {
+      "dest": "assets/Costumes/leviathan/reef-bloom/stage-5/play.png",
+      "sha256": "357ba35eca98593d278e89234461625dd303ed8eb2b7426ff2cbdf5a80a780ed",
+      "alphaBounds": [
+        31,
+        65,
+        481,
+        487
+      ]
+    },
+    {
+      "dest": "assets/Costumes/leviathan/reef-bloom/stage-5/feed.png",
+      "sha256": "ddc5a75f8bdbc7a269de3b887191e8a19c4f5282d81055cc40298a892f50f86f",
+      "alphaBounds": [
+        40,
+        71,
+        472,
+        488
+      ]
+    },
+    {
+      "dest": "assets/Costumes/behemoth/wildwood-keeper/stage-5/idle.png",
+      "sha256": "082b342291e07a78258e9eccb8fa9da910b8759a6afa416735b05bf48bccd835",
+      "alphaBounds": [
+        51,
+        137,
+        460,
+        488
+      ]
+    },
+    {
+      "dest": "assets/Costumes/behemoth/wildwood-keeper/stage-5/blink.png",
+      "sha256": "d2c571dec2768f6b314eff2c98c4a6f8cd647d94b63c52e64b578bae5de84893",
+      "alphaBounds": [
+        53,
+        137,
+        459,
+        488
+      ]
+    },
+    {
+      "dest": "assets/Costumes/behemoth/wildwood-keeper/stage-5/pet.png",
+      "sha256": "4b4390706e1bc8451ce59e5a074b0b95a02a62096a3a27e2ab97312f658cc160",
+      "alphaBounds": [
+        44,
+        143,
+        466,
+        488
+      ]
+    },
+    {
+      "dest": "assets/Costumes/behemoth/wildwood-keeper/stage-5/play.png",
+      "sha256": "9efef77010585ed384238cf1560e2357416a02b9eaae9a8bea6a1065462f10d3",
+      "alphaBounds": [
+        30,
+        138,
+        480,
+        488
+      ]
+    },
+    {
+      "dest": "assets/Costumes/behemoth/wildwood-keeper/stage-5/feed.png",
+      "sha256": "5c17c794b21d6f6f24eca5197b842644952d806acdfb24611b09875054b5e9b7",
+      "alphaBounds": [
+        37,
+        137,
+        473,
+        488
+      ]
+    }
+  ],
+  "count": 150
+}

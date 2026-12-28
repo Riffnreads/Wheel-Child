@@ -455,7 +455,7 @@
     requestAnimationFrame(animate);
   }
 
-  window.WheelChildReading = {connect, percent, rewards, showWheelResult, paintWheelFace, showWheelSparks, mount({wheelPanel, bookPanel, service, can, members, local, localBooks, readerName, viewer, isHost, resolveReaderName, onBooks, onCurrent}) {
+  window.WheelChildReading = {connect, percent, rewards, showWheelResult, paintWheelFace, showWheelSparks, mount({wheelPanel, bookPanel, service, can, members, local, localBooks, readerName, viewer, groupId, isHost, resolveReaderName, onBooks, onCurrent}) {
     let closed = false, state, books = [], mine = [], readers = [], wheelEntries = [];
     let subscribedBook, stopProgress, initPending = false, busy = false, loungeKey;
     let readingLoad = 'connecting', readingTimer, stopState;
@@ -946,6 +946,23 @@
       editor.append(feedback,save,button('Cancel',()=>dialog.close()));
     }
 
+    function draftKey(book){
+      return 'wc-shared-reading-draft-v1:'+viewer+':'+groupId+':'+book.id;
+    }
+    function readingDraft(book){
+      try{return groupId?JSON.parse(localStorage.getItem(draftKey(book))||'null'):null;}
+      catch{return null;}
+    }
+    function saveReadingDraft(book,mode,value,finish){
+      try{
+        if(!groupId)return false;
+        localStorage.setItem(draftKey(book),JSON.stringify({mode,value,finish}));
+        return true;
+      }catch{return false;}
+    }
+    function clearReadingDraft(book){
+      if(groupId)localStorage.removeItem(draftKey(book));
+    }
     function editReading(book, own) {
       const form=element('form'), toggle=element('div'), row=element('div');
       form.className='wc292-edit-reading';
@@ -968,7 +985,8 @@
       const cancel=button('Cancel',()=>dialog.close());
       form.append(toggle,row,feedback,save,cancel);
 
-      let mode=own.mode;
+      const draft=readingDraft(book);
+      let mode=draft?.mode||own.mode;
       function render(value){
         label.firstChild.textContent=mode==='pages'?'Pages read':'Percentage complete';
         field.min=0;
@@ -986,7 +1004,8 @@
         render(value===''?'':mode==='pages'?Math.round(value*book.pages/100):Math.round(value*1000/book.pages)/10);
         feedback.textContent='';
       }
-      render(own.value/(mode==='percent'?10:1));
+      render((draft?.value??own.value)/(mode==='percent'?10:1));
+      if(draft)feedback.textContent='Offline draft. Save to share it with your Buddy Read.';
       const dialog=openDialog('Edit reading',form);
       progressDialog=dialog;
       dialog.addEventListener('close',()=>{
@@ -1002,7 +1021,13 @@
         save.disabled=field.disabled=pagesButton.disabled=percentButton.disabled=true;
         feedback.textContent='Saving shared progress…';
         try{
+          if(!navigator.onLine){
+            if(!saveReadingDraft(book,mode,scaled,false))throw Error('This device could not store the draft.');
+            progressStatus.textContent='Progress saved on this device. Open Edit reading and save to share it online.';
+            dialog.close();draw();return;
+          }
           await service.save(book,own.revision,mode,scaled,false);
+          clearReadingDraft(book);
           if(dialog.open){
             progressStatus.textContent='Progress saved · '+percent(book,{mode,value:scaled}).toFixed(1)+'%.';
             dialog.close();
@@ -1010,7 +1035,8 @@
         }catch(error){
           feedback.textContent=error.code==='permission-denied'
             ? 'This update was denied. Check that you are still a reader and this is still the current book.'
-            : error.code==='unavailable'?'Your connection dropped. Reconnect and try again.':error.message;
+            : error.code==='unavailable'&&saveReadingDraft(book,mode,scaled,false)
+              ? 'Progress saved on this device. Reconnect and save again to share it.' : error.message;
         }finally{
           save.disabled=field.disabled=pagesButton.disabled=percentButton.disabled=false;
         }
@@ -1158,13 +1184,27 @@
         else if(own?.completedAt)card.append(element('p','You finished this book.'));
         if(!rewardEligible(book,own))card.append(element('p','Tracking only. This read does not award shared companion rewards.'));
         card.append(progressStatus);
+        const draft=readingDraft(book);
+        if(draft&&!own?.completedAt)card.append(element('p','Offline draft · '+percent(book,draft).toFixed(1)+'% on this device.'));
         card.append(progressBars(book,own,memberIds.filter(uid=>!excluded.has(uid))));
         const milestones=element('p','Eligible reading milestones at 25%, 50%, 75% and 100% contribute to the shared token reward bar.');
         milestones.className='muted';card.append(milestones,readingPartners(book,memberIds));
         if(own&&!own.completedAt&&!sittingOut){
           const finish=action("I'm finished!",async()=>{
             if(!await window.wc244Confirm('Finish '+book.title+'?'))return '';
-            await service.save(book,own.revision,own.mode,own.mode==='pages'?book.pages:1000,true);
+            const last=own.mode==='pages'?book.pages:1000;
+            if(!navigator.onLine){
+              if(!saveReadingDraft(book,own.mode,last,true))throw Error('This device could not store the draft.');
+              return 'Finish saved on this device. Confirm again online to finish the shared read.';
+            }
+            try{await service.save(book,own.revision,own.mode,last,true);}
+            catch(error){
+              if(error.code==='unavailable'&&saveReadingDraft(book,own.mode,last,true)){
+                return 'Finish saved on this device. Confirm again online to finish the shared read.';
+              }
+              throw error;
+            }
+            clearReadingDraft(book);
             return 'Read finished and saved.';
           },true);
           finish.className='wc187-link';card.append(finish);

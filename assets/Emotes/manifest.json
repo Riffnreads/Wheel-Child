@@ -1,0 +1,253 @@
+{
+  "version": 1,
+  "theme": "fantasy",
+  "frameSize": [
+    256,
+    256
+  ],
+  "ownership": "One-time unlock; personal entitlements persist across adventure, stage, companion, costume and backdrop. Shared purchases grant permanent entitlements for current group members.",
+  "placement": "Companion-relative side overlay. Place by the shoulder/head without overlapping face, scene controls or pet interaction targets.",
+  "emotes": [
+    {
+      "id": "love",
+      "name": "Love",
+      "tier": "basic",
+      "priceTokens": 100,
+      "image": "assets/Emotes/love.png",
+      "allSpecies": true,
+      "allStages": true,
+      "animation": {
+        "preset": "heart-pulse",
+        "durationMs": 1700,
+        "description": "One soft pop, double pulse, rise and fade.",
+        "accentColor": "#ff8ba5",
+        "particleBudget": 0,
+        "reducedMotion": "brief static display then fade",
+        "loop": false
+      },
+      "noXp": true
+    },
+    {
+      "id": "laugh",
+      "name": "Laugh",
+      "tier": "basic",
+      "priceTokens": 100,
+      "image": "assets/Emotes/laugh.png",
+      "allSpecies": true,
+      "allStages": true,
+      "animation": {
+        "preset": "giggle-bounce",
+        "durationMs": 1700,
+        "description": "Two playful short bounces and tiny sway; drift up and fade.",
+        "accentColor": "#ffd585",
+        "particleBudget": 0,
+        "reducedMotion": "brief static display then fade",
+        "loop": false
+      },
+      "noXp": true
+    },
+    {
+      "id": "surprised",
+      "name": "Surprised",
+      "tier": "basic",
+      "priceTokens": 100,
+      "image": "assets/Emotes/surprised.png",
+      "allSpecies": true,
+      "allStages": true,
+      "animation": {
+        "preset": "startled-pop",
+        "durationMs": 1500,
+        "description": "Quick pop and one slight overshoot; settle and fade.",
+        "accentColor": "#ffe3a0",
+        "particleBudget": 0,
+        "reducedMotion": "brief static display then fade",
+        "loop": false
+      },
+      "noXp": true
+    },
+    {
+      "id": "confused",
+      "name": "Confused",
+      "tier": "basic",
+      "priceTokens": 100,
+      "image": "assets/Emotes/confused.png",
+      "allSpecies": true,
+      "allStages": true,
+      "animation": {
+        "preset": "question-wobble",
+        "durationMs": 1700,
+        "description": "Tilt left/right twice then float upward.",
+        "accentColor": "#c6a0ff",
+        "particleBudget": 0,
+        "reducedMotion": "brief static display then fade",
+        "loop": false
+      },
+      "noXp": true
+    },
+    {
+      "id": "grumpy",
+      "name": "Grumpy",
+      "tier": "basic",
+      "priceTokens": 100,
+      "image": "assets/Emotes/grumpy.png",
+      "allSpecies": true,
+      "allStages": true,
+      "animation": {
+        "preset": "grumpy-shake",
+        "durationMs": 1550,
+        "description": "Two small side-to-side shakes, short hold and fade.",
+        "accentColor": "#ff626a",
+        "particleBudget": 0,
+        "reducedMotion": "brief static display then fade",
+        "loop": false
+      },
+      "noXp": true
+    },
+    {
+      "id": "sleepy",
+      "name": "Sleepy",
+      "tier": "basic",
+      "priceTokens": 100,
+      "image": "assets/Emotes/sleepy.png",
+      "allSpecies": true,
+      "allStages": true,
+      "animation": {
+        "preset": "sleepy-drift",
+        "durationMs": 2300,
+        "description": "Slow rise with small rocking motion and fade.",
+        "accentColor": "#aaadff",
+        "particleBudget": 0,
+        "reducedMotion": "brief static display then fade",
+        "loop": false
+      },
+      "noXp": true
+    },
+    {
+      "id": "reading-magic",
+      "name": "Reading Magic",
+      "tier": "premium",
+      "priceTokens": 150,
+      "image": "assets/Emotes/reading-magic.png",
+      "allSpecies": true,
+      "allStages": true,
+      "animation": {
+        "preset": "book-sparkles",
+        "durationMs": 2300,
+        "description": "Gently open pop, gold star motes rise around book.",
+        "accentColor": "#ffd98e",
+        "particleBudget": 8,
+        "reducedMotion": "brief static display then fade",
+        "loop": false
+      },
+      "noXp": true
+    },
+    {
+      "id": "celebrate",
+      "name": "Celebrate",
+      "tier": "premium",
+      "priceTokens": 150,
+      "image": "assets/Emotes/celebrate.png",
+      "allSpecies": true,
+      "allStages": true,
+      "animation": {
+        "preset": "celebration",
+        "durationMs": 2000,
+        "description": "Starburst pops; small reusable confetti shapes fan outward and fade.",
+        "accentColor": "#ffd86e",
+        "particleBudget": 8,
+        "reducedMotion": "brief static display then fade",
+        "loop": false
+      },
+      "noXp": true
+    },
+    {
+      "id": "music",
+      "name": "Music",
+      "tier": "premium",
+      "priceTokens": 150,
+      "image": "assets/Emotes/music.png",
+      "allSpecies": true,
+      "allStages": true,
+      "animation": {
+        "preset": "music-sway",
+        "durationMs": 2200,
+        "description": "Notes sway rhythmically as they float upward; subtle glints.",
+        "accentColor": "#c29aff",
+        "particleBudget": 8,
+        "reducedMotion": "brief static display then fade",
+        "loop": false
+      },
+      "noXp": true
+    },
+    {
+      "id": "enchanted-love",
+      "name": "Enchanted Love",
+      "tier": "premium",
+      "priceTokens": 150,
+      "image": "assets/Emotes/enchanted-love.png",
+      "allSpecies": true,
+      "allStages": true,
+      "animation": {
+        "preset": "heart-orbit",
+        "durationMs": 2400,
+        "description": "Twin hearts softly pulse with two orbiting gold motes.",
+        "accentColor": "#ff95bf",
+        "particleBudget": 8,
+        "reducedMotion": "brief static display then fade",
+        "loop": false
+      },
+      "noXp": true
+    },
+    {
+      "id": "stormy-mood",
+      "name": "Stormy Mood",
+      "tier": "premium",
+      "priceTokens": 150,
+      "image": "assets/Emotes/stormy-mood.png",
+      "allSpecies": true,
+      "allStages": true,
+      "animation": {
+        "preset": "storm-cloud",
+        "durationMs": 2200,
+        "description": "Cloud bobs with small repeated falling raindrops; no flashes.",
+        "accentColor": "#a4bcff",
+        "particleBudget": 8,
+        "reducedMotion": "brief static display then fade",
+        "loop": false
+      },
+      "noXp": true
+    },
+    {
+      "id": "make-a-wish",
+      "name": "Make a Wish",
+      "tier": "premium",
+      "priceTokens": 150,
+      "image": "assets/Emotes/make-a-wish.png",
+      "allSpecies": true,
+      "allStages": true,
+      "animation": {
+        "preset": "shooting-star",
+        "durationMs": 2000,
+        "description": "Star slides gently on a curved path with sparse trailing motes.",
+        "accentColor": "#ffdf8c",
+        "particleBudget": 8,
+        "reducedMotion": "brief static display then fade",
+        "loop": false
+      },
+      "noXp": true
+    }
+  ],
+  "liveSharing": {
+    "buddyRead": true,
+    "viewers": "Only current members actively viewing the shared companion screen at trigger time.",
+    "solo": "local",
+    "notifications": false,
+    "replayMissed": false,
+    "oneShot": true,
+    "dedupe": "eventId",
+    "persistHistory": false,
+    "minSharedTriggerIntervalMs": 2500,
+    "transport": "Reuse current free-plan group sync if verified; no extra polling.",
+    "noXp": true
+  }
+}
