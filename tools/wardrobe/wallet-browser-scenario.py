@@ -66,13 +66,15 @@ with namespace['sync_playwright']() as playwright:
         expect(page.locator('[data-wc-fantasy-backdrop="moonlit-orangerie"]')).to_be_visible()
         assert page.locator('.wc-fantasy-scene').evaluate("e=>getComputedStyle(e).backgroundImage.includes('moonlit-orangerie.webp')")
         assert page.locator('.wc-fantasy-effects i').count()==12
-        assert page.locator('#petPlaceholder img').evaluate('''img => {
+        page.wait_for_function('''() => {
+          const img=document.querySelector('#petPlaceholder img');
+          if(!img?.naturalWidth)return false;
           const scene=img.closest('.stage').getBoundingClientRect();
           const pet=img.getBoundingClientRect();
           return pet.left>=scene.left && pet.right<=scene.right
             && Math.abs(pet.left+pet.width/2-scene.left-scene.width/2)<3
             && Math.abs(pet.bottom-scene.top-scene.height*.78)<6;
-        }'''), 'Companion placement must follow the selected backdrop on both screens'
+        }''',timeout=12000)
     host.screenshot(path=str(preview/'wallet-backdrop-desktop.png'),animations='disabled')
     reader.screenshot(path=str(preview/'wallet-backdrop-phone.png'),animations='disabled')
     reader.emulate_media(reduced_motion='reduce')
