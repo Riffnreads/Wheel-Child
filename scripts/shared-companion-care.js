@@ -152,6 +152,8 @@
         const enrollment = await prepareSource?.(tx, id, source, state);
         if (user() !== uid || !isCurrent()) return false;
         if (active?.careId === source.id && active.careXP > snapshot.careXP) return false;
+        const published = active?.careId === source.id && active.stage > snapshot.stage
+          ? {...snapshot, stage:active.stage} : snapshot;
         if (!state && membership.memberIds.length < 2 && !enrollment?.early) return false;
         if (!state && snapshot.careXP) throw Error('Shared care ledger is unavailable.');
         if (state && snapshot.careXP > state.earned) throw Error('Shared care history is out of date.');
@@ -168,12 +170,12 @@
         // Keep the six-field 286 snapshot writable by older hosts. The new pointer
         // carries the host checkpoint so an old client cannot detach the care ledger.
         const evolutionChanged = ['progress', 'completed', 'eligible'].some(
-          key => active?.evolution?.[key] !== snapshot.evolution?.[key]
+          key => active?.evolution?.[key] !== published.evolution?.[key]
         );
-        if (evolutionChanged || Object.entries(snapshot).some(([key, value]) => key !== 'evolution' && active?.[key] !== value)) {
-          tx.set(activeRef, snapshot);
+        if (evolutionChanged || Object.entries(published).some(([key, value]) => key !== 'evolution' && active?.[key] !== value)) {
+          tx.set(activeRef, published);
         }
-        const {species, name, stage, xp, level, happiness} = project(snapshot, nextState);
+        const {species, name, stage, xp, level, happiness} = project(published, nextState);
         const presentation = {species, name, stage, xp, level, happiness: Math.round(happiness)};
         if (Object.entries(presentation).some(([key, value]) => legacy?.[key] !== value)) {
           tx.set(legacyRef, presentation);

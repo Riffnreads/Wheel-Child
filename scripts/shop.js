@@ -81,8 +81,10 @@
     const stage = Number(label.match(/Stage\s+(\d+)\b/i)?.[1]) || 1;
     const holder = $('petPlaceholder');
     const img = holder.querySelector('img');
+    const buddyArt = document.body.dataset.wcSolo === 'false'
+      ? window.wcBuddyPreviewBaseArt?.(species,stage-1) : null;
     return {
-      species, stage, label, original: img?.getAttribute('src') || '',
+      species, stage, label, original: buddyArt || img?.getAttribute('src') || '',
       background: getComputedStyle(holder.closest('.stage')).backgroundImage
     };
   }

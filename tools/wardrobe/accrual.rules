@@ -561,3 +561,23 @@
     && (request.resource.data.product == '' || wardrobePrice(request.resource.data.product) == 75
      && wardrobeMayEquip('g~'+group,group,request.resource.data.product));
   }
+
+  // A reader acknowledges one already-unlocked form of the selected companion.
+  match /wcGroups/{groupId}/evolutionReveals/{uid}/companions/{creature} {
+   function revealMember(group) {
+    return logged() && self() == uid && uid in group.memberIds && group.get('closedAt',null) == null
+     && (group.hostId == uid || buddyAccepted(groupId, uid));
+   }
+   function validReveal(previous) {
+    let active = get(/databases/$(database)/documents/wcGroups/$(groupId)/companionCare/_current).data;
+    let next = request.resource.data;
+    return creature.matches('[A-Za-z0-9][A-Za-z0-9_-]{0,99}') && active.careId == creature
+     && next.keys().hasOnly(['stage']) && next.stage is int
+     && next.stage == previous + 1 && next.stage <= 4 && next.stage <= active.stage;
+   }
+   allow get: if revealMember(buddyGroup(groupId));
+   allow create: if revealMember(buddyGroup(groupId))
+    && revealMember(getAfter(/databases/$(database)/documents/wcGroups/$(groupId)).data) && validReveal(0);
+   allow update: if revealMember(buddyGroup(groupId))
+    && revealMember(getAfter(/databases/$(database)/documents/wcGroups/$(groupId)).data) && validReveal(resource.data.stage);
+  }
