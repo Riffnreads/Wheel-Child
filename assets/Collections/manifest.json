@@ -19,5 +19,5 @@
   "mobileColumns": 2,
   "mockupCountsAreSamples": true,
   "menuIcon": "assets/Collections/menu-icon.png",
-  "futureTab": "achievements"
+  "achievementsLocation": "dedicated profile page, not Collections"
 }
