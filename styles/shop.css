@@ -108,3 +108,19 @@ html body[data-wc-screen="game"] #gameShell [data-panel="home"] .stage[data-wc-f
 @keyframes wc-aura-pulse{0%,100%{transform:scale(var(--aura-min));opacity:var(--aura-faint)}50%{transform:scale(var(--aura-max));opacity:var(--aura-bright)}}
 @keyframes wc-aura-drift{0%{transform:translate(0,0) scale(.65);opacity:0}38%{opacity:.55}100%{transform:translate(var(--aura-dx),var(--aura-dy)) scale(var(--aura-drift-scale));opacity:0}}
 @media(prefers-reduced-motion:reduce){.wc-aura-ring img{animation:none}.wc-aura-ring i{display:none}}
+
+html body #gameShell .buddy-group-heading{
+  display:flex!important;align-items:center;justify-content:center!important;text-align:center!important;position:relative;isolation:isolate
+}
+html body #gameShell .buddy-group-heading #activeBuddyGroupName{min-width:0;max-width:100%;overflow-wrap:anywhere}
+html body #gameShell .buddy-group-heading #buddyGroupForm:not([hidden]){width:100%}
+html body #gameShell .buddy-group-heading[data-banner]::before,.wc-banner-preview[data-banner]::before{
+  content:"";position:absolute;inset:-3px 0;z-index:-1;pointer-events:none;
+  background:var(--wc-banner-image) center/contain no-repeat
+}
+html body #gameShell .buddy-group-heading[data-banner] #activeBuddyGroupName,.wc-banner-preview[data-banner]{
+  color:var(--wc-banner-text,#f2d6a2)!important;text-shadow:0 1px 3px #100b17,0 0 10px #100b17
+}
+#companionEditOverlay .wc-wardrobe-actions[hidden]{display:none!important}
+.wc-banner-preview{height:100%;display:grid;place-items:center;position:relative;isolation:isolate;text-align:center;
+  font:600 clamp(18px,5vw,24px) Georgia,serif;overflow-wrap:anywhere;padding-inline:14%}

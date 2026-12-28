@@ -362,16 +362,24 @@
    return product in ['arcane-violet','frost','ember','tidal-mist',
     'forest-fireflies','rose-petals','celestial-stars','shadow-magic'];
   }
+  function wardrobeBanner(product) {
+   return product in ['enchanted-library','dragonfire','moonlit-forest','celestial',
+    'gothic-rose','ocean-tales','royal-court','cozy-reading-club'];
+  }
   function wardrobeDecor(wallet,data) {
    let account = get(wardrobeWallet(wallet)).data;
    let group = account.group;
    let path = /databases/$(database)/documents/wcGroups/$(group);
+   let before = resource == null ? {} : resource.data;
+   let aura = data.get('aura','');
+   let banner = data.get('banner','');
    return account.stage != 'retired'
     && (group == '' ? account.uid == self()
      : buddyIsHost(group) && getAfter(path).data.hostId == self()
       && self() in getAfter(path).data.memberIds && !('closedAt' in getAfter(path).data))
-    && data.keys().hasOnly(['aura'])
-    && (data.aura == '' || wardrobeAura(data.aura) && wardrobeMayEquip(wallet,group,data.aura));
+    && data.keys().hasOnly(['aura','banner'])
+    && (aura == before.get('aura','') || aura == '' || wardrobeAura(aura) && wardrobeMayEquip(wallet,group,aura))
+    && (banner == before.get('banner','') || banner == '' || wardrobeBanner(banner) && wardrobeMayEquip(wallet,group,banner));
   }
   function wardrobeEquip(wallet,creature,data) {
    let scope = get(wardrobeWallet(wallet)).data;
@@ -431,7 +439,7 @@
     'ember-monarch','solar-regent','abyssal-sovereign','gilded-sentinel','starlit-sorcerer',
     'wayfarers-journal','hearthbound-scout','aether-navigator','runesmith','twilight-muse',
     'reef-bloom','wildwood-keeper'] ? 300
-    : wardrobeAura(product) ? 150
+    : (wardrobeAura(product) || wardrobeBanner(product)) ? 150
     : product in ['moonlit-orangerie','witchs-reading-nook','lilypond-haven','lantern-riverwalk',
     'aurora-pines','autumn-hearth','cloudspire-roost','stormwatch-ruins',
     'emberfall-forge','amethyst-vault','sunrise-sanctuary','dusklight-garden',

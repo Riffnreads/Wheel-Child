@@ -200,15 +200,20 @@ The candidate adds 88 evolved companion interaction sprites, the Library Home me
 - Show owned reactions one time beside the companion while preserving the sprite, care controls, stage, costume and rewards. Solo reactions stay local. Buddy reactions go only to current viewers of the same scene, with server timestamps, short freshness, unique event IDs, verified ownership and membership, throttling and deduplication. Ignore initial snapshots and pre-entry events. Stop subscriptions on scene, adventure and account changes. Preserve reduced-motion support and skip notifications and visible history.
 - Verify two simultaneous viewers, away/return, account and adventure switches, unauthorized/unowned/revoked access, races and responsive care isolation with free local tools on the test entry.
 
-### Queued next on the isolated wardrobe candidate — Fantasy Aura Collection
+### Included in the unpublished wardrobe candidate — Fantasy Aura Collection
 
 - Use the supplied `codex/fantasy-auras` asset branch and its `assets/Auras/manifest.json` and README. Add a distinct Auras category, 150 tokens per universal aura, and free No Aura. Use the same private ownership and atomic current-accepted-roster grant policy. Preserve the equipped aura across evolutions, independently of costume and backdrop, and synchronize the shared selection under existing permissions.
 - Use manifest placement and lightweight looping particles, respect reduced motion and pause offscreen. Verify all species and stages at desktop and mobile widths. Confirm picture layers, care and emotes remain usable, and test Solo and Buddy purchase, equip, reload and synchronization locally. Keep the Aura checkpoint separate.
 
-### Queued separate visual polish — Professor Atlas tutorial
+### Included as a separate commit — Professor Atlas tutorial polish
 
 - On the Deployment 298 base, map the existing Atlas sheet rows to their actual gestures, thinking, reading, glances, jump and neutral idle. Plan a cue for each Main Menu and Solo tutorial step with slower deliberate poses. A natural upward glance can remain. Ease into useful look directions and back to front without prolonged extreme poses, rapid reading or abrupt geometry-driven snapping.
 - Preserve original dialogue, highlights, layout, navigation and completion. Verify 9 Main Menu and 11 Solo steps, slow dwell, rapid back and forward, resize, reduced motion and replay. Keep this isolated from wardrobe and aura work.
+
+### Included as a separate commit — Fantasy Adventure Banners
+
+- The eight supplied 880 × 220 WebP banners are 150 tokens each, with a free Default Header. Store the banner independently from the adventure's aura and the companion's costume or backdrop.
+- The existing title strip centers the live name and pencil. Paid banners are decorative backgrounds in the same strip. The protected purchase flow grants only the current accepted roster. Solo and shared equipment remain separate.
 
 ## 5. Daily rewards, prize wheels, and mini-games
 

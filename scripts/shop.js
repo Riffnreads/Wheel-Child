@@ -170,7 +170,14 @@
     }
 
     motion.addEventListener('change', () => { if (session) { session.action++; idle(session); } });
-    return {show, react, dispose};
+    function showHeader(banner) {
+      dispose();
+      const title = element('div', $('activeBuddyGroupName').textContent, 'wc-banner-preview');
+      window.WheelChildBanners.paint(title,banner);
+      scene.style.backgroundImage = '';
+      scene.replaceChildren(title);
+    }
+    return {show, showHeader, react, dispose};
   }
 
   function init() {
@@ -181,16 +188,17 @@
     const menu = $('wcShopCategories'), shell = $('gameShell');
     const options = editor.querySelector('.wc-wardrobe-options');
     const original = new Map();
-    let sets, backdrops = [], auras = [], icons = [], emotes, pending, category = 'Costumes', look;
-    let scope, unsubscribe, equipped = '', selectedBackdrop = '', selectedAura = '', account, balance = null, busy = false;
+    let sets, backdrops = [], auras = [], banners = [], icons = [], emotes, pending, category = 'Costumes', look;
+    let scope, unsubscribe, equipped = '', selectedBackdrop = '', selectedAura = '', selectedBanner = '', account, balance = null, busy = false;
     let shopReturnFocus, shopReturnScroll;
     const wallet = () => window.wcWardrobeStore;
     function showOutfit(value) {
-      const {costume = equipped, backdrop = selectedBackdrop, aura = selectedAura} = value;
-      if (equipped === costume && selectedBackdrop === backdrop && selectedAura === aura) return;
+      const {costume = equipped, backdrop = selectedBackdrop, aura = selectedAura, banner = selectedBanner} = value;
+      if (equipped === costume && selectedBackdrop === backdrop && selectedAura === aura && selectedBanner === banner) return;
       equipped = costume;
       selectedBackdrop = backdrop;
       selectedAura = aura;
+      selectedBanner = banner;
       document.dispatchEvent(new Event('wc:wardrobe-outfit'));
       if (!shop.hidden) render();
     }
@@ -203,7 +211,7 @@
       scope = next;
       account = undefined;
       balance = null;
-      showOutfit({costume:'',backdrop:'',aura:''});
+      showOutfit({costume:'',backdrop:'',aura:'',banner:''});
       if (editor.open) editor.close();
       const watching = scope;
       if (watching) unsubscribe = wallet().watch(watching, value => {
@@ -230,6 +238,12 @@
       document.dispatchEvent(new Event('wc:wardrobe-outfit'));
       if (!shop.hidden && category === 'Auras') render();
     });
+    window.WheelChildBanners.catalog.then(items => {
+      banners = items;
+      document.dispatchEvent(new Event('wc:wardrobe-outfit'));
+      if (!shop.hidden && category === 'Banners') render();
+    });
+    window.WheelChildBanner = () => banners.find(item => item.id === selectedBanner);
     window.WheelChildAura = () => auras.find(item => item.id === selectedAura);
     window.WheelChildBackdrop = () => backdrops.find(item => item.id === selectedBackdrop && item.species === document.body.dataset.wcSpecies);
     window.WheelChildCostumeFrames = (species, stage) =>
@@ -276,7 +290,7 @@
     function openEditor(initial, previewLook = activeLook(), initialType = 'costume') {
       const opened = document.activeElement;
       const browsing = Boolean(initial) || initialType !== 'costume';
-      const defaultLabel = initialType === 'aura' ? 'No Aura' : 'Default Backdrop';
+      const defaultLabel = {aura:'No Aura',banner:'Default Header',backdrop:'Default Backdrop'}[initialType];
       $('companionEditTitle').textContent = browsing ? initial?.displayName || defaultLabel : 'Customize';
       for (const section of editor.querySelectorAll('section')) section.hidden = browsing;
       const active = scope;
@@ -287,9 +301,11 @@
         const costume = type === 'costume' ? set : sets?.find(item => item.id === equipped);
         const scene = backdrop ? {...previewLook, background: 'url("./' + backdrop.image + '")'} : previewLook;
         const aura = type === 'aura' ? set : window.WheelChildAura();
-        preview.show(scene,costume,aura);
+        editor.querySelector('.wc-wardrobe-actions').hidden = type === 'banner';
+        if (type === 'banner') preview.showHeader(set);
+        else preview.show(scene,costume,aura);
         const id = set?.id || '';
-        const current = {costume:equipped,backdrop:selectedBackdrop,aura:selectedAura}[type];
+        const current = {costume:equipped,backdrop:selectedBackdrop,aura:selectedAura,banner:selectedBanner}[type];
         const owned = !id || account?.owned.has(id);
         $('wcWardrobeStatus').textContent = id === current ? 'Equipped' : owned ? 'Available to equip' : 'Locked preview';
         options.querySelector('[data-wc-equip]')?.remove();
@@ -330,6 +346,10 @@
           options.append(button('No Aura', () => draw(null,'aura')));
           for (const aura of auras) {
             if (account?.owned.has(aura.id) || aura.id === selectedAura) options.append(button(aura.displayName, () => draw(aura,'aura')));
+          }
+          options.append(button('Default Header', () => draw(null,'banner')));
+          for (const banner of banners) {
+            if (account?.owned.has(banner.id) || banner.id === selectedBanner) options.append(button(banner.displayName, () => draw(banner,'banner')));
           }
         }
         draw(initialType !== 'costume' ? initial : initial || sets?.find(set => set.id === equipped),initialType);
@@ -398,6 +418,18 @@
             addCard(item.name,'./'+item.image,'Fantasy icon',status,
               null,available(item) ? () => purchase(item) : null,75);
           }
+        }
+        return;
+      }
+      if (category === 'Banners') {
+        if (updateStatus) result.textContent = banners.length ? '' : 'Banner catalog unavailable.';
+        addCard('Default Header',null,'Free',selectedBanner ? 'Always available' : 'Equipped',
+          () => openEditor(null,activeLook(),'banner'));
+        for (const item of banners) {
+          addCard(item.displayName,'./'+item.image,'Adventure banner',
+            selectedBanner === item.id ? 'Equipped' : account?.owned.has(item.id) ? 'Owned' : '150 tokens · Locked',
+            () => openEditor(item,activeLook(),'banner'),
+            available(item) ? () => purchase(item) : null,150);
         }
         return;
       }

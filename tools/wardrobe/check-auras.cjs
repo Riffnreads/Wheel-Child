@@ -15,7 +15,7 @@ async function main() {
   const roster = db => doc(db,'wcGroups',group);
   const invite = (db,uid) => doc(db,'wcBuddyInvites',group+'_'+uid);
   const config = db => doc(db,'wcWardrobeSettings','cutover');
-  const aura = 'arcane-violet', soloAura = 'frost';
+  const aura = 'arcane-violet', soloAura = 'frost', banner = 'enchanted-library', soloBanner = 'dragonfire';
   const admin = run => env.withSecurityRulesDisabled(ctx => run(ctx.firestore()));
   async function buy(db,id,uid,product,price,recipients) {
     return runTransaction(db,async tx=>{
@@ -55,24 +55,39 @@ async function main() {
     await setDoc(decor(host,sharedId),{aura});
     assert.deepEqual((await getDoc(decor(reader,sharedId))).data(),{aura});
     await assertFails(setDoc(decor(reader,sharedId),{aura}));
+    await assertFails(setDoc(decor(host,sharedId),{banner},{merge:true}));
+    await assertFails(setDoc(decor(host,sharedId),{banner:aura},{merge:true}));
+    await assertFails(buy(host,sharedId,'host',banner,100,['host','reader']));
+    await buy(host,sharedId,'host',banner,150,['host','reader']);
+    await assertFails(buy(host,sharedId,'host',banner,150,['host','reader']));
+    await setDoc(decor(host,sharedId),{banner},{merge:true});
+    assert.deepEqual((await getDoc(decor(reader,sharedId))).data(),{aura,banner});
+    await assertFails(setDoc(decor(reader,sharedId),{banner:''},{merge:true}));
     await buy(guest,soloId,'guest',soloAura,150,['guest']);
     await setDoc(decor(guest,soloId),{aura:soloAura});
+    await buy(guest,soloId,'guest',soloBanner,150,['guest']);
+    await setDoc(decor(guest,soloId),{banner:soloBanner},{merge:true});
     await assertFails(getDoc(decor(host,soloId)));
     await assertFails(setDoc(decor(host,soloId),{aura:''}));
-    await setDoc(decor(guest,soloId),{aura:''});
+    await setDoc(decor(guest,soloId),{aura:''},{merge:true});
+    assert.equal((await getDoc(decor(guest,soloId))).data().banner,soloBanner);
+    await setDoc(decor(guest,soloId),{banner:''},{merge:true});
     assert.ok((await getDoc(grant(guest,'guest',soloAura))).exists());
     await admin(async db=>{
       await updateDoc(invite(db,'late'),{status:'accepted'});
       await updateDoc(roster(db),{memberIds:['host','late'],roles:{}});
     });
-    assert.equal((await getDoc(decor(late,sharedId))).data().aura,aura);
+    assert.deepEqual((await getDoc(decor(late,sharedId))).data(),{aura,banner});
     assert.equal((await getDoc(grant(late,'late',aura))).exists(),false);
+    assert.equal((await getDoc(grant(late,'late',banner))).exists(),false);
     assert.ok((await getDoc(grant(reader,'reader',aura))).exists());
     await assertFails(getDoc(decor(reader,sharedId)));
-    await setDoc(decor(host,sharedId),{aura:''});
-    assert.equal((await getDoc(wallet(host,sharedId))).data().spent,150);
-    assert.equal((await getDoc(wallet(guest,soloId))).data().spent,150);
-    console.log('Aura rules: closed purchases, wrong price, unowned/unrecognized aura, delegated admin, pending/removed and cross-wallet edits denied. Paired accepted members received one 150-token grant each; simultaneous repeat lost. Solo bought separately. Free resets, permanent departed ownership and late-member equipped visibility passed.');
+    await setDoc(decor(host,sharedId),{aura:''},{merge:true});
+    assert.deepEqual((await getDoc(decor(host,sharedId))).data(),{aura:'',banner});
+    await setDoc(decor(host,sharedId),{banner:''},{merge:true});
+    assert.equal((await getDoc(wallet(host,sharedId))).data().spent,300);
+    assert.equal((await getDoc(wallet(guest,soloId))).data().spent,300);
+    console.log('Aura and banner rules: closed purchases, wrong prices, unowned/unrecognized look, delegated admin, pending/removed and cross-wallet edits denied. One 150-token debit per item with permanent paired grants. Solo purchases and resets independent, and late member saw equipment without a grant.');
   } finally { await env.cleanup(); }
 }
 main().catch(error=>{console.error(error);process.exitCode=1;});
