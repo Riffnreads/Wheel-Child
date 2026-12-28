@@ -31,17 +31,17 @@ function sourceVersions(scope) {
   });
 }
 
-function bookPath(wallet,title) {
+function bookPath(wallet,title,collection = 'books') {
   assert(typeof title === 'string' && title.length <= 130,'Invalid book title.');
   const key = title.trim().toLowerCase().replace(/\s+/g,' ').replace(/%/g,'%25').replace(/\//g,'%2f');
   assert(key,'A book title is required.');
-  return wallet+'/books/b~'+key;
+  return wallet+'/'+collection+'/b~'+key;
 }
 
 function openingBooks(wallet,scope) {
   assert(scope.booksReviewed === true && Array.isArray(scope.books),'Review all Solo read history before opening.');
   const seen = new Set();
-  return scope.books.map(data => {
+  const current = scope.books.map(data => {
     const path = bookPath(wallet,data.title);
     assert(!seen.has(path),'Book title repeats. Reconcile active and historical milestone marks.');
     seen.add(path);
@@ -60,6 +60,16 @@ function openingBooks(wallet,scope) {
     return {path,data:{title,pages,start,position,peak,marks,started,done,revision:0,creature:''},
       timestampFields:['started']};
   });
+  const retired = scope.retiredBooks ?? [];
+  assert(Array.isArray(retired),'Review retired Solo title checkpoints.');
+  const kept = retired.map(({title,marks}) => {
+    const active = bookPath(wallet,title);
+    assert(!seen.has(active),'Reconcile duplicate active and retired title marks first.');
+    seen.add(active);
+    assert(Number.isInteger(marks) && marks >= 1 && marks <= 4,'Invalid retired milestone marks.');
+    return {path:bookPath(wallet,title,'retiredBooks'),data:{marks}};
+  });
+  return [...current,...kept];
 }
 
 function plan(scopes) {

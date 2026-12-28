@@ -122,6 +122,16 @@
   function wardrobeStartMarks(data) {
    return data.start > data.pages*750 ? 0 : wardrobeMilestones(data.start,data.pages);
   }
+  function wardrobeRetiredMarks(wallet,book) {
+   let path = /databases/$(database)/documents/wcWardrobeWallets/$(wallet)/retiredBooks/$(book);
+   return exists(path) ? get(path).data.marks : 0;
+  }
+  function wardrobeStartFloor(wallet,book,data,previous) {
+   let start = wardrobeStartMarks(data);
+   let retired = wardrobeRetiredMarks(wallet,book);
+   let known = previous > retired ? previous : retired;
+   return start > known ? start : known;
+  }
   function wardrobeSoloEntry(id,data) {
    return data.keys().hasOnly(['pages','start','position','peak','started','done','revision','creature','title','marks','attempt'])
     && data.title is string && data.title.size() <= 130 && id != 'b~'
@@ -131,9 +141,9 @@
     && data.start is int && data.start >= 0 && data.start < data.pages*1000
     && data.started == request.time && data.position == data.start && data.peak == data.start
     && data.done == false && data.revision == 0 && data.creature == ''
-    && data.marks == wardrobeStartMarks(data);
+    && data.marks is int && data.marks >= 0 && data.marks <= 4;
   }
-  function wardrobeRestart(id,before,after) {
+  function wardrobeRestart(wallet,id,before,after) {
    return after.revision == before.revision+1 && after.diff(before).affectedKeys()
     .hasOnly(['pages','start','position','peak','started','done','revision','creature','marks','attempt'])
     && wardrobeSoloEntry(id,{'title':after.title,'pages':after.pages,'start':after.start,'position':after.position,
@@ -141,7 +151,7 @@
        'creature':after.creature,'marks':wardrobeStartMarks(after)})
     && (after.get('attempt','') == '' && before.get('attempt','') == ''
      || after.get('attempt','') != before.get('attempt','') && after.attempt.matches('[0-9a-f-]{36}'))
-    && after.marks == (before.marks > wardrobeStartMarks(after) ? before.marks : wardrobeStartMarks(after));
+    && after.marks == wardrobeStartFloor(wallet,id,after,before.marks);
   }
   function wardrobeProgress(before,after) {
    let elapsed = request.time.toMillis()-before.started.toMillis();
@@ -319,16 +329,22 @@
     allow get: if logged() && wardrobeReader(get(wardrobeWallet(wallet)).data);
     allow create, update: if logged() && wardrobeEquip(wallet,creature,request.resource.data);
    }
+   // Imported milestone-only records are private and immutable to client readers.
+   match /retiredBooks/{book} {
+    allow get: if logged() && get(wardrobeWallet(wallet)).data.uid == self()
+     && get(wardrobeWallet(wallet)).data.group == '';
+   }
    match /books/{book} {
     allow get: if logged() && get(wardrobeWallet(wallet)).data.uid == self()
      && get(wardrobeWallet(wallet)).data.group == '';
     allow create: if logged() && get(wardrobeWallet(wallet)).data.uid == self()
-     && get(wardrobeWallet(wallet)).data.group == '' && wardrobeSoloEntry(book,request.resource.data);
+     && get(wardrobeWallet(wallet)).data.group == '' && wardrobeSoloEntry(book,request.resource.data)
+     && request.resource.data.marks == wardrobeStartFloor(wallet,book,request.resource.data,0);
     allow update: if logged() && get(wardrobeWallet(wallet)).data.uid == self()
      && get(wardrobeWallet(wallet)).data.group == ''
      && (wardrobeProgress(resource.data,request.resource.data)
       && wardrobeReadingPaid(wallet,book,resource.data,request.resource.data)
-      || wardrobeRestart(book,resource.data,request.resource.data));
+      || wardrobeRestart(wallet,book,resource.data,request.resource.data));
    }
   }
 

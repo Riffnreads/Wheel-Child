@@ -273,9 +273,10 @@
           if (book && (!event.restart || event.attempt && event.attempt===book.attempt)) {
             return {started:book.started.toMillis()};
           }
+          const retired = (await tx.get(doc(wallet(scope),'retiredBooks',key))).data();
           const initial = event.position > event.pages * 750 ? 0 : marks(event.position, event.pages);
           tx.set(ref, {title: book?.title || event.title, pages: event.pages, start: event.position, position: event.position,
-            peak: event.position, marks: Math.max(initial, book?.marks || 0), started: serverTimestamp(),
+            peak: event.position, marks: Math.max(initial,book?.marks || 0,retired?.marks || 0), started: serverTimestamp(),
             done: false, revision: book ? book.revision + 1 : 0, creature: '',
             ...(event.attempt ? {attempt:event.attempt} : {})});
           return {started: Date.now()};
@@ -304,7 +305,7 @@
       const ref = doc(wallet(scope), 'books', booksKey(event.title));
       const server = (await getDocFromServer(ref)).data();
       check(scope);
-      return {started:server.started.toMillis()};
+      return {started:server.started.toMillis(),marks:server.marks};
     }
 
     const draftKey = scope => 'wc-solo-reading-drafts-v1:' + scope.uid + ':' + scope.id;
