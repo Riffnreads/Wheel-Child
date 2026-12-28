@@ -12,7 +12,7 @@ function sourceVersions(scope) {
     : ['users/' + id + '/adventures/main'];
   const byPath = new Map(scope.observed.map(entry => [entry.path,entry]));
   assert.equal(byPath.size,scope.observed.length,'Duplicate source path.');
-  for (const creature of scope.creatures) {
+  for (const creature of scope.creatures || []) {
     if (scope.group) fixed.push(group+'/companionCare/'+creature.id,group+'/readingRewards/'+creature.id);
   }
   if (scope.group && scope.hostSave) {
