@@ -299,6 +299,25 @@ html:where(:not([data-wc-theme]),[data-wc-theme="fantasy"]) {
       &:enabled:hover {background: color-mix(in srgb, var(--wc-ui-coffee) 88%, var(--wc-ui-accent))}
     }
   }
+  & body dialog.wc-wheel-result-dialog {
+    background: color-mix(in srgb, var(--wc-ui-canvas) 88%, transparent);
+    color: var(--wc-ui-text);
+    border-color: var(--wc-ui-border);
+    box-shadow: 0 12px 36px #130c0866;
+    &::backdrop {background: #120d0b33}
+    & small {color: var(--wc-ui-text)}
+    & button {
+      background: var(--wc-ui-control);
+      border-color: var(--wc-ui-border);
+      color: var(--wc-ui-text);
+      &:enabled:hover {background: var(--wc-ui-coffee)}
+    }
+    & .wc-wheel-result-actions > button:last-child {
+      background: var(--wc-ui-coffee);
+      border-color: var(--wc-ui-accent);
+      &:enabled:hover {background: color-mix(in srgb, var(--wc-ui-coffee) 88%, var(--wc-ui-accent))}
+    }
+  }
   & body :is(dialog.wc292-modal,dialog#wcBookStartDialog,dialog#wcWheelPagesDialog,
              dialog#wc219Composer,dialog#wc219Review) {
     background: var(--wc-ui-panel) !important;
@@ -313,6 +332,24 @@ html:where(:not([data-wc-theme]),[data-wc-theme="fantasy"]) {
         background: var(--wc-ui-coffee) !important;
         border-color: var(--wc-ui-accent) !important;
       }
+    }
+  }
+  & body :is(dialog.wc292-modal,dialog#wcBookStartDialog,dialog#wcWheelPagesDialog) {
+    &::backdrop {background: var(--wc-ui-scrim)}
+    & button:not(.danger,.wc187-link,.wc210-dots) {
+      background: var(--wc-ui-control) !important;
+      color: var(--wc-ui-text) !important;
+      border-color: var(--wc-ui-border) !important;
+      &:enabled:hover {background: var(--wc-ui-coffee) !important}
+    }
+    & .wc187-toggle button[aria-pressed="true"] {
+      background: var(--wc-ui-coffee) !important;
+      color: var(--wc-ui-text) !important;
+      box-shadow: inset 0 -2px var(--wc-ui-accent) !important;
+    }
+    & .wc187-toggle button[aria-pressed="false"] {
+      background: var(--wc-ui-canvas) !important;
+      color: var(--wc-ui-muted) !important;
     }
   }
   & body #newCreatureDialog > .card {

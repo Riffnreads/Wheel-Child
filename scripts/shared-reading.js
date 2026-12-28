@@ -364,7 +364,7 @@
   // Solo and Buddy use the same painted face. Rotation and winner selection stay with each mode.
   function paintWheelFace(count, winningIndex = -1) {
     if (!count) return 'radial-gradient(circle, #673d71, #2a193d 72%)';
-    const colors = ['#66336f', '#30234d', '#632e50', '#292947', '#584075', '#492749'];
+    const colors = ['#583321', '#38271f', '#5e303c', '#2c211d', '#633e2b', '#492c43'];
     const slices = [];
     for (let index = 0; index < count; index += 1) {
       const start = index * 360 / count;
