@@ -1,0 +1,317 @@
+{
+  "count": 24,
+  "assets": [
+    {
+      "file": "otter-gather.png",
+      "size": 341894,
+      "dimensions": [
+        512,
+        512
+      ],
+      "alphaRange": [
+        0,
+        252
+      ],
+      "centerAlphaMedian": 238.0
+    },
+    {
+      "file": "cat-gather.png",
+      "size": 325239,
+      "dimensions": [
+        512,
+        512
+      ],
+      "alphaRange": [
+        0,
+        252
+      ],
+      "centerAlphaMedian": 245.0
+    },
+    {
+      "file": "wolf-gather.png",
+      "size": 311986,
+      "dimensions": [
+        512,
+        512
+      ],
+      "alphaRange": [
+        0,
+        253
+      ],
+      "centerAlphaMedian": 245.0
+    },
+    {
+      "file": "griffin-gather.png",
+      "size": 323938,
+      "dimensions": [
+        512,
+        512
+      ],
+      "alphaRange": [
+        0,
+        252
+      ],
+      "centerAlphaMedian": 246.0
+    },
+    {
+      "file": "dragon-gather.png",
+      "size": 335353,
+      "dimensions": [
+        512,
+        512
+      ],
+      "alphaRange": [
+        0,
+        252
+      ],
+      "centerAlphaMedian": 243.0
+    },
+    {
+      "file": "phoenix-gather.png",
+      "size": 321303,
+      "dimensions": [
+        512,
+        512
+      ],
+      "alphaRange": [
+        0,
+        253
+      ],
+      "centerAlphaMedian": 241.0
+    },
+    {
+      "file": "leviathan-gather.png",
+      "size": 343963,
+      "dimensions": [
+        512,
+        512
+      ],
+      "alphaRange": [
+        0,
+        252
+      ],
+      "centerAlphaMedian": 249.0
+    },
+    {
+      "file": "behemoth-gather.png",
+      "size": 334746,
+      "dimensions": [
+        512,
+        512
+      ],
+      "alphaRange": [
+        0,
+        255
+      ],
+      "centerAlphaMedian": 228.0
+    },
+    {
+      "file": "otter-release.png",
+      "size": 227803,
+      "dimensions": [
+        512,
+        512
+      ],
+      "alphaRange": [
+        0,
+        255
+      ],
+      "centerAlphaMedian": 0.0
+    },
+    {
+      "file": "cat-release.png",
+      "size": 254515,
+      "dimensions": [
+        512,
+        512
+      ],
+      "alphaRange": [
+        0,
+        253
+      ],
+      "centerAlphaMedian": 1.0
+    },
+    {
+      "file": "wolf-release.png",
+      "size": 246972,
+      "dimensions": [
+        512,
+        512
+      ],
+      "alphaRange": [
+        0,
+        255
+      ],
+      "centerAlphaMedian": 1.0
+    },
+    {
+      "file": "griffin-release.png",
+      "size": 256374,
+      "dimensions": [
+        512,
+        512
+      ],
+      "alphaRange": [
+        0,
+        248
+      ],
+      "centerAlphaMedian": 0.0
+    },
+    {
+      "file": "dragon-release.png",
+      "size": 246889,
+      "dimensions": [
+        512,
+        512
+      ],
+      "alphaRange": [
+        0,
+        255
+      ],
+      "centerAlphaMedian": 0.0
+    },
+    {
+      "file": "phoenix-release.png",
+      "size": 283094,
+      "dimensions": [
+        512,
+        512
+      ],
+      "alphaRange": [
+        0,
+        254
+      ],
+      "centerAlphaMedian": 1.0
+    },
+    {
+      "file": "leviathan-release.png",
+      "size": 280072,
+      "dimensions": [
+        512,
+        512
+      ],
+      "alphaRange": [
+        0,
+        255
+      ],
+      "centerAlphaMedian": 0.0
+    },
+    {
+      "file": "behemoth-release.png",
+      "size": 286384,
+      "dimensions": [
+        512,
+        512
+      ],
+      "alphaRange": [
+        0,
+        255
+      ],
+      "centerAlphaMedian": 0.0
+    },
+    {
+      "file": "otter-finale.png",
+      "size": 426881,
+      "dimensions": [
+        512,
+        512
+      ],
+      "alphaRange": [
+        0,
+        254
+      ],
+      "centerAlphaMedian": 1.0
+    },
+    {
+      "file": "cat-finale.png",
+      "size": 381318,
+      "dimensions": [
+        512,
+        512
+      ],
+      "alphaRange": [
+        0,
+        252
+      ],
+      "centerAlphaMedian": 2.0
+    },
+    {
+      "file": "wolf-finale.png",
+      "size": 356525,
+      "dimensions": [
+        512,
+        512
+      ],
+      "alphaRange": [
+        0,
+        255
+      ],
+      "centerAlphaMedian": 1.0
+    },
+    {
+      "file": "griffin-finale.png",
+      "size": 391206,
+      "dimensions": [
+        512,
+        512
+      ],
+      "alphaRange": [
+        0,
+        255
+      ],
+      "centerAlphaMedian": 1.0
+    },
+    {
+      "file": "dragon-finale.png",
+      "size": 411996,
+      "dimensions": [
+        512,
+        512
+      ],
+      "alphaRange": [
+        0,
+        255
+      ],
+      "centerAlphaMedian": 1.0
+    },
+    {
+      "file": "phoenix-finale.png",
+      "size": 435712,
+      "dimensions": [
+        512,
+        512
+      ],
+      "alphaRange": [
+        0,
+        253
+      ],
+      "centerAlphaMedian": 3.0
+    },
+    {
+      "file": "leviathan-finale.png",
+      "size": 469473,
+      "dimensions": [
+        512,
+        512
+      ],
+      "alphaRange": [
+        0,
+        253
+      ],
+      "centerAlphaMedian": 1.0
+    },
+    {
+      "file": "behemoth-finale.png",
+      "size": 436390,
+      "dimensions": [
+        512,
+        512
+      ],
+      "alphaRange": [
+        0,
+        255
+      ],
+      "centerAlphaMedian": 0.0
+    }
+  ]
+}
