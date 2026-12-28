@@ -266,7 +266,9 @@
   }
 
   function play(scene, {species,from,to,current=()=>true}, reveal, complete=()=>{}) {
-    if (!scene || active || !current()) {
+    if (active?.current()) return;
+    if (active) active.finish(false);
+    if (!scene || !current()) {
       if (current()) reveal();
       complete();
       return;
@@ -288,7 +290,7 @@
     for (const canvas of [back,front]) canvas.setAttribute('aria-hidden','true');
 
     let stopped=false, revealed=false, simplified=false, timer, raf, oldStageStyle;
-    const session={scene,finish};
+    const session={scene,finish,current};
     active=session;
     function unveil() {
       if (revealed || !current()) return;
@@ -428,7 +430,7 @@
     return {gather,release,finale};
   }
 
-  let active, local;
+  let active, local, localObserver;
   function localStage(scene,scope,target,repaint) {
     const same=state=>state?.key===scope.key&&state.species===scope.species;
     if (!same(local)||target<local.shown) {
@@ -437,10 +439,16 @@
       previous?.cancel?.();
     }
     const state=local;
-    if (target>state.shown&&!state.playing) {
-      if (!scene||scene.closest('[hidden]')||scope.current()===false) {
-        state.shown=target;
-      } else {
+    state.target=target;
+    state.repaint=repaint;
+    const panel=scene?.closest('[data-panel]');
+    if (!localObserver&&panel) {
+      localObserver=new MutationObserver(()=>{
+        if (!panel.hidden&&local?.current()&&local.target>local.shown&&!local.playing)local.repaint();
+      });
+      localObserver.observe(panel,{attributeFilter:['hidden']});
+    }
+    if (target>state.shown&&!state.playing&&scene&&!scene.closest('[hidden]')&&scope.current()) {
         const next=state.shown+1;
         const current=()=>local===state&&scope.current();
         state.playing=true;
@@ -452,16 +460,17 @@
           if (scene.closest('[hidden]')||document.hidden)state.shown=target;
           repaint();
         });
-      }
     }
     return state.shown;
   }
 
-  window.addEventListener('wc229-avatar-clear',()=>{
+  function resetLocal() {
     const previous=local;
     local=undefined;
     previous?.cancel?.();
-  });
+  }
+  window.addEventListener('wc229-avatar-clear',resetLocal);
+  document.getElementById('returnMenu')?.addEventListener('click',resetLocal);
   document.addEventListener('visibilitychange',()=>{if(document.hidden)active?.finish();});
   motion.addEventListener('change',()=>{if(motion.matches)active?.finish();});
   window.WheelChildEvolution={play,localStage,running:()=>!!active,
