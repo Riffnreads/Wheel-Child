@@ -337,7 +337,7 @@
       const config=await manifest;
       if (stopped)return;
       const spec=config?.transitions.find(item=>item.species===species&&item.fromStage===from+1&&item.toStage===to+1);
-      if (!spec || !current() || !visible() || !image()) return finish();
+      if (!spec || !current() || !visible()) return finish();
       if (motion.matches) {
         clearTimeout(timer);
         fallback(spec);

@@ -18,6 +18,7 @@ button.addEventListener('click',()=>{
  state.otterEvolvedStage=target;
  localStorage.setItem(KEY,JSON.stringify(state));
  window.dispatchEvent(new Event('wheelchild:otter-evolved'));
+ window.wcCloudSaveNow?.().catch(()=>{});
  sync();
 });
 new MutationObserver(sync).observe(document.getElementById('speciesDisplay'),{childList:true,subtree:true});
