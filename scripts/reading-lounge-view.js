@@ -99,7 +99,15 @@
 
     function drawSelector() {
       picker.replaceChildren(new Option('General Chat', general));
-      for (const book of books) picker.add(new Option(book.title, book.id));
+      const other = node('optgroup'), history = node('optgroup');
+      other.label = 'Other books on the shelf';
+      history.label = 'Past and on-hold discussions';
+      for (const book of books) {
+        const option = new Option(book.title, book.id);
+        if (book.id === current) picker.add(option);
+        else (book.archivedAt ? history : other).append(option);
+      }
+      for (const group of [other, history]) if (group.childElementCount) picker.append(group);
       picker.value = space;
       picker.disabled = false;
     }
@@ -655,8 +663,10 @@
       catalog(entries, id) {
         const previous = current;
         books = entries.filter(book => !book.removedAt);
-        if (id && !books.some(book => book.id === id) && books.some(book => book.id === previous)) return;
-        current = books.some(book => book.id === id) ? id : '';
+        // Book and state snapshots can arrive separately. Always refresh the filtered options,
+        // even while waiting for the next current book to arrive.
+        const has = key => books.some(book => book.id === key);
+        current = has(id) ? id : id && has(previous) ? previous : '';
         if (!playing()) return;
         if (previous !== current) watchNotices();
         const key = previous !== current && (space === previous || !previous && space === general) ? current || general
