@@ -1,0 +1,99 @@
+/* Messages only. Approved espresso/plum manifest tokens; do not alter other social views. */
+html body #wcSocialWindow[data-wc-message-ui] {
+  --message-shell:#282227;--message-list:#30292b;--message-thread:#211c20;
+  --message-divider:#53413b;--message-incoming:#332d31;--message-outgoing:#4a3a42;
+  --message-selected:#39302f;--message-accent:#d7b579;--message-text:#f0e7da;
+  --message-muted:#b8aaa2;--message-border:#8b6e48;
+  background:var(--message-shell)!important;color:var(--message-text)!important;
+  border:1px solid var(--message-border)!important;min-width:0;box-sizing:border-box;
+}
+html body #wcSocialWindow[data-wc-message-ui] header {border-color:var(--message-divider)!important;gap:8px;flex-shrink:0}
+html body #wcSocialWindow[data-wc-message-ui] h2 {color:var(--message-accent)!important}
+html body #wcSocialWindow[data-wc-message-ui] #wcSocialNav button,
+html body #wcSocialWindow[data-wc-message-ui] button:not(.wc-link):not(.wc-inbox-x) {
+  background:var(--message-incoming)!important;color:var(--message-text)!important;
+  border:1px solid var(--message-divider)!important;box-shadow:none!important;text-shadow:none!important;
+  font:600 13px system-ui,sans-serif!important;min-height:44px;transform:none!important;
+}
+html body #wcSocialWindow[data-wc-message-ui] button:focus-visible,
+html body #wcSocialWindow[data-wc-message-ui] input:focus-visible {outline:2px solid var(--message-accent)!important;outline-offset:2px}
+html body #wcSocialWindow[data-wc-message-ui] button:hover:not(:disabled) {border-color:var(--message-border)!important}
+html body #wcSocialWindow[data-wc-message-ui] #wcSocialNav {padding:10px!important;gap:6px!important;align-content:start;min-width:0}
+html body #wcSocialWindow[data-wc-message-ui] #wcSocialNav button[aria-pressed=true],
+html body #wcSocialWindow[data-wc-message-ui] .wc231-inbox[aria-current=true] {background:var(--message-selected)!important;border-color:var(--message-border)!important}
+html body #wcSocialWindow[data-wc-message-ui] #wcMessageInbox {
+  background:var(--message-list);min-height:0;min-width:0;overflow:auto;padding:10px;box-sizing:border-box;
+  scrollbar-color:var(--message-border) var(--message-list);flex:1;font:14px system-ui;
+}
+#wcMessageInbox[hidden] {display:none!important}
+html body #wcSocialWindow[data-wc-message-ui] .wc231-inbox {background:var(--message-incoming)!important;min-height:72px!important;padding:10px 34px 10px 10px!important;color:var(--message-text)!important;font-size:14px!important;align-items:center;gap:9px}
+html body #wcSocialWindow[data-wc-message-ui] .wc231-inbox-info {flex:1;min-width:0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 6px}
+html body #wcSocialWindow[data-wc-message-ui] .wc231-inbox-info strong {grid-column:1/-1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html body #wcSocialWindow[data-wc-message-ui] .wc231-inbox-info span {color:var(--message-muted)!important;font-size:12px}
+html body #wcSocialWindow[data-wc-message-ui] .wc231-inbox.wc-unread {border-color:var(--message-accent)!important}
+html body #wcSocialWindow[data-wc-message-ui] .wc-inbox-x {display:block;min-height:44px!important;min-width:32px;right:1px;top:12px;opacity:.6;color:var(--message-muted)}
+html body #wcSocialWindow[data-wc-message-ui] #wcSocialBody {min-width:0;background:var(--message-thread);scrollbar-color:var(--message-border) var(--message-thread);padding:12px;color:var(--message-text)}
+html body #wcSocialWindow[data-wc-message-ui] .wc-message-empty {display:grid;place-items:center;height:100%;color:var(--message-muted);font:14px system-ui;text-align:center}
+html body #wcSocialWindow[data-wc-message-ui] .wc-chathead {border-bottom:1px solid var(--message-divider);padding-bottom:9px;flex-shrink:0}
+html body #wcSocialWindow[data-wc-message-ui] .wc-chathead strong {color:var(--message-text);font-size:16px;overflow-wrap:anywhere}
+html body #wcSocialWindow[data-wc-message-ui] .wc231-avatar {background:var(--message-selected)!important;border-color:var(--message-border)!important}
+html body #wcSocialWindow[data-wc-message-ui] .wc-chatline {
+  background:var(--message-incoming)!important;border:1px solid var(--message-divider)!important;
+  color:var(--message-text)!important;border-radius:14px 14px 14px 4px;max-width:85%;line-height:1.45;
+}
+html body #wcSocialWindow[data-wc-message-ui] .wc-mine {background:var(--message-outgoing)!important;border-radius:14px 14px 4px 14px}
+html body #wcSocialWindow[data-wc-message-ui] .wc-msgstamp,
+html body #wcSocialWindow[data-wc-message-ui] .wc-msgsender {color:var(--message-muted)}
+html body #wcSocialWindow[data-wc-message-ui] .wc-quote {background:#211c2080;border-left-color:var(--message-accent);border-radius:4px;color:var(--message-text);opacity:1;white-space:normal}
+html body #wcSocialWindow[data-wc-message-ui] .wc-replybar:not([hidden]) {background:var(--message-incoming);border:1px solid var(--message-divider);border-left:2px solid var(--message-accent);border-radius:6px;min-width:0}
+html body #wcSocialWindow[data-wc-message-ui] .wc-replybar>div {min-width:0}
+html body #wcSocialWindow[data-wc-message-ui] .wc-action-pop,
+html body #wcSocialWindow[data-wc-message-ui] .wc-request-panel {background:var(--message-shell)!important;border-color:var(--message-border)!important;color:var(--message-text)!important}
+html body #wcSocialWindow[data-wc-message-ui] .wc-modal-shade .wc-action-pop p,
+html body #wcSocialWindow[data-wc-message-ui] .wc-request-panel span,
+html body #wcSocialWindow[data-wc-message-ui] .wc-replybar span {color:var(--message-muted)}
+html body #wcSocialWindow[data-wc-message-ui] input {background:var(--message-shell)!important;border-color:var(--message-divider)!important;color:var(--message-text)!important;min-height:44px;box-sizing:border-box}
+html body #wcSocialWindow[data-wc-message-ui] .wc-send {gap:6px}
+html body #wcSocialWindow[data-wc-message-ui] .wc-send button[type=submit],
+html body #wcSocialWindow[data-wc-message-ui] .wc-dictation-toggle {
+  width:44px;height:44px;min-width:44px;padding:0!important;display:grid;place-items:center;
+  background:#3c3035!important;border:1px solid #aa8755!important;color:#e6c78f!important;
+}
+html body #wcSocialWindow[data-wc-message-ui] .wc-dictation-toggle[aria-pressed=true] {border:2px solid #e6c78f!important;background:var(--message-outgoing)!important}
+html body #wcSocialWindow[data-wc-message-ui] .wc-dictation-panel:not([hidden]) {display:flex;flex-wrap:wrap;gap:6px;background:var(--message-list);border:1px solid var(--message-divider);padding:8px;border-radius:9px;flex-shrink:0}
+html body #wcSocialWindow[data-wc-message-ui] .wc-dictation-panel [hidden] {display:none!important}
+html body #wcSocialWindow[data-wc-message-ui] .wc-dictation-status {flex:1 0 100%;font:12px/1.4 system-ui;color:var(--message-muted);overflow-wrap:anywhere}
+html body #wcSocialWindow[data-wc-message-ui] .wc-reaction-count button {min-height:28px!important;border-radius:20px}
+html body #wcSocialWindow[data-wc-message-ui] .wc-link {color:var(--message-accent);min-height:44px}
+html body #wcSocialWindow[data-wc-message-ui] .wc-recipient-row[aria-pressed=true],html body #wcSocialWindow[data-wc-message-ui] .wc-recipient-chip {background:var(--message-selected)!important;border-color:var(--message-border)!important}
+@media(min-width:840px) {
+  html body #wcSocialWindow[data-wc-message-ui]:is([data-wc-message-ui=inbox],[data-wc-message-ui=thread]) {
+    width:min(1060px,calc(100vw - 32px));display:grid;grid-template-columns:minmax(280px,34%) minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto;
+  }
+  #wcSocialWindow[data-wc-message-ui] header {grid-column:1/-1;grid-row:1}
+  #wcSocialWindow[data-wc-message-ui] #wcSocialNav {grid-column:1;grid-row:2}
+  #wcSocialWindow[data-wc-message-ui] #wcMessageInbox {grid-column:1;grid-row:3}
+  #wcSocialWindow[data-wc-message-ui] #wcSocialBody {grid-column:2;grid-row:2/4;border-left:1px solid var(--message-divider)}
+  #wcSocialWindow[data-wc-message-ui] #wcSocialStatus {grid-column:1/-1;grid-row:4}
+}
+@media(max-width:839px) {
+  html body #wcSocialWindow[data-wc-message-ui=inbox] #wcSocialBody {display:none}
+  html body #wcSocialWindow[data-wc-message-ui=thread] #wcSocialNav {display:none!important}
+  html body #wcSocialWindow[data-wc-message-ui] #wcSocialBody {padding:8px}
+  html body #wcSocialWindow[data-wc-message-ui] .wc-chathead button {padding:6px 8px}
+  html body #wcSocialWindow[data-wc-message-ui] .wc-chathead strong {font-size:14px}
+  html body #wcSocialWindow[data-wc-message-ui] .wc-chathead .wc231-avatar {width:30px;height:30px;flex-basis:30px}
+}
+/* A single explicit action affordance opens the original full action/reaction menu. */
+html body #wcSocialWindow[data-wc-message-ui] .wc-message-actions {
+  display:flex!important;align-items:center;position:static;transform:none;float:right;margin:2px -4px -3px 4px;opacity:.7
+}
+html body #wcSocialWindow[data-wc-message-ui] .wc-message-actions button {
+  width:44px;min-width:44px;height:44px;min-height:44px!important;padding:0!important;
+  border:0!important;background:transparent!important;color:var(--message-accent)!important;font:20px system-ui!important;
+}
+html body #wcSocialWindow[data-wc-message-ui] .wc-chatline:hover .wc-message-actions,
+html body #wcSocialWindow[data-wc-message-ui] .wc-chatline:focus-within .wc-message-actions {opacity:1}
+html body #wcSocialWindow[data-wc-message-ui] .wc-chatline {max-width:calc(100% - 50px)}
+html body #wcSocialWindow[data-wc-message-ui] .wc231-message .wc-chatline {max-width:calc(100% - 85px)}
+html body #wcSocialWindow[data-wc-message-ui] .wc-message-actions {position:absolute;top:50%;transform:translateY(-50%);float:none;margin:0}
