@@ -1,0 +1,110 @@
+{
+  "assets": [
+    {
+      "path": "assets/Auras/arcane-violet.png",
+      "dimensions": [
+        512,
+        512
+      ],
+      "alphaRange": [
+        0,
+        253
+      ],
+      "centerMedianAlpha": 2.0,
+      "bytes": 280807
+    },
+    {
+      "path": "assets/Auras/frost.png",
+      "dimensions": [
+        512,
+        512
+      ],
+      "alphaRange": [
+        0,
+        252
+      ],
+      "centerMedianAlpha": 3.0,
+      "bytes": 306094
+    },
+    {
+      "path": "assets/Auras/ember.png",
+      "dimensions": [
+        512,
+        512
+      ],
+      "alphaRange": [
+        0,
+        252
+      ],
+      "centerMedianAlpha": 1.0,
+      "bytes": 258612
+    },
+    {
+      "path": "assets/Auras/tidal-mist.png",
+      "dimensions": [
+        512,
+        512
+      ],
+      "alphaRange": [
+        0,
+        252
+      ],
+      "centerMedianAlpha": 2.0,
+      "bytes": 271049
+    },
+    {
+      "path": "assets/Auras/forest-fireflies.png",
+      "dimensions": [
+        512,
+        512
+      ],
+      "alphaRange": [
+        0,
+        252
+      ],
+      "centerMedianAlpha": 1.0,
+      "bytes": 256574
+    },
+    {
+      "path": "assets/Auras/rose-petals.png",
+      "dimensions": [
+        512,
+        512
+      ],
+      "alphaRange": [
+        0,
+        253
+      ],
+      "centerMedianAlpha": 3.0,
+      "bytes": 276042
+    },
+    {
+      "path": "assets/Auras/celestial-stars.png",
+      "dimensions": [
+        512,
+        512
+      ],
+      "alphaRange": [
+        0,
+        253
+      ],
+      "centerMedianAlpha": 1.0,
+      "bytes": 323645
+    },
+    {
+      "path": "assets/Auras/shadow-magic.png",
+      "dimensions": [
+        512,
+        512
+      ],
+      "alphaRange": [
+        0,
+        252
+      ],
+      "centerMedianAlpha": 1.0,
+      "bytes": 293304
+    }
+  ],
+  "count": 8,
+  "note": "Source atlas alpha preserved; deterministic crop/resize/padding. Preview uses existing companion and backdrop assets."
+}
