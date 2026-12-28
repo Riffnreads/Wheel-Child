@@ -205,12 +205,63 @@
     }
   }
 
+  // Shop only. A 3:2 dragon and its padded square costume share the same
+  // visible height. Each entry reserves the widest idle silhouette for that
+  // form across both collections. Wider replacement poses still fit.
+  const previewRatios = {
+    cat:[1,1,1], otter:[1,1,1.02], wolf:[1,1,1.31], griffin:[1,1.05,1.10],
+    dragon:[1,1.45,1.49,1.50], phoenix:[1,1.48,1.49,1.50],
+    leviathan:[1,1.29,1.08,1.10,1.05], behemoth:[1.05,1.24,1.50,1.50,1.54]
+  };
+  const previewBounds = new Map();
+  function fitPreview(image, look) {
+    const scene = image.parentElement;
+    if (!scene || !image.naturalWidth) return;
+    const src = image.currentSrc;
+    let bounds = previewBounds.get(src);
+    if (!bounds) {
+      // Measure alpha in a small scratch canvas. Never request another form.
+      const canvas = document.createElement('canvas');
+      const size = canvas.width = canvas.height = 256;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+      let pixels;
+      try {
+        ctx.drawImage(image,0,0,size,size);
+        pixels = ctx.getImageData(0,0,size,size).data;
+      } catch { return; } // Retain the ordinary contained-image fallback.
+      let left=size, right=0, top=size, bottom=0;
+      for (let y=0;y<size;y++) for (let x=0;x<size;x++) {
+        if (pixels[4*(y*size+x)+3] < 40) continue;
+        left=Math.min(left,x); right=Math.max(right,x+1);
+        top=Math.min(top,y); bottom=Math.max(bottom,y+1);
+      }
+      if (bottom<=top) return;
+      bounds = {x:(left+right)/(2*size), y:bottom/size, height:(bottom-top)/size,
+        ratio:image.naturalWidth*(right-left)/(image.naturalHeight*(bottom-top))};
+      if (!src.startsWith('blob:')) previewBounds.set(src,bounds);
+    }
+    const placement = look.backdrop?.placement;
+    const ground = placement?.petBaselineY ?? (parseFloat(scene.style.getPropertyValue('--wc-origin'))/100 + .05);
+    if (!Number.isFinite(ground)) return;
+    const width = placement?.petMaxWidth ?? .90;
+    const height = Math.min(ground-.065,placement?.petMaxHeight ?? .72);
+    const ratio = Math.max(bounds.ratio,previewRatios[look.species][look.stage-1]);
+    const unit = 100/bounds.height;
+    scene.classList.add('wc-measured-preview');
+    image.style.setProperty('--preview-height','min('+height*unit+'cqh,'+width*unit/ratio+'cqw)');
+    image.style.setProperty('--preview-ground',ground*100+'%');
+    image.style.setProperty('--preview-center',(placement?.petCenterX ?? .5)*100+'%');
+    image.style.setProperty('--preview-offset',(-bounds.x*100)+'% '+(-bounds.y*100)+'%');
+  }
+
   function wardrobePreview(scene, status) {
     let session;
     let timer;
 
     function dispose() {
       clearTimeout(timer);
+      scene.classList.remove('wc-measured-preview');
       if (session) {
         session.removeAura?.();
         for (const src of session.frames) {
@@ -273,7 +324,7 @@
       }
     }
 
-    function show(look, set, aura) {
+    function show(look, set, aura, shopPreview) {
       dispose();
       const image = element('img');
       image.alt = set ? set.displayName + ' on ' + look.label : look.label;
@@ -299,6 +350,7 @@
           translate:'-50% 0', objectPosition:'center bottom'
         });
       } else window.wcDefaultScene(scene, look.species, look.stage);
+      if (shopPreview) image.addEventListener('load',()=>fitPreview(image,look));
       scene.replaceChildren(image);
       image.addEventListener('error', () => {
         if (session?.image !== image) return;
@@ -574,12 +626,12 @@
           || rendered.costume !== costume || rendered.backdrop !== backdrop || rendered.aura !== aura) {
           rendered = {set,stage,type,costume,backdrop,aura};
           editor.classList.toggle('wc-shop-banner-dialog',isBanner);
-          editorStages.hidden = isBanner;
+          editorStages.hidden = isBanner || (browsing && type !== 'costume');
           editor.querySelector('.wc-wardrobe-actions').hidden = isBanner;
           if (isBanner) preview.showHeader(set);
           else {
-            stageControls(editorStages,previewLook.species,stage,unlocked,next=>{stage=next;draw(set,type);editorStages.querySelector('[data-wc-preview-stage="'+next+'"]')?.focus();});
-            preview.show(scene,costume,aura);
+            if (!editorStages.hidden) stageControls(editorStages,previewLook.species,stage,unlocked,next=>{stage=next;draw(set,type);editorStages.querySelector('[data-wc-preview-stage="'+next+'"]')?.focus();});
+            preview.show(scene,costume,aura,browsing);
           }
         }
         const id = set?.id || '';
@@ -643,7 +695,7 @@
     function addCard(name, src, detail, statusText, action, sale, price = 300, appearance = null) {
       const card = element('article', '', 'wc-shop-item');
       const art = element('div', '', 'wc-shop-art');
-      if (appearance?.banner) card.classList.add('wc-shop-banner-item');
+      if (appearance?.banner && category === 'Banners') card.classList.add('wc-shop-banner-item');
       if (appearance?.background) {
         if (appearance.backdrop) {
           art.style.backgroundImage = window.wcRewardBackground(appearance.backdrop);
@@ -657,6 +709,7 @@
       if (src) {
         const image = element('img');
         if (appearance?.fallback) image.addEventListener('error', () => { image.src = appearance.fallback; }, {once:true});
+        if (category === 'Costumes') image.addEventListener('load',()=>fitPreview(image,appearance));
         image.src = src;
         image.alt = name;
         art.append(image);
@@ -678,15 +731,18 @@
     function render(updateStatus = true) {
       const speciesPanel = ['Costumes','Backdrops'].includes(category);
       $('wcShopSpeciesRow').hidden = !speciesPanel;
-      stageBar.hidden = !speciesPanel;
+      stageBar.hidden = category !== 'Costumes';
+      grid.classList.toggle('wc-shop-backdrops',category === 'Backdrops');
       grid.classList.toggle('wc-shop-banner-grid',category === 'Banners');
       const previewSpecies = filter.value;
       const maxStage = knownForms.get(previewSpecies) || 1;
-      const stage = Math.min(selectedStage || 1,maxStage);
       const isCurrentSpecies = previewSpecies === look?.species;
+      const stage = category === 'Backdrops'
+        ? Math.min(isCurrentSpecies ? look.stage : maxStage,maxStage)
+        : Math.min(selectedStage || 1,maxStage);
       const setting = isCurrentSpecies ? backdrops.find(item=>item.id===selectedBackdrop && item.species===previewSpecies) : null;
       const companion = baseLook(previewSpecies,stage,setting);
-      if (speciesPanel) stageControls(stageBar,previewSpecies,stage,maxStage,index=>{
+      if (!stageBar.hidden) stageControls(stageBar,previewSpecies,stage,maxStage,index=>{
         selectedStage=index;
         render();
         stageBar.querySelector('[data-wc-preview-stage="'+index+'"]')?.focus();

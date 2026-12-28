@@ -142,7 +142,7 @@ html body #gameShell .buddy-group-heading[data-banner] #activeBuddyGroupName,.wc
 #wcShopScreen .wc-shop-scene-art {background-size:cover;background-repeat:no-repeat}
 #wcShopScreen .wc-shop-banner-grid {grid-template-columns:repeat(2,minmax(0,1fr))}
 #wcShopScreen .wc-shop-banner-item .wc-shop-art {
-  aspect-ratio:auto; height:auto; padding:0; background:none;
+  aspect-ratio:4/1; height:auto; padding:0; background:none;
 }
 #wcShopScreen .wc-shop-banner-item .wc-shop-art:empty {display:none}
 #wcShopScreen .wc-shop-banner-item img {display:block;width:100%;height:auto;object-fit:contain}
@@ -191,3 +191,34 @@ html body[data-wc-joined-hub][data-wc-joined-wardrobe-ready] #gameShell [data-pa
   background-position:center var(--wc-origin);
 }
 #wcShopScreen .wc-shop-scene-art[data-wc-toned] > img {filter:var(--wc-sprite-tone)}
+
+/* Compare the actual painted area, independent of transparent PNG margins. */
+#wcShopScreen .wc-measured-preview,
+#companionEditOverlay #wcWardrobePreview.wc-measured-preview {
+  container-type:size; position:relative; overflow:hidden; padding:0;
+}
+#wcShopScreen .wc-measured-preview > img,
+#companionEditOverlay #wcWardrobePreview.wc-measured-preview > img {
+  position:absolute!important; inset:var(--preview-ground) auto auto var(--preview-center)!important;
+  translate:var(--preview-offset)!important; margin:0!important;
+  width:auto!important; height:var(--preview-height)!important;
+  max-width:none!important; max-height:none!important;
+}
+#wcShopScreen .wc-shop-backdrops .wc-shop-art {
+  padding:0; aspect-ratio:3/2; background-color:#211a1b;
+  background-size:contain; background-position:center; background-repeat:no-repeat;
+}
+#wcShopScreen .wc-shop-backdrops .wc-shop-art:not([data-ground]) {background-image:none}
+#wcShopScreen .wc-shop-art {min-width:0; grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+#wcShopScreen .wc-shop-art img {min-width:0;min-height:0}
+@supports (grid-template-rows:subgrid) {
+  #wcShopScreen .wc-shop-item {
+    grid-row:span 6;display:grid;grid-template-rows:subgrid;row-gap:0;
+    grid-template-columns:minmax(0,1fr);
+  }
+  #wcShopScreen .wc-shop-item-body {
+    grid-row:2 / span 5;display:grid;grid-template-rows:subgrid;row-gap:0;
+    grid-template-columns:minmax(0,1fr);align-items:start;overflow-wrap:anywhere;
+  }
+  #wcShopScreen .wc-shop-item-body button {justify-self:start;max-width:100%}
+}
