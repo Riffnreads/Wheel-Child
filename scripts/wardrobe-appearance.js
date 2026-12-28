@@ -44,8 +44,8 @@
       return;
     }
     stage.dataset.wcFantasyBackdrop = backdrop.id;
-    const p = backdrop.placement;
-    art.style.backgroundImage = 'url("./' + backdrop.image + '")';
+    const {background, placement:p} = window.wcRewardArt(backdrop);
+    art.style.backgroundImage = background;
     art.style.backgroundPosition = p.backgroundPosition;
     stage.style.setProperty('--wc-fantasy-x', p.petCenterX * 100 + '%');
     stage.style.setProperty('--wc-fantasy-bottom', (1 - p.petBaselineY) * 100 + '%');

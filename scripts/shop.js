@@ -55,6 +55,36 @@
     });
   }
 
+  // Static imageOverride paths from GroundedEnvironments/reward-manifest.json.
+  // Resolve only for an existing catalog entry. Never modify the item.
+  const rewardArtIds = new Set([
+    'moonlit-orangerie', 'witchs-reading-nook', 'lilypond-haven', 'lantern-riverwalk',
+    'aurora-pines', 'autumn-hearth', 'cloudspire-roost', 'stormwatch-ruins',
+    'emberfall-forge', 'amethyst-vault', 'sunrise-sanctuary', 'dusklight-garden',
+    'coral-palace', 'moon-tide-grotto', 'mosswood-sanctuary', 'celestial-mesa',
+  ]);
+  function rewardImage(item) {
+    const path = item.species + '/' + item.id + '.webp';
+    return rewardArtIds.has(item.id) && item.image === 'assets/Backdrops/' + path
+      ? 'assets/GroundedEnvironments/rewards/' + path : item.image;
+  }
+  window.wcRewardArt = item => {
+    const file = rewardImage(item);
+    const original = 'url("' + new URL(item.image,document.baseURI).href + '")';
+    if (file === item.image) return {background:original, placement:item.placement};
+    const key = '--wc-reward-' + item.id;
+    const root = document.documentElement.style;
+    if (!root.getPropertyValue(key)) {
+      const probe = new Image();
+      probe.onerror = () => root.setProperty(key,original);
+      probe.src = './' + file;
+      root.setProperty(key,'url("' + probe.src + '")');
+    }
+    const placement = item.id === 'lilypond-haven'
+      ? {...item.placement, petBaselineY:.82} : item.placement;
+    return {background:'var(' + key + ')', placement};
+  };
+
   const backdropsReady = assetCatalog('Backdrops','backdrops',200).catch(() => []);
   const iconsReady = window.WheelChildSharedChapter.extend(assetCatalog('Icons','icons',75).catch(() => []),'icon');
   window.WheelChildIcons = iconsReady;
@@ -164,6 +194,13 @@
         return;
       }
       scene.style.backgroundImage = look.background;
+      const p = look.placement;
+      scene.style.backgroundPosition = p?.backgroundPosition || '';
+      if (p) Object.assign(image.style, {
+        position:'absolute', left:p.petCenterX * 100 + '%', bottom:(1 - p.petBaselineY) * 100 + '%',
+        width:p.petMaxWidth * 100 + '%', height:p.petMaxHeight * 100 + '%',
+        transform:'translateX(-50%)', objectPosition:'center bottom'
+      });
       scene.replaceChildren(image);
       const removeAura = aura && window.WheelChildAuras.mount(scene, aura, () => ({image,source:initial}));
       session = {look, set, initial, image, removeAura, action: 0, frames: new Set(), requests: new Map()};
@@ -301,7 +338,7 @@
       const draw = (set, type = 'costume') => {
         const backdrop = type === 'backdrop' ? set : backdrops.find(item => item.id === selectedBackdrop);
         const costume = type === 'costume' ? set : sets?.find(item => item.id === equipped);
-        const scene = backdrop ? {...previewLook, background: 'url("./' + backdrop.image + '")'} : previewLook;
+        const scene = backdrop ? {...previewLook, ...window.wcRewardArt(backdrop)} : previewLook;
         const aura = type === 'aura' ? set : window.WheelChildAura();
         editor.querySelector('.wc-wardrobe-actions').hidden = type === 'banner';
         if (type === 'banner') preview.showHeader(set);
@@ -366,7 +403,10 @@
       const art = element('div', '', 'wc-shop-art');
       if (src) {
         const image = element('img');
-        image.src = src;
+        if (src.fallback && src.url !== src.fallback) {
+          image.addEventListener('error', () => { image.src = src.fallback; }, {once:true});
+        }
+        image.src = src.url || src;
         image.alt = name;
         art.append(image);
       }
@@ -421,7 +461,7 @@
             () => openEditor(null,companion,'backdrop'));
         }
         for (const item of backdrops.filter(entry => entry.species === filter.value)) {
-          addCard(item.name,'./'+item.image,'Fantasy backdrop',
+          addCard(item.name,{url:'./'+rewardImage(item), fallback:'./'+item.image},'Fantasy backdrop',
             selectedBackdrop === item.id ? 'Equipped' : account?.owned.has(item.id) ? 'Owned' : '200 tokens · Locked',
             () => openEditor(item, companion.species === item.species ? companion : {...companion,
               species:item.species,stage:1,label:speciesNames[item.species]+' · Stage 1',
