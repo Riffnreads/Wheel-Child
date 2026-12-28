@@ -1,18 +1,24 @@
-/* Atlas-v2 uses fixed 192 × 208 cells. The original art is drawn without re-encoding it. */
+/* Atlas-v2 uses fixed 192 × 208 cells from the original sprite sheet. */
 (function () {
   const cellWidth = 192, cellHeight = 208;
+  const idle = [0, 0];
   const poses = {
-    wave: {row: 3, frames: 4, interval: 155},
-    jump: {row: 4, frames: 5, interval: 135},
-    think: {row: 8, frames: 6, interval: 165},
-    blink: {row: 0, frames: 7, interval: 110}
+    wave: [3, [180, 240, 420, 240]],
+    jump: [4, [230, 155, 230, 170, 270]],
+    gesture: [6, [190, 280, 380, 320, 220, 160]],
+    think: [7, [380, 290, 330, 290, 420, 210]],
+    read: [8, [260, 480, 480, 420, 340, 250]],
+    blink: [0, [70, 65, 90, 65, 110]]
   };
-  const explaining = new Set(['Teaching', 'Explaining', 'Thinking']);
+  const cues = {
+    menu: ['wave', 'gesture', 'glance', 'idle', 'think', 'idle', 'gesture', 'jump', 'idle'],
+    solo: ['wave', 'gesture', 'idle', 'glance', 'think', 'gesture', 'idle', 'glance', 'read', 'jump', 'idle']
+  };
 
   window.WheelChildAtlas = canvas => {
     const context = canvas.getContext('2d');
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-    let sprite, ready, timer, mode, direction, playing, followTarget;
+    let sprite, ready, timer, cue, target;
 
     function warm() {
       if (!ready) {
@@ -34,84 +40,69 @@
       canvas.dataset.atlasFrame = row + ':' + column;
     }
 
-    function settle() {
-      playing = false;
-      if (!mode) return;
-      if (followTarget && direction !== undefined) {
-        draw(9 + Math.floor(direction / 8), direction % 8, 'look');
-      } else {
-        draw(0, 0, 'idle');
-        if (!reduced.matches && !document.hidden) {
-          timer = setTimeout(() => play('blink'), 5000 + Math.random() * 3000);
-        }
-      }
-    }
-
-    function play(action) {
-      clearTimeout(timer);
-      if (!mode || reduced.matches || document.hidden) {
-        settle();
-        return;
-      }
-      const sequence = poses[action];
-      playing = true;
-      let frame = 0;
+    function animate(frames, pose, done) {
+      let index = 0;
       function advance() {
-        if (frame === sequence.frames) {
-          settle();
-          return;
-        }
-        draw(sequence.row, frame++, action);
-        timer = setTimeout(advance, sequence.interval);
+        if (index === frames.length) return done();
+        const [row, column, dwell] = frames[index++];
+        draw(row, column, pose);
+        timer = setTimeout(advance, dwell);
       }
       advance();
     }
 
-    function show(pose, target) {
+    function named(pose) {
+      const [row, intervals] = poses[pose];
+      animate(intervals.map((dwell, column) => [row, column, dwell]), pose, settle);
+    }
+
+    function settle() {
       clearTimeout(timer);
-      direction = undefined;
-      followTarget = Boolean(target);
-      mode = pose;
-      if (pose === 'Welcome') play('wave');
-      else if (pose === 'Celebrate') play('jump');
-      else if (explaining.has(pose)) play('think');
-      else settle();
+      if (!cue) return;
+      draw(...idle, 'idle');
+      if (!reduced.matches && !document.hidden) {
+        timer = setTimeout(() => named('blink'), 5600);
+      }
+    }
+
+    function glance() {
+      if (!target) return settle();
+      const face = canvas.getBoundingClientRect();
+      const dx = (target.left + target.right - face.left - face.right) / 2;
+      const dy = (target.top + target.bottom - face.top - face.bottom) / 2;
+      if (Math.hypot(dx, dy) < 24) return settle();
+      // Natural diagonals from the sheet. Stay shallow on downward targets,
+      // and preserve a gently lifted gaze toward controls above the card.
+      const side = dx >= 0;
+      const lifted = dy < -Math.abs(dx) * .65;
+      const near = side ? 2 : 14;
+      const far = lifted ? (side ? 1 : 15) : (side ? 3 : 13);
+      const direction = (index, time) => [9 + Math.floor(index / 8), index % 8, time];
+      animate([direction(near, 240), direction(far, 440), direction(near, 260)], 'look', settle);
+    }
+
+    function show(mode, step) {
+      clearTimeout(timer);
+      cue = cues[mode]?.[step] || 'idle';
+      target = null;
+      draw(...idle, 'idle');
+      if (reduced.matches || document.hidden || cue === 'idle') return settle();
+      timer = setTimeout(cue === 'glance' ? glance : () => named(cue),
+        cue === 'glance' ? 720 : cue === 'wave' ? 180 : 340);
     }
 
     function aim(rect) {
-      if (!mode || !followTarget) return;
-      let next;
-      if (rect) {
-        const face = canvas.getBoundingClientRect();
-        const dx = (rect.left + rect.right - 2 * face.left - face.width) / 2;
-        const dy = (rect.top + rect.bottom - 2 * face.top - face.height) / 2;
-        if (Math.hypot(dx, dy) > 12) {
-          next = (Math.round(Math.atan2(dx, -dy) * 8 / Math.PI) + 16) % 16;
-        }
-      }
-      if (direction !== next) {
-        direction = next;
-        if (!playing) {
-          clearTimeout(timer);
-          settle();
-        }
-      }
+      if (cue === 'glance') target = rect;
     }
 
     function hide() {
       clearTimeout(timer);
-      mode = undefined;
-      playing = false;
+      cue = null;
+      target = null;
     }
 
-    function preferenceChanged() {
-      if (!mode) return;
-      clearTimeout(timer);
-      settle();
-    }
-
-    reduced.addEventListener('change', preferenceChanged);
-    document.addEventListener('visibilitychange', preferenceChanged);
+    reduced.addEventListener('change', settle);
+    document.addEventListener('visibilitychange', settle);
     return {warm, show, aim, hide};
   };
 })();
