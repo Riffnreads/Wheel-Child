@@ -243,3 +243,9 @@ The Library Hub refresh is implemented on an isolated branch based on deployed 2
 
 - Solo and host hubs display the current token balance beside Shop and inside it. Joined readers retain a read-only shared balance beside the companion name. No token transaction or grant is introduced.
 - Local checks used the production test entry at widths from 320px to 1920px. Paired emulator accounts confirmed shared care and live balances, and the existing Solo account confirmed care, account switching and Shop. The 20 tutorial steps and River Guardian scene-to-preview background parity were checked separately. Owner visual review is pending.
+
+## Queued — linked Solo Reading Partners
+
+Keep private manual names for people without Wheel Child accounts. After the wardrobe balance and Buddy evolution release gates clear, add an explicit exact-username lookup using the existing username and public profile mechanisms. Store a linked reader by stable account ID and display name. Keep existing manual names plain, and open linked profiles through the current visibility checks.
+
+Preserve old reading-partner text and carry links separately through current, parked, completed and unfinished reads in the same account and adventure. Deduplicate linked readers by account ID and keep manual entries separate. Verify removal, rename, account switching and privacy. This lookup sends no invitation or notification, adds no group membership, and leaves reading progress, XP and history visibility unchanged. Any future public activity, reading history or achievement view needs a separate design and privacy review.
