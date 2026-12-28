@@ -123,8 +123,8 @@ function same(left,right){assert.deepEqual(left,right);counts.checked++;}
     // Keep the legacy current book while two independently authorized readers race.
     await seed(async db=>{
       await updateDoc(target(db),{adminPermissions:{admin:{books:true,wheel:true},legacy:{wheelList:true}}});
-      await setDoc(target(db,'readingWheelEntries','wheel-a'),{title:'The hunger of the Gods',author:''});
-      await setDoc(target(db,'readingWheelEntries','wheel-b'),{title:'Another title',author:''});
+      await setDoc(target(db,'readingWheelEntries','wheel-a'),{title:'The hunger of the Gods',author:'First Writer'});
+      await setDoc(target(db,'readingWheelEntries','wheel-b'),{title:'Another title',author:'Second Writer'});
       await updateDoc(target(db,'readingState','current'),{wheel:['wheel-a','wheel-b'],winner:''});
     });
     const beforeSpin=await state();
@@ -172,6 +172,130 @@ function same(left,right){assert.deepEqual(left,right);counts.checked++;}
       wheel:[...capped.wheel,'cap-31'],revision:capped.revision+1
     }));
     same(await state(),capped);
+    // Multi-active reads keep the pending Wheel and legacy current pointer independent.
+    const known = await state();
+    await seed(async db=>{
+      await updateDoc(target(db),{adminPermissions:{admin:{books:true},legacy:{wheelList:true}}});
+      await updateDoc(target(db,'readingState','current'),{wheel:['queued-result'],winner:'queued-result'});
+      await setDoc(target(db,'readingWheelEntries','queued-result'),{title:'Queued result',author:''});
+    });
+    const original = await data(target(host,'readingBooks',known.current));
+    const queued = await state();
+    const next = await ok(as.saveBook(null,{title:'One more active read',author:'A',pages:110,rewardEligible:true}));
+    await denied(gs.start(queued.revision,next.id));
+    await denied(as.start(queued.revision,next.id,null,next,queued.winner));
+    await ok(as.start(queued.revision,next.id,null,next));
+    const multi = await state();
+    same([multi.current,multi.winner],[next.id,queued.winner]);
+    same(await data(target(host,'readingBooks',known.current)),original);
+    await ok(gs.join({...original,id:known.current},'pages',3));
+    await ok(gs.join(next,'pages',4));
+    const activeIds=[known.current,next.id];
+    await seed(db=>Promise.all(activeIds.map(id=>updateDoc(target(db,'readingProgress',id+'_guest'),
+      {startedAt:Timestamp.fromMillis(Date.now()-10800000)}))));
+    const previousRewards=await data(target(host,'readingRewards','cat'));
+    await ok(Promise.all([gs.save({...original,id:known.current},0,'pages',original.pages,true),
+      gs.save(next,0,'pages',next.pages,true)]));
+    const currentRewards=await data(target(host,'readingRewards','cat'));
+    same(currentRewards.completed,previousRewards.completed+2);
+    for(const id of activeIds)assert(await data(target(host,'readingEvolution',id)));
+    const beforeDelete = await data(target(host,'readingProgress',known.current+'_guest'));
+    await denied(gs.archive(multi.revision,known.current));
+    await ok(as.archive(multi.revision,known.current));
+    same(await state(),multi);
+    await ok(as.remove(multi.revision,known.current));
+    const removed = await data(target(host,'readingBooks',known.current));
+    await denied(gs.deleteRecord(known.current,removed.removedAt));
+    await ok(as.deleteRecord(known.current,removed.removedAt));
+    assert((await data(target(host,'readingBooks',known.current))).deletedAt);
+    await assert.rejects(as.restore(known.current));
+    await denied(updateDoc(target(admin,'readingBooks',known.current),{removedAt:null}));
+    await denied(setDoc(target(admin,'readingBooks','recreated-original'),{...original,
+      title:' '+original.title.toUpperCase()+' ',startedAt:null,archivedAt:null}));
+    same(await data(target(host,'readingProgress',known.current+'_guest')),beforeDelete);
+    same(await state(),multi);
+
+    const deleted={...await data(target(host,'readingBooks',known.current)),id:known.current};
+    const completedReward=await data(target(host,'readingRewards','cat'));
+    const evolution=await data(target(host,'readingEvolution',deleted.id));
+    const details={title:deleted.title.toUpperCase(),author:deleted.author,pages:deleted.pages};
+    await denied(gs.reAdd(deleted,details));
+    await denied(ls.reAdd(deleted,details));
+    await assert.rejects(as.reAdd(deleted,{...details,author:'Another author'}));
+    await assert.rejects(as.reAdd(deleted,{...details,pages:details.pages+1}));
+    await denied(updateDoc(target(admin,'readingBooks',deleted.id),{removedAt:null,deletedAt:null,pages:details.pages+1}));
+    const reAdds=await Promise.all([hs.reAdd(deleted,details),as.reAdd(deleted,details)]);
+    same(reAdds.filter(Boolean).length,1);
+    same(await hs.reAdd(deleted,details),false);
+    same(await state(),multi);
+    same(await data(target(host,'readingProgress',deleted.id+'_guest')),beforeDelete);
+    same(await data(target(host,'readingRewards','cat')),completedReward);
+    same(await data(target(host,'readingEvolution',deleted.id)),evolution);
+
+    await ok(as.remove(multi.revision,deleted.id));
+    const removedAgain=await data(target(host,'readingBooks',deleted.id));
+    await ok(as.deleteRecord(deleted.id,removedAgain.removedAt));
+    await assert.rejects(as.reAdd(deleted,details));
+    await denied(as.enterWheel(multi.revision,details.title,details.author));
+    await denied(ls.enterWheel(multi.revision,details.title,details.author));
+    await assert.rejects(hs.enterWheel(multi.revision,details.title,'Another author'));
+    await ok(hs.enterWheel(multi.revision,details.title,details.author));
+    let winner=await state();
+    same(winner.wheel.includes(deleted.id),true);
+    same(Boolean((await data(target(host,'readingBooks',deleted.id))).deletedAt),true);
+    await ok(hs.spin(winner.revision,true));
+    winner=await state();
+    same(winner.winner,deleted.id);
+    const wheelStart={...await data(target(host,'readingBooks',deleted.id)),remove:false};
+    await denied(gs.start(winner.revision,deleted.id,wheelStart));
+    await denied(as.start(winner.revision,deleted.id,{...wheelStart,remove:true}));
+    same(await state(),winner);
+    await ok(as.start(winner.revision,deleted.id,wheelStart));
+    same((await state()).current,deleted.id);
+    same((await data(target(host,'readingBooks',deleted.id))).deletedAt,null);
+    same(await data(target(host,'readingProgress',deleted.id+'_guest')),beforeDelete);
+    same(await data(target(host,'readingRewards','cat')),completedReward);
+    same(await data(target(host,'readingEvolution',deleted.id)),evolution);
+    await assert.rejects(gs.save({...deleted,id:deleted.id},beforeDelete.revision,'pages',deleted.pages,true));
+    same(await data(target(host,'readingRewards','cat')),completedReward);
+
+    const untitledAuthor=await ok(as.saveBook(null,{title:'A Book Without an Author',author:'',pages:117,rewardEligible:true}));
+    await ok(as.start((await state()).revision,untitledAuthor.id));
+    await ok(gs.join(untitledAuthor,'pages',12));
+    await ok(gs.setDnf(untitledAuthor.id,0,true));
+    const authorlessProgress=await data(target(host,'readingProgress',untitledAuthor.id+'_guest'));
+    const authorlessRef=target(host,'readingBooks',untitledAuthor.id);
+    await ok(as.remove((await state()).revision,untitledAuthor.id));
+    await ok(as.deleteRecord(untitledAuthor.id,(await data(authorlessRef)).removedAt));
+    const exactSaved=await data(authorlessRef);
+    const savedAuthorless={id:untitledAuthor.id,...exactSaved};
+    await denied(gs.reAdd(savedAuthorless,untitledAuthor));
+    await denied(ls.reAdd(savedAuthorless,untitledAuthor));
+    await assert.rejects(as.reAdd(savedAuthorless,{...untitledAuthor,author:'Unverified Author'}));
+    await assert.rejects(as.reAdd(savedAuthorless,{...untitledAuthor,pages:118}));
+    await ok(as.reAdd(savedAuthorless,untitledAuthor));
+    same(await data(authorlessRef),{...exactSaved,removedAt:null,deletedAt:null});
+    await ok(as.remove((await state()).revision,untitledAuthor.id));
+    await ok(as.deleteRecord(untitledAuthor.id,(await data(authorlessRef)).removedAt));
+    const currentDeleted={id:untitledAuthor.id,...await data(authorlessRef)};
+    const queueRev=(await state()).revision;
+    await assert.rejects(hs.enterWheel(queueRev,untitledAuthor.title,''));
+    await assert.rejects(hs.enterWheel(queueRev,untitledAuthor.title,'',null,savedAuthorless));
+    await denied(ls.enterWheel(queueRev,untitledAuthor.title,'',null,currentDeleted));
+    await denied(as.enterWheel(queueRev,untitledAuthor.title,'',null,currentDeleted));
+    await ok(hs.enterWheel(queueRev,'a book without an author','',null,currentDeleted));
+    const authorlessState=await state();
+    same(authorlessState.wheel.includes(untitledAuthor.id),true);
+    await seed(db=>updateDoc(target(db,'readingState','current'),{winner:untitledAuthor.id}));
+    await denied(gs.start(authorlessState.revision,untitledAuthor.id,currentDeleted));
+    await ok(as.start(authorlessState.revision,untitledAuthor.id,currentDeleted));
+    const recovered=await data(authorlessRef);
+    same(recovered.startedAt,currentDeleted.startedAt);
+    same([recovered.title,recovered.author,recovered.pages,recovered.removedAt,recovered.deletedAt],
+      [untitledAuthor.title,'',117,null,null]);
+    same(await data(target(host,'readingProgress',untitledAuthor.id+'_guest')),authorlessProgress);
+    same(await data(target(host,'readingRewards','cat')),completedReward);
+
     await seed(db=>updateDoc(target(db),{memberIds:['host','admin','legacy']}));
     await denied(getDocFromServer(guestRef));
     await denied(gs.setParticipation(id,'guest',true));

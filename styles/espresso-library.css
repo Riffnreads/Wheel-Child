@@ -296,6 +296,65 @@ html:where(:not([data-wc-theme]),[data-wc-theme="fantasy"]) {
       }
     }
   }
+  /* Buddy Home uses a single rounded surface, with dividers inset from the edge. */
+  & body[data-wc-screen="game"] #gameShell [data-panel="buddyHome"] {
+    background: var(--wc-ui-card) !important;
+    border-radius: 14px !important;
+    padding: 0 clamp(14px, 3vw, 22px) !important;
+    & > .wc247b-block {
+      background: transparent !important;
+      padding: 16px 0;
+      min-height: 0;
+      overflow-wrap: anywhere;
+      & > p:last-child {margin-bottom: 0}
+    }
+    & #wc247bRoster :is(.wc-row,.wc231-info,.wc231-info > *) {min-width: 0}
+    /* Paint only the fallback. The profile painter supplies inline initial colors. */
+    & #wc247bRoster .wc231-avatar:not(:has(img)) {
+      background: var(--wc-ui-coffee);
+      border: 1px solid var(--wc-ui-border);
+      color: var(--wc-ui-accent);
+      font-size: 17px;
+    }
+    & #wc247bRoster .wc231-avatar:has(img) {background: transparent !important}
+    & .wc-announcement-jump {
+      background: var(--wc-ui-coffee) !important;
+      border-color: var(--wc-ui-border) !important;
+      color: var(--wc-ui-text) !important;
+    }
+    & #wc247bReaders {max-width: 100%; white-space: normal}
+  }
+  & body[data-wc-screen="game"][data-wc-solo="false"] #gameShell nav.tabbar button[data-tab]:not([hidden]) {
+    padding: 11px clamp(3px, 0.9vw, 6px) 9px !important;
+    gap: 6px;
+    font-size: clamp(8.5px, 2.55vw, 11.75px) !important;
+    &:not([data-tab="lounge"]) span {max-width: none; white-space: nowrap}
+    & span {
+      text-wrap: balance;
+      @media (max-width: 470px) {letter-spacing: -.065em !important}
+    }
+  }
+
+  /* Developer controls and the two-action reset prompt on the Companion tab. */
+  & body #gameShell #wc184Developer,
+  & body:has(#gameShell [data-panel="home"]:not([hidden]) #wc184Developer[open])
+      > dialog.wc178-dialog:has(> button.bookbtn:nth-last-child(2) + button.small-btn) {
+    border-color: var(--wc-ui-divider) !important;
+    & :is(input,select,button) {
+      background: var(--wc-ui-canvas) !important;
+      color: var(--wc-ui-text) !important;
+      border-color: var(--wc-ui-border) !important;
+      &:focus-visible {outline: 2px solid var(--wc-ui-accent) !important; outline-offset: 2px !important}
+      &:disabled {background: var(--wc-ui-surface) !important; color: var(--wc-ui-muted) !important; border-color: var(--wc-ui-divider) !important}
+    }
+    & button:enabled {
+      background: var(--wc-ui-coffee) !important;
+      &:hover {background: var(--wc-ui-selected) !important}
+    }
+    & .wc203-resets {border-color: var(--wc-ui-divider)}
+    &:is(dialog) {background: var(--wc-ui-panel) !important; border-color: var(--wc-ui-border) !important}
+  }
+
   /* Readers & Invitations opens with a title, tab rail and a single content section. */
   & body #wcSocialWindow:has(#wcSocialBody > h3:first-child + .wc-tabs + div:last-child) {
     & :is(#wcSocialClose,#wcSocialBody > .wc-tabs > button,#wcWardrobeGroupIcon,.wc247e-save) {
