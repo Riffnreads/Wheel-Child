@@ -91,8 +91,10 @@ html body[data-wc-screen="game"] #gameShell::before {
   background:linear-gradient(180deg,#181024b8,#181024d9);
 }
 html body #companionMenu #menuLanding .menu-title {
-  padding-inline: .32em;
-  margin-inline: -.22em;
+  /* The decorative L extends past the text box. Give its gradient more
+     room without changing the title's layout or the glyph positions. */
+  padding: .32em .7em;
+  margin: -.22em -.6em;
   overflow: visible;
 }
 
