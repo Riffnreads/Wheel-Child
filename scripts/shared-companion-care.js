@@ -93,18 +93,81 @@
         && invite.status === 'accepted'));
   }
 
-  function service({doc, db, runTransaction, user, now = Date.now}) {
+  // Firestore's authenticated BatchGet returns a server readTime even with an
+  // empty field mask. Only the current reader's group is read for this clock.
+  function serverClock(auth, request = fetch, monotonic = () => performance.now()) {
+    let sample, generation = 0;
+    const maxRoundTrip = 4000, reuseFor = 5000, expireAction = 18000, displayFor = 60000;
+    const unavailable = () => new Error('Shared care could not check server time. Check your connection and try again.');
+    function matching(group, uid, limit) {
+      const elapsed = sample && monotonic() - sample.received;
+      return sample && auth.currentUser === sample.user && sample.user.uid === uid && sample.group === group
+        && elapsed >= 0 && elapsed <= limit;
+    }
+    function time(anchor) {
+      // Advance from receipt. The full round trip is bounded, so this stays
+      // slightly behind Firestore time instead of awarding an early cooldown.
+      return anchor.server + Math.floor(monotonic() - anchor.received);
+    }
+    return {
+      clear() { sample = undefined; generation++; },
+      peek(group, uid) {return matching(group, uid, displayFor) ? time(sample) : null;},
+      async action(group, uid) {
+        const current = auth.currentUser, active = generation;
+        if (!current || current.uid !== uid) throw unavailable();
+        if (!matching(group, uid, reuseFor)) {
+          const project = auth.app.options.projectId;
+          const root = 'projects/' + project + '/databases/(default)/documents';
+          const name = root + '/wcGroups/' + group;
+          const controller = new AbortController();
+          let timer;
+          try {
+            const token = await current.getIdToken();
+            if (auth.currentUser !== current || active !== generation) throw unavailable();
+            timer = setTimeout(() => controller.abort(),maxRoundTrip);
+            const started = monotonic();
+            const response = await request('https://firestore.googleapis.com/v1/' + root + ':batchGet',{
+              method:'POST', headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},
+              body:JSON.stringify({documents:[name],mask:{fieldPaths:['careClockOnly']}}),
+              cache:'no-store',redirect:'error',signal:controller.signal
+            });
+            if (!response.ok) throw unavailable();
+            const rows = await response.json();
+            const readTime = rows?.[0]?.readTime;
+            const stamp = typeof readTime==='string' &&
+              /^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2})(?:\.(\d{1,9}))?Z$/.exec(readTime);
+            const server = stamp && Date.parse(stamp[1]+'.'+(stamp[2]||'').slice(0,3).padEnd(3,'0')+'Z');
+            const received = monotonic();
+            if (rows?.length!==1 || rows[0]?.found?.name!==name || !Number.isFinite(server)
+              || received<started || received-started>maxRoundTrip
+              || auth.currentUser!==current || active!==generation) throw unavailable();
+            sample = {user:current,group,server,received};
+          } catch {
+            throw unavailable();
+          } finally { clearTimeout(timer); }
+        }
+        const anchor = sample;
+        return {at:time(anchor), fresh:()=>{
+          const elapsed = monotonic() - anchor.received;
+          return auth.currentUser===current && active===generation && elapsed>=0 && elapsed<=expireAction;
+        }};
+      }
+    };
+  }
+
+  function service({doc, db, runTransaction, user, now = Date.now, clock}) {
     const group = id => doc(db, 'wcGroups', id);
     const current = id => doc(db, 'wcGroups', id, 'companion', 'current');
     const care = (id, creature) => doc(db, 'wcGroups', id, 'companionCare', creature);
     const pointer = id => care(id, '_current');
     const invite = (id, uid) => doc(db, 'wcBuddyInvites', id + '_' + uid);
 
-    async function mutate(id, creature, action) {
+    async function mutate(id, creature, action, isCurrent = () => true) {
       const uid = user();
       if (!uid) throw Error('Sign in to care for this companion.');
       // Reuse the original time on retries so one click cannot become a later action.
-      const at = now();
+      const reading = clock ? await clock.action(id,uid) : {at:now(),fresh:()=>true};
+      const {at} = reading;
       const ledgerVersion = state => JSON.stringify(state, (_key, value) =>
         value && typeof value === 'object'
           ? Object.fromEntries(Object.keys(value).sort().map(key => [key, value[key]]))
@@ -112,6 +175,8 @@
       let attemptedLedger;
       const transact = (previousLedger, denied) => runTransaction(db, async tx => {
         attemptedLedger = undefined;
+        if (!isCurrent() || user()!==uid) return null;
+        if (!reading.fresh()) throw Error('The shared care request took too long. Try again when connected.');
         const membership = (await tx.get(group(id))).data();
         const accepted = membership?.hostId === uid ? null : (await tx.get(invite(id, uid))).data();
         if (user() !== uid || !authorized(membership, uid, accepted, id)) throw Error('Membership unavailable.');
@@ -120,10 +185,12 @@
         const ref = care(id, creature);
         const state = (await tx.get(ref)).data();
         if (!state || user() !== uid) throw Error('Shared care is unavailable.');
+        if (!isCurrent()) return null;
         const version = ledgerVersion(state);
         if (denied && version === previousLedger) throw denied;
         const result = apply(state, uid, action, at, membership.memberIds.length);
         if (result) {
+          if (!reading.fresh()) throw Error('The shared care request took too long. Try again when connected.');
           attemptedLedger = version;
           tx.set(ref, result.state);
         }
@@ -186,7 +253,7 @@
     return {mutate, publish, care, current, pointer};
   }
 
-  const api = {rules, labels, target, tokenReward, addReward, seed, availability, apply, project, authorized, service};
+  const api = {rules, labels, target, tokenReward, addReward, seed, availability, apply, project, authorized, serverClock, service};
   if (typeof module === 'object') module.exports = api;
   else window.wc287SharedCare = api;
 })();

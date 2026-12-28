@@ -1176,9 +1176,9 @@ function wcCareTime(ms){const m=Math.ceil(ms/60000);return Math.floor(m/60)+'h '
 const wcBuddySelector=$('wcTestBuddy');
 function wcSyncBuddySelector(){const solo=document.body.dataset.wcSolo==='true';$('wcTestBuddyBox').hidden=solo;const count=wcCareGroupSize();$('wcTestGroupSize').value=String(solo?2:count);for(const option of wcBuddySelector.options)option.disabled=solo||Number(option.value)>count;const current=solo?1:Math.min(count,Math.max(1,Number(s.wcCareParticipant)||1));s.wcCareParticipant=current;wcBuddySelector.value=String(current);}
 // Countdown-only tick: never re-render companion state or rehydrate stale reward data.
-function wcRenderCareStatus(action,amount,xpWait,happyAmount,happyWait){
+function wcRenderCareStatus(action,amount,xpWait,happyAmount,happyWait,checkOnTap=false){
  const status=$('wc-care-status-'+action);
- const text='<th scope="row">'+$(action).textContent+'</th>'+(happyAmount==null?'<td colspan="2">Connecting shared care…</td>':
+ const text='<th scope="row">'+$(action).textContent+'</th>'+(checkOnTap?'<td colspan="2">Tap to check shared cooldowns.</td>':happyAmount==null?'<td colspan="2">Connecting shared care…</td>':
   '<td>+'+amount+' XP <small>'+(xpWait?'XP refresh in '+wcCareTime(xpWait):'XP ready')+'</small></td>'+
   '<td>+'+happyAmount+'% Happiness <small>'+(happyWait?'Happiness refresh in '+wcCareTime(happyWait):'Happiness ready')+'</small></td>');
  if(status.innerHTML!==text)status.innerHTML=text;
@@ -2849,7 +2849,9 @@ document.addEventListener('wc:wardrobe-enroll',wcEnrollSoloWardrobe);
 document.addEventListener('wc:wardrobe-bound',wcEnrollSoloWardrobe);
 
 
-const wc287Store=wc287.service({doc,db,runTransaction,user:wc287UID});
+const wc287Clock=wc287.serverClock(auth);
+document.addEventListener('visibilitychange',()=>wc287Clock.clear());
+const wc287Store=wc287.service({doc,db,runTransaction,user:wc287UID,clock:wc287Clock});
 let wcSharedLast='',wcSharedBusy=false,wc287Host=null,wc287GroupsReady=false;
 function wc287HostGroup(){
  const uid=wc287UID(),p=window.wc247bActiveBuddy?.();
@@ -2992,14 +2994,22 @@ window.addEventListener('wheelchild:account-hydrated',wc287RefreshHost);
 window.addEventListener('wheelchild:creature-changed',wc287RefreshHost);
 window.addEventListener('wheelchild:otter-evolved',wc287RefreshHost);
 $('returnMenu').addEventListener('click',wc287StopHost);
-function wc289DrawCare(ledger,count,pending){
+function wc289DrawCare(ledger,count,pending,groupId){
+ const uid=wc287UID(),at=ledger?wc287Clock.peek(groupId,uid):null;
  for(const action of Object.keys(wc287.labels)){
   const control=$(action);
   const rule=wc287.rules[action];
-  const wait=ledger&&wc287.availability(ledger,wc287UID(),action,Date.now(),count);
-  control.disabled=!wait||pending;
-  window.wcRenderCareStatus(action,rule.xp,wait?.xp,wait?.gain,wait?.happiness);
+  const wait=at===null?null:wc287.availability(ledger,uid,action,at,count);
+  control.disabled=!ledger||pending;
+  window.wcRenderCareStatus(action,rule.xp,wait?.xp,wait?.gain,wait?.happiness,!!ledger&&at===null);
  }
+}
+function wc289SharedCooldown(group,ledger,action){
+ const uid=wc287UID(),at=wc287Clock.peek(group.id,uid);
+ if(at===null)return false;
+ const wait=wc287.availability(ledger,uid,action,at,group.memberIds.length);
+ // The conservative clock can trail the server by one round trip.
+ return wait.xp>4000&&wait.happiness>4000;
 }
 function wc289HostReady(g,session){
  return !!(g&&session?.selected&&session.ledger&&session.uid===wc287UID()
@@ -3030,7 +3040,7 @@ window.wc287HostedControls=()=>{
  if(!g&&!wc289HostedSharedMode())return false;
  $('wcTestBuddyBox').hidden=true;
  const ready=wc289HostReady(g,wc287Host);
- wc289DrawCare(ready?wc287Host.ledger:null,g?.memberIds.length,!!wc287Host?.pending);
+ wc289DrawCare(ready?wc287Host.ledger:null,g?.memberIds.length,!!wc287Host?.pending,g?.id);
  if(ready&&wc287Host.reading&&wc287Host.snapshot){
   const {snapshot,ledger,reading}=wc287Host;
   const model=wc292SharedProjection(snapshot,ledger,reading);
@@ -3059,19 +3069,16 @@ window.wc287HostedCare=(action,clickCount)=>{
  const session=wc287Host;
  if(clickCount>1||session?.pending||!wc289HostReady(g,session))return true;
  if(!navigator.onLine){$('message').textContent='Offline care preview. Shared rewards need a connection.';wc289PlayCare(action);return true;}
- const wait=wc287.availability(session.ledger,session.uid,action,Date.now(),g.memberIds.length);
- if(wait.xp&&wait.happiness){
-  $('message').textContent=wc289PreviewMessage;
-  wc289PlayCare(action);
-  return true;
+ if(wc289SharedCooldown(g,session.ledger,action)){
+  $('message').textContent=wc289PreviewMessage;wc289PlayCare(action);return true;
  }
  session.pending=true;
  window.wc287HostedControls();
  const current=()=>wc287Host===session&&wc289HostReady(wc287HostGroup(),session);
- wc287Store.mutate(g.id,session.creature,action).then(result=>{
+ wc287Store.mutate(g.id,session.creature,action,current).then(result=>{
   if(!current())return;
-  $('message').textContent=wc287Result(result);
-  if(result)wc289PlayCare(action);
+  $('message').textContent=result?wc287Result(result):wc289PreviewMessage;
+  wc289PlayCare(action);
  },error=>{
   if(current())$('message').textContent=error.message;
  }).finally(()=>{
@@ -3081,7 +3088,7 @@ window.wc287HostedCare=(action,clickCount)=>{
  return true;
 };
 window.wc289JoinedCareView={
- draw:wc289DrawCare,play:wc289PlayCare,preview:wc289PreviewMessage,
+ draw:wc289DrawCare,play:wc289PlayCare,preview:wc289PreviewMessage,cooling:wc289SharedCooldown,
  ready(g,uid){
   return !!(uid&&wc287UID()===uid&&window.wc247gHubGroup===g
    &&groups.some(item=>item.id===g.id&&item.memberIds?.includes(uid)&&(item.hostId===uid||wc247gAcceptedGroups.has(g.id))));
@@ -3153,8 +3160,7 @@ window.wcBuddyEvolveInherited=async(g,creature)=>{
   if(legacy.exists())tx.update(legacyRef,{stage});
  });
 };
-window.wc287JoinedCare=(g,creature,action)=>wc287Store.mutate(g.id,creature,action);
-window.wc287JoinedStatus=(state,action,count)=>wc287.availability(state,wc287UID(),action,Date.now(),count);
+window.wc287JoinedCare=(g,creature,action,current)=>wc287Store.mutate(g.id,creature,action,current);
 window.wc287CareText=wc287CareText;
 window.wc287Result=wc287Result;
 function wc287CheckJoined(){
@@ -3676,7 +3682,7 @@ function mountCompanion(g,initial){
    .finally(()=>{evolving=false;});
  }
  function drawCare(){
-  view.draw(current()&&ledger?ledger:null,g.memberIds.length,pending);
+  view.draw(current()&&ledger?ledger:null,g.memberIds.length,pending,g.id);
  }
  function update(data,state){
   latest=data;ledger=state;
@@ -3730,16 +3736,13 @@ function mountCompanion(g,initial){
    if(detail>1||pending||!current()||!ledger||!latest.careId)return;
    const creature=latest.careId;
    if(!navigator.onLine){feedback.textContent='Offline care preview. Shared rewards need a connection.';view.play(action);return;}
-   const wait=window.wc287JoinedStatus(ledger,action,g.memberIds.length);
-   if(wait.xp&&wait.happiness){
-    feedback.textContent=view.preview;view.play(action);return;
-   }
+   if(view.cooling(g,ledger,action)){feedback.textContent=view.preview;view.play(action);return;}
    pending=true;drawCare();
    try{
-    const result=await window.wc287JoinedCare(g,creature,action);
+    const result=await window.wc287JoinedCare(g,creature,action,()=>current()&&latest.careId===creature);
     if(current()&&ledger&&latest.careId===creature){
-     feedback.textContent=window.wc287Result(result);
-     if(result)view.play(action);
+     feedback.textContent=result?window.wc287Result(result):view.preview;
+     view.play(action);
     }
    }catch(error){if(current()&&latest.careId===creature)feedback.textContent=error.message;}
    finally{pending=false;if(current())drawCare();}
