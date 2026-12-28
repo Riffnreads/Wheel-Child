@@ -1,5 +1,6 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
+const sharedCare = require('../../scripts/shared-companion-care.js');
 const {initializeTestEnvironment, assertFails} = require('@firebase/rules-unit-testing');
 const {Timestamp, doc, getDoc, setDoc, writeBatch, serverTimestamp, runTransaction} = require('firebase/firestore');
 
@@ -45,10 +46,12 @@ async function main() {
       batch.set(wallet(db,solo),{group:'',uid:'solo-user',opening:410,earned:0,spent:0,revision:0,source:'',product:'',stage:'closed'});
       for (const [name,anchor,careXP,readingXP] of [['wolf',95,15,110],['otter',210,40,100]]) {
         batch.set(source(db,shared,name),{xp:anchor,xpAt:anchor,careAt:10,readAt:100});
-        batch.set(care(db,name),{earned:careXP});
+        const ledger = sharedCare.seed({happiness:100},'host',before);
+        batch.set(care(db,name),{...ledger,earned:careXP});
         batch.set(read(db,name),{xp:readingXP});
       }
-      batch.set(care(db,'_current'),{careId:'wolf',tokens:500000});
+      batch.set(care(db,'_current'),{careId:'wolf',tokens:500000,careXP:0,
+        species:'wolf',name:'Wolf',stage:0,xp:0,level:1,happiness:100});
       batch.set(source(db,solo,'cat'),{xp:95,care:{pet:before-petCooldown-5000,play:0,feed:0},action:'',book:''});
       batch.set(book(db,'after the hour'),{title:'After the Hour',pages:90,start:0,position:0,peak:0,
         done:false,started:Timestamp.fromMillis(before-oneHour-5000),revision:0,creature:'',marks:0});
@@ -66,6 +69,19 @@ async function main() {
     assert.equal((await getDoc(wallet(host,shared))).data().earned,25);
     assert.equal((await getDoc(wallet(host,shared))).data().opening,315);
     console.log('Shared: 95→110 and 210→240 verified independently, combined +25; wrong delta, unlinked rollup, pending and replay denied.');
+
+    const careService = (db,uid)=>sharedCare.service({db,user:()=>uid,doc,runTransaction});
+    const acted = await careService(host,'host').mutate(group,'wolf','play');
+    assert.equal(acted.xp,10);
+    await settle(host,shared,'wolf',120,null);
+    await setDoc(care(host,'_current'),{careId:'otter',tokens:700000,careXP:0,
+      species:'otter',name:'Otter',stage:0,xp:0,level:1,happiness:100});
+    await assertFails(settle(host,shared,'otter',700000,{earned:999999,revision:3}));
+    const nextAct = await careService(reader,'reader').mutate(group,'otter','feed');
+    assert.equal(nextAct.xp,15);
+    await settle(host,shared,'otter',255,null);
+    assert.equal((await getDoc(wallet(host,shared))).data().earned,25);
+    console.log('Normal production care action accepted for both selected companions in turn. Mutable host pointer did not add spendable tokens.');
 
     // A timestamp transform normally resolves to a timestamp rather than an integer.
     // Stamp the transaction with request.time, which rules compare as a timestamp.
@@ -106,11 +122,26 @@ async function main() {
     assert.equal((await getDoc(wallet(owner,solo))).data().earned,25);
     assert.equal((await getDoc(source(owner,solo,'cat'))).data().xp,225);
     console.log('Solo reading: paced 50% +50 XP, correction/re-advance +0, finish +75 XP, +15 tokens at second rollover; early finish, page-count edit, replay and unpaired reward denied. Above-75% tracking +0.');
+    let accruedXp = 225;
+    for(const [action,amount] of [['play',10],['feed',15]]) {
+      const care = writeBatch(owner);
+      care.update(source(owner,solo,'cat'),{xp:accruedXp+amount,action,['care.'+action]:serverTimestamp()});
+      await care.commit();
+      accruedXp += amount;
+      const duplicate = writeBatch(owner);
+      duplicate.update(source(owner,solo,'cat'),{xp:accruedXp+amount,action,['care.'+action]:serverTimestamp()});
+      await assertFails(duplicate.commit());
+    }
+    assert.equal((await getDoc(source(owner,solo,'cat'))).data().xp,250);
+    await setDoc(book(owner,'started halfway'),{title:'Started Halfway',pages:90,start:45000,position:45000,
+      peak:45000,done:false,started:serverTimestamp(),revision:0,creature:'',marks:2});
+    assert.equal((await getDoc(source(owner,solo,'cat'))).data().xp,250);
+    console.log('Solo Play +10 and Feed +15, immediate cooldown replays denied. Starting halfway records two marks and awards zero XP.');
     const groupRef = doc(host,'wcGroups',group);
     const purchase = (db,id,actor,product,recipients,price=300,skip='') => runTransaction(db,async tx=>{
       if((await tx.get(receipt(db,id,product))).exists()) return 'existing';
       const prior = (await tx.get(wallet(db,id))).data();
-      tx.set(receipt(db,id,product),{wallet:id,actor,product,price,recipients,at:serverTimestamp()});
+      tx.set(receipt(db,id,product),{wallet:id,actor,product,price,recipients,newRecipient:recipients[0],at:serverTimestamp()});
       tx.update(wallet(db,id),{spent:prior.spent+price,revision:prior.revision+1,product});
       for (const uid of recipients) if(uid!==skip) tx.set(grant(db,uid,product),{uid,product,wallet:id});
       return 'purchased';

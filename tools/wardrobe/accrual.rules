@@ -214,10 +214,10 @@
    let before = get(path).data;
    let after = getAfter(path).data;
    let cost = wardrobePrice(data.product);
-   return id == data.wallet+'~'+data.product && data.keys().hasOnly(['wallet','product','price','actor','at','recipients'])
+   return id == data.wallet+'~'+data.product && data.keys().hasOnly(['wallet','product','price','actor','at','recipients','newRecipient'])
     && cost > 0 && data.price == cost && data.at == request.time && data.actor == self()
-    && (before.group == '' ? before.uid == self() && data.recipients == [self()]
-      && !exists(wardrobeGrant(self(),data.product)) : wardrobeRoster(before.group,data.recipients))
+    && data.newRecipient in data.recipients && !exists(wardrobeGrant(data.newRecipient,data.product))
+    && (before.group == '' ? before.uid == self() && data.recipients == [self()] : wardrobeRoster(before.group,data.recipients))
     && after.product == data.product && after.revision == before.revision+1
     && after.spent == before.spent+cost;
   }

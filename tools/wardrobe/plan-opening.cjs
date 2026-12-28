@@ -31,6 +31,37 @@ function sourceVersions(scope) {
   });
 }
 
+function bookPath(wallet,title) {
+  assert(typeof title === 'string' && title.length <= 130,'Invalid book title.');
+  const key = title.trim().toLowerCase().replace(/\s+/g,' ').replace(/%/g,'%25').replace(/\//g,'%2f');
+  assert(key,'A book title is required.');
+  return wallet+'/books/b~'+key;
+}
+
+function openingBooks(wallet,scope) {
+  assert(scope.booksReviewed === true && Array.isArray(scope.books),'Review all Solo read history before opening.');
+  const seen = new Set();
+  return scope.books.map(data => {
+    const path = bookPath(wallet,data.title);
+    assert(!seen.has(path),'Book title repeats. Reconcile active and historical milestone marks.');
+    seen.add(path);
+    const {title,pages,start,position,peak,marks,started,done} = data;
+    assert(Number.isSafeInteger(pages) && pages >= 1 && pages <= 100000,'Invalid historical page count.');
+    assert([start,position,peak].every(value=>uint(value) && value <= pages*1000)
+      && peak >= position && peak >= start,'Invalid historical progress baseline.');
+    assert(Number.isInteger(marks) && marks >= 0 && marks <= 4,'Invalid already-rewarded marks.');
+    if(start <= pages*750) assert(marks >= Math.floor(peak/(pages*250)),'Historical marks omit previously crossed milestones.');
+    assert(typeof done === 'boolean' && (done ? position === pages*1000 : start < pages*1000),
+      'An already completed baseline cannot pay a new completion.');
+    assert(typeof started === 'string' && timestamp.test(started) && Number.isFinite(Date.parse(started)),
+      'Missing reconciled reading start time.');
+    assert(Date.parse(started) <= Date.parse(scope.observed[0].updateTime),'Reading start is newer than its snapshot.');
+    // Firestore import must encode started as timestampValue, never an untyped JSON string.
+    return {path,data:{title,pages,start,position,peak,marks,started,done,revision:0,creature:''},
+      timestampFields:['started']};
+  });
+}
+
 function plan(scopes) {
   const seen = new Set();
   return scopes.map(scope => {
@@ -59,7 +90,10 @@ function plan(scopes) {
       }
       creates.push({path:wallet+'/sources/'+source.id,data});
     }
-    return {scope:id,opening:scope.opening,conditions:sourceVersions(scope),
+    const conditions = sourceVersions(scope);
+    if (!group) creates.push(...openingBooks(wallet,scope));
+    assert(creates.length+conditions.length <= 500,'The whole scope must fit in one atomic commit.');
+    return {scope:id,opening:scope.opening,conditions,
       creates:creates.map(write => ({...write,currentDocument:{exists:false}}))};
   });
 }
