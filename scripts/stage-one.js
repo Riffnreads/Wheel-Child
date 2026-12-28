@@ -47,7 +47,7 @@
     // The crouching Kitten has 24 more transparent pixels below the yarn.
     img.style.translate = !session.costume && !model.placement && species === 'cat' && pose === 'play' ? '0 4.7%' : '';
     img.style.transformOrigin = '50% 94%';
-    if (motion.matches || !img.animate) return;
+    if (motion.matches || panel.dataset.wcEvolutionRunning || !img.animate) return;
 
     const idle = pose === 'idle' || pose === 'blink';
     const stretch = species === 'behemoth' ? 1.022 : 1.013;
@@ -72,11 +72,11 @@
     clearTimeout(session.timer);
     session.pose = 'idle';
     paint(session);
-    if (!motion.matches) session.timer = setTimeout(() => react(session, 'blink'), 3000 + Math.random()*3000);
+    if (!motion.matches && !panel.dataset.wcEvolutionRunning) session.timer = setTimeout(() => react(session, 'blink'), 3000 + Math.random()*3000);
   }
 
   function react(session, pose) {
-    if (current !== session) return;
+    if (current !== session || panel.dataset.wcEvolutionRunning) return;
     if (pose !== 'blink') session.pending = null;
     if (!session.assets[pose]) {
       if (pose !== 'blink' && session.loading.has(pose)) {
@@ -204,6 +204,8 @@
   for (const el of [panel, document.getElementById('gameShell')]) observer.observe(el, { attributeFilter:['hidden'] });
   document.addEventListener('visibilitychange', sync);
   document.addEventListener('wc:wardrobe-outfit', sync);
+  document.addEventListener('wc:evolution-presentation', () => { const session=sync();if(session)idle(session); });
+
   motion.addEventListener('change', () => { if (current) idle(current); });
   sync();
 })();
