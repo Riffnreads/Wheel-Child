@@ -1,4 +1,4 @@
-  // Emulator review only. No client can create an opening balance or an eligible source.
+  // Emulator review only. Client enrollments start at zero.
   function wardrobeWallet(wallet) {
    return /databases/$(database)/documents/wcWardrobeWallets/$(wallet);
   }
@@ -53,13 +53,31 @@
   function wardrobeSoloCooldown(action) {
    return action == 'pet' ? 14400000 : action == 'play' ? 21600000 : 43200000;
   }
+  function wardrobeClock(value) {
+   return value is timestamp ? value.toMillis() : value;
+  }
+  function wardrobeDecay(happiness,elapsed) {
+   return elapsed >= happiness ? 0 : elapsed < 0 ? happiness : happiness - elapsed;
+  }
+  function wardrobeLeviathanCare(before,after,action) {
+   let previous = wardrobeClock(before.updated);
+   let at = request.time.toMillis();
+   let happiness = wardrobeDecay(before.happy,after.updated - previous)
+    + (action == 'pet' ? 34560000 : action == 'play' ? 51840000 : 69120000);
+   return after.updated is int && after.updated >= previous && after.updated >= at - 30000
+    && after.updated <= at + 10000 && after.happy == (happiness > 864000000 ? 864000000 : happiness);
+  }
   function wardrobeSoloCare(before,after) {
    let action = after.action;
    let at = request.time.toMillis();
    let prior = before.care.get(action,0);
    let old = prior is timestamp ? prior.toMillis() : prior;
    let amount = action == 'pet' ? 5 : action == 'play' ? 10 : 15;
-   return action in ['pet','play','feed'] && after.diff(before).affectedKeys().hasOnly(['action','care','xp'])
+   return action in ['pet','play','feed']
+    && (before.get('species','') == 'leviathan' && 'happy' in before
+     ? after.diff(before).affectedKeys().hasOnly(['action','care','xp','happy','updated'])
+      && wardrobeLeviathanCare(before,after,action)
+     : after.diff(before).affectedKeys().hasOnly(['action','care','xp']))
     && after.care.diff(before.care).affectedKeys().hasOnly([action])
     && after.care[action] == request.time && (old == 0 || at-old >= wardrobeSoloCooldown(action))
     && after.xp == before.xp+amount;
@@ -83,7 +101,10 @@
    let book = get(path).data;
    let next = getAfter(path).data;
    let xp = wardrobeReadingXp(book,next);
-   return after.action == 'read' && after.diff(before).affectedKeys().hasOnly(['action','book','xp'])
+   return after.action == 'read' && (before.get('species','') == 'leviathan' && 'eligible' in before
+     ? after.diff(before).affectedKeys().hasOnly(['action','book','xp','eligible'])
+      && after.eligible == before.eligible+(next.done ? 1 : 0)
+     : after.diff(before).affectedKeys().hasOnly(['action','book','xp']))
     && !book.done && next.revision == book.revision+1 && next.creature == creature
     && next.started == book.started
     && xp > 0 && after.xp == before.xp+xp;
@@ -102,8 +123,9 @@
    return data.start > data.pages*750 ? 0 : wardrobeMilestones(data.start,data.pages);
   }
   function wardrobeSoloEntry(id,data) {
-   return data.keys().hasOnly(['pages','start','position','peak','started','done','revision','creature','title','marks'])
+   return data.keys().hasOnly(['pages','start','position','peak','started','done','revision','creature','title','marks','attempt'])
     && data.title is string && data.title.size() <= 130 && id != 'b~'
+    && (!('attempt' in data) || data.attempt.matches('[0-9a-f-]{36}'))
     && id == wardrobeTitle(data.title)
     && data.pages is int && data.pages >= 1 && data.pages <= 100000
     && data.start is int && data.start >= 0 && data.start < data.pages*1000
@@ -113,10 +135,12 @@
   }
   function wardrobeRestart(id,before,after) {
    return after.revision == before.revision+1 && after.diff(before).affectedKeys()
-    .hasOnly(['pages','start','position','peak','started','done','revision','creature','marks'])
+    .hasOnly(['pages','start','position','peak','started','done','revision','creature','marks','attempt'])
     && wardrobeSoloEntry(id,{'title':after.title,'pages':after.pages,'start':after.start,'position':after.position,
        'peak':after.peak,'started':after.started,'done':after.done,'revision':0,
        'creature':after.creature,'marks':wardrobeStartMarks(after)})
+    && (after.get('attempt','') == '' && before.get('attempt','') == ''
+     || after.get('attempt','') != before.get('attempt','') && after.attempt.matches('[0-9a-f-]{36}'))
     && after.marks == (before.marks > wardrobeStartMarks(after) ? before.marks : wardrobeStartMarks(after));
   }
   function wardrobeProgress(before,after) {
@@ -141,27 +165,121 @@
   function wardrobeEnrollmentOn() {
    return get(/databases/$(database)/documents/wcWardrobeSettings/cutover).data.get('enroll',false) == true;
   }
+  function wardrobeCapacity(uid) {
+   return /databases/$(database)/documents/wcWardrobeCapacity/$(uid);
+  }
+  function wardrobeSlot(group,slot) {
+   return slot is string && (group == '' ? slot.matches('s[0-9]') : slot.matches('b([0-9]|1[0-9])'));
+  }
+  function wardrobeSlotAvailable(prior) {
+   let previous = get(wardrobeWallet(prior)).data;
+   return previous.group == '' ? previous.uid == self() && previous.stage == 'retired'
+    : buddyGroup(previous.group).hostId != self() || 'closedAt' in buddyGroup(previous.group);
+  }
+  function wardrobeCapacityChange(uid,before,after) {
+   let path = wardrobeWallet(after.wallet);
+   let newWallet = getAfter(path).data;
+   let prior = before.get(after.slot,'');
+   return after.keys().hasOnly(['slots','wallet','slot'])
+    && after.slots.diff(before).affectedKeys().hasOnly([after.slot])
+    && after.slots[after.slot] == after.wallet
+    && !exists(path) && newWallet.createdBy == uid && newWallet.slot == after.slot
+    && (prior == '' || wardrobeSlotAvailable(prior));
+  }
+  match /wcWardrobeCapacity/{uid} {
+   allow get: if logged() && uid == self();
+   allow create: if logged() && uid == self() && wardrobeCapacityChange(uid,{},request.resource.data);
+   allow update: if logged() && uid == self() && wardrobeCapacityChange(uid,resource.data.slots,request.resource.data);
+  }
+  function wardrobeRetireSolo(before,after) {
+   return before.group == '' && before.uid == self() && before.stage != 'retired'
+    && after.diff(before).affectedKeys().hasOnly(['stage']) && after.stage == 'retired';
+  }
   function wardrobeZeroWallet(id,data) {
-   return data.keys().hasOnly(['uid','adventure','group','initialCreature','opening','earned','spent','revision','source','product','stage','provenance'])
-    && data.initialCreature.matches('[A-Za-z0-9][A-Za-z0-9_-]{0,99}')
-    && data.opening == 0 && data.earned == 0 && data.spent == 0 && data.revision == 0 && data.stage == (data.group == '' ? 'open' : 'closed')
+   return data.keys().hasOnly(['uid','adventure','group','initialCreature','opening','earned','spent','revision','source','product','stage','provenance','createdBy','slot'])
+    && data.initialCreature == 'creature-original'
+    && data.createdBy == self() && wardrobeSlot(data.group,data.slot)
+    && getAfter(wardrobeCapacity(self())).data.slots[data.slot] == id
+    && data.opening == 0 && data.earned == 0 && data.spent == 0 && data.revision == 0 && data.stage == 'open'
     && data.source == '' && data.product == '' && data.provenance == 'new'
     && (data.group == '' ? data.uid == self() && data.adventure.matches('[A-Za-z0-9][A-Za-z0-9_-]{0,99}')
      && id == 's~'+self()+'~'+data.adventure : data.uid == '' && data.adventure == '' && id == 'g~'+data.group
+      && data.group.matches(self()+'_pet-[0-9]+-[a-z0-9]+')
       && !exists(/databases/$(database)/documents/wcGroups/$(data.group))
       && getAfter(/databases/$(database)/documents/wcGroups/$(data.group)).data.hostId == self());
+  }
+  function wardrobeUnlock(uid) {
+   return /databases/$(database)/documents/wcWardrobeUnlocks/$(uid);
+  }
+  function wardrobeProvenLeviathan(wallet,creature) {
+   let scope = get(wardrobeWallet(wallet)).data;
+   let source = get(wardrobeSource(wallet,creature)).data;
+   let group = scope.group;
+   let read = /databases/$(database)/documents/wcGroups/$(group)/readingRewards/$(creature);
+   let care = /databases/$(database)/documents/wcGroups/$(group)/companionCare/$(creature);
+   return source.species == 'leviathan' && (group == '' ? scope.uid == self()
+    && source.eligible >= 10 && wardrobeDecay(source.happy,request.time.toMillis() - wardrobeClock(source.updated)) >= 777600000
+    : buddyIsHost(group) && get(read).data.completed >= 10
+     && get(care).data.happiness - (request.time.toMillis() - get(care).data.updated) >= 777600000);
+  }
+  match /wcWardrobeUnlocks/{uid} {
+   allow get: if logged() && uid == self();
+   allow create: if logged() && uid == self()
+    && request.resource.data.keys().hasOnly(['wallet','creature'])
+    && wardrobeProvenLeviathan(request.resource.data.wallet,request.resource.data.creature);
+  }
+  function wardrobeSpeciesForNewSource(species) {
+   return species in ['cat','otter','wolf','griffin','dragon','phoenix','leviathan']
+    || species == 'behemoth' && exists(wardrobeUnlock(self()));
+  }
+  function wardrobeSoloZero(data) {
+   let basic = {'species':data.species,'xp':0,'action':'','book':'','care':{'pet':0,'play':0,'feed':0}};
+   return data.species == 'leviathan'
+    ? data.diff(basic).affectedKeys().hasOnly(['eligible','happy','updated'])
+     && data.eligible == 0 && data.happy == 864000000 && data.updated == request.time
+    : data == basic;
+  }
+  function wardrobeNewCreatureId(creature) {
+   return creature == 'creature-original' || creature.matches('creature-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}');
+  }
+  function wardrobeManagedGroup(group) {
+   let path = wardrobeWallet('g~'+group);
+   return exists(path) && get(path).data.get('provenance','grandfathered') == 'new';
+  }
+  function wardrobeCarePointer(group,pointer) {
+   let path = wardrobeSource('g~'+group,pointer.careId);
+   return !wardrobeManagedGroup(group) || getAfter(path).data.species == pointer.species;
+  }
+  function wardrobeEarlyCare(group,creature) {
+   let roster = getAfter(/databases/$(database)/documents/wcGroups/$(group)).data;
+   return wardrobeManagedGroup(group) && roster.memberIds == [self()]
+    && getAfter(wardrobeSource('g~'+group,creature)).data.xp == 0;
   }
   function wardrobeZeroSource(wallet,creature,data) {
    let scope = getAfter(wardrobeWallet(wallet)).data;
    let group = scope.group;
    let care = /databases/$(database)/documents/wcGroups/$(group)/companionCare/$(creature);
+   let pointer = /databases/$(database)/documents/wcGroups/$(group)/companionCare/_current;
    let reading = /databases/$(database)/documents/wcGroups/$(group)/readingRewards/$(creature);
-   return scope.provenance == 'new' && scope.initialCreature == creature
+   return scope.stage != 'retired' && wardrobeNewCreatureId(creature) && wardrobeSpeciesForNewSource(data.species)
     && (group == '' ? scope.uid == self()
-     && data == {'xp':0,'action':'','book':'','care':{'pet':0,'play':0,'feed':0}}
+     && (scope.provenance == 'new' || creature != 'creature-original')
+     && getAfter(wardrobeSelection(wallet)).data.creature == creature
+     && wardrobeSoloZero(data)
      : buddyIsHost(group) && getAfter(/databases/$(database)/documents/wcGroups/$(group)).data.hostId == self()
-     && exists(care) && get(care).data.earned == 0 && !exists(reading)
-     && data == {'xp':0,'xpAt':0,'careAt':0,'readAt':0});
+     && (scope.provenance == 'new' || creature != 'creature-original')
+     && !exists(care) && getAfter(care).data.earned == 0 && !exists(reading)
+     && getAfter(pointer).data.careId == creature && getAfter(pointer).data.species == data.species
+     && data == {'species':data.species,'xp':0,'xpAt':0,'careAt':0,'readAt':0});
+  }
+  function wardrobeSelection(wallet) {
+   return /databases/$(database)/documents/wcWardrobeWallets/$(wallet)/selection/current;
+  }
+  function wardrobeSoloSelected(wallet,creature) {
+   let path = wardrobeSelection(wallet);
+   let scope = get(wardrobeWallet(wallet)).data;
+   return !exists(path) && scope.get('provenance','grandfathered') != 'new'
+    || get(path).data.creature == creature && getAfter(path).data.creature == creature;
   }
   match /wcWardrobeWallets/{wallet} {
    allow get: if logged() && (resource == null
@@ -170,16 +288,24 @@
     : wardrobeReader(resource.data));
    allow create: if logged() && wardrobeEnrollmentOn() && wardrobeZeroWallet(wallet,request.resource.data);
    allow update: if logged() && wardrobeWriter(resource.data)
-    && (wardrobeSettle(wallet,resource.data,request.resource.data)
-     || wardrobeSpend(wallet,resource.data,request.resource.data));
+    && (wardrobeRetireSolo(resource.data,request.resource.data)
+     || resource.data.stage != 'retired' && (wardrobeSettle(wallet,resource.data,request.resource.data)
+      || wardrobeSpend(wallet,resource.data,request.resource.data)));
+   match /selection/current {
+    allow get: if logged() && get(wardrobeWallet(wallet)).data.uid == self();
+    allow create, update: if logged() && getAfter(wardrobeWallet(wallet)).data.uid == self()
+     && request.resource.data.keys().hasOnly(['creature'])
+     && existsAfter(wardrobeSource(wallet,request.resource.data.creature));
+   }
    match /sources/{creature} {
     allow get, list: if logged() && wardrobeReader(get(wardrobeWallet(wallet)).data);
     allow create: if logged() && wardrobeEnrollmentOn() && wardrobeZeroSource(wallet,creature,request.resource.data);
     allow update: if logged() && wardrobeWriter(get(wardrobeWallet(wallet)).data)
+     && getAfter(wardrobeWallet(wallet)).data.stage != 'retired'
      && (get(wardrobeWallet(wallet)).data.group != ''
       ? wardrobeSharedAccrual(get(wardrobeWallet(wallet)).data.group,creature,resource.data,request.resource.data)
-      : wardrobeSoloCare(resource.data,request.resource.data)
-       || wardrobeSoloReading(wallet,creature,resource.data,request.resource.data))
+      : wardrobeSoloSelected(wallet,creature) && (wardrobeSoloCare(resource.data,request.resource.data)
+       || wardrobeSoloReading(wallet,creature,resource.data,request.resource.data)))
      && wardrobeSourceLinked(wallet,creature,request.resource.data)
      && (wardrobeGross(request.resource.data.xp) == wardrobeGross(resource.data.xp)
       || getAfter(wardrobeWallet(wallet)).data.revision == get(wardrobeWallet(wallet)).data.revision+1
@@ -233,7 +359,7 @@
    let group = scope.group;
    let backdrop = data.get('backdrop','');
    return data.keys().hasOnly(['costume','backdrop','species']) && data.keys().hasAll(['costume','species'])
-    && exists(wardrobeSource(wallet,creature))
+    && get(wardrobeSource(wallet,creature)).data.get('species',data.species) == data.species
     && (group == '' ? scope.uid == self()
      : buddyIsHost(group)
       && getAfter(/databases/$(database)/documents/wcGroups/$(group)).data.hostId == self()

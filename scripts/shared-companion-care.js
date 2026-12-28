@@ -139,7 +139,7 @@
       }
     }
 
-    async function publish(id, uid, snapshot, source, isCurrent) {
+    async function publish(id, uid, snapshot, source, isCurrent, prepareSource) {
       return runTransaction(db, async tx => {
         const membership = (await tx.get(group(id))).data();
         if (membership?.hostId !== uid || !membership.memberIds?.includes(uid)) return false;
@@ -149,9 +149,10 @@
         const legacy = (await tx.get(legacyRef)).data();
         const ref = care(id, source.id);
         const state = (await tx.get(ref)).data();
+        const enrollment = await prepareSource?.(tx, id, source, state);
         if (user() !== uid || !isCurrent()) return false;
         if (active?.careId === source.id && active.careXP > snapshot.careXP) return false;
-        if (!state && membership.memberIds.length < 2) return false;
+        if (!state && membership.memberIds.length < 2 && !enrollment?.early) return false;
         if (!state && snapshot.careXP) throw Error('Shared care ledger is unavailable.');
         if (state && snapshot.careXP > state.earned) throw Error('Shared care history is out of date.');
         const at = now();
@@ -163,6 +164,7 @@
           }
         }
         if (nextState !== state) tx.set(ref, nextState);
+        enrollment?.write?.();
         // Keep the six-field 286 snapshot writable by older hosts. The new pointer
         // carries the host checkpoint so an old client cannot detach the care ledger.
         const evolutionChanged = ['progress', 'completed', 'eligible'].some(

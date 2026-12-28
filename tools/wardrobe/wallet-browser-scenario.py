@@ -120,7 +120,7 @@ with namespace['sync_playwright']() as playwright:
     expect(host.locator('#message')).to_contain_text('+5 XP')
     host.context.set_offline(True)
     host.locator('#play').click()
-    expect(host.locator('#message')).to_contain_text('Reconnect to save this reward')
+    expect(host.locator('#message')).to_contain_text('Offline care is saved locally')
     host.context.set_offline(False)
     host.locator('#gameShell [data-tab="library"]').click()
     def create_book(title):
@@ -170,7 +170,7 @@ with namespace['sync_playwright']() as playwright:
     with urlopen(Request(target,headers={'Authorization':'Bearer owner'}),timeout=5) as response:
         row=json.load(response)
         assert row['fields']['xp']['integerValue']=='130',row
-    print('Solo browser: zero opening, Pet +5, offline action rejected, early progress rejected, park and resume, correction/re-advance, finish; protected total 130 XP.',flush=True)
+    print('Solo browser: zero opening, Pet +5, offline care stayed local, early progress rejected, park and resume, correction/re-advance, finish; protected total 130 XP.',flush=True)
     reader.locator('#wcProfileClose').click()
     reader.locator('#wcMusicToggle').click()
     reader.locator('#wcSettingsSignOut').click()

@@ -432,6 +432,7 @@
     });
     document.addEventListener('wc:pose-catalog-ready', () => { if (!shop.hidden) render(); });
     document.addEventListener('wc:pose-catalog-ready', bindScope);
+    document.addEventListener('wc:wardrobe-roster', bindScope);
     document.addEventListener('wc:wardrobe-icons', () => { if (!shop.hidden && category==='Icons') render(false); });
     window.addEventListener('wheelchild:account-hydrated', bindScope);
     window.addEventListener('wc229-avatar-clear', bindScope);

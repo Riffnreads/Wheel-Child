@@ -81,6 +81,11 @@ function plan(scopes) {
     for (const source of scope.creatures) {
       assert(stableId.test(source.id) && source.id !== '_current' && uint(source.xp),'Invalid creature checkpoint.');
       const data = {xp:source.xp};
+      if (source.species) {
+        assert(['cat','otter','wolf','griffin','dragon','phoenix','leviathan','behemoth'].includes(source.species),
+          'Invalid reviewed companion species.');
+        data.species=source.species;
+      }
       if (group) {
         assert(uint(source.careAt) && uint(source.readAt),'Missing shared authoritative cursors.');
         Object.assign(data,{xpAt:source.xp,careAt:source.careAt,readAt:source.readAt});
@@ -98,8 +103,39 @@ function plan(scopes) {
   });
 }
 
+// The owner runs this after opening records exist and before enabling enrollment.
+// The caller supplies exact wallet and capacity snapshots obtained by scoped reads.
+function planCapacity(uid, reviewed, observed) {
+  assert(stableId.test(uid) && Array.isArray(reviewed), 'Supply a reviewed account and scopes.');
+  const slots = {...observed?.slots};
+  const versions = new Set(Object.values(slots));
+  const checks = [];
+  for (const scope of reviewed) {
+    assert(scope.approved === true && scope.owner === uid
+      && typeof scope.updateTime === 'string' && timestamp.test(scope.updateTime), 'Capacity scope is unverified.');
+    const key = scope.id;
+    assert(typeof key === 'string' && (scope.group ? /^g~[A-Za-z0-9_-]+$/.test(key)
+      : key.startsWith('s~'+uid+'~') && stableId.test(key.split('~')[2])), 'Invalid capacity scope ID.');
+    checks.push({verify:'wcWardrobeWallets/'+key,currentDocument:{updateTime:scope.updateTime}});
+    if (versions.has(key)) continue;
+    const kind = scope.group ? 'b' : 's';
+    const slot = Array.from({length:scope.group?20:10},(_,i)=>kind+i).find(id=>!slots[id]);
+    assert(slot, 'This account exceeds the matching active-adventure limit. Resolve it before cutover.');
+    slots[slot] = key;
+    versions.add(key);
+  }
+  const update = 'wcWardrobeCapacity/'+uid;
+  const updateTime = observed?.updateTime;
+  assert(!observed || timestamp.test(updateTime||''), 'Capacity versions must be exact.');
+  return {uid,conditions:checks,update,data:{slots,slot:'',wallet:''},
+    currentDocument:updateTime?{updateTime}:{exists:false}};
+}
+
 module.exports = plan;
+module.exports.planCapacity = planCapacity;
 if (require.main === module) {
-  const scopes = JSON.parse(fs.readFileSync(process.argv[2],'utf8'));
-  process.stdout.write(JSON.stringify({dryRun:true,commits:plan(scopes)},null,2)+'\n');
+  const input = JSON.parse(fs.readFileSync(process.argv[2],'utf8'));
+  const output = Array.isArray(input) ? {dryRun:true,commits:plan(input)}
+    : {dryRun:true,capacity:planCapacity(input.uid,input.reviewed,input.observed)};
+  process.stdout.write(JSON.stringify(output,null,2)+'\n');
 }

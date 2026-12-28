@@ -11,9 +11,16 @@
   };
 
   function connect({db, doc, getDocFromServer, collection, query, where, getDocs, onSnapshot, runTransaction, serverTimestamp, currentScope}) {
-    let enrollment = false;
+    let enrollment = false, unlockUid = '', behemoth = false;
     let enabled = localStorage.getItem('wc-protected-wallets') === 'v1';
-    async function configure() {
+    async function configure(uid) {
+      if (uid && uid !== unlockUid) {
+        unlockUid = uid;
+        behemoth = false;
+        getDocFromServer(unlockRef(uid)).then(snap=>{
+          if(unlockUid===uid){behemoth=snap.exists();document.dispatchEvent(new Event('wc:wardrobe-unlock'));}
+        }).catch(()=>{});
+      }
       try {
         const config = (await getDocFromServer(doc(db, 'wcWardrobeSettings', 'cutover'))).data();
         enrollment = config?.enroll === true;
@@ -24,9 +31,10 @@
         }
       } catch { enrollment = false; }
     }
-    const zero = (uid, adventure, group, initialCreature) => ({uid, adventure, group, initialCreature, opening: 0, earned: 0, spent: 0,
-      revision: 0, source: '', product: '', stage: group ? 'closed' : 'open', provenance: 'new'});
+    const zero = (uid, adventure, group, initialCreature, createdBy, slot) => ({uid, adventure, group, initialCreature, createdBy, slot, opening: 0, earned: 0, spent: 0,
+      revision: 0, source: '', product: '', stage: 'open', provenance: 'new'});
 
+    const unlockRef = uid => doc(db,'wcWardrobeUnlocks',uid);
     const wallet = scope => doc(db, 'wcWardrobeWallets', scope.id);
     const source = (scope, creature = scope.creature) => doc(wallet(scope), 'sources', creature);
     const appearance = scope => doc(wallet(scope), 'appearance', scope.creature);
@@ -37,7 +45,7 @@
       if (!same(scope, currentScope())) throw Error('The account, adventure or companion changed.');
     };
     const guarded = async (scope, work, enrollNew = false) => {
-      if (enabled && enrollNew && scope.newAdventure) await enroll(scope, true);
+      if (enabled && enrollNew) await enroll(scope, scope.newAdventure, false);
       const outcome = await runTransaction(db, async tx => {
         check(scope);
         const account = (await tx.get(wallet(scope))).data();
@@ -53,6 +61,24 @@
       return outcome;
     };
 
+    async function certify(scope) {
+      if (behemoth || !scope?.host || scope.species !== 'leviathan') return;
+      try {
+        const certified=await guarded(scope,async tx=>{
+          const ref=unlockRef(scope.uid);
+          if (!(await tx.get(ref)).exists()) tx.set(ref,{wallet:scope.id,creature:scope.creature});
+          return true;
+        });
+        if (certified===true&&unlockUid===scope.uid) {
+          behemoth=true;
+          document.dispatchEvent(new Event('wc:wardrobe-unlock'));
+        }
+      } catch {}
+    }
+    function soloHappiness(source,now) {
+      const last=source.updated?.toMillis?source.updated.toMillis():source.updated;
+      return Math.max(0,source.happy-Math.max(0,now-last));
+    }
     function credit(tx, scope, account, old, xp, changes, creature = scope.creature) {
       tx.update(source(scope, creature), {xp, ...changes});
       const delta = barTokens(xp) - barTokens(old.xp);
@@ -87,7 +113,9 @@
       clearTimeout(sharedTimer);
       sharedTimer = setTimeout(() => {
         if (!same(scope,currentScope())) return;
-        settle(scope,scope.creature).catch(() => {
+        settle(scope,scope.creature).then(() => {
+          if(reading?.completed>=10&&care.happiness>=777600000)certify(scope);
+        }).catch(() => {
           if (sharedVersion === key) sharedVersion = '';
         });
       },250);
@@ -166,39 +194,55 @@
       return () => { outfit(); balance(); };
     }
 
-    function soloCare(scope, action) {
+    async function soloCare(scope, action) {
       if (!enabled) return {legacy: true};
-      return guarded(scope, async (tx, account) => {
+      let reached=false;
+      const result=await guarded(scope, async (tx, account) => {
         const old = (await tx.get(source(scope))).data();
         if (!old) throw Error('This companion is awaiting wallet enrollment.');
         const rule = window.wc287SharedCare.rules[action];
         const prior = old.care[action];
         if (Date.now() - (prior?.toMillis ? prior.toMillis() : prior || 0) < rule.ms) return {xp: 0};
-        const tokens = credit(tx, scope, account, old, old.xp + rule.xp, {action, care: {...old.care, [action]: serverTimestamp()}});
+        const changes={action,care:{...old.care,[action]:serverTimestamp()}};
+        if (old.species==='leviathan'&&old.updated) {
+          // The rules bound this checkpoint to server time. The separate
+          // server timestamp remains the authoritative cooldown.
+          const at=Date.now();
+          const happy=Math.min(864000000,soloHappiness(old,at)+rule.happy[0]*8640000);
+          Object.assign(changes,{happy,updated:at});
+          reached=old.eligible>=10&&happy>=777600000;
+        }
+        const tokens = credit(tx, scope, account, old, old.xp + rule.xp, changes);
         return {xp: rule.xp, tokens};
       }, true);
+      if(reached)await certify(scope);
+      return result;
     }
 
-    function soloBook(scope, event) {
+    async function soloBook(scope, event) {
       if (!enabled) return {legacy: true};
-      return guarded(scope, async (tx, account) => {
+      const result = await guarded(scope, async (tx, account) => {
         const key = booksKey(event.title);
         const ref = doc(wallet(scope), 'books', key);
         const book = (await tx.get(ref)).data();
         if (event.type === 'resume') {
           if (!book) return {legacy: true};
           return {started: book.started.toMillis(), pages: book.pages, start: book.start,
-            position: book.position, marks: book.marks, done: book.done};
+            position: book.position, marks: book.marks, done: book.done, attempt:book.attempt};
         }
         if (event.type === 'start') {
-          if (book && !event.restart) return {started: book.started.toMillis()};
+          if (book && (!event.restart || event.attempt && event.attempt===book.attempt)) {
+            return {started:book.started.toMillis()};
+          }
           const initial = event.position > event.pages * 750 ? 0 : marks(event.position, event.pages);
           tx.set(ref, {title: book?.title || event.title, pages: event.pages, start: event.position, position: event.position,
             peak: event.position, marks: Math.max(initial, book?.marks || 0), started: serverTimestamp(),
-            done: false, revision: book ? book.revision + 1 : 0, creature: ''});
+            done: false, revision: book ? book.revision + 1 : 0, creature: '',
+            ...(event.attempt ? {attempt:event.attempt} : {})});
           return {started: Date.now()};
         }
         if (!book || book.pages !== event.pages) throw Error('This book is awaiting wallet reconciliation.');
+        if (event.expectedStart && book.started.toMillis() !== event.expectedStart) throw Error('This read changed on another device.');
         if (book.done) return {done: true, xp: 0};
         const peak = Math.max(book.peak, event.position);
         const eligible = book.start <= book.pages * 750;
@@ -209,36 +253,173 @@
         if (xp) {
           const old = (await tx.get(source(scope))).data();
           if (!old) throw Error('This companion is awaiting wallet enrollment.');
-          credit(tx, scope, account, old, old.xp + xp, {action: 'read', book: key});
+          const changes={action:'read',book:key};
+          if(old.species==='leviathan'&&Number.isInteger(old.eligible))changes.eligible=old.eligible+Number(done);
+          credit(tx, scope, account, old, old.xp + xp, changes);
         }
         tx.update(ref, {position: event.position, peak, marks: next, done, revision: book.revision + 1, creature: scope.creature});
         return {xp, done};
       }, true);
+      if(result.done&&scope.species==='leviathan')await certify(scope);
+      if (event.type !== 'start' || result.legacy) return result;
+      const ref = doc(wallet(scope), 'books', booksKey(event.title));
+      const server = (await getDocFromServer(ref)).data();
+      check(scope);
+      return {started:server.started.toMillis()};
     }
 
-    function enrollGroup(tx, id, creature) {
-      if (enrollment) tx.set(wallet({id: 'g~'+id}), zero('', '', id, creature));
+    const draftKey = scope => 'wc-solo-reading-drafts-v1:' + scope.uid + ':' + scope.id;
+    function readDrafts(scope) {
+      try { return JSON.parse(localStorage.getItem(draftKey(scope)) || '{}'); } catch { return {}; }
+    }
+    function saveDrafts(scope, drafts) {
+      if (Object.keys(drafts).length) localStorage.setItem(draftKey(scope),JSON.stringify(drafts));
+      else localStorage.removeItem(draftKey(scope));
+    }
+    function hasPending(scope,title) {
+      return !!readDrafts(scope)[booksKey(title)];
+    }
+    function deferSolo(scope,event,started) {
+      const drafts = readDrafts(scope);
+      const key = booksKey(event.title);
+      const prior = drafts[key];
+      if (!prior && Object.keys(drafts).length >= 32) return false;
+      drafts[key] = {...event, creature:scope.creature,attempt:event.attempt||prior?.attempt||'',
+
+        expectedStart:event.type === 'start' || prior?.localStart ? null : started,
+        localStart:event.type === 'start' || !!prior?.localStart};
+      try { saveDrafts(scope,drafts); return true; } catch { return false; }
     }
 
-    function enroll(scope, newAdventure) {
-      if (!enrollment || !scope?.host) return Promise.resolve();
-      return runTransaction(db, async tx => {
-        check(scope);
-        const record = await tx.get(wallet(scope));
-        if (!record.exists() && (!newAdventure || scope.group)) return;
-        if (record.exists() && record.data().initialCreature !== scope.creature) return;
-        const newSource = source(scope);
-        const prior = record.exists() ? await tx.get(newSource) : null;
-        if (prior?.exists()) return;
-        if (!record.exists()) tx.set(wallet(scope), zero(scope.uid, scope.adventure, '', scope.creature));
-        const data = scope.group ? {xp: 0, xpAt: 0, careAt: 0, readAt: 0}
-          : {xp: 0, action: '', book: '', care: {pet: 0, play: 0, feed: 0}};
-        tx.set(newSource, data);
-        check(scope);
+    let syncingDrafts = false;
+    async function flushSolo(scope) {
+      if (syncingDrafts || !enabled || !scope || scope.group || !navigator.onLine) return 0;
+      syncingDrafts = true;
+      let remaining = 0;
+      try {
+        for (const [key,draft] of Object.entries(readDrafts(scope))) {
+          check(scope);
+          if (draft.creature !== scope.creature) { remaining++; continue; }
+          try {
+            const saved = await soloBook(scope,{type:'resume',title:draft.title});
+            if (draft.localStart) {
+              // A commit may have succeeded just before its response was lost.
+              // Only the same start intent may reuse that verified start.
+              if (draft.attempt && saved.attempt===draft.attempt) {
+                if (draft.type!=='start') await soloBook(scope,{...draft,expectedStart:saved.started});
+              } else if (draft.type !== 'finish') {
+                if (!saved.legacy) { remaining++; continue; }
+                const started = await soloBook(scope,{...draft,type:'start',restart:false});
+                if (started.legacy) { remaining++; continue; }
+              }
+            } else {
+              if (!draft.expectedStart || saved.started !== draft.expectedStart) { remaining++; continue; }
+              const synced = await soloBook(scope,draft);
+              if (synced.legacy) { remaining++; continue; }
+            }
+            const latest = readDrafts(scope);
+            if (JSON.stringify(latest[key]) === JSON.stringify(draft)) {
+              delete latest[key];
+              saveDrafts(scope,latest);
+            }
+          } catch {
+            remaining++;
+          }
+        }
+        return remaining;
+      } finally { syncingDrafts = false; }
+    }
+
+    async function prepareCapacity(tx, uid, id, kind) {
+      const ref = doc(db,'wcWardrobeCapacity',uid);
+      const slots = (await tx.get(ref)).data()?.slots || {};
+      const candidates = Array.from({length:kind==='s'?10:20},(_,index)=>kind+index);
+      let slot = candidates.find(name=>!slots[name]);
+      if (!slot) {
+        for (const name of candidates) {
+          const existing = slots[name];
+          if (kind==='s') {
+            if ((await tx.get(wallet({id:existing}))).data()?.stage==='retired') { slot=name; break; }
+          } else {
+            const id = existing.slice(2);
+            // A former host can read their own departure receipt, but no longer
+            // has access to the shared wallet or private group document.
+            const departure = await tx.get(doc(db,'wcGroups',id,'hostDepartures',uid));
+            if (departure.exists()) { slot=name; break; }
+            const roster = (await tx.get(group({group:id}))).data();
+            if (roster?.closedAt) { slot=name; break; }
+          }
+        }
+      }
+      if (!slot) throw Error(kind==='s'?'You can have up to 10 active Solo adventures.':'You can host up to 20 active Buddy Reads.');
+      return {slot,write:()=>tx.set(ref,{slots:{...slots,[slot]:id},slot,wallet:id})};
+    }
+
+    async function prepareGroupEnrollment(tx, id, uid) {
+      if (!enrollment) return;
+      const scope = {id:'g~'+id};
+      const capacity = await prepareCapacity(tx,uid,scope.id,'b');
+      return () => {
+        capacity.write();
+        tx.set(wallet(scope),zero('','',id,'creature-original',uid,capacity.slot));
+      };
+    }
+
+    async function retireSolo(uid, adventure) {
+      if (!enabled) return;
+      const ref = wallet({id:'s~'+uid+'~'+adventure});
+      await runTransaction(db,async tx=>{
+        const data = (await tx.get(ref)).data();
+        if (data && data.stage!=='retired') tx.update(ref,{stage:'retired'});
       });
     }
 
-    return {load, watch, settle, sharedUpdated, buy, equip, soloCare, soloBook, currentScope, configure, enroll, enrollGroup, icons, selectIcon, watchIcon, enrollmentEnabled:()=>enrollment, protectedActive:()=>enabled};
+    async function prepareSharedSource(tx, id, creature, care) {
+      if (!enabled) return;
+      const scope = {id:'g~'+id,creature:creature.id};
+      const record = (await tx.get(wallet(scope))).data();
+      if (!record) return;
+      const early = record.provenance === 'new';
+      if (!enrollment || care || !early && !creature.wardrobeNew) return {early};
+      const ref = source(scope);
+      if ((await tx.get(ref)).exists()) return {early};
+      return {
+        early,
+        write: () => tx.set(ref, {species:creature.species,xp:0,xpAt:0,careAt:0,readAt:0})
+      };
+    }
+
+    function enroll(scope, newAdventure, select = true) {
+      if (!enabled || !scope?.host || scope.group) return Promise.resolve();
+      return runTransaction(db, async tx => {
+        check(scope);
+        const ref = wallet(scope);
+        const record = await tx.get(ref);
+        if (!record.exists() && (!enrollment || !newAdventure || scope.creature !== 'creature-original')) return;
+        const next = source(scope);
+        const selection = doc(ref,'selection','current');
+        const existing = record.exists() ? await tx.get(next) : null;
+        const current = record.exists() ? (await tx.get(selection)).data()?.creature : '';
+        if (!existing?.exists() && (!enrollment || record.exists() && !scope.newCreature)) return;
+        if (scope.creature === current) return;
+        if (record.data()?.stage==='retired')throw Error('This adventure has been deleted.');
+        if (current && !select) throw Error('The selected companion changed in another tab. Select it again to continue.');
+        const capacity = record.exists() ? null : await prepareCapacity(tx,scope.uid,scope.id,'s');
+        check(scope);
+        if (capacity) {
+          capacity.write();
+          tx.set(ref,zero(scope.uid,scope.adventure,'',scope.creature,scope.uid,capacity.slot));
+        }
+        if (!existing?.exists()) {
+          const data={species:scope.species,xp:0,action:'',book:'',care:{pet:0,play:0,feed:0}};
+          if (scope.species==='leviathan')Object.assign(data,{eligible:0,happy:864000000,updated:serverTimestamp()});
+          tx.set(next,data);
+        }
+        tx.set(selection,{creature:scope.creature});
+      });
+    }
+
+    return {load, watch, settle, sharedUpdated, buy, equip, soloCare, soloBook, currentScope, configure, enroll, prepareGroupEnrollment, retireSolo, prepareSharedSource, deferSolo, flushSolo, hasPending, icons, selectIcon, watchIcon, enrollmentEnabled:()=>enrollment, protectedActive:()=>enabled, behemothUnlocked:uid=>uid===unlockUid&&behemoth};
   }
 
   window.WheelChildWallet = {connect};

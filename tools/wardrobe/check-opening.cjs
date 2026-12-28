@@ -31,3 +31,11 @@ assert.throws(()=>plan([{...solo,observed:[{path:solo.observed[0].path,updateTim
 assert.throws(()=>plan([solo,solo]));
 assert.throws(()=>plan([{...solo,opening:-1}]));
 console.log('Opening dry run: 315 shared and 410 Solo preserved with precise source versions, missing-ledger verification and create-only writes. Unapproved, unresolved, missing, duplicate and invalid inputs rejected.');
+
+const owner = 'cutover-owner';
+const review = id=>({id:'s~'+owner+'~'+id,owner,approved:true,updateTime:'2026-12-28T00:00:00.100Z'});
+const capacity = plan.planCapacity(owner,[review('approved-legacy')]);
+assert.deepEqual(capacity.data.slots,{s0:'s~cutover-owner~approved-legacy'});
+assert.deepEqual(capacity.currentDocument,{exists:false});
+assert.throws(()=>plan.planCapacity(owner,Array.from({length:11},(_,i)=>review('scope-'+i))),/exceeds/);
+console.log('Owner-reviewed imported wallets occupy the same active capacity slots. Full accounts stop at dry run.');
