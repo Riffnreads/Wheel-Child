@@ -27,6 +27,7 @@
         advanced.set(model.species + ':' + model.stage, model);
       }
       sync();
+      document.dispatchEvent(new Event('wc:pose-catalog-ready'));
     }).catch(() => { /* Original idle and Stage 1 remain available. */ });
 
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -97,27 +98,48 @@
     delete img.dataset.pose;
   }
 
+  const modelFor = (species, stage) => stage === 1 ? models[species] : advanced.get(species + ':' + stage);
+  function sourceFor(model, species, pose) {
+    if (!model) return '';
+    if (model.poses) return './' + (pose === 'idle' ? model.idle : model.poses[pose]);
+    const name = model[pose] || (species === 'cat' ? pose[0].toUpperCase() + pose.slice(1) : pose);
+    const file = pose === 'idle' && model.idlePath ? model.idlePath : model.base + name;
+    return './assets/Creature_models/' + file + '.png';
+  }
+
+  async function decodeFrame(src, model) {
+    if (!src) return '';
+    const asset = new Image();
+    asset.src = src;
+    await asset.decode();
+    if (!model?.placement) return asset.src;
+    // Frame poses in the original idle canvas before showing them.
+    const canvas = document.createElement('canvas');
+    [canvas.width, canvas.height] = model.idleSize;
+    const [x, y, scale] = model.placement;
+    canvas.getContext('2d').drawImage(asset, x, y, asset.width * scale, asset.height * scale);
+    const blob = await new Promise(resolve => canvas.toBlob(resolve));
+    return blob ? URL.createObjectURL(blob) : '';
+  }
+
+  window.WheelChildPoseArt = {
+    idle: (species, stage) => sourceFor(modelFor(species, stage), species, 'idle'),
+    frame: (species, stage, pose) => {
+      const model = modelFor(species, stage);
+      return decodeFrame(sourceFor(model, species, pose), pose === 'idle' ? null : model);
+    },
+    duration
+  };
+
   async function prepare(session, pose) {
     const { model, species } = session;
-    const asset = new Image();
-    const file = species === 'cat' ? pose[0].toUpperCase() + pose.slice(1) : model[pose] || pose;
-    asset.src = model.poses ? './' + model.poses[pose] :
-      './assets/Creature_models/' + model.base + file + '.png';
     try {
-      await asset.decode();
-      if (current !== session) return;
-      if (model.placement) {
-        // Use the original idle canvas so the existing framing applies to every pose.
-        const canvas = document.createElement('canvas');
-        [canvas.width, canvas.height] = model.idleSize;
-        const [x, y, scale] = model.placement;
-        canvas.getContext('2d').drawImage(asset, x, y, asset.width * scale, asset.height * scale);
-        const blob = await new Promise(resolve => canvas.toBlob(resolve));
-        if (!blob || current !== session) return;
-        session.assets[pose] = URL.createObjectURL(blob);
-      } else {
-        session.assets[pose] = asset.src;
+      const frame = await decodeFrame(sourceFor(model, species, pose), model);
+      if (current !== session) {
+        if (frame?.startsWith('blob:')) URL.revokeObjectURL(frame);
+        return;
       }
+      if (frame) session.assets[pose] = frame;
       const pending = session.pending;
       if (pending?.pose === pose) {
         session.pending = null;
@@ -133,12 +155,11 @@
   function sync() {
     const { wcSpecies: species, wcScreen } = document.body.dataset;
     const stage = Number(label.textContent.match(/Stage\s+(\d+)\b/i)?.[1]);
-    const model = stage === 1 ? models[species] : advanced.get(species + ':' + stage);
+    const model = modelFor(species, stage);
     const img = holder.querySelector('img');
     const visible = wcScreen === 'game' && !document.hidden && !panel.closest('[hidden]') && !holder.hidden;
-    const idlePath = model?.poses ? model.idle : model &&
-      'assets/Creature_models/' + (model.idlePath || model.base + (model.idle || 'idle')) + '.png';
-    const active = visible && idlePath && img?.src.endsWith('/' + idlePath);
+    const idlePath = sourceFor(model, species, 'idle');
+    const active = visible && idlePath && img?.src.endsWith(idlePath.slice(1));
     const id = active && window.WheelChildArt?.read()?.activeCreatureId;
     if (current && (!active || current.model !== model || current.id !== id)) {
       clearTimeout(current.timer);

@@ -4,3 +4,21 @@
 .wc-shop-top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.wc-shop-top h2{margin:10px 0 3px;font-family:Georgia,serif;font-size:clamp(24px,5vw,35px);color:#f5d8a5}.wc-shop-kicker{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#e4bf84}.wc-shop-balance{padding:10px 14px;border:1px solid #bd965e;border-radius:14px;background:#211a2c;color:#f5dcae;font-weight:700}.wc-shop-intro{color:#d6c5c9;line-height:1.55}.wc-shop-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}.wc-shop-tabs button{min-height:42px;padding:9px 13px;border:1px solid #947a8d;border-radius:12px;background:#32283c;color:#f5e8db}.wc-shop-tabs button[aria-pressed=true]{background:#d5b47e;color:#281c30;border-color:#f2d9ac;font-weight:700}.wc-shop-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,155px),1fr));gap:13px}.wc-shop-item{min-width:0;border:1px solid #806d83;border-radius:15px;background:#2b2235;overflow:hidden}.wc-shop-art{height:110px;display:grid;place-items:center;background:radial-gradient(circle at 50% 35%,#59475d,#352a40);font-size:48px}.wc-shop-item-body{padding:12px}.wc-shop-item h3{margin:0 0 5px;font-size:15px;color:#f5ddbb}.wc-shop-item p{font-size:12px;color:#cbbdc9;margin:0 0 12px}.wc-shop-coming{display:inline-block;padding:6px 9px;border:1px solid #8e7c92;border-radius:8px;color:#d7c4d7;font-size:12px}.wc-shop-eligibility{font-size:11px!important;color:#f0d3a3!important;font-weight:700;margin-bottom:8px!important}.wc-shop-foot{margin:18px 0 0;color:#cdbbc9;font-size:12px}
 
 .wc-shop-species{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 10px;scrollbar-width:thin}.wc-shop-species button{flex:0 0 auto;min-height:44px;padding:9px 13px;border:1px solid #947a8d;border-radius:12px;background:#32283c;color:#f5e8db}.wc-shop-species button[aria-pressed="true"]{background:#d5b47e;color:#281c30;border-color:#f2d9ac;font-weight:700}.wc-shop-tabs[hidden]{display:none!important}
+
+#wcShopScreen [hidden]{display:none!important}
+#wcShopScreen .wc-shop-species{display:flex;align-items:center;gap:12px;color:#f0d3a3}
+#wcShopSpecies{max-width:min(210px,100%);min-width:120px;min-height:42px;padding:8px 32px 8px 10px;color:#f5dbab!important;background-color:#241a30!important;border:1px solid #997a54!important;border-radius:8px;color-scheme:dark}
+#wcShopSpecies option{color:#f5dbab;background:#241a30}
+#wcShopStatus{min-height:1.4em;color:#f0d3a3}
+#wcShopScreen .wc-shop-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,145px),1fr))}
+#wcShopScreen .wc-shop-art{height:auto;aspect-ratio:1;padding:10px}
+#wcShopScreen .wc-shop-art img,#companionEditOverlay .wc-wardrobe-stage img{width:100%;height:100%;object-fit:contain}
+#wcShopScreen button:focus-visible,#companionEditOverlay button:focus-visible{outline:2px solid #f5dbab;outline-offset:3px}
+#companionEditOverlay{background:#281b32;color:#f7ead7;border:1px solid #b99b75;border-radius:20px;width:min(500px,calc(100vw - 28px));max-height:85dvh;box-sizing:border-box}
+#companionEditOverlay::backdrop{background:#120c1bd9}
+#companionEditOverlay .wc-edit-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+#companionEditOverlay .wc-wardrobe-stage{height:min(250px,42dvh);background-color:#211a2c;background-position:center;background-size:cover;margin:10px 0;overflow:hidden}
+#companionEditOverlay .wc-wardrobe-actions,#companionEditOverlay .wc-wardrobe-options{display:flex;flex-wrap:wrap;gap:8px}
+#companionEditOverlay button{min-height:38px}
+#companionEditOverlay h2,#companionEditOverlay h3{color:#f5d8a5}
+.stage #wcCompanionEmotes{position:absolute;z-index:4;right:8px;top:8px;pointer-events:auto;min-width:35px;min-height:35px;padding:0;opacity:.7;cursor:not-allowed}
