@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "collection": "The Shared Chapter",
+  "status": "proposed owner review",
+  "acquisition": "buddy group wallet only, eligible host/admin purchase",
+  "ownership": "persistent existing eligible-member ownership rules",
+  "items": [
+    {"id":"buddy-twin-flame-banner","type":"banner","name":"Twin Flame","tokens":150,"asset":"assets/BuddyExclusives/twin-flame-banner.png"},
+    {"id":"buddy-shared-chapter-crest","type":"icon","name":"Shared Chapter","tokens":75,"asset":"assets/BuddyExclusives/shared-chapter-crest.png"},
+    {"id":"buddy-bonded-stars-aura","type":"aura","name":"Bonded Stars","tokens":150,"asset":"assets/BuddyExclusives/bonded-stars-aura.png"},
+    {"id":"buddy-high-five-emote","type":"emote","name":"High Five","tokens":100,"asset":"assets/BuddyExclusives/high-five-emote.png"}
+  ]
+}
