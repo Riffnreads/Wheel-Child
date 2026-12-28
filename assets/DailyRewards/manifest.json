@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "status": "design-only; owner-approved solo wallet model; proposed reward values unless owner changes",
+  "status": "approved visual and account-owned voucher reward model; no app code",
   "assets": {
     "rim": "assets/DailyRewards/wheel-rim.png",
     "pointer": "assets/DailyRewards/pointer.png",
@@ -21,10 +21,11 @@
     "equalProbability": true,
     "averageTokens": 12.5,
     "oneFreeClaimPerAccountPerDay": true,
-    "wallet": "account-wide solo wallet only; never per adventure or buddy group",
+    "wallet": "one-time account voucher, redeem into account-wide solo wallet or contribute to current buddy group for authorized host/admin group-only redemption",
     "implementationEnabled": false,
     "separateBuddyWallets": true,
-    "migration": "audit existing balances; idempotent conversion of actual solo balances only"
+    "migration": "audit existing balances; idempotent conversion of actual solo balances only",
+    "awardType": "one-time-voucher"
   },
   "visual": {
     "base": "#282226",
