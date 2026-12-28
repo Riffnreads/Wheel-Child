@@ -442,7 +442,7 @@
 
     async function prepareSharedSource(tx, id, creature, care) {
       if (!enabled) return;
-      const scope = {id:'g~'+id,creature:creature.id};
+      const scope = {id:'g~'+id,group:id,creature:creature.id};
       const record = (await tx.get(wallet(scope))).data();
       if (!record) return;
       const early = record.provenance === 'new';
