@@ -11,7 +11,7 @@
   };
 
   function connect({db, doc, getDocFromServer, collection, query, where, getDocs, onSnapshot, runTransaction, serverTimestamp, currentScope}) {
-    let enrollment = false, unlockUid = '', behemoth = false;
+    let enrollment = false, purchases = false, unlockUid = '', behemoth = false;
     let enabled = localStorage.getItem('wc-protected-wallets') === 'v1';
     async function configure(uid) {
       if (uid && uid !== unlockUid) {
@@ -24,12 +24,13 @@
       try {
         const config = (await getDocFromServer(doc(db, 'wcWardrobeSettings', 'cutover'))).data();
         enrollment = config?.enroll === true;
+        purchases = config?.purchases === true;
         if (config?.enabled && !enabled) {
           enabled = true;
           localStorage.setItem('wc-protected-wallets', 'v1');
           document.dispatchEvent(new Event('wc:wardrobe-ready'));
         }
-      } catch { enrollment = false; }
+      } catch { enrollment = false; purchases = false; }
     }
     const zero = (uid, adventure, group, initialCreature, createdBy, slot) => ({uid, adventure, group, initialCreature, createdBy, slot, opening: 0, earned: 0, spent: 0,
       revision: 0, source: '', product: '', stage: 'open', provenance: 'new'});
@@ -130,14 +131,14 @@
       const account = walletResult.status === 'fulfilled' ? walletResult.value.data() : null;
       return {
         balance: account ? funds(account) : null,
-        open: account?.stage === 'open',
+        open: purchases && account?.stage === 'open',
         owned: new Set(grantsResult.status === 'fulfilled' ? grantsResult.value.docs.map(entry => entry.data().product) : [])
       };
     }
 
     function buy(scope, product, price) {
       return guarded(scope, async (tx, account) => {
-        if (!scope.host || account.stage !== 'open') throw Error('Purchases are unavailable for this adventure.');
+        if (!purchases || !scope.host || account.stage !== 'open') throw Error('Purchases are unavailable for this adventure.');
         const receipt = doc(db, 'wcWardrobeReceipts', scope.id + '~' + product);
         if ((await tx.get(receipt)).exists()) return {owned: true};
         if ((await tx.get(grant(scope.uid, product))).exists()) return {owned: true};
@@ -147,7 +148,8 @@
         const recipients = roster ? roster.memberIds : [scope.uid];
         tx.set(receipt, {wallet: scope.id, product, price, actor: scope.uid, recipients, newRecipient: scope.uid, at: serverTimestamp()});
         tx.update(wallet(scope), {spent: account.spent + price, product, revision: account.revision + 1});
-        for (const uid of recipients) tx.set(grant(uid, product), {uid, product, wallet: scope.id});
+        tx.set(doc(db, 'wcWardrobePurchaseLinks', scope.uid), {wallet: scope.id, product});
+        for (const uid of recipients) tx.set(grant(uid, product), {uid, product});
         return {owned: true};
       });
     }
@@ -342,12 +344,15 @@
             if ((await tx.get(wallet({id:existing}))).data()?.stage==='retired') { slot=name; break; }
           } else {
             const id = existing.slice(2);
-            // A former host can read their own departure receipt, but no longer
-            // has access to the shared wallet or private group document.
-            const departure = await tx.get(doc(db,'wcGroups',id,'hostDepartures',uid));
-            if (departure.exists()) { slot=name; break; }
-            const roster = (await tx.get(group({group:id}))).data();
-            if (roster?.closedAt) { slot=name; break; }
+            try {
+              const roster = (await tx.get(group({group:id}))).data();
+              if (roster && (roster.hostId !== uid || roster.closedAt)) { slot=name; break; }
+            } catch (error) {
+              if (error.code !== 'permission-denied') throw error;
+              // Access ends when the host leaves. Their own receipt is still readable.
+              const departure = await tx.get(doc(db,'wcGroups',id,'hostDepartures',uid));
+              if (departure.exists()) { slot=name; break; }
+            }
           }
         }
       }

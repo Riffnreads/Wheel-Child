@@ -48,7 +48,7 @@ async function main() {
       tx.set(groupRef(h),{name:'New club',hostId:host,memberIds:[host]});
       enroll();
     });
-    assert.deepEqual(await store.load(scope),{balance:0,open:true,owned:new Set()});
+    assert.deepEqual(await store.load(scope),{balance:0,open:false,owned:new Set()});
     await assertFails(setDoc(balance(h),{opening:30},{merge:true}));
     await assertFails(getDoc(balance(r)));
     await assertFails(setDoc(source(h,second),{species:'cat',xp:0,xpAt:0,careAt:0,readAt:0}));
@@ -231,12 +231,21 @@ async function main() {
       await batch.commit();
     });
     const replacement=host+'_pet-345678-replacement';
-    const createGroup=()=>firestore.runTransaction(h,async tx=>{
-      const create=await store.prepareGroupEnrollment(tx,replacement,host);
-      tx.set(doc(h,'wcGroups',replacement),{name:'Replacement',hostId:host,memberIds:[host]});
+    const createGroup=(id=replacement)=>firestore.runTransaction(h,async tx=>{
+      const create=await store.prepareGroupEnrollment(tx,id,host);
+      tx.set(doc(h,'wcGroups',id),{name:'Replacement',hostId:host,memberIds:[host]});
       create();
     });
     await assert.rejects(createGroup(),/20 active Buddy Reads/);
+    await admin(async db=>{
+      await setDoc(doc(groupRef(db),'hostDepartures',host),{departedAt:firestore.serverTimestamp()});
+      await setDoc(doc(db,'wcGroups',host+'_pet-2000000-1'),{closedAt:firestore.serverTimestamp(),memberIds:[]},{merge:true});
+    });
+    const whileHosting=host+'_pet-345679-closedslot';
+    await createGroup(whileHosting);
+    assert.equal((await getDoc(balance(h,'g~'+whileHosting))).data().slot,'b1');
+    assert.equal((await getDoc(capacity(h))).data().slots.b0,id);
+    console.log('A stale host-departure receipt did not free a group the creator still hosts. A closed group freed its own slot.');
     const transfer=writeBatch(h);
     transfer.update(groupRef(h),{hostId:reader,memberIds:[reader],ownershipTransferredAt:firestore.serverTimestamp()});
     transfer.set(doc(groupRef(h),'hostDepartures',host),{departedAt:firestore.serverTimestamp()});

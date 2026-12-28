@@ -15,9 +15,13 @@ code=source.read_text().replace(old,new)
 for value in ["runner.read_text()", "(root/'tools/seed_shared_reading_emulators.cjs').read_text()"]:
     assert code.count(value)==1
     code=code.replace(value,value+".replace('8787','8795').replace('9099','9105').replace('demo-wheel-child-287','demo-wheel-child-297')")
-extra = """      const groupWallet='g~'+id;
+extra = """      await Promise.all([
+        setDoc(doc(db,'wcFriendEdges',ids.host+'_'+ids.reader),{owner:ids.host,friend:ids.reader}),
+        setDoc(doc(db,'wcFriendEdges',ids.reader+'_'+ids.host),{owner:ids.reader,friend:ids.host})
+      ]);
+      const groupWallet='g~'+id;
       const opening={group:id,uid:'',opening:650,spent:0,earned:0,revision:0,source:'',product:'',stage:'open'};
-      await setDoc(doc(db,'wcWardrobeSettings','cutover'),{enabled:true,enroll:true});
+      await setDoc(doc(db,'wcWardrobeSettings','cutover'),{enabled:true,enroll:true,purchases:true});
       await setDoc(doc(db,'wcWardrobeWallets',groupWallet),opening);
       await setDoc(doc(db,'wcWardrobeWallets',groupWallet,'sources','cat'),{xp:0,xpAt:0,careAt:0,readAt:0});
 """

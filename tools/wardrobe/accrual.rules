@@ -414,11 +414,14 @@
     && wardrobeGrantAt(receivers,2,product) && wardrobeGrantAt(receivers,3,product)
     && wardrobeGrantAt(receivers,4,product);
   }
+  function wardrobePurchasesEnabled() {
+   return get(/databases/$(database)/documents/wcWardrobeSettings/cutover).data.get('purchases',false) == true;
+  }
   function wardrobeSpend(wallet,before,after) {
    let cost = wardrobePrice(after.product);
    let path = wardrobeReceipt(wallet,after.product);
    let receipt = getAfter(path).data;
-   return before.stage == 'open' && cost > 0 && before.opening+before.earned-before.spent >= cost
+   return wardrobePurchasesEnabled() && before.stage == 'open' && cost > 0 && before.opening+before.earned-before.spent >= cost
     && after.diff(before).affectedKeys().hasOnly(['spent','revision','product'])
     && after.spent == before.spent+cost && after.revision == before.revision+1
     && !exists(path) && receipt.at == request.time
@@ -431,7 +434,7 @@
    let cost = wardrobePrice(data.product);
    return id == data.wallet+'~'+data.product && data.keys().hasOnly(['wallet','product','price','actor','at','recipients','newRecipient'])
     && cost > 0 && data.price == cost && data.at == request.time && data.actor == self()
-    && data.newRecipient in data.recipients && !exists(wardrobeGrant(data.newRecipient,data.product))
+    && data.newRecipient == self() && self() in data.recipients && !exists(wardrobeGrant(self(),data.product))
     && (before.group == '' ? before.uid == self() && data.recipients == [self()] : wardrobeRoster(before.group,data.recipients))
     && after.product == data.product && after.revision == before.revision+1
     && after.spent == before.spent+cost;
@@ -440,19 +443,30 @@
    allow get: if logged() && (resource == null || self() in resource.data.recipients);
    allow create: if logged() && wardrobeBuy(id,request.resource.data);
   }
-  function wardrobeGrantFromReceipt(id,data) {
-   let path = wardrobeReceipt(data.wallet,data.product);
+  function wardrobePurchaseLink(uid) {
+   return /databases/$(database)/documents/wcWardrobePurchaseLinks/$(uid);
+  }
+  function wardrobeNewPurchase(wallet,product) {
+   let path = wardrobeReceipt(wallet,product);
    let receipt = getAfter(path).data;
-   return id == data.uid+'~'+data.product && data.keys().hasOnly(['uid','wallet','product'])
-    && !exists(path) && receipt.at == request.time && receipt.actor == self()
-    && data.uid in receipt.recipients;
+   return !exists(path) && receipt.at == request.time && receipt.actor == self();
+  }
+  match /wcWardrobePurchaseLinks/{uid} {
+   allow create, update: if logged() && uid == self()
+    && request.resource.data.keys().hasOnly(['wallet','product'])
+    && wardrobeNewPurchase(request.resource.data.wallet,request.resource.data.product);
+  }
+  function wardrobeGrantFromReceipt(id,data) {
+   let link = getAfter(wardrobePurchaseLink(self())).data;
+   return id == data.uid+'~'+data.product && data.keys().hasOnly(['uid','product'])
+    && link.product == data.product && wardrobeNewPurchase(link.wallet,data.product)
+    && data.uid in getAfter(wardrobeReceipt(link.wallet,data.product)).data.recipients;
   }
   match /wcWardrobeGrants/{id} {
    allow get: if logged() && (resource == null || self() == resource.data.uid);
    allow list: if logged() && self() == resource.data.uid;
    allow create: if logged() && wardrobeGrantFromReceipt(id,request.resource.data);
-   allow update: if logged() && request.resource.data.uid == resource.data.uid
-    && request.resource.data.product == resource.data.product
+   allow update: if logged() && request.resource.data == resource.data
     && wardrobeGrantFromReceipt(id,request.resource.data);
   }
 

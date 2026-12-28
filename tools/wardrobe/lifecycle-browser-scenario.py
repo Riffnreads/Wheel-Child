@@ -52,6 +52,31 @@ with namespace['sync_playwright']() as playwright:
     expect(host.locator('#wc-care-status-pet')).to_contain_text('XP in')
     print('Phone Buddy creation: zero opening while alone, Pet earned 5, new Wolf earned 15, first companion kept its identity and cooldown.',flush=True)
 
+    reader=namespace['page_for'](browser,1280)
+    account(reader,'reader')
+    namespace['open_readers'](host,'Invitations')
+    namespace['send'](host,'reader')
+    reader.locator('#wc291InviteDock').click()
+    invitation=reader.locator('#wc291InviteList .wc-row',has_text='Enrollment Club')
+    invitation.get_by_role('button',name='Accept',exact=True).click()
+    expect(invitation).to_have_count(0)
+    reader.locator('#wcSocialClose').click()
+    fixture['open_list'](reader,'Buddy')
+    card=reader.locator('#companionList .wc-save-card',has_text='Enrollment Club')
+    card.click()
+    reader.locator('.wc247g-joined-preview .wc-joined-enterCompanion').click()
+    reader.locator('#gameShell [data-tab="home"]').click()
+    expect(reader.locator('#companionName')).to_have_text('First Paw')
+    expect(reader.locator('#tokensText')).to_have_text('0')
+    expect(reader.locator('#newGroupCreature')).to_be_hidden()
+    host.locator('#wcSocialClose').click()
+    host.locator('#gameShell [data-tab="home"]').click()
+    reader.locator('#play').click()
+    expect(reader.locator('#message')).to_contain_text('+10 XP')
+    expect(host.locator('#xpText')).to_contain_text('15')
+    assert demo_doc('wcGroups/'+scope['group']+'/companionCare/creature-original')['earned']['integerValue']=='15'
+    print('Paired 390/1280 UI: a new host invited a mutual friend, reader accepted, and joined Play extended the first source from 5 to 15 XP. Reader could not create creatures.',flush=True)
+
     def fixture_history(completed):
         # Provide a synthetic already-earned history. Exercise the real stage projection and switching UI.
         base={'xp':0,'level':1,'tokens':0,'careXP':0,'stage':0,

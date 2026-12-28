@@ -138,19 +138,35 @@ async function main() {
     assert.equal((await getDoc(source(owner,solo,'cat'))).data().xp,250);
     console.log('Solo Play +10 and Feed +15, immediate cooldown replays denied. Starting halfway records two marks and awards zero XP.');
     const groupRef = doc(host,'wcGroups',group);
-    const purchase = (db,id,actor,product,recipients,price=300,skip='') => runTransaction(db,async tx=>{
+    const purchase = (db,id,actor,product,recipients,price=300,skip='',newRecipient=actor) => runTransaction(db,async tx=>{
       if((await tx.get(receipt(db,id,product))).exists()) return 'existing';
       const prior = (await tx.get(wallet(db,id))).data();
-      tx.set(receipt(db,id,product),{wallet:id,actor,product,price,recipients,newRecipient:recipients[0],at:serverTimestamp()});
+      tx.set(receipt(db,id,product),{wallet:id,actor,product,price,recipients,newRecipient,at:serverTimestamp()});
       tx.update(wallet(db,id),{spent:prior.spent+price,revision:prior.revision+1,product});
-      for (const uid of recipients) if(uid!==skip) tx.set(grant(db,uid,product),{uid,product,wallet:id});
+      tx.set(doc(db,'wcWardrobePurchaseLinks',actor),{wallet:id,product});
+      for (const uid of recipients) if(uid!==skip) tx.set(grant(db,uid,product),{uid,product});
       return 'purchased';
     });
     await assertFails(purchase(owner,solo,'solo-user',starter,['solo-user']));
     await assertFails(purchase(host,shared,'host',starter,['host','reader','pending']));
     await env.withSecurityRulesDisabled(ctx=>setDoc(doc(ctx.firestore(),'wcGroups',group),{memberIds:roster},{merge:true}));
+    await assertFails(purchase(host,shared,'host',starter,roster));
+    assert.equal((await getDoc(wallet(host,shared))).data().spent,0);
+    await env.withSecurityRulesDisabled(ctx=>setDoc(doc(ctx.firestore(),'wcWardrobeSettings','cutover'),
+      {enabled:true,enroll:true,purchases:false}));
+    await assertFails(purchase(host,shared,'host',starter,roster));
+    assert.equal((await getDoc(wallet(host,shared))).data().spent,0);
+    await env.withSecurityRulesDisabled(ctx=>setDoc(doc(ctx.firestore(),'wcWardrobeSettings','cutover'),
+      {purchases:true},{merge:true}));
+    console.log('Open wallets cannot buy before the owner explicitly enables purchases. Missing and false flags both deny.');
+    await env.withSecurityRulesDisabled(ctx=>setDoc(doc(ctx.firestore(),'wcGroups',group),
+      {roles:{reader:'admin'},adminPermissions:{reader:{wheel:true,books:true}}},{merge:true}));
+    await assertFails(purchase(reader,shared,'reader',starter,roster));
     await assertFails(purchase(host,shared,'host',starter,roster,299));
     await assertFails(purchase(host,shared,'host',starter,roster,300,'fifth'));
+    // Mixed ownership must allow the original grant to remain intact while other current readers unlock.
+    await env.withSecurityRulesDisabled(ctx=>setDoc(grant(ctx.firestore(),'reader',starter),
+      {uid:'reader',product:starter}));
     const raced = await Promise.allSettled([
       purchase(host,shared,'host',starter,roster),purchase(host,shared,'host',starter,roster)
     ]);
@@ -159,9 +175,24 @@ async function main() {
     assert.equal((await getDoc(wallet(host,shared))).data().spent,300);
     assert.equal((await getDoc(wallet(host,shared))).data().opening,315);
     for(const uid of roster) assert.equal((await getDoc(grant(as(uid),uid,starter))).data().uid,uid);
+    assert.deepEqual((await getDoc(grant(reader,'reader',starter))).data(),{uid:'reader',product:starter});
     await assertFails(setDoc(grant(reader,'reader',starter),{wallet:'other'},{merge:true}));
+    await assertFails(setDoc(grant(host,'host','cloud-quill'),{uid:'host',product:'cloud-quill'}));
+    await assertFails(setDoc(doc(host,'wcWardrobePurchaseLinks','host'),{wallet:shared,product:starter}));
     await assertFails(purchase(host,shared,'host','river-court',roster));
-    await setDoc(groupRef,{memberIds:roster.filter(uid=>uid!=='reader')},{merge:true});
+    const otherGroup=group+'-other', other='g~'+otherGroup;
+    await env.withSecurityRulesDisabled(async ctx=>{
+      const db=ctx.firestore();
+      await setDoc(doc(db,'wcGroups',otherGroup),{hostId:'host',memberIds:['host','late']});
+      await setDoc(doc(db,'wcBuddyInvites',otherGroup+'_late'),{groupId:otherGroup,toId:'late',status:'accepted'});
+      await setDoc(wallet(db,other),{group:otherGroup,uid:'',opening:600,earned:0,spent:0,revision:0,source:'',product:'',stage:'open'});
+    });
+    await assertFails(purchase(host,other,'host',starter,['host','late']));
+    await assertFails(purchase(host,other,'host',starter,['host','late'],300,'','late'));
+    assert.equal((await getDoc(wallet(host,other))).data().spent,0);
+    assert.equal((await getDoc(grant(as('late'),'late',starter))).exists(),false);
+    console.log('Admin spending and a second-wallet duplicate using an unowned member as a substitute buyer were denied.');
+    await setDoc(groupRef,{memberIds:roster.filter(uid=>uid!=='reader'),roles:{},adminPermissions:{}},{merge:true});
     assert.equal((await getDoc(grant(reader,'reader',starter))).data().uid,'reader');
     await assertFails(getDoc(wallet(reader,shared)));
     console.log('Spend: closed Solo, pending or omitted roster, wrong price, insufficient funds and grant rewrite denied. Five grants and one 300-token spend under race; retry stable and departed grant retained.');
