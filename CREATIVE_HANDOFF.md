@@ -172,3 +172,5 @@ Checked GitHub main snapshot `88106085c2817ae4d48e8fc54dcd9b5131386196`, 779 blo
 - 17:30 CT owner review: Owl v3 and Drone v3 placement approved. All other advanced Sci-Fi scenes accepted except Crawler stage 4 requested a tiny additional downward nudge. Sci-Fi v4 supersedes v3: Library `libfile_11b8fc10a7cc8191b4d6d79d94219775`. Crawler stage 4 y=.842 (was .830); all other v3 assets/placements unchanged. Horror final remains v3 `libfile_95af6bbb5f5c81918318be64cace89ef`. No Pro integration or deployment.
 
 - 17:33 CT Sci-Fi v5 `libfile_8946ba30b7888191a96ab7ecca1cac52` supersedes v4: Crawler stage 4 y=.842 maintained; owner pointed out detached foot shadows. Precise, flattened shadow ellipses tucked under actual soles, reduced blur/opacity and subtle ambient body shadow documented in stage override. No other assets altered. Preview sent; no Pro release.
+
+- 17:37 CT: Chris approved the final Crawler stage 4 contact-shadow revision. Sci-Fi v5 is the approved baseline package; Horror v3 and Dark Romance & Romantasy v3 remain approved. Hold integration until owner releases Pro to begin.
