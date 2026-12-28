@@ -1,0 +1,91 @@
+{
+  "version": 1,
+  "status": "owner-approved starter milestone catalog",
+  "location": "reader profile",
+  "showcaseSlots": 3,
+  "automaticRewardTokens": false,
+  "families": [
+    {
+      "id": "first-chapter",
+      "name": "First Chapter",
+      "metric": "totalCompletedBooks",
+      "tiers": [
+        1
+      ],
+      "asset": "assets/Achievements/first-chapter.png"
+    },
+    {
+      "id": "bookwyrm",
+      "name": "Bookwyrm",
+      "metric": "totalCompletedBooks",
+      "tiers": [
+        10,
+        25,
+        50,
+        100
+      ],
+      "asset": "assets/Achievements/bookwyrm.png"
+    },
+    {
+      "id": "bookbound",
+      "name": "Bookbound",
+      "metric": "verifiedBuddyBooksCompleted",
+      "tiers": [
+        1
+      ],
+      "asset": "assets/Achievements/bookbound.png"
+    },
+    {
+      "id": "fellowship",
+      "name": "Fellowship",
+      "metric": "verifiedBuddyBooksCompleted",
+      "tiers": [
+        5,
+        15,
+        30
+      ],
+      "asset": "assets/Achievements/fellowship.png"
+    },
+    {
+      "id": "ascension",
+      "name": "Ascension",
+      "metric": "validEvolutionAchieved",
+      "tiers": [
+        1
+      ],
+      "asset": "assets/Achievements/ascension.png"
+    },
+    {
+      "id": "mythic-ascendant",
+      "name": "Mythic Ascendant",
+      "metric": "mythicFinalFormsAttained",
+      "tiers": [
+        1
+      ],
+      "asset": "assets/Achievements/mythic-ascendant.png"
+    },
+    {
+      "id": "curator",
+      "name": "Curator",
+      "metric": "distinctOwnedCosmetics",
+      "tiers": [
+        5,
+        15,
+        30
+      ],
+      "asset": "assets/Achievements/curator.png"
+    },
+    {
+      "id": "bestiary-keeper",
+      "name": "Bestiary Keeper",
+      "metric": "distinctDiscoveredForms",
+      "tiers": [
+        5,
+        15,
+        30
+      ],
+      "asset": "assets/Achievements/bestiary-keeper.png"
+    }
+  ],
+  "tierUpgrade": "automatic highest achieved tier in existing showcase slot; retain milestone history"
+}
