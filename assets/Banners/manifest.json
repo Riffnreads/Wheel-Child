@@ -1,0 +1,207 @@
+{
+  "schemaVersion": 1,
+  "genre": "fantasy",
+  "currency": "tokens",
+  "slot": "adventureBanner",
+  "modes": [
+    "solo",
+    "buddy"
+  ],
+  "freeDefault": {
+    "id": "none",
+    "displayName": "Default Header",
+    "tokenPrice": 0
+  },
+  "bannerItems": [
+    {
+      "id": "enchanted-library",
+      "displayName": "Enchanted Library",
+      "tokenPrice": 150,
+      "image": "assets/Banners/enchanted-library.webp",
+      "thumbnail": "assets/Banners/enchanted-library.webp",
+      "size": [
+        880,
+        220
+      ],
+      "modes": [
+        "solo",
+        "buddy"
+      ],
+      "textColor": "#ead6b0",
+      "safeTitleRect": {
+        "x": 0.275,
+        "y": 0.25,
+        "width": 0.45,
+        "height": 0.5
+      }
+    },
+    {
+      "id": "dragonfire",
+      "displayName": "Dragonfire",
+      "tokenPrice": 150,
+      "image": "assets/Banners/dragonfire.webp",
+      "thumbnail": "assets/Banners/dragonfire.webp",
+      "size": [
+        880,
+        220
+      ],
+      "modes": [
+        "solo",
+        "buddy"
+      ],
+      "textColor": "#ffe2b4",
+      "safeTitleRect": {
+        "x": 0.275,
+        "y": 0.25,
+        "width": 0.45,
+        "height": 0.5
+      }
+    },
+    {
+      "id": "moonlit-forest",
+      "displayName": "Moonlit Forest",
+      "tokenPrice": 150,
+      "image": "assets/Banners/moonlit-forest.webp",
+      "thumbnail": "assets/Banners/moonlit-forest.webp",
+      "size": [
+        880,
+        220
+      ],
+      "modes": [
+        "solo",
+        "buddy"
+      ],
+      "textColor": "#e8efd2",
+      "safeTitleRect": {
+        "x": 0.275,
+        "y": 0.25,
+        "width": 0.45,
+        "height": 0.5
+      }
+    },
+    {
+      "id": "celestial",
+      "displayName": "Celestial",
+      "tokenPrice": 150,
+      "image": "assets/Banners/celestial.webp",
+      "thumbnail": "assets/Banners/celestial.webp",
+      "size": [
+        880,
+        220
+      ],
+      "modes": [
+        "solo",
+        "buddy"
+      ],
+      "textColor": "#ffebbc",
+      "safeTitleRect": {
+        "x": 0.275,
+        "y": 0.25,
+        "width": 0.45,
+        "height": 0.5
+      }
+    },
+    {
+      "id": "gothic-rose",
+      "displayName": "Gothic Rose",
+      "tokenPrice": 150,
+      "image": "assets/Banners/gothic-rose.webp",
+      "thumbnail": "assets/Banners/gothic-rose.webp",
+      "size": [
+        880,
+        220
+      ],
+      "modes": [
+        "solo",
+        "buddy"
+      ],
+      "textColor": "#eed5ca",
+      "safeTitleRect": {
+        "x": 0.275,
+        "y": 0.25,
+        "width": 0.45,
+        "height": 0.5
+      }
+    },
+    {
+      "id": "ocean-tales",
+      "displayName": "Ocean Tales",
+      "tokenPrice": 150,
+      "image": "assets/Banners/ocean-tales.webp",
+      "thumbnail": "assets/Banners/ocean-tales.webp",
+      "size": [
+        880,
+        220
+      ],
+      "modes": [
+        "solo",
+        "buddy"
+      ],
+      "textColor": "#d5eff4",
+      "safeTitleRect": {
+        "x": 0.275,
+        "y": 0.25,
+        "width": 0.45,
+        "height": 0.5
+      }
+    },
+    {
+      "id": "royal-court",
+      "displayName": "Royal Court",
+      "tokenPrice": 150,
+      "image": "assets/Banners/royal-court.webp",
+      "thumbnail": "assets/Banners/royal-court.webp",
+      "size": [
+        880,
+        220
+      ],
+      "modes": [
+        "solo",
+        "buddy"
+      ],
+      "textColor": "#ffe0a9",
+      "safeTitleRect": {
+        "x": 0.275,
+        "y": 0.25,
+        "width": 0.45,
+        "height": 0.5
+      }
+    },
+    {
+      "id": "cozy-reading-club",
+      "displayName": "Cozy Reading Club",
+      "tokenPrice": 150,
+      "image": "assets/Banners/cozy-reading-club.webp",
+      "thumbnail": "assets/Banners/cozy-reading-club.webp",
+      "size": [
+        880,
+        220
+      ],
+      "modes": [
+        "solo",
+        "buddy"
+      ],
+      "textColor": "#f6d0a0",
+      "safeTitleRect": {
+        "x": 0.275,
+        "y": 0.25,
+        "width": 0.45,
+        "height": 0.5
+      }
+    }
+  ],
+  "rendering": {
+    "location": "existing adventure title strip (.buddy-group-heading; #activeBuddyGroupName in current/previous implementation)",
+    "aspectRatio": 4,
+    "textIsLive": true,
+    "preserveExistingHeaderControls": true,
+    "avoidAdditionalRow": true,
+    "fallback": "existing header styling",
+    "respectReducedMotion": true
+  },
+  "ownership": {
+    "solo": "personal",
+    "buddy": "shared purchase using existing entitlements and host/admin equipment",
+    "persistAcrossEvolution": true
+  }
+}
