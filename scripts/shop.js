@@ -106,6 +106,19 @@
   };
   const iconsReady = window.WheelChildSharedChapter.extend(assetCatalog('Icons','icons',75).catch(() => []),'icon');
   window.WheelChildIcons = iconsReady;
+  window.WheelChildCollectionCatalogs = async () => {
+    const [costumes,backdrops,icons,emotes,auras,banners,exclusive] = await Promise.all([
+      catalog(),backdropsReady,iconsReady,window.WheelChildEmotes.catalog,
+      window.WheelChildAuras.catalog,window.WheelChildBanners.catalog,window.WheelChildSharedChapter.catalog
+    ]);
+    const all={costumes:costumes.map(set=>({...set,image:set.stages[1].idle})),backdrops:[...backdrops],icons:[...icons],emotes:[...emotes],
+      auras:auras.map(aura=>({...aura,image:aura.texture})),banners:[...banners]};
+    for(const item of exclusive){
+      const bucket=all[item.type+'s'];
+      if(bucket&&!bucket.some(product=>product.id===item.id))bucket.push({...item,buddyExclusive:true});
+    }
+    return all;
+  };
   const iconGroups = {'companion-sigils':'Companion Sigils','arcane-symbols':'Arcane Symbols',
     'heraldic-crests':'Heraldic Crests','reader-sigils':'Reader Sigils'};
 

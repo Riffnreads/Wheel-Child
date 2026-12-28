@@ -1,0 +1,48 @@
+html body #companionMenu #wcCollections {
+  width: min(calc(100% - 24px),72rem);
+  max-width: none;
+  margin: 24px auto;
+  padding: clamp(14px,4vw,34px);
+  border: 1px solid #a88556;
+  border-radius: 16px;
+  background: #2b2224;
+  color: #f0dfc4;
+}
+#wcCollectionsHeading { display:flex; align-items:center; gap:.5em; color:#f0d098; }
+#wcCollectionsHeading img { width:1.55em; height:1.55em; object-fit:contain; }
+#wcCollectionsCategories { display:flex; flex-wrap:wrap; gap:8px; margin:16px 0; }
+#wcCollections button, #wcCollections select {
+  min-height: 40px;
+  padding: 6px 10px;
+  border: 1px solid #8d704d;
+  border-radius: 6px;
+  color: #f0d9b3;
+  background: #3f302c;
+  font: inherit;
+}
+#wcCollections select { color-scheme:dark; }
+#wcCollections button[aria-pressed=true] { background:#664831; border-color:#e4be80; }
+#wcCollections :is(button,select):focus-visible { outline:2px solid #f5cc8f; outline-offset:2px; }
+#wcCollectionsGrid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+#wcCollectionsGrid article {
+  min-width: 0;
+  padding: 8px;
+  border: 1px solid #72583f;
+  border-radius: 10px;
+  background: #362a29;
+  overflow-wrap: anywhere;
+}
+#wcCollectionsGrid h3 { margin:6px 0 2px; font-family:Marcellus,Georgia,serif; font-size:1rem; color:#f2d39e; }
+#wcCollectionsGrid small { display:block; color:#d8c6a6; }
+.wc-collection-art { height:clamp(65px,20vw,135px); padding:4px; background:#211919; border-radius:6px; }
+.wc-collection-art img { width:100%; height:100%; object-fit:contain; }
+.wc-collection-locked img { opacity:.52; }
+.wc-collection-silhouette img { filter:grayscale(1); opacity:.24; }
+@media(min-width:640px) { #wcCollectionsGrid { grid-template-columns:repeat(3,minmax(0,1fr)); } }
+@media(min-width:960px) { #wcCollectionsGrid { grid-template-columns:repeat(5,minmax(0,1fr)); } }
+html body #companionMenu #menuLanding .menu-buttons #showJoin {cursor:pointer}
+html body #companionMenu #wcCollections {padding-bottom:calc(88px + env(safe-area-inset-bottom))}
+@media(max-width:480px){
+  #wcCollectionsCategories {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+  #wcCollectionsCategories button {font-size:.875rem;line-height:1.35;padding:4px;overflow-wrap:anywhere}
+}

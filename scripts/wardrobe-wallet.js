@@ -180,6 +180,16 @@
       };
     }
 
+    function watchOwned(uid, publish, fail) {
+      const grants = query(collection(db, 'wcWardrobeGrants'), where('uid', '==', uid), limit(251));
+      return onSnapshot(grants, {includeMetadataChanges:true}, snapshot => {
+        if (!snapshot.metadata.fromCache && !snapshot.metadata.hasPendingWrites) {
+          if (snapshot.size > 250) return fail();
+          publish(new Set(snapshot.docs.map(entry => entry.data().product)));
+        }
+      }, fail);
+    }
+
     function buy(scope, product, price) {
       return guarded(scope, async (tx, account) => {
         if (!scope.group && (await tx.get(soloAdventure(scope.uid,scope.adventure))).data()?.stage !== 'active') {
@@ -545,7 +555,7 @@
       });
     }
 
-    return {load, watch, settle, sharedUpdated, buy, equip, soloCare, soloBook, currentScope, configure, protectedSolo, enroll, prepareGroupEnrollment, retireSolo, prepareSharedSource, deferSolo, flushSolo, hasPending, icons, discoveredCalf, selectIcon, watchIcon, watchEmote, sendEmote, enrollmentEnabled:uid=>enrollment && !!uid && pilotUid===uid, protectedActive:()=>enabled, behemothUnlocked:uid=>uid===unlockUid&&behemoth};
+    return {load, watch, watchOwned, settle, sharedUpdated, buy, equip, soloCare, soloBook, currentScope, configure, protectedSolo, enroll, prepareGroupEnrollment, retireSolo, prepareSharedSource, deferSolo, flushSolo, hasPending, icons, discoveredCalf, selectIcon, watchIcon, watchEmote, sendEmote, enrollmentEnabled:uid=>enrollment && !!uid && pilotUid===uid, protectedActive:()=>enabled, behemothUnlocked:uid=>uid===unlockUid&&behemoth};
   }
 
   window.WheelChildWallet = {connect};

@@ -89,16 +89,35 @@
     ctx.fill();
   }
 
+  // One world unit per tier lookahead. Fade in half a unit earlier, ease
+  // away from the horizon and reach the existing contact plane at exactly 1.
+  function depthAt(distance) {
+    const u = (distance + .5) / 1.5;
+    return u * (.3 + .7 * u);
+  }
+
+  function travel() {
+    return run.time / rounds[round].lookahead;
+  }
+
   function paintFloor(w, h) {
     if (reduced.matches || mode !== 'running') return;
-    // A few moving patches of lamplight help convey movement without a camera shake.
-    for (let i = 6; i >= 0; i--) {
-      const distance = ((run.time / rounds[round].lookahead + i / 7) % 1);
-      const { x, y, scale } = projection(i % 2 ? .15 : 1.85, distance, w, h);
-      ctx.fillStyle = `rgba(233,176,101,${.10 * Math.sin(distance * Math.PI)})`;
-      ctx.beginPath();
-      ctx.ellipse(x, y, w * .065 * scale, w * .023 * scale, 0, 0, Math.PI * 2);
-      ctx.fill();
+    // Four running cycles per unit. Let the reflected light move down the
+    // two borders with the floor. The room and camera remain still.
+    for (let i = 0; i < 8; i++) {
+      const distance = (travel() + i / 4) % 2 - .5;
+      const depth = depthAt(distance);
+      if (depth > 1.35) continue;
+      const fade = Math.min(1, depth * 4, (1.35 - depth) * 4);
+      for (const lane of [.15, 1.85]) {
+        const { x, y, scale } = projection(lane, depth, w, h);
+        ctx.fillStyle = `rgba(244,192,121,${.17 * fade})`;
+        ctx.beginPath();
+        ctx.ellipse(x, y, w * .057 * scale, w * .011 * scale, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = `rgba(255,217,154,${.42 * fade})`;
+        ctx.fillRect(x - w * .022 * scale, y, w * .044 * scale, 1.8 * scale);
+      }
     }
   }
 
@@ -107,14 +126,19 @@
     if (!track || !['running', 'paused', 'failed'].includes(mode)) return;
     for (const row of [...track.rows].reverse()) {
       const distance = 1 - (row.time - run.time) / track.lookahead;
-      if (distance < 0 || distance > 1.19) continue;
+      if (distance < -.5 || distance > 1.55) continue;
+      const depth = depthAt(distance);
+      const opacity = Math.min(1, (distance + .5) * 2, (1.55 - distance) * 4);
+      ctx.save();
+      ctx.globalAlpha = opacity * opacity * (3 - 2 * opacity);
       for (const prop of row.props) {
-        const { x, y, scale } = projection(prop.lane, distance, w, h);
+        const { x, y, scale } = projection(prop.lane, depth, w, h);
         const size = w * engine.sizes(narrow.matches).prop * scale;
         shadow(x, y, size * .30, .40);
         ctx.drawImage(picture.get('obstacles/' + prop.filename),
           x - size * prop.anchorNormalized[0], y - size * prop.anchorNormalized[1], size, size);
       }
+      ctx.restore();
     }
   }
 
@@ -148,7 +172,7 @@
       return;
     }
     const frame = engine.airborne(run) ? rear.jumpPhases[run.time - run.jumpedAt < engine.JUMP / 2 ? 0 : 1]
-      : rear.runOrder[reduced.matches ? 0 : Math.floor(run.time / rear.frameDurationSuggestionMs) % rear.runOrder.length];
+      : rear.runOrder[reduced.matches ? 0 : Math.floor(travel() * 4 * rear.runOrder.length) % rear.runOrder.length];
     drawRear(frames.get(frame), x, floor, size);
   }
 
@@ -183,8 +207,10 @@
     const next = track.rows.find(row => row.time >= run.time && row.time - run.time <= track.lookahead);
     if (!next || next === reminder) return;
     reminder = next;
-    cue.textContent = next.props.map(prop => `${lanes[prop.lane]}: ${prop.name.toLowerCase()} (${
-      prop.category === 'blocker' ? 'dodge' : 'jump or dodge'}).`).join(' ');
+    // Keep one short instruction per occupied lane so wrapping cannot
+    // push the centered game surface up or down as each row passes.
+    cue.textContent = next.props.slice().sort((a, b) => a.lane - b.lane)
+      .map(prop => lanes[prop.lane] + (prop.category === 'blocker' ? ': dodge' : ': jump or dodge')).join(' · ');
   }
 
   function finishRound() {

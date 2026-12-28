@@ -36,14 +36,7 @@
   };
  }
  window.wc234Stats=stats;
- function drawStats(){
-  const st=stats();
-  for(const [name,field] of [['Solo','solo'],['Buddy','buddy'],['Companions','companions'],['Books','books']])
-   el('wcProfile'+name).textContent=st[field]??'—';
- }
- window.wc234RefreshOwnProfile=()=>{if(!profile.hidden)drawStats();};
- new MutationObserver(window.wc234RefreshOwnProfile).observe(profile,{attributes:true,attributeFilter:['hidden']});
- window.addEventListener('wheelchild:account-hydrated',window.wc234RefreshOwnProfile);
+ window.wc234RefreshOwnProfile=()=>{if(!profile.hidden)document.dispatchEvent(new Event('wc:reader-history-refresh'));};
  window.addEventListener('wc229-avatar-clear',()=>{profile.hidden=true;});
  const wc226Species=['Dragon','Griffin','Kitten','Leviathan','Otter','Phoenix','Wolf'];let wc226Selected='',wc226Uid=null,wc226Loading=false,wc226Saving=false,wc226Version=0;
  const wc227Colors=['#50316e', '#294c80', '#286044', '#852e40', '#a15c83', '#26777b', '#a06a30', '#303038', '#685c9a', '#91482d', '#526536', '#52697c'];const wc227Color=v=>/^initial-(?:[0-9]|1[01])$/.test(v)?wc227Colors[Number(v.slice(8))]:null;
@@ -225,20 +218,25 @@
  let wc233Version=0;
  async function wc233Refresh(u){const v=++wc233Version;try{const n=await window.wc233Read(u.uid);if(v===wc233Version&&window.wcAccountActions.getUser().uid===u.uid)el('wcProfileName').textContent=n||u.username||'Reader'}catch(e){}}
  el('wc233Edit').onclick=async()=>{const u=window.wcAccountActions.getUser();if(!u.uid)return;const shade=document.createElement('div');shade.className='wc226-shade';const panel=document.createElement('div');panel.className='wc226-panel';const h=document.createElement('h3');h.textContent='Edit Display Name';panel.classList.add('wc233-editor');panel.setAttribute('role','dialog');panel.setAttribute('aria-label','Edit display name');const input=document.createElement('input');input.placeholder='Use username';input.setAttribute('aria-label','Display name');const field=document.createElement('div');field.className='wc233-field';const clear=document.createElement('button');clear.type='button';clear.className='wc233-clear';clear.textContent='×';clear.setAttribute('aria-label','Clear display name');clear.disabled=true;clear.onclick=()=>{input.value='';input.oninput();input.focus()};field.append(input,clear);const note=document.createElement('p');const save=document.createElement('button'),cancel=document.createElement('button');save.textContent='Save';cancel.textContent='Cancel';save.disabled=true;input.oninput=()=>{const n=Array.from(input.value.trim()).length;note.textContent=n+' / 30 · Leave blank to use username';save.disabled=n>30;clear.disabled=!input.value};cancel.onclick=()=>shade.remove();save.onclick=async()=>{save.disabled=cancel.disabled=clear.disabled=input.disabled=true;try{await window.wc233Save(u.uid,input.value);await wc233Refresh(u);shade.remove()}catch(e){note.textContent=e.message;save.disabled=cancel.disabled=input.disabled=false;clear.disabled=!input.value}};panel.append(h,field,note,save,cancel);shade.append(panel);profile.append(shade);input.disabled=true;try{input.value=await window.wc233Read(u.uid);input.disabled=false;input.oninput();input.focus()}catch(e){note.textContent='Could not load display name. Cancel and try again.';}};
+ let profileOrigin;
  window.wcOpenProfile=()=>{
+  profileOrigin=document.activeElement;
   closeSettings();const u=window.wcAccountActions?.getUser?.()||{};
   el('wcProfileName').textContent=u.username||'Reader';wc226Load(u);wc233Refresh(u);
   const detail=el('wcProfileInfo');detail.replaceChildren();
   for(const [label,value] of [['Username',u.username||'Reader'],['Member since',u.created?new Date(u.created).toLocaleDateString():'Not available']]){const row=document.createElement('div');const strong=document.createElement('strong');strong.textContent=label+': ';row.append(strong,document.createTextNode(value));detail.append(row)}
-  drawStats();
-  el('wcProfileFeedback').textContent='';profile.hidden=false;
+  el('wcProfileFeedback').textContent='';profile.hidden=false;el('wcProfileHeading').focus();
  };
- el('wcProfileClose').addEventListener('click',()=>profile.hidden=true);
+ function closeProfile(){
+  profile.hidden=true;
+  (profileOrigin?.getClientRects().length ? profileOrigin : el('wcMusicToggle'))?.focus();
+ }
+ el('wcProfileClose').addEventListener('click',closeProfile);
  for(const [id,mode] of [['wc225Solo','solo'],['wc225Buddy','buddy']])el(id).addEventListener('click',()=>{profile.hidden=true;if(document.body.dataset.wcScreen==='game')el('returnMenu').click();window.wc234OpenProfileList(mode,id)});
  profile.addEventListener('click',e=>{if(e.target===profile)profile.hidden=true});
  el('wcSettingsProfile').addEventListener('click',()=>window.wcOpenProfile());
  el('wcSettingsSignOut').addEventListener('click',async()=>{closeSettings();if(await window.wc244Confirm('Sign out of Wheel Child?'))window.wcAccountActions?.signOut?.()});
  el('wcSettingsHome').addEventListener('click',()=>{closeSettings();if(el('returnMenu')&&document.body.dataset.wcScreen==='game')el('returnMenu').click();else if(document.body.dataset.wcScreen==='menu'){const back=document.querySelector('.menu-subview:not([hidden]) [data-menu-back]');if(back)back.click()}});
  el('wcProfileEditName').addEventListener('click',async()=>{const current=window.wcAccountActions?.getUser?.().username||'';const value=await window.wc244Prompt('Choose a username (3–24 letters, numbers, or underscores):',current);if(value===null||value.trim()===current)return;const feedback=el('wcProfileFeedback');feedback.textContent='Saving username…';try{const updated=await window.wcUpdateAccountUsername(value.trim());wc233Refresh(window.wcAccountActions.getUser());wc226Paint(wc226Selected,updated);const usernameRow=el('wcProfileInfo').children[0];if(usernameRow)usernameRow.lastChild.textContent=updated;feedback.textContent='Username updated successfully.'}catch(err){feedback.textContent=err.message||'Unable to update username.'}});
- document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!profile.hidden){const picker=profile.querySelector('.wc226-shade');if(picker){if(!wc226Saving)picker.remove()}else profile.hidden=true}});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!profile.hidden){const picker=profile.querySelector('.wc226-shade');if(picker){if(!wc226Saving)picker.remove()}else closeProfile()}});
 })();
