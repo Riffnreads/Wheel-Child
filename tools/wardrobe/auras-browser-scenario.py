@@ -81,7 +81,10 @@ with namespace['sync_playwright']() as playwright:
     anchors = [page.locator('#gameShell .tabbar').bounding_box()['y'] for page in (host,reader)]
     equip(host,'Enchanted Library')
     for page,anchor in zip((host,reader),anchors):
-        expect(page.locator('#gameShell .buddy-group-heading')).to_have_attribute('data-banner','enchanted-library')
+        heading=page.locator('#gameShell .buddy-group-heading')
+        expect(heading).to_have_attribute('data-banner','enchanted-library')
+        image_url=heading.evaluate('''el=>getComputedStyle(el,'::before').backgroundImage''')
+        assert '/assets/Banners/enchanted-library.webp' in image_url and '/styles/assets/' not in image_url,image_url
         assert abs(page.locator('#gameShell .tabbar').bounding_box()['y']-anchor) <= 1
         expect(page.locator('#activeBuddyGroupName')).to_have_attribute('title',title)
         expect(page.locator('.stage [data-aura="arcane-violet"]')).to_be_visible()

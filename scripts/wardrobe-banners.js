@@ -20,7 +20,7 @@
   function paint(node,item) {
     if (item) {
       node.dataset.banner = item.id;
-      node.style.setProperty('--wc-banner-image','url("./'+item.image+'")');
+      node.style.setProperty('--wc-banner-image','url("'+new URL(item.image,document.baseURI).href+'")');
       node.style.setProperty('--wc-banner-text',item.textColor);
     } else {
       delete node.dataset.banner;

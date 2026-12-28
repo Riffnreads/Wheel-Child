@@ -118,6 +118,9 @@ html body #gameShell .buddy-group-heading[data-banner]::before,.wc-banner-previe
   content:"";position:absolute;inset:-3px 0;z-index:-1;pointer-events:none;
   background:var(--wc-banner-image) center/contain no-repeat
 }
+html body #gameShell .buddy-group-heading[data-banner]::before{
+  width:min(100%,520px);margin-inline:auto;background-size:100% auto;border-radius:6px
+}
 html body #gameShell .buddy-group-heading[data-banner] #activeBuddyGroupName,.wc-banner-preview[data-banner]{
   color:var(--wc-banner-text,#f2d6a2)!important;text-shadow:0 1px 3px #100b17,0 0 10px #100b17
 }
