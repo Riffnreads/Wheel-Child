@@ -12,6 +12,10 @@
 
   function connect({db, doc, getDocFromServer, collection, query, where, getDocs, onSnapshot, runTransaction, serverTimestamp, currentScope}) {
     let enrollment = false, purchases = false, unlockUid = '', behemoth = false;
+    let pilotUid = '';
+    const soloModes = new Map();
+    const soloModeKey = scope => scope.uid + '/' + scope.adventure;
+    const protectedSolo = scope => enabled && !!scope && !scope.group && soloModes.get(soloModeKey(scope)) !== 'legacy';
     let enabled = localStorage.getItem('wc-protected-wallets') === 'v1';
     async function configure(uid) {
       if (uid && uid !== unlockUid) {
@@ -21,6 +25,7 @@
           if(unlockUid===uid){behemoth=snap.exists();document.dispatchEvent(new Event('wc:wardrobe-unlock'));}
         }).catch(()=>{});
       }
+      pilotUid = '';
       try {
         const config = (await getDocFromServer(doc(db, 'wcWardrobeSettings', 'cutover'))).data();
         enrollment = config?.enroll === true;
@@ -29,6 +34,10 @@
           enabled = true;
           localStorage.setItem('wc-protected-wallets', 'v1');
           document.dispatchEvent(new Event('wc:wardrobe-ready'));
+        }
+        if (uid && enrollment) {
+          const account = await getDocFromServer(wallet({id:'s~'+uid}));
+          if (uid === unlockUid && account.exists()) pilotUid = uid;
         }
       } catch { enrollment = false; purchases = false; }
     }
@@ -59,12 +68,17 @@
             const account=(await tx.get(wallet(scope))).data();
             if(!account){
               if(enabled&&enrollNew&&scope.newAdventure)throw Error('Wallet enrollment is still in progress. Please retry.');
+              if (enrollNew && !scope.group) soloModes.set(soloModeKey(scope),'legacy');
               return {legacy:true};
             }
             revision=account.revision;
             if(enrollNew&&!scope.group){
               const adventure=(await tx.get(soloAdventure(scope.uid,scope.adventure))).data();
-              if(!adventure)return {legacy:true};
+              if(!adventure){
+                soloModes.set(soloModeKey(scope),'legacy');
+                return {legacy:true};
+              }
+              soloModes.set(soloModeKey(scope),'protected');
               if(adventure.stage!=='active')throw Error('This adventure has been deleted.');
             }
             const result=await work(tx,account);
@@ -147,11 +161,13 @@
 
     async function load(scope) {
       const grants = query(collection(db, 'wcWardrobeGrants'), where('uid', '==', scope.uid));
-      const [walletResult, grantsResult] = await Promise.allSettled([
-        getDocFromServer(wallet(scope)), getDocs(grants)
+      const [walletResult, grantsResult, adventureResult] = await Promise.allSettled([
+        getDocFromServer(wallet(scope)), getDocs(grants),
+        scope.group ? null : getDocFromServer(soloAdventure(scope.uid,scope.adventure))
       ]);
       check(scope);
-      const account = walletResult.status === 'fulfilled' ? walletResult.value.data() : null;
+      const registered = scope.group || adventureResult.status === 'fulfilled' && adventureResult.value.data()?.stage === 'active';
+      const account = registered && walletResult.status === 'fulfilled' ? walletResult.value.data() : null;
       return {
         balance: account ? funds(account) : null,
         open: purchases && account?.stage === 'open',
@@ -161,6 +177,9 @@
 
     function buy(scope, product, price) {
       return guarded(scope, async (tx, account) => {
+        if (!scope.group && (await tx.get(soloAdventure(scope.uid,scope.adventure))).data()?.stage !== 'active') {
+          throw Error('This adventure is not enrolled for purchases.');
+        }
         if (!purchases || !scope.host || account.stage !== 'open') throw Error('Purchases are unavailable for this adventure.');
         if (!scope.group && window.WheelChildSharedChapter?.exclusive(product)) {
           throw Error('Shared Chapter purchases use a Buddy Read wallet.');
@@ -246,17 +265,30 @@
 
     function watch(scope, publish, publishBalance) {
       if (!enabled) return () => {};
-      function subscribe(ref, next) {
+      function subscribe(ref, next, failed = () => next(null)) {
         return onSnapshot(ref, {includeMetadataChanges: true}, snap => {
           if (same(scope, currentScope()) && !snap.metadata.fromCache && !snap.metadata.hasPendingWrites) next(snap.data());
         }, () => {
-          if (same(scope, currentScope())) next(null);
+          if (same(scope, currentScope())) failed();
         });
       }
       const outfit = subscribe(appearance(scope), data => publish({costume:data?.costume || '',backdrop:data?.backdrop || ''}));
-      const balance = subscribe(wallet(scope), data => publishBalance(data ? funds(data) : null));
+      let account, active = !!scope.group;
+      const refreshBalance = () => publishBalance(active && account ? funds(account) : null);
+      const balance = subscribe(wallet(scope), data => {
+        account = data;
+        refreshBalance();
+      });
+      const registration = scope.group ? null : subscribe(soloAdventure(scope.uid,scope.adventure), data => {
+        active = data?.stage === 'active';
+        soloModes.set(soloModeKey(scope),active ? 'protected' : 'legacy');
+        refreshBalance();
+      }, () => {
+        active = false;
+        refreshBalance();
+      });
       const decoration = subscribe(decor(scope), data => publish({aura:data?.aura || '',banner:data?.banner || ''}));
-      return () => { outfit(); balance(); decoration(); };
+      return () => { outfit(); balance(); registration?.(); decoration(); };
     }
 
     async function soloCare(scope, action) {
@@ -425,7 +457,7 @@
     }
 
     async function prepareGroupEnrollment(tx, id, uid) {
-      if (!enrollment) return;
+      if (!enrollment || !(await tx.get(wallet({id:'s~'+uid}))).exists()) return;
       const scope = {id:'g~'+id};
       const capacity = await prepareCapacity(tx,uid,scope.id,'b');
       return () => {
@@ -456,18 +488,6 @@
         early,
         write: () => tx.set(ref, {species:creature.species,xp:0,xpAt:0,careAt:0,readAt:0})
       };
-    }
-
-    async function ensureSoloAccount(uid) {
-      if (!enabled||!enrollment) return;
-      return runTransaction(db,async tx=>{
-        const ref=wallet({id:'s~'+uid});
-        if((await tx.get(ref)).exists())return;
-        const snapshot=(await tx.get(doc(db,'users',uid,'adventures','main'))).data()?.snapshot;
-        if(snapshot?.['wheel-child-companions-v01']!=='[]')return;
-        tx.set(ref,{uid,group:'',opening:0,earned:0,spent:0,revision:0,source:'',product:'',
-          provenance:'new',stage:'open'});
-      });
     }
 
     function enroll(scope, newAdventure, select = true) {
@@ -503,7 +523,7 @@
       });
     }
 
-    return {load, watch, settle, sharedUpdated, buy, equip, soloCare, soloBook, currentScope, configure, ensureSoloAccount, enroll, prepareGroupEnrollment, retireSolo, prepareSharedSource, deferSolo, flushSolo, hasPending, icons, selectIcon, watchIcon, watchEmote, sendEmote, enrollmentEnabled:()=>enrollment, protectedActive:()=>enabled, behemothUnlocked:uid=>uid===unlockUid&&behemoth};
+    return {load, watch, settle, sharedUpdated, buy, equip, soloCare, soloBook, currentScope, configure, protectedSolo, enroll, prepareGroupEnrollment, retireSolo, prepareSharedSource, deferSolo, flushSolo, hasPending, icons, selectIcon, watchIcon, watchEmote, sendEmote, enrollmentEnabled:uid=>enrollment && !!uid && pilotUid===uid, protectedActive:()=>enabled, behemothUnlocked:uid=>uid===unlockUid&&behemoth};
   }
 
   window.WheelChildWallet = {connect};

@@ -210,17 +210,11 @@
    allow create: if logged() && uid == self() && wardrobeCapacityChange(uid,{},request.resource.data);
    allow update: if logged() && uid == self() && wardrobeCapacityChange(uid,resource.data.slots,request.resource.data);
   }
-  function wardrobeZeroSoloWallet(id,data) {
-   let save = /databases/$(database)/documents/users/$(self())/adventures/main;
-   return id == 's~'+self()
-    && get(save).data.snapshot['wheel-child-companions-v01'] == '[]'
-    && getAfter(save).data.snapshot['wheel-child-companions-v01'] == '[]'
-    && data == {'uid':self(),'group':'','opening':0,'earned':0,'spent':0,'revision':0,
-      'source':'','product':'','stage':'open','provenance':'new'};
-  }
-  function wardrobeZeroWallet(id,data) {
-   return data.group == '' ? wardrobeZeroSoloWallet(id,data) :
-    data.keys().hasOnly(['uid','adventure','group','initialCreature','opening','earned','spent','revision','source','product','stage','provenance','createdBy','slot'])
+  // The pilot only admits Solo roots through an operator-reviewed import.
+  // A mutable legacy save cannot establish that an account has no history.
+  function wardrobeZeroBuddyWallet(id,data) {
+   return data.group != '' && exists(wardrobeWallet('s~'+self()))
+    && data.keys().hasOnly(['uid','adventure','group','initialCreature','opening','earned','spent','revision','source','product','stage','provenance','createdBy','slot'])
     && data.initialCreature == 'creature-original'
     && data.createdBy == self() && wardrobeSlot(data.group,data.slot)
     && getAfter(wardrobeCapacity(self())).data.slots[data.slot] == id
@@ -318,14 +312,14 @@
     ? wallet == 's~'+self()
      || wallet.matches('g~[A-Za-z0-9_-]+') && self() in buddyGroup(wallet.split('~')[1]).memberIds
     : wardrobeReader(resource.data));
-   allow create: if logged() && wardrobeEnrollmentOn() && wardrobeZeroWallet(wallet,request.resource.data);
+   allow create: if logged() && wardrobeEnrollmentOn() && wardrobeZeroBuddyWallet(wallet,request.resource.data);
    allow update: if logged() && wardrobeWriter(resource.data) && resource.data.stage != 'retired'
     && (wardrobeSettle(wallet,resource.data,request.resource.data) || wardrobeSpend(wallet,resource.data,request.resource.data));
    match /soloAdventures/{adventure} {
     allow get: if logged() && wallet == 's~'+self();
     allow create: if logged() && wallet == 's~'+self() && wardrobeEnrollmentOn()
      && getAfter(wardrobeWallet(wallet)).data.uid == self()
-     && adventure.matches('[A-Za-z0-9][A-Za-z0-9_-]{0,99}')
+     && adventure.matches('wallet-solo-[A-Za-z0-9_-]{1,80}')
      && request.resource.data.keys().hasOnly(['creature','stage','provenance','slot'])
      && request.resource.data.creature == 'creature-original'
      && request.resource.data.stage == 'active' && request.resource.data.provenance == 'new'

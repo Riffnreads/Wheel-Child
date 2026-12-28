@@ -51,6 +51,8 @@ async function main(){
    await setDoc(doc(db,'wcGroups','buddy-solo-test'),{hostId:uid,memberIds:[uid]});
    await setDoc(doc(db,'wcWardrobeSettings','cutover'),{enabled:true,enroll:true,purchases:true});
    await setDoc(doc(db,'users',freshUid,'adventures','main'),{snapshot:{'wheel-child-companions-v01':'[]'}});
+   await setDoc(wallet(db,'s~'+freshUid),{uid:freshUid,group:'',opening:0,earned:0,spent:0,revision:0,
+     source:'',product:'',stage:'closed',provenance:'grandfathered'});
    await setDoc(doc(db,'users',otherUid,'adventures','main'),{snapshot:{'wheel-child-companions-v01':'[{}]'}});
   });
   await deviceA.configure(uid);await deviceB.configure(uid);
@@ -59,11 +61,10 @@ async function main(){
   await assertFails(setDoc(wallet(a,'s~'+uid+'~dawn'),opening.creates[0].data));
   const otherDevice=window.WheelChildWallet.connect({...sdk,db:other,currentScope:()=>null});
   await otherDevice.configure(otherUid);
-  await otherDevice.ensureSoloAccount(otherUid);
+  assert.equal(otherDevice.enrollmentEnabled(otherUid),false);
   assert.equal((await getDoc(wallet(other,'s~'+otherUid))).exists(),false);
-  const bootstrap=window.WheelChildWallet.connect({...sdk,db:fresh,currentScope:()=>null});
-  await bootstrap.configure(freshUid);
-  await Promise.all([bootstrap.ensureSoloAccount(freshUid),bootstrap.ensureSoloAccount(freshUid)]);
+  await assertFails(setDoc(wallet(other,'s~'+otherUid),{uid:otherUid,group:'',opening:0,earned:0,spent:0,
+    revision:0,source:'',product:'',stage:'open',provenance:'new'}));
   assert.equal((await getDoc(wallet(fresh,'s~'+freshUid))).data().opening,0);
 
   console.log("start care");
@@ -102,13 +103,13 @@ async function main(){
   await assert.rejects(deviceA.soloCare(scopeA,'feed'));
   assert.equal(await funds(b),beforeBuy-300);
   console.log("enroll new adventures");
-  let freshScope={uid:freshUid,id:'s~'+freshUid,adventure:'new-one',group:'',host:true,creature,species:'cat',newAdventure:true};
+  let freshScope={uid:freshUid,id:'s~'+freshUid,adventure:'wallet-solo-new-one',group:'',host:true,creature,species:'cat',newAdventure:true};
   const newDevice=window.WheelChildWallet.connect({...sdk,db:fresh,currentScope:()=>freshScope});
   await newDevice.configure(freshUid);
   await newDevice.enroll(freshScope,true);
-  assert.equal((await getDoc(doc(wallet(fresh,'s~'+freshUid),'soloAdventures','new-one'))).data().stage,'active');
+  assert.equal((await getDoc(doc(wallet(fresh,'s~'+freshUid),'soloAdventures','wallet-solo-new-one'))).data().stage,'active');
   assert.equal((await newDevice.soloCare(freshScope,'pet')).xp,5);
-  freshScope={...freshScope,adventure:'new-two'};
+  freshScope={...freshScope,adventure:'wallet-solo-new-two'};
   await newDevice.enroll(freshScope,true);
   assert.equal((await newDevice.soloCare(freshScope,'pet')).xp,5);
   console.log('Account-wide Solo: two devices earned and shared 325 tokens, identical creature/book IDs stayed separate, retired milestones did not replay, concurrent purchase spent once, Buddy and other account unaffected.');

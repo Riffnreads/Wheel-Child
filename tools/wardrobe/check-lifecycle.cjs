@@ -36,6 +36,8 @@ async function main() {
   const admin = task => env.withSecurityRulesDisabled(ctx=>task(ctx.firestore()));
   await admin(async db=>{
     await setDoc(doc(db,'wcWardrobeSettings','cutover'),{enabled:true,enroll:true});
+    await setDoc(balance(db,'s~'+host),{uid:host,group:'',opening:0,earned:0,spent:0,
+      revision:0,source:'',product:'',stage:'closed',provenance:'grandfathered'});
     await Promise.all([[host,reader],[reader,host]].map(([owner,friend])=>
       setDoc(doc(db,'wcFriendEdges',owner+'_'+friend),{owner,friend})));
   });
@@ -115,11 +117,10 @@ async function main() {
     console.log('Real invite acceptance and concurrent Play retained the first ledger and one evolution credit. Switching to a new Wolf and back retained both source checkpoints and the 10-token wallet.');
 
     const soloId = 's~'+host;
-    const soloSource = (db,creature,adventure='new-solo')=>source(db,adventure+'~'+creature,soloId);
+    const soloSource = (db,creature,adventure='wallet-solo-new-solo')=>source(db,adventure+'~'+creature,soloId);
     const soloRecord = (db,adventure)=>doc(balance(db,soloId),'soloAdventures',adventure);
     await admin(db=>setDoc(doc(db,'users',host,'adventures','main'),{snapshot:{'wheel-child-companions-v01':'[]'}}));
-    await store.ensureSoloAccount(host);
-    scope = {id:soloId,uid:host,group:'',adventure:'new-solo',creature:original,species:'cat',host:true,newAdventure:true};
+    scope = {id:soloId,uid:host,group:'',adventure:'wallet-solo-new-solo',creature:original,species:'cat',host:true,newAdventure:true};
     await store.enroll(scope,true);
     assert.equal((await store.soloCare(scope,'pet')).xp,5);
     scope = {...scope,creature:second,species:'wolf',newCreature:true};
@@ -134,9 +135,9 @@ async function main() {
     assert.equal((await getDoc(soloSource(h,second))).data().xp,15);
     console.log('Solo registered both stable IDs. An inactive-source write was denied and reselecting the original kept its cooldown.');
 
-    const soloRead = doc(balance(h,soloId),'books','new-solo~b~offline continuation');
+    const soloRead = doc(balance(h,soloId),'books','wallet-solo-new-solo~b~offline continuation');
     await store.soloBook(scope,{type:'start',title:'Offline continuation',pages:100,position:0});
-    await admin(db=>setDoc(doc(balance(db,soloId),'books','new-solo~b~offline continuation'),
+    await admin(db=>setDoc(doc(balance(db,soloId),'books','wallet-solo-new-solo~b~offline continuation'),
       {started:Timestamp.fromMillis(Date.now()-2*3600000)},{merge:true}));
     const checkpoint = await store.soloBook(scope,{type:'resume',title:'Offline continuation'});
     assert(store.deferSolo(scope,{type:'progress',title:'Offline continuation',pages:100,position:50000},checkpoint.started));
@@ -152,7 +153,7 @@ async function main() {
     assert.equal(await store.flushSolo(scope),0);
     assert.equal((await getDoc(soloSource(h,original))).data().xp,55);
     assert(store.deferSolo(scope,{type:'progress',title:'Offline continuation',pages:100,position:75000},checkpoint.started));
-    await admin(db=>setDoc(doc(balance(db,soloId),'books','new-solo~b~offline continuation'),
+    await admin(db=>setDoc(doc(balance(db,soloId),'books','wallet-solo-new-solo~b~offline continuation'),
       {started:Timestamp.now()},{merge:true}));
     assert.equal(await store.flushSolo(scope),1);
     assert.equal((await getDoc(soloRead)).data().position,50000);
@@ -160,15 +161,15 @@ async function main() {
     assert(store.deferSolo(scope,{type:'start',title:'Offline-only baseline',pages:100,position:0},0));
     assert(store.deferSolo(scope,{type:'progress',title:'Offline-only baseline',pages:100,position:50000},0));
     assert.equal(await store.flushSolo(scope),1);
-    assert.equal((await getDoc(doc(balance(h,soloId),'books','new-solo~b~offline-only baseline'))).data().start,50000);
+    assert.equal((await getDoc(doc(balance(h,soloId),'books','wallet-solo-new-solo~b~offline-only baseline'))).data().start,50000);
     assert.equal((await getDoc(soloSource(h,original))).data().xp,55);
     const intent='51180012-f4e7-4fe0-b2f2-8eb0c6478d0e';
     const interrupted={title:'Lost start response',type:'start',pages:100,position:0,attempt:intent,restart:true};
     await store.soloBook(scope,interrupted);
     assert(store.deferSolo(scope,interrupted,0));
     assert(store.deferSolo(scope,{title:interrupted.title,type:'progress',pages:100,position:25000},0));
-    const interruptedBook=doc(balance(h,soloId),'books','new-solo~b~lost start response');
-    await admin(db=>setDoc(doc(balance(db,soloId),'books','new-solo~b~lost start response'),
+    const interruptedBook=doc(balance(h,soloId),'books','wallet-solo-new-solo~b~lost start response');
+    await admin(db=>setDoc(doc(balance(db,soloId),'books','wallet-solo-new-solo~b~lost start response'),
       {started:Timestamp.fromMillis(Date.now()-3600000)},{merge:true}));
     const startedBefore=(await getDoc(interruptedBook)).data().started.toMillis();
     assert.equal(await store.flushSolo(scope),1); // The earlier different-book-session conflict stays saved.
@@ -179,27 +180,27 @@ async function main() {
     console.log('Reconnect credited the existing paced read once. An offline-started read enrolled at its 50% baseline and awarded zero retroactive XP. A lost start response reused the same intent and paid the later milestone once.');
 
     const leviathan = soloId;
-    scope = {...scope,id:leviathan,adventure:'leviathan-fixture',species:'leviathan'};
+    scope = {...scope,id:leviathan,adventure:'wallet-solo-leviathan-fixture',species:'leviathan'};
     await store.enroll(scope,true);
     assert.equal((await store.soloCare(scope,'pet')).xp,5);
-    const creature = soloSource(h,original,'leviathan-fixture');
+    const creature = soloSource(h,original,'wallet-solo-leviathan-fixture');
     const unlock = doc(h,'wcWardrobeUnlocks',host);
-    await assertFails(setDoc(unlock,{wallet:leviathan,creature:'leviathan-fixture~'+original}));
+    await assertFails(setDoc(unlock,{wallet:leviathan,creature:'wallet-solo-leviathan-fixture~'+original}));
     await assertFails(setDoc(creature,{eligible:10},{merge:true}));
     await store.soloBook(scope,{type:'start',title:'Leviathan final qualifying book',pages:100,position:0});
     await admin(async db=>{
-      await setDoc(soloSource(db,original,'leviathan-fixture'),{eligible:9},{merge:true});
-      await setDoc(doc(balance(db,leviathan),'books','leviathan-fixture~b~leviathan final qualifying book'),
+      await setDoc(soloSource(db,original,'wallet-solo-leviathan-fixture'),{eligible:9},{merge:true});
+      await setDoc(doc(balance(db,leviathan),'books','wallet-solo-leviathan-fixture~b~leviathan final qualifying book'),
         {started:Timestamp.fromMillis(Date.now()-2*3600000)},{merge:true});
     });
     await store.soloBook(scope,{type:'finish',title:'Leviathan final qualifying book',pages:100,position:100000});
     assert.equal((await getDoc(creature)).data().eligible,10);
-    assert.deepEqual((await getDoc(unlock)).data(),{wallet:leviathan,creature:'leviathan-fixture~'+original});
+    assert.deepEqual((await getDoc(unlock)).data(),{wallet:leviathan,creature:'wallet-solo-leviathan-fixture~'+original});
     await assertFails(getDoc(doc(r,'wcWardrobeUnlocks',host)));
     const behemoth='creature-a71cf083-f2e6-4dab-a916-61128f593816';
     scope = {...scope,creature:behemoth,species:'behemoth',newCreature:true};
     await store.enroll(scope,true);
-    assert.equal((await getDoc(soloSource(h,behemoth,'leviathan-fixture'))).data().species,'behemoth');
+    assert.equal((await getDoc(soloSource(h,behemoth,'wallet-solo-leviathan-fixture'))).data().species,'behemoth');
     console.log('The protected tenth Leviathan completion at qualifying happiness awarded a permanent Behemoth unlock. Direct source mutation and premature or cross-account unlock were denied.');
 
     const capacity = db=>doc(db,'wcWardrobeCapacity',host);
@@ -212,13 +213,13 @@ async function main() {
       }
       await setDoc(capacity(db),{slots},{merge:true});
     });
-    scope = {...scope,id:soloId,adventure:'after-cap',creature:original,species:'cat',newCreature:false};
+    scope = {...scope,id:soloId,adventure:'wallet-solo-after-cap',creature:original,species:'cat',newCreature:false};
     await assert.rejects(store.enroll(scope,true),/10 active Solo adventures/);
     await assertFails(setDoc(capacity(h),{slots:{}},{merge:true}));
-    await store.retireSolo(host,'new-solo');
+    await store.retireSolo(host,'wallet-solo-new-solo');
     await store.enroll(scope,true);
-    assert.equal((await getDoc(soloRecord(h,'after-cap'))).data().slot,'s0');
-    assert.equal((await getDoc(soloRecord(h,'new-solo'))).data().stage,'retired');
+    assert.equal((await getDoc(soloRecord(h,'wallet-solo-after-cap'))).data().slot,'s0');
+    assert.equal((await getDoc(soloRecord(h,'wallet-solo-new-solo'))).data().stage,'retired');
     assert.equal((await getDoc(soloSource(h,original))).data().xp,80);
     console.log('Capacity limit denied an eleventh Solo. Retirement freed its slot while preserving the original wallet and source.');
     await admin(async db=>{

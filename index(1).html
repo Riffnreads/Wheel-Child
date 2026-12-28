@@ -672,20 +672,6 @@ const WC_SAVE_ASSETS={
  behemoth:{models:['Behemoth/Stoneborn-calf-behemoth-idle.png','Behemoth/Behemoth-stonehide-idle.png','Behemoth/Behemoth-earthshaker-idle.png','Behemoth/Behemoth-worldbreaker-idle.png','Behemoth/Behemoth-worldtitan-idle.png'],bg:['Behemoth-calf-environment.png']},cat:{models:['cat/Kitten-Idle.png','cat/Mysticcat-idle.png','cat/Nekomata-idle.png'],bg:['Kitten-environment.png']}
 };
 function wcSavedVisual(p,stage=wcSavedStage(p)){const a=WC_SAVE_ASSETS[p.species]||{},model=a.models?.[Math.min(stage,a.models.length-1)],bg=a.bg?.[Math.min(stage,a.bg.length-1)];return {stage,model:model?'./assets/Creature_models/'+model:null,bg:bg?'./assets/Backgrounds/'+bg:null}}
-window.wcSoloLocalBalance=current=>{
- if(!window.wcAccountActions?.getUser?.()?.uid)return 0;
- const counted=new Set();
- let total=0;
- const registry=read(REG,[]);
- if(!Array.isArray(registry))return 0;
- for(const p of registry){
-  if(!p||!isSoloAdventure(p)||counted.has(p.id))continue;
-  counted.add(p.id);
-  const tokens=p.id===active?current:wcSavedState(p).tokens;
-  if(Number.isSafeInteger(tokens)&&tokens>=0)total+=tokens;
- }
- return total;
-};
 window.wcBuddyPreviewBaseArt=(species,stage)=>wcSavedVisual({species},stage).model;
 window.wc247gCardCompanion=(c)=>{const p={species:String(c.species||''),data:{[DATA[0]]:JSON.stringify({happinessEvolutionUnlocked:Math.max(0,Math.floor(Number(c.stage)||0))})}};if(!Object.hasOwn(WC_SAVE_ASSETS,p.species))return null;return {portrait:wcBuddySavePortrait(p,wcSavedStage(p)),detail:(species[p.species]?.[0]||'Companion')+' · '+wcStageName(p)+' · Level '+(Number(c.level)||1)};};
 function wcSavedPortrait(p){const img=document.createElement('img');img.alt=(species[p.species]?.[0]||'Companion')+' portrait';img.loading='lazy';img.src='./assets/Creatureportraits/'+({dragon:'Dragon-portrait.png',phoenix:'Pheonix-portrait.png',leviathan:'Leviathan-portrait.png',otter:'Otter-portrait.png',wolf:'Moonboundwolf-portrait.png',griffin:'Stormgriffin-portrait.png',behemoth:'Behemoth-portrait.png',cat:'Cat-portrait.png'}[p.species]||'');img.onerror=()=>{const v=wcSavedVisual(p);if(v.model&&img.src!==new URL(v.model,location.href).href){img.src=v.model}else{img.replaceWith(wcSavedFallback(p))}};return img}
@@ -827,7 +813,7 @@ let creatingSolo=false;function openCreateMode(solo){creatingSolo=solo;document.
   $(origin.tile)?.focus({preventScroll:true});
  }
 };$('cancelCreate').onclick=()=>displayPanel('landing');document.querySelectorAll('[data-menu-back]').forEach(b=>b.onclick=()=>displayPanel('landing'));$('showJoin').onclick=()=>{$('menuNotice').textContent='Invitations, friends and messages will arrive with multiplayer.'};
-$('createCompanion').onclick=()=>{if(chosen==='behemoth'&&!behemothUnlocked()){showBehemothLockNotice();return}const name=$('newPetName').value.trim().slice(0,25)||'Reading Companion',group=creatingSolo?'Solo Adventurer':$('groupName').value.trim().slice(0,25);if(!group){$('createError').textContent='Enter a buddy read name to continue.';return}if(profiles.filter(p=>!p.buddyDeparted&&isSoloAdventure(p)===creatingSolo).length>=(creatingSolo?10:20)){$('createError').textContent=creatingSolo?'You can have up to 10 solo adventures.':'You can have up to 20 buddy reads.';return}const id='pet-'+Date.now()+'-'+Math.random().toString(36).slice(2,7);profiles.push({id,group,name,species:chosen,mode:creatingSolo?'solo':'buddy',wardrobeNew:window.wcWardrobeStore?.enrollmentEnabled()&&(chosen!=='behemoth'||protectedBehemothUnlocked()),data:{[DATA[1]]:'[]',[DATA[0]]:JSON.stringify({companionName:name,title:'',page:0,total:0,progressMode:'pages',progressPercent:0,milestones:[],history:[],xp:0,books:0,tokens:0,rewardCycle:0,happiness:100,happinessUpdated:Date.now(),care:{},careHappiness:{}})}});localStorage.setItem(REG,JSON.stringify(profiles));openProfile(id);document.dispatchEvent(new CustomEvent('wc:wardrobe-enroll',{detail:true}))};
+$('createCompanion').onclick=()=>{if(chosen==='behemoth'&&!behemothUnlocked()){showBehemothLockNotice();return}const name=$('newPetName').value.trim().slice(0,25)||'Reading Companion',group=creatingSolo?'Solo Adventurer':$('groupName').value.trim().slice(0,25);if(!group){$('createError').textContent='Enter a buddy read name to continue.';return}if(profiles.filter(p=>!p.buddyDeparted&&isSoloAdventure(p)===creatingSolo).length>=(creatingSolo?10:20)){$('createError').textContent=creatingSolo?'You can have up to 10 solo adventures.':'You can have up to 20 buddy reads.';return}const wardrobeNew=window.wcWardrobeStore?.enrollmentEnabled(window.wcAccountActions?.getUser?.()?.uid)&&(chosen!=='behemoth'||protectedBehemothUnlocked());const id=(creatingSolo&&wardrobeNew?'wallet-solo-':'pet-')+Date.now()+'-'+Math.random().toString(36).slice(2,7);profiles.push({id,group,name,species:chosen,mode:creatingSolo?'solo':'buddy',wardrobeNew,data:{[DATA[1]]:'[]',[DATA[0]]:JSON.stringify({companionName:name,title:'',page:0,total:0,progressMode:'pages',progressPercent:0,milestones:[],history:[],xp:0,books:0,tokens:0,rewardCycle:0,happiness:100,happinessUpdated:Date.now(),care:{},careHappiness:{}})}});localStorage.setItem(REG,JSON.stringify(profiles));openProfile(id);document.dispatchEvent(new CustomEvent('wc:wardrobe-enroll',{detail:true}))};
 
 function creatureArt(kind){
  const colors={cat:['#c9b5dc','#8e77a7'],wolf:['#9ba9bb','#64758b'],dragon:['#8fc5a0','#497c72'],griffin:['#edc68a','#a77b52'],otter:['#bc8d6d','#795a48'],phoenix:['#ffc36d','#e47b58'],leviathan:['#6faec4','#365c82']};
@@ -1040,7 +1026,7 @@ function wcRenderCompanionMeters(model){
  $('xpText').textContent=`${xp} / ${target} XP · Next: ${model.nextTokens} tokens`;
  $('xpFill').style.width=(100*xp/target)+'%';
  wc286RenderHappiness(happiness);
- $('tokensText').textContent=String(window.wcWardrobeVisibleBalance?.()??(soloReads()?window.wcSoloLocalBalance(model.tokens):model.tokens)??0);
+ $('tokensText').textContent=String(window.wcWardrobeVisibleBalance?.()??model.tokens??0);
 }
 window.wc292RenderRewardMeters=model=>wcRenderCompanionMeters({
  xp:model.xp,target:window.wc287SharedCare.target(model.level-1),
@@ -1128,13 +1114,14 @@ async function wardrobeSoloAction(kind,event){
   const queued=kind==='soloBook'&&store.deferSolo(scope,event,s.startedAt);
   return {legacy:true,offline:true,queued};
  };
- if(!navigator.onLine&&store.protectedActive())return local();
+ if(!navigator.onLine)return store.protectedSolo(scope)?local():{legacy:true};
  if(wardrobeActionBusy)throw Error('Please wait for the current reward to save.');
  wardrobeActionBusy=true;
  try{return await store[kind](scope,event)}
  catch(error){
-  if(store.protectedActive()&&(!navigator.onLine||['unavailable','deadline-exceeded'].includes(error.code))
-    &&store.currentScope()?.id===scope.id&&store.currentScope()?.adventure===scope.adventure&&store.currentScope()?.uid===scope.uid)return local();
+  if((!navigator.onLine||['unavailable','deadline-exceeded'].includes(error.code))
+    &&store.currentScope()?.id===scope.id&&store.currentScope()?.adventure===scope.adventure&&store.currentScope()?.uid===scope.uid)
+    return store.protectedSolo(scope)?local():{legacy:true};
   throw error;
  }
  finally{wardrobeActionBusy=false}
@@ -1169,7 +1156,7 @@ $('wc178BookMore').onclick=()=>{if(!s.title)return;const title=s.title;window.wc
 async function syncProtectedRead(){
  const store=window.wcWardrobeStore,scope=store?.currentScope();
  const activeId=s.wc179ReadId,title=s.title;
- if(!title||!soloReads()||!scope||!store.protectedActive()||s.wcWardrobeLocalDraft||store.hasPending(scope,title)||!navigator.onLine)return;
+ if(!title||!soloReads()||!scope||!store.protectedSolo(scope)||s.wcWardrobeLocalDraft||store.hasPending(scope,title)||!navigator.onLine)return;
  try{
   const saved=await store.soloBook(scope,{type:'resume',title});
   if(saved?.legacy||activeId!==s.wc179ReadId||title!==s.title)return;
@@ -1260,7 +1247,7 @@ async function saveReadingProgress(){if(wardrobeActionBusy)return;const title=$(
  if(pctAttempt>allowedReadingPercent()+0.00001){readingLimitNotice(pctAttempt);$('readingNotice').textContent='Progress is ahead of the reading-time limit. No progress or XP saved.';return}
  if(pctAttempt>=100&&remainingWaitMs()>0){speedReaderNotice();$('readingNotice').textContent='Completion wait is still active.';return}
  }
- if(soloReads()&&window.wcWardrobeStore?.protectedActive()&&total&&total!==Number(s.total)){
+ if(soloReads()&&window.wcWardrobeStore?.protectedSolo(window.wcWardrobeStore.currentScope())&&total&&total!==Number(s.total)){
   $('readingNotice').textContent='Total pages are locked for protected reads.';return
  }
  const oldId=s.wc179ReadId;
@@ -2199,7 +2186,7 @@ window.wcBuddyVerifyOwn=async p=>{
  try{
   const data=(await getDocFromServer(doc(db,'wcGroups',id))).data();
   if(wc287UID()!==uid)return false;
-  if(!data&&p.wardrobeNew&&window.wcWardrobeStore?.enrollmentEnabled())await wc290EnsureGroup(p,uid);
+  if(!data&&p.wardrobeNew&&window.wcWardrobeStore?.enrollmentEnabled(uid))await wc290EnsureGroup(p,uid);
   if(!data || (data.hostId===uid&&!data.closedAt&&!data.ownershipTransferredAt))return true;
  }catch(error){
   if(wc287UID()!==uid)return false;
@@ -2771,7 +2758,6 @@ window.addEventListener('wheelchild:account-hydrated',async()=>{
  try{
   await window.wcWardrobeStore.configure(uid);
   if(auth.currentUser?.uid!==uid)return;
-  await window.wcWardrobeStore.ensureSoloAccount(uid);
   if(auth.currentUser?.uid===uid)await wcEnrollSoloWardrobe();
  }catch(error){if(auth.currentUser?.uid===uid)console.warn('Solo wallet setup is pending',error.code);}
 });
