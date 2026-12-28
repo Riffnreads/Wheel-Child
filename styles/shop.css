@@ -40,8 +40,18 @@
 
 .wc-shop-group{grid-column:1/-1;margin:14px 0 4px}
 .wc-fantasy-scene{position:absolute;inset:0;overflow:hidden;pointer-events:none;background-size:cover;background-repeat:no-repeat;z-index:0}
-.stage[data-wc-fantasy-backdrop] #petPlaceholder{position:absolute!important;z-index:1;left:var(--wc-fantasy-x)!important;bottom:var(--wc-fantasy-bottom)!important;top:auto!important;right:auto!important;transform:translateX(-50%);width:var(--wc-fantasy-w)!important;height:var(--wc-fantasy-h)!important;max-width:none!important;max-height:none!important;display:flex;align-items:flex-end!important;justify-content:center;overflow:visible}
-.stage[data-wc-fantasy-backdrop] #petPlaceholder img{max-width:100%!important;max-height:100%!important;object-fit:contain;margin:0!important}
+/* Override the individual scene layouts only while a purchased backdrop is active. */
+html body #gameShell [data-panel="home"] .stage[data-wc-fantasy-backdrop] #petPlaceholder{
+ position:absolute!important;z-index:1;inset:auto!important;left:var(--wc-fantasy-x)!important;
+ bottom:var(--wc-fantasy-bottom)!important;transform:translateX(-50%)!important;
+ width:var(--wc-fantasy-w)!important;height:var(--wc-fantasy-h)!important;
+ min-height:0!important;max-width:none!important;max-height:none!important;padding:0!important;
+ display:flex!important;align-items:flex-end!important;justify-content:center!important;overflow:visible!important
+}
+html body #gameShell [data-panel="home"] .stage[data-wc-fantasy-backdrop] #petPlaceholder img{
+ position:static!important;max-width:100%!important;max-height:100%!important;width:auto!important;height:100%!important;
+ object-fit:contain!important;object-position:center bottom!important;margin:0!important
+}
 .wc-fantasy-effects{position:absolute;overflow:hidden;pointer-events:none}
 .wc-fantasy-effects i{position:absolute;width:var(--size);height:var(--size);background:currentColor;border-radius:50%;box-shadow:0 0 7px currentColor;opacity:.36}
 .wc-fantasy-effects[data-running="true"] i{animation:wc-fantasy-float var(--duration) var(--delay) ease-in-out infinite}
