@@ -1,0 +1,509 @@
+{
+  "version": 1,
+  "theme": "fantasy",
+  "iconSize": [
+    512,
+    512
+  ],
+  "priceTokens": 75,
+  "defaultIcons": "Keep all current free profile icons; add the included Stoneborn Calf default if missing.",
+  "ownership": "Group purchases grant all current members permanent personal ownership. Solo purchases personal. Profile icon selection is individual; group icon selection is separate, shared, controlled by existing host/admin permissions.",
+  "icons": [
+    {
+      "id": "cat-emblem",
+      "name": "Crescent Paw",
+      "species": "cat",
+      "style": "emblem",
+      "priceTokens": 75,
+      "image": "assets/Icons/cat/cat-emblem.png",
+      "evolutionIndependent": true,
+      "selectableFor": [
+        "profile",
+        "buddyRead"
+      ],
+      "collection": "companion-sigils",
+      "speciesRestriction": false
+    },
+    {
+      "id": "otter-emblem",
+      "name": "River Crest",
+      "species": "otter",
+      "style": "emblem",
+      "priceTokens": 75,
+      "image": "assets/Icons/otter/otter-emblem.png",
+      "evolutionIndependent": true,
+      "selectableFor": [
+        "profile",
+        "buddyRead"
+      ],
+      "collection": "companion-sigils",
+      "speciesRestriction": false
+    },
+    {
+      "id": "wolf-emblem",
+      "name": "Moon Howl",
+      "species": "wolf",
+      "style": "emblem",
+      "priceTokens": 75,
+      "image": "assets/Icons/wolf/wolf-emblem.png",
+      "evolutionIndependent": true,
+      "selectableFor": [
+        "profile",
+        "buddyRead"
+      ],
+      "collection": "companion-sigils",
+      "speciesRestriction": false
+    },
+    {
+      "id": "griffin-emblem",
+      "name": "Skyward Sigil",
+      "species": "griffin",
+      "style": "emblem",
+      "priceTokens": 75,
+      "image": "assets/Icons/griffin/griffin-emblem.png",
+      "evolutionIndependent": true,
+      "selectableFor": [
+        "profile",
+        "buddyRead"
+      ],
+      "collection": "companion-sigils",
+      "speciesRestriction": false
+    },
+    {
+      "id": "dragon-emblem",
+      "name": "Dragonfire Crest",
+      "species": "dragon",
+      "style": "emblem",
+      "priceTokens": 75,
+      "image": "assets/Icons/dragon/dragon-emblem.png",
+      "evolutionIndependent": true,
+      "selectableFor": [
+        "profile",
+        "buddyRead"
+      ],
+      "collection": "companion-sigils",
+      "speciesRestriction": false
+    },
+    {
+      "id": "phoenix-emblem",
+      "name": "Sunwing Crest",
+      "species": "phoenix",
+      "style": "emblem",
+      "priceTokens": 75,
+      "image": "assets/Icons/phoenix/phoenix-emblem.png",
+      "evolutionIndependent": true,
+      "selectableFor": [
+        "profile",
+        "buddyRead"
+      ],
+      "collection": "companion-sigils",
+      "speciesRestriction": false
+    },
+    {
+      "id": "leviathan-emblem",
+      "name": "Tidal Sigil",
+      "species": "leviathan",
+      "style": "emblem",
+      "priceTokens": 75,
+      "image": "assets/Icons/leviathan/leviathan-emblem.png",
+      "evolutionIndependent": true,
+      "selectableFor": [
+        "profile",
+        "buddyRead"
+      ],
+      "collection": "companion-sigils",
+      "speciesRestriction": false
+    },
+    {
+      "id": "behemoth-emblem",
+      "name": "Stoneborn Crest",
+      "species": "behemoth",
+      "style": "emblem",
+      "priceTokens": 75,
+      "image": "assets/Icons/behemoth/behemoth-emblem.png",
+      "evolutionIndependent": true,
+      "selectableFor": [
+        "profile",
+        "buddyRead"
+      ],
+      "collection": "companion-sigils",
+      "speciesRestriction": false
+    },
+    {
+      "id": "behemoth-default",
+      "name": "Stoneborn Calf",
+      "species": "behemoth",
+      "style": "default",
+      "priceTokens": 0,
+      "image": "assets/Icons/behemoth/behemoth-default.png",
+      "evolutionIndependent": true,
+      "selectableFor": [
+        "profile",
+        "buddyRead"
+      ],
+      "collection": "default",
+      "speciesRestriction": false
+    },
+    {
+      "id": "enchanted-book",
+      "name": "Enchanted Book",
+      "species": null,
+      "speciesRestriction": false,
+      "style": "emblem",
+      "collection": "arcane-symbols",
+      "priceTokens": 75,
+      "image": "assets/Icons/arcane-symbols/enchanted-book.png",
+      "evolutionIndependent": true,
+      "selectableFor": [
+        "profile",
+        "buddyRead"
+      ]
+    },
+    {
+      "id": "quill-and-ink",
+      "name": "Quill & Ink",
+      "species": null,
+      "speciesRestriction": false,
+      "style": "emblem",
+      "collection": "arcane-symbols",
+      "priceTokens": 75,
+      "image": "assets/Icons/arcane-symbols/quill-and-ink.png",
+      "evolutionIndependent": true,
+      "selectableFor": [
+        "profile",
+        "buddyRead"
+      ]
+    },
+    {
+      "id": "lantern",
+      "name": "Lantern of Lore",
+      "species": null,
+      "speciesRestriction": false,
+      "style": "emblem",
+      "collection": "arcane-symbols",
+      "priceTokens": 75,
+      "image": "assets/Icons/arcane-symbols/lantern.png",
+      "evolutionIndependent": true,
+      "selectableFor": [
+        "profile",
+        "buddyRead"
+      ]
+    },
+    {
+      "id": "blade",
+      "name": "Knight’s Blade",
+      "species": null,
+      "speciesRestriction": false,
+      "style": "emblem",
+      "collection": "arcane-symbols",
+      "priceTokens": 75,
+      "image": "assets/Icons/arcane-symbols/blade.png",
+      "evolutionIndependent": true,
+      "selectableFor": [
+        "profile",
+        "buddyRead"
+      ]
+    },
+    {
+      "id": "potion",
+      "name": "Arcane Potion",
+      "species": null,
+      "speciesRestriction": false,
+      "style": "emblem",
+      "collection": "arcane-symbols",
+      "priceTokens": 75,
+      "image": "assets/Icons/arcane-symbols/potion.png",
+      "evolutionIndependent": true,
+      "selectableFor": [
+        "profile",
+        "buddyRead"
+      ]
+    },
+    {
+      "id": "rose",
+      "name": "Crimson Rose",
+      "species": null,
+      "speciesRestriction": false,
+      "style": "emblem",
+      "collection": "arcane-symbols",
+      "priceTokens": 75,
+      "image": "assets/Icons/arcane-symbols/rose.png",
+      "evolutionIndependent": true,
+      "selectableFor": [
+        "profile",
+        "buddyRead"
+      ]
+    },
+    {
+      "id": "hourglass",
+      "name": "Hourglass",
+      "species": null,
+      "speciesRestriction": false,
+      "style": "emblem",
+      "collection": "arcane-symbols",
+      "priceTokens": 75,
+      "image": "assets/Icons/arcane-symbols/hourglass.png",
+      "evolutionIndependent": true,
+      "selectableFor": [
+        "profile",
+        "buddyRead"
+      ]
+    },
+    {
+      "id": "crescent",
+      "name": "Silver Crescent",
+      "species": null,
+      "speciesRestriction": false,
+      "style": "emblem",
+      "collection": "arcane-symbols",
+      "priceTokens": 75,
+      "image": "assets/Icons/arcane-symbols/crescent.png",
+      "evolutionIndependent": true,
+      "selectableFor": [
+        "profile",
+        "buddyRead"
+      ]
+    },
+    {
+      "id": "royal-crown",
+      "name": "Royal Crown",
+      "species": null,
+      "speciesRestriction": false,
+      "style": "emblem",
+      "collection": "heraldic-crests",
+      "priceTokens": 75,
+      "image": "assets/Icons/heraldic-crests/royal-crown.png",
+      "evolutionIndependent": true,
+      "selectableFor": [
+        "profile",
+        "buddyRead"
+      ]
+    },
+    {
+      "id": "castle",
+      "name": "Citadel Crest",
+      "species": null,
+      "speciesRestriction": false,
+      "style": "emblem",
+      "collection": "heraldic-crests",
+      "priceTokens": 75,
+      "image": "assets/Icons/heraldic-crests/castle.png",
+      "evolutionIndependent": true,
+      "selectableFor": [
+        "profile",
+        "buddyRead"
+      ]
+    },
+    {
+      "id": "tree-of-life",
+      "name": "Tree of Life",
+      "species": null,
+      "speciesRestriction": false,
+      "style": "emblem",
+      "collection": "heraldic-crests",
+      "priceTokens": 75,
+      "image": "assets/Icons/heraldic-crests/tree-of-life.png",
+      "evolutionIndependent": true,
+      "selectableFor": [
+        "profile",
+        "buddyRead"
+      ]
+    },
+    {
+      "id": "compass",
+      "name": "Wayfarer Compass",
+      "species": null,
+      "speciesRestriction": false,
+      "style": "emblem",
+      "collection": "heraldic-crests",
+      "priceTokens": 75,
+      "image": "assets/Icons/heraldic-crests/compass.png",
+      "evolutionIndependent": true,
+      "selectableFor": [
+        "profile",
+        "buddyRead"
+      ]
+    },
+    {
+      "id": "lock-and-key",
+      "name": "Keeper’s Key",
+      "species": null,
+      "speciesRestriction": false,
+      "style": "emblem",
+      "collection": "heraldic-crests",
+      "priceTokens": 75,
+      "image": "assets/Icons/heraldic-crests/lock-and-key.png",
+      "evolutionIndependent": true,
+      "selectableFor": [
+        "profile",
+        "buddyRead"
+      ]
+    },
+    {
+      "id": "mountain",
+      "name": "Mountain Oath",
+      "species": null,
+      "speciesRestriction": false,
+      "style": "emblem",
+      "collection": "heraldic-crests",
+      "priceTokens": 75,
+      "image": "assets/Icons/heraldic-crests/mountain.png",
+      "evolutionIndependent": true,
+      "selectableFor": [
+        "profile",
+        "buddyRead"
+      ]
+    },
+    {
+      "id": "linked-rings",
+      "name": "Golden Bond",
+      "species": null,
+      "speciesRestriction": false,
+      "style": "emblem",
+      "collection": "heraldic-crests",
+      "priceTokens": 75,
+      "image": "assets/Icons/heraldic-crests/linked-rings.png",
+      "evolutionIndependent": true,
+      "selectableFor": [
+        "profile",
+        "buddyRead"
+      ]
+    },
+    {
+      "id": "constellation",
+      "name": "Starlight Crest",
+      "species": null,
+      "speciesRestriction": false,
+      "style": "emblem",
+      "collection": "heraldic-crests",
+      "priceTokens": 75,
+      "image": "assets/Icons/heraldic-crests/constellation.png",
+      "evolutionIndependent": true,
+      "selectableFor": [
+        "profile",
+        "buddyRead"
+      ]
+    },
+    {
+      "id": "book-stack",
+      "name": "Book Hoard",
+      "species": null,
+      "speciesRestriction": false,
+      "style": "emblem",
+      "collection": "reader-sigils",
+      "priceTokens": 75,
+      "image": "assets/Icons/reader-sigils/book-stack.png",
+      "evolutionIndependent": true,
+      "selectableFor": [
+        "profile",
+        "buddyRead"
+      ]
+    },
+    {
+      "id": "reading-glasses",
+      "name": "The Scholar",
+      "species": null,
+      "speciesRestriction": false,
+      "style": "emblem",
+      "collection": "reader-sigils",
+      "priceTokens": 75,
+      "image": "assets/Icons/reader-sigils/reading-glasses.png",
+      "evolutionIndependent": true,
+      "selectableFor": [
+        "profile",
+        "buddyRead"
+      ]
+    },
+    {
+      "id": "bookmark",
+      "name": "Gilded Bookmark",
+      "species": null,
+      "speciesRestriction": false,
+      "style": "emblem",
+      "collection": "reader-sigils",
+      "priceTokens": 75,
+      "image": "assets/Icons/reader-sigils/bookmark.png",
+      "evolutionIndependent": true,
+      "selectableFor": [
+        "profile",
+        "buddyRead"
+      ]
+    },
+    {
+      "id": "tea-and-book",
+      "name": "Cozy Chapter",
+      "species": null,
+      "speciesRestriction": false,
+      "style": "emblem",
+      "collection": "reader-sigils",
+      "priceTokens": 75,
+      "image": "assets/Icons/reader-sigils/tea-and-book.png",
+      "evolutionIndependent": true,
+      "selectableFor": [
+        "profile",
+        "buddyRead"
+      ]
+    },
+    {
+      "id": "candlelit-book",
+      "name": "Midnight Reader",
+      "species": null,
+      "speciesRestriction": false,
+      "style": "emblem",
+      "collection": "reader-sigils",
+      "priceTokens": 75,
+      "image": "assets/Icons/reader-sigils/candlelit-book.png",
+      "evolutionIndependent": true,
+      "selectableFor": [
+        "profile",
+        "buddyRead"
+      ]
+    },
+    {
+      "id": "bookshelf",
+      "name": "Library Keeper",
+      "species": null,
+      "speciesRestriction": false,
+      "style": "emblem",
+      "collection": "reader-sigils",
+      "priceTokens": 75,
+      "image": "assets/Icons/reader-sigils/bookshelf.png",
+      "evolutionIndependent": true,
+      "selectableFor": [
+        "profile",
+        "buddyRead"
+      ]
+    },
+    {
+      "id": "audiobook",
+      "name": "Audiobook Crest",
+      "species": null,
+      "speciesRestriction": false,
+      "style": "emblem",
+      "collection": "reader-sigils",
+      "priceTokens": 75,
+      "image": "assets/Icons/reader-sigils/audiobook.png",
+      "evolutionIndependent": true,
+      "selectableFor": [
+        "profile",
+        "buddyRead"
+      ]
+    },
+    {
+      "id": "buddy-books",
+      "name": "Shared Story",
+      "species": null,
+      "speciesRestriction": false,
+      "style": "emblem",
+      "collection": "reader-sigils",
+      "priceTokens": 75,
+      "image": "assets/Icons/reader-sigils/buddy-books.png",
+      "evolutionIndependent": true,
+      "selectableFor": [
+        "profile",
+        "buddyRead"
+      ]
+    }
+  ],
+  "catalogSelection": "All paid emblems are usable independent of companion species or evolution. Species is a visual subject/filter only, not an equip restriction. Original free portraits remain."
+}
