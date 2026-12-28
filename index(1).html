@@ -676,8 +676,10 @@ window.wcSoloLocalBalance=current=>{
  if(!window.wcAccountActions?.getUser?.()?.uid)return 0;
  const counted=new Set();
  let total=0;
- for(const p of read(REG,[])){
-  if(!isSoloAdventure(p)||counted.has(p.id))continue;
+ const registry=read(REG,[]);
+ if(!Array.isArray(registry))return 0;
+ for(const p of registry){
+  if(!p||!isSoloAdventure(p)||counted.has(p.id))continue;
   counted.add(p.id);
   const tokens=p.id===active?current:wcSavedState(p).tokens;
   if(Number.isSafeInteger(tokens)&&tokens>=0)total+=tokens;

@@ -204,11 +204,11 @@
       document.dispatchEvent(new Event('wc:wardrobe-outfit'));
       if (!shop.hidden) render();
     }
-    window.wcWardrobeVisibleBalance = () => balance;
+    const scopeKey=item=>item&&[item.uid,item.id,item.adventure,item.creature,item.host].join('/');
+    window.wcWardrobeVisibleBalance=()=>scopeKey(scope)===scopeKey(wallet()?.currentScope())?balance:null;
     function bindScope() {
-      const next = wallet()?.currentScope();
-      const key = item => item && [item.uid,item.id,item.adventure,item.creature,item.host].join('/');
-      if (key(next) === key(scope)) return;
+      const next=wallet()?.currentScope();
+      if(scopeKey(next)===scopeKey(scope))return;
       unsubscribe?.();
       scope = next;
       account = undefined;

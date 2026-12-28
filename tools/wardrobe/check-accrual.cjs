@@ -224,7 +224,7 @@ async function main() {
       batch.set(doc(db,'wcBuddyInvites',group+'_late'),{groupId:group,toId:'late',status:'accepted'});
       await batch.commit();
     });
-    const sharedLook = db=>doc(wallet(db,shared),'appearance',soloSource);
+    const sharedLook = db=>doc(wallet(db,shared),'appearance','cat');
     await setDoc(sharedLook(host),{costume:starter,backdrop:'',species:'cat'});
     const late = as('late');
     assert.equal((await getDoc(sharedLook(late))).data().costume,starter);
