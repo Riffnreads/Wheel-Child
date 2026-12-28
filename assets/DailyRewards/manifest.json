@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "status": "design-only; reward policy awaits owner approval",
+  "status": "design-only; owner-approved solo wallet model; proposed reward values unless owner changes",
   "assets": {
     "rim": "assets/DailyRewards/wheel-rim.png",
     "pointer": "assets/DailyRewards/pointer.png",
@@ -8,16 +8,41 @@
     "token": "assets/DailyRewards/reward-token.png"
   },
   "proposed": {
-    "wheelSectors": [5, 10, 5, 15, 10, 20, 5, 30],
+    "wheelSectors": [
+      5,
+      10,
+      5,
+      15,
+      10,
+      20,
+      5,
+      30
+    ],
     "equalProbability": true,
     "averageTokens": 12.5,
     "oneFreeClaimPerAccountPerDay": true,
-    "wallet": "personal cosmetic tokens; confirm existing wallet semantics",
-    "implementationEnabled": false
+    "wallet": "account-wide solo wallet only; never per adventure or buddy group",
+    "implementationEnabled": false,
+    "separateBuddyWallets": true,
+    "migration": "audit existing balances; idempotent conversion of actual solo balances only"
   },
   "visual": {
-    "base": "#282226", "gold": "#ba965d", "text": "#f3dcac", "button": "#51392d",
-    "wedgeColors": ["#403936", "#544039", "#363a37", "#483442", "#3c3b43", "#62503c", "#343b3e", "#62452f"],
-    "pointerFixed": true, "nativeLabels": true, "reducedMotion": true
+    "base": "#282226",
+    "gold": "#ba965d",
+    "text": "#f3dcac",
+    "button": "#51392d",
+    "wedgeColors": [
+      "#403936",
+      "#544039",
+      "#363a37",
+      "#483442",
+      "#3c3b43",
+      "#62503c",
+      "#343b3e",
+      "#62452f"
+    ],
+    "pointerFixed": true,
+    "nativeLabels": true,
+    "reducedMotion": true
   }
 }
