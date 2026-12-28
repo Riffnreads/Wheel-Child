@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "status": "approved design direction; implementation not included",
+  "view": "full-page self and authorized visitor",
+  "sections": ["identity", "favorite-companion", "books-completed", "featured-achievements", "up-next", "reading-history"],
+  "visibleCounts": ["books-completed"],
+  "favoriteCompanion": {"max": 1, "ownerSelected": true, "actualAttainedForm": true, "equippedCosmetics": true, "visibilityControlled": true},
+  "achievementShowcase": {"maxProposed": 3, "earnedOnly": true, "catalog": "separate approved achievement package", "viewAllLocation": "profile"},
+  "upNext": {"max": 6, "accountWide": true, "ownerEditable": true, "reorderable": true, "matching": "authorized canonical book identity", "overlapLabel": "You both want to read this", "invitation": "existing explicit Buddy Read request flow"},
+  "readingHistory": {"completedOnly": true, "fields": ["cover", "title", "author", "verifiedCompletionDate", "soloOrBuddy", "authorizedReadingPartners"], "verifiedLinkedAccountProfileLinks": true, "manualNamesPlainText": true},
+  "visibility": {"optInNewSharing": true, "allowlistedFields": true, "preserveCurrentPermissions": true},
+  "bookIdentity": {"existing": "scripts/shared-reading.js bookIdentity(title, author): trim + NFC + lowercase", "recommendation": "verified ISBN where suitable; canonical normalized title + author fallback; no ambiguous/title-only automatic match"},
+  "responsive": {"desktop": "full-page", "mobile": "vertical responsive page with two-column or accessible horizontal shelves"},
+  "mockup": "assets/ProfileGallery/concept.jpg",
+  "fictionalSampleData": true,
+  "mechanicsChanges": false,
+  "backendChanges": false,
+  "paidServices": false
+}
