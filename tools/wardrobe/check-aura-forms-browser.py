@@ -53,6 +53,15 @@ with sync_playwright() as playwright:
             }'''),(width,species,form,item['id'])
             if width in (1280,390) and (species,form) in [('phoenix',3),('dragon',4),('leviathan',5),('otter',3)]:
                 stage.screenshot(path=str(output/f'aura-{species}-{form}-{width}.png'))
+            if width==1280:
+                placement=ring.evaluate("el=>[el.style.left,el.style.top,el.style.width]")
+                for pose in ('pet','play','feed'):
+                    page.evaluate("(pose)=>document.dispatchEvent(new CustomEvent('wc:companion-care',{detail:pose}))",pose)
+                    page.wait_for_function('''pose => {
+                      const image=document.querySelector('#petPlaceholder img');
+                      return image.dataset.pose===pose && image.complete && image.naturalWidth>0;
+                    }''',arg=pose)
+                    assert ring.evaluate("el=>[el.style.left,el.style.top,el.style.width]")==placement,(species,form,pose)
         print(f'Auras {width}px: 30 real sprite forms, all eight loaded aura textures, bounded ring anchor and pointer isolation.',flush=True)
     assert not errors,errors
     browser.close()
