@@ -52,6 +52,25 @@ html body #wcSocialWindow[data-wc-message-ui] .wc-request-panel {background:var(
 html body #wcSocialWindow[data-wc-message-ui] .wc-modal-shade .wc-action-pop p,
 html body #wcSocialWindow[data-wc-message-ui] .wc-request-panel span,
 html body #wcSocialWindow[data-wc-message-ui] .wc-replybar span {color:var(--message-muted)}
+/* The shared Messages confirmation has a warning paragraph, Confirm, then Cancel. */
+html body #wcSocialWindow:is([data-wc-message-ui="inbox"],[data-wc-message-ui="thread"],[data-wc-message-ui="details"])
+  > .wc-modal-shade > .wc-action-pop:has(> strong:only-of-type:first-child + p:only-of-type + button + button:last-child) {
+  background:#2d231e!important;
+  & > button {
+    background:#49372f!important;
+    border-color:var(--message-border)!important;
+    color:var(--message-text)!important;
+    min-height:44px!important;
+    &:enabled:hover {background:#554037!important}
+    &:focus-visible {outline:2px solid var(--message-accent)!important;outline-offset:2px}
+  }
+  & > p + button {
+    background:#51342f!important;
+    border-color:#b37470!important;
+    color:#ffd8d3!important;
+    &:enabled:hover {background:#64413a!important}
+  }
+}
 html body #wcSocialWindow[data-wc-message-ui] input {background:var(--message-shell)!important;border-color:var(--message-divider)!important;color:var(--message-text)!important;min-height:44px;box-sizing:border-box}
 html body #wcSocialWindow[data-wc-message-ui] .wc-send {gap:6px}
 html body #wcSocialWindow[data-wc-message-ui] .wc-send button[type=submit],

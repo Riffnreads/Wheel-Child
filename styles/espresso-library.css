@@ -109,20 +109,58 @@ html:where(:not([data-wc-theme]),[data-wc-theme="fantasy"]) {
     overflow-wrap: anywhere;
   }
   & body :is(#wcProfileOverlay,#wcSettingsOverlay) {
-    & :is(.wc-profile-stat,.wc-profile-actions > button,.wc-settings-account > button:not(.danger),#wcSettingsClose,
-            .wc206-tabs > button,.wc233-editor > button,.wc-audio-mute) {
+    & :is(.wc-profile-stat,.wc-profile-actions > button,.wc-settings-account > button:not(.danger),
+            .wc233-editor > button) {
       background: var(--wc-ui-control) !important;
       border-color: var(--wc-ui-border) !important;
       color: var(--wc-ui-text) !important;
     }
-    & .wc206-tabs > button[aria-selected=true] {
-      background: var(--wc-ui-selected) !important;
-      color: var(--wc-ui-accent) !important;
-      border-bottom-color: var(--wc-ui-accent) !important;
-    }
-    & :is(.wc206-tabs,.wc225-achievements) {border-color: var(--wc-ui-divider)}
+    & .wc225-achievements {border-color: var(--wc-ui-divider)}
     & :is(.wc-profile-detail,.wc225-achievements p,.wc225-soon) {color: var(--wc-ui-muted)}
     & #wc225Avatar:not(:has(img)) {background-color: var(--wc-ui-control)}
+  }
+  & body #wcSettingsOverlay > .wc-settings-panel {
+    & > .wc206-tabs {
+      border-color: var(--wc-ui-divider);
+      & > button[role="tab"] {
+        background: var(--wc-ui-canvas) !important;
+        color: var(--wc-ui-text) !important;
+        &:enabled:active {box-shadow: inset 0 2px 4px #0008 !important}
+        @media (hover:hover) {
+          &:enabled:hover {background: var(--wc-ui-control) !important}
+        }
+        &[aria-selected="true"] {
+          background: var(--wc-ui-coffee) !important;
+          color: var(--wc-ui-accent) !important;
+          border-bottom-color: var(--wc-ui-accent) !important;
+          @media (hover:hover) {
+            &:enabled:hover {background: color-mix(in srgb, var(--wc-ui-coffee) 88%, var(--wc-ui-accent)) !important}
+          }
+        }
+      }
+    }
+    & > #wcSettingsClose, & #wc206Audio .wc-audio-mute {
+      background: var(--wc-ui-control) !important;
+      color: var(--wc-ui-text) !important;
+      border-color: var(--wc-ui-border) !important;
+      &:enabled:active {box-shadow: inset 0 2px 4px #0008 !important}
+      @media (hover:hover) {
+        &:enabled:hover {background: var(--wc-ui-coffee) !important}
+      }
+    }
+    & #wc206Audio {
+      & .wc-audio-mute[aria-pressed="true"] {
+        background: var(--wc-ui-selected) !important;
+        border-color: var(--wc-ui-accent) !important;
+        color: var(--wc-ui-muted) !important;
+        box-shadow: inset 0 -2px var(--wc-ui-accent) !important;
+      }
+      & :is(label,#wcMusicStatus) {color: var(--wc-ui-muted) !important}
+      & .wc-audio-control input[type="range"] {
+        color-scheme: dark;
+        accent-color: var(--wc-ui-accent);
+      }
+    }
   }
   & body #wcSocialWindow:not([data-wc-message-ui]) {
     & :is(.wc-social-card,.wc-action-pop,.wc-request-panel,.wc234-card,.wc234-stat) {
@@ -198,6 +236,12 @@ html:where(:not([data-wc-theme]),[data-wc-theme="fantasy"]) {
       color: var(--wc-ui-text);
       border-color: var(--wc-ui-divider) !important;
     }
+    & :is([data-panel="buddyHome"] #wc247bReaders,[data-panel="home"] #companionEditOpen) {
+      background: var(--wc-ui-coffee) !important;
+      color: var(--wc-ui-text) !important;
+      border-color: var(--wc-ui-border) !important;
+      &:enabled:hover {background: color-mix(in srgb, var(--wc-ui-coffee) 88%, var(--wc-ui-accent)) !important}
+    }
     & .wc-shop-item-body :is(small,p), & .wc-shop-intro {color: var(--wc-ui-muted) !important}
     & #wcShopScreen .wc-shop-top h2 {font-family: var(--wc-ui-heading) !important}
     & :is([data-panel="wheel"],[data-panel="library"]) {
@@ -241,8 +285,15 @@ html:where(:not([data-wc-theme]),[data-wc-theme="fantasy"]) {
         color: var(--wc-ui-text) !important;
         &:hover {background: var(--wc-ui-coffee) !important}
       }
-      & :is(.thread-row,#archiveFolder > summary) {border-bottom-color: var(--wc-ui-divider) !important}
+      & :is(.thread-row,#archiveFolder > summary,#conversationMessages .post) {
+        border-bottom-color: var(--wc-ui-divider) !important;
+      }
       & :is(select,#loungeBook option) {background-color: var(--wc-ui-canvas) !important; color: var(--wc-ui-text) !important}
+      & #loungeBook {
+        border-color: var(--wc-ui-border) !important;
+        &:focus {border-color: var(--wc-ui-accent) !important}
+        &:focus-visible {outline: 2px solid var(--wc-ui-accent) !important; outline-offset: 2px !important}
+      }
     }
   }
   /* Readers & Invitations opens with a title, tab rail and a single content section. */
@@ -352,6 +403,24 @@ html:where(:not([data-wc-theme]),[data-wc-theme="fantasy"]) {
       color: var(--wc-ui-muted) !important;
     }
   }
+  /* Bookshelf ellipsis menus include both the shared list and the legacy solo list. */
+  & body:has(#gameShell [data-panel="library"]:not([hidden])) dialog.wc178-dialog:is(
+    .wc292-modal:has(> div > button):not(:has(> div > :not(button))),
+    :not(.wc292-modal):has(> button.bookbtn)
+  ) {
+    background: var(--wc-ui-panel) !important;
+    border-color: var(--wc-ui-border) !important;
+    & > :is(button.bookbtn,button.small-btn), & > div > button {
+      background: var(--wc-ui-coffee) !important;
+      color: var(--wc-ui-text) !important;
+      border-color: var(--wc-ui-border) !important;
+      &:enabled:hover {background: color-mix(in srgb, var(--wc-ui-coffee) 88%, var(--wc-ui-accent)) !important}
+      &:focus-visible {outline: 2px solid var(--wc-ui-accent) !important; outline-offset: 2px !important}
+    }
+    & > button.bookbtn:first-of-type:nth-last-of-type(2) {
+      border-color: var(--wc-ui-accent) !important;
+    }
+  }
   & body #newCreatureDialog > .card {
     & :is(select#newCreatureSpecies,input#newCreatureName) {
       background-color: var(--wc-ui-canvas) !important;
@@ -398,7 +467,7 @@ html:where(:not([data-wc-theme]),[data-wc-theme="fantasy"]) {
   }
   & body #wcAccountGate button:is(#wcAuthSubmit,#wcAuthGoogle),
   & body #companionMenu #createPanel button.menu-action,
-  & body #wcSettingsOverlay .wc-settings-panel button:not(.danger),
+  & body #wcSettingsOverlay .wc-settings-panel button:not(.danger):where(:not([role="tab"],#wcSettingsClose,.wc-audio-mute)),
   & body #gameShell #wcShopScreen button,
   & body #gameShell :is(#newGroupCreature,#selectGroupCreature,#pet,#play,#feed),
   & body :is(#newCreatureDialog,#selectCreatureDialog,#companionEditOverlay) button:not(.danger) {
