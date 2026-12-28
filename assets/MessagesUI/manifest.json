@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "scope": "visual-only; preserve existing message behavior, data and permissions",
+  "layouts": {"wide":"side-by-side inbox and conversation","narrow":"existing one-pane inbox/conversation navigation"},
+  "tabs": ["General","Groups","Requests"],
+  "palette": {"shell":"#242024","list":"#2a252a","thread":"#201c21","divider":"#44383a","received":"#332d31","sent":"#4a3a42","selected":"#39302f","accent":"#d7b579","text":"#f0e7da","muted":"#b8aaa2"},
+  "ui": {"replyPreview":true,"compactActionMenu":true,"nativeEmoji":true,"preserveExistingActions":true,"keyboardSafeComposer":true,"mockupSampleData":true},
+  "testWidths": [320,375,414,"desktop"]
+}
