@@ -41,15 +41,15 @@
 .wc-shop-group{grid-column:1/-1;margin:14px 0 4px}
 .wc-fantasy-scene{position:absolute;inset:0;overflow:hidden;pointer-events:none;background-size:cover;background-repeat:no-repeat;z-index:0}
 /* Override the individual scene layouts only while a purchased backdrop is active. */
-html body #gameShell [data-panel="home"] .stage[data-wc-fantasy-backdrop] #petPlaceholder{
+html body[data-wc-screen="game"] #gameShell [data-panel="home"] .stage[data-wc-fantasy-backdrop] #petPlaceholder{
  position:absolute!important;z-index:1;inset:auto!important;left:var(--wc-fantasy-x)!important;
  bottom:var(--wc-fantasy-bottom)!important;transform:translateX(-50%)!important;
  width:var(--wc-fantasy-w)!important;height:var(--wc-fantasy-h)!important;
  min-height:0!important;max-width:none!important;max-height:none!important;padding:0!important;
  display:flex!important;align-items:flex-end!important;justify-content:center!important;overflow:visible!important
 }
-html body #gameShell [data-panel="home"] .stage[data-wc-fantasy-backdrop] #petPlaceholder img{
- position:static!important;max-width:100%!important;max-height:100%!important;width:auto!important;height:100%!important;
+html body[data-wc-screen="game"] #gameShell [data-panel="home"] .stage[data-wc-fantasy-backdrop] #petPlaceholder img{
+ position:static!important;inset:auto!important;transform:none!important;max-width:100%!important;max-height:100%!important;width:auto!important;height:100%!important;
  object-fit:contain!important;object-position:center bottom!important;margin:0!important
 }
 .wc-fantasy-effects{position:absolute;overflow:hidden;pointer-events:none}
