@@ -104,10 +104,11 @@
     async function layout() {
       queued = false;
       const active = resolve();
-      if (!active?.source || !active.image?.naturalWidth) return;
+      const resting = image => !image.dataset.pose || image.dataset.pose === 'idle';
+      if (!active?.source || !active.image?.naturalWidth || !resting(active.image)) return;
       const [left,right,bottom] = await footprint(active.source);
       const next = resolve();
-      if (!live || next?.source !== active.source || next?.image !== active.image) return;
+      if (!live || next?.source !== active.source || next?.image !== active.image || !resting(next.image)) return;
       const image = active.image;
       const style = getComputedStyle(image);
       const box = scene.getBoundingClientRect();

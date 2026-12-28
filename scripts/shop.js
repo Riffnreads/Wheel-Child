@@ -124,6 +124,7 @@
     function idle(state) {
       if (session !== state) return;
       clearTimeout(timer);
+      state.image.dataset.pose = 'idle';
       state.image.src = state.initial;
       if (!motion.matches) timer = setTimeout(() => {
         if (!document.hidden) react('blink');
@@ -139,7 +140,10 @@
       try {
         const src = await frame(state, pose);
         if (session !== state || state.action !== version) return;
-        if (src) state.image.src = src;
+        if (src) {
+          state.image.dataset.pose = pose;
+          state.image.src = src;
+        }
         timer = setTimeout(() => idle(state), pose === 'blink' ? 150 : window.WheelChildPoseArt?.duration[pose] || 1500);
       } catch {
         if (session === state && state.action === version) idle(state);
