@@ -178,6 +178,12 @@ The candidate adds 88 evolved companion interaction sprites, the Library Home me
 - Replace Edit with a Customize wardrobe showing the actual animated companion and backdrop with owned costumes, backdrops and effects. Preview before equipping. Preserve the separate rename pencil and add a compact emote button at the top right of the companion picture. Keep tasteful animated backdrop effects for later and avoid heavy video.
 - Verify signed-in host and joined flows, persistence and later-adventure use, race-safe purchases, evolution, all five interactions and desktop/mobile positioning. Use the test entry, keep the original public entry and current reading mechanics intact, scope rules changes to what is necessary, and wait for QA and release approval.
 
+### Queued after Costume Collections I and II — Fantasy Backdrops
+
+- Use the supplied assets-only branch `codex/fantasy-backdrops`. Read `assets/Backdrops/manifest.json` and `assets/Backdrops/README.md`. Offer all 16 backdrops at 200 tokens each with actual previews, eligibility and ownership/equip states. Reuse the protected cosmetics purchase and entitlement model after it is ready.
+- Persist the equipped backdrop by its own ID through all companion evolution stages. The original species/stage backdrop is always free and selectable in Customize. Reverting preserves all unlocks. Solo ownership is personal. Shared purchases debit once and grant permanent ownership to accepted readers present at purchase. Later members see the synchronized shared backdrop. Readers retain their unlocks when leaving.
+- Use manifest placement and lightweight ambient effects behind the companion, with reduced-motion and offscreen handling. Verify desktop/mobile positioning and pose interactions, early and final evolution, paired accounts, purchase races and duplicates, equip persistence and reload. Use the test entry and preserve existing gameplay and data.
+
 ## 5. Daily rewards, prize wheels, and mini-games
 
 **Future, after core Buddy Read and basic companion lifecycle/economy are reliable.** These are requested features, not already implemented: no daily reward/prize wheel or mini-game implementation was identified in the current test HTML/scripts. Separate the existing book-selection wheel from a new reward wheel. Avoid designing optional diversions ahead of the core reading loop.
