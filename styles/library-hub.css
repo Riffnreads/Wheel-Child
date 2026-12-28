@@ -218,3 +218,7 @@ body[data-wc-joined-hub] #gameShell .wc-hub-token-chip::after {display:none}
   html body[data-wc-screen="game"] #gameShell .buddy-group-heading {margin-block:6px 10px}
   #gameShell #wcHubCareStatus summary {scroll-margin-bottom:86px}
 }
+
+:is(#existingPreview,.wc-joined-existingPreview) .wc-save-scene[data-species="otter"][data-stage="2"] > img {
+  top:-11%;
+}
