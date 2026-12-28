@@ -37,7 +37,7 @@ group=ns['group']
 with ns['sync_playwright']() as playwright:
     browser=playwright.chromium.launch(executable_path=fixture['shutil'].which('chromium'),args=['--no-proxy-server'])
     desktop,phone=ns['page_for'](browser,1280),ns['page_for'](browser,390)
-    for page,name,tokens in ((desktop,'Fixture Solo','7'),(phone,'Second Solo','37')):
+    for page,name,tokens in ((desktop,'Fixture Solo','20'),(phone,'Second Solo','37')):
         kit['account'](page,'host')
         fixture['open_list'](page,'Solo')
         page.locator('#companionList .wc-save-card',has_text=name).click()
@@ -49,7 +49,7 @@ with ns['sync_playwright']() as playwright:
         page.locator('#wcShopBack').click()
 
     desktop.locator('#pet').click()
-    expect(desktop.locator('#tokensText')).to_have_text('17')
+    expect(desktop.locator('#tokensText')).to_have_text('30')
     expect(phone.locator('#tokensText')).to_have_text('37')
     phone.wait_for_function('''() => {
       const store = window.wcWardrobeStore;
@@ -76,5 +76,5 @@ with ns['sync_playwright']() as playwright:
         else:
             raise AssertionError('Unreviewed wallet exists')
     assert not ns['page_errors'],ns['page_errors']
-    print('Actual entry 1280/390: unreviewed Solo balances 7 and 37 showed separately through Shop; Pet credited only the first (17/37), no Buy actions, offline Pet kept the second legacy balance at its earned 47, legacy Buddy reader saw 20 before/after reload, and no protected wallet documents were created.')
+    print('Actual entry 1280/390: unreviewed Solo balances 20 and 37 showed separately through Shop; Pet credited only the first (30/37), no Buy actions, offline Pet kept the second legacy balance at its earned 47, legacy Buddy reader saw 20 before/after reload, and no protected wallet documents were created.')
     browser.close()
