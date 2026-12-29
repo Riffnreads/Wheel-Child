@@ -837,12 +837,14 @@
         listen.disabled=true;save.disabled=true;
         let printStarted=false;
         try{
-          if(length===null)await startAudio();
+          const values=await audioTracking.setup(dialog,book.title);
+          if(!values||closed||!dialog.open||!can('books'))return;
+          if(length===null)await startAudio(values);
           else{
             const onShelf={...book,pages:length};
             await startBook(onShelf);startBook=null;printStarted=true;
             await service.join(onShelf,'pages',0);
-            await service.saveAudio(book.id,0,{format:'audio',minutes:0,duration:null});
+            await service.saveAudio(book.id,0,values);
             afterStart?.();
           }
           dialog.close();
@@ -955,7 +957,7 @@
       return service.spin(revision,again);
     }
     const listenFor=entry=>listens.find(item=>sameBookIdentity(item,entry.title,entry.author));
-    async function beginAudioWinner(entry,id,revision,known=null) {
+    async function beginAudioWinner(entry,id,revision,known=null,values=null) {
       if(closed||!can('books')||!booksReady||!catalogReady||state?.winner!==id||state.revision!==revision)throw changed();
       if(books.some(book=>bookTitle(book.title)===bookTitle(entry.title)))
         throw Error('A print record already exists for this title. Open or restore the original book to keep its reading history.');
@@ -964,6 +966,10 @@
       const audioId=known?.id||await audioTracking.standaloneId(entry.title,entry.author);
       const remove=can('wheelList')&&localStorage.getItem('wc210-remove-on-start')!=='false';
       await service.audioCatalog().startWinner(audioId,entry.title,entry.author,id,revision,remove);
+      if(values&&!known&&!closed){
+        try{await service.audioCatalog().progress(audioId,0,values);}
+        catch{if(!closed)notify('Book added. Check your saved position and choose Begin listening if needed.');}
+      }
       pickListen(audioId);openBookshelf();
     }
     function startWinner(id,revision) {
@@ -1005,7 +1011,7 @@
           openBookshelf(id);
         });
       }
-      startPosition(entry,false,start,()=>openBookshelf(id),!bookById(id)?()=>beginAudioWinner(entry,id,revision):null);
+      startPosition(entry,false,start,()=>openBookshelf(id),!bookById(id)?values=>beginAudioWinner(entry,id,revision,null,values):null);
     }
     function presentWheelWinner() {
       const id=state?.winner, entry=wheelEntry(id);

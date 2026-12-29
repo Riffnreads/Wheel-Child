@@ -1507,7 +1507,7 @@ window.addEventListener('load',()=>{try{const pending=JSON.parse(sessionStorage.
 document.addEventListener('click',e=>{if(!e.target.closest('.wc197-more,.wc197-menu'))document.querySelectorAll('.wc197-menu').forEach(m=>m.hidden=true)});
 window.addEventListener('pagehide',saveActive);
 })();
-</script><script id="wc287-shared-care" src="scripts/shared-companion-care.js"></script><link rel="stylesheet" href="styles/buddy-news.css"><script src="scripts/buddy-news.js"></script><script src="scripts/audiobook-tracking.js"></script><link rel="stylesheet" href="styles/audiobook-tracking.css"><script src="scripts/shared-reading.js"></script><script src="scripts/shared-lounge.js"></script><script src="scripts/reading-lounge-view.js"></script><script>
+</script><script id="wc287-shared-care" src="scripts/shared-companion-care.js"></script><link rel="stylesheet" href="styles/buddy-news.css"><script src="scripts/buddy-news.js"></script><script src="scripts/audiobook-tracking.js?v=e25e475c2751"></script><link rel="stylesheet" href="styles/audiobook-tracking.css?v=79d23fbf04b9"><script src="scripts/shared-reading.js?v=0da2c22f61ed"></script><script src="scripts/shared-lounge.js"></script><script src="scripts/reading-lounge-view.js"></script><script>
 (()=>{'use strict';const KEY='wheel-child-prototype-v01';const today=()=>new Date().toLocaleDateString('en-CA');const WC_CARE=window.wc287SharedCare.rules;const initial={xp:0,books:0,actualBooks:0,tokens:0,rewardCycle:0,happiness:100,happinessUpdated:Date.now(),care:{},careHappiness:{},title:'',page:0,total:0,progressMode:'pages',progressPercent:0,milestones:[],readWith:'',history:[],companionName:''};let s;try{s={...initial,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch{s={...initial}};if(!s.title&&!s.startedAt)s.total=0;if(s.eligibleReads==null)s.eligibleReads=(s.history||[]).filter(book=>book.earned!==false).length; s.carryoverBooks=0;const $=id=>document.getElementById(id);const persist=()=>{try{const stored=JSON.parse(localStorage.getItem(KEY)||'{}');if(stored.activeCreatureId&&stored.activeCreatureId!==s.activeCreatureId)return;if(stored.appearance)s.appearance=stored.appearance;if(Array.isArray(s.creatures)){const c=s.creatures.find(x=>x.id===s.activeCreatureId);if(c){c.books=Number(s.books)||0;c.actualBooks=Number(s.actualBooks)||0;c.happiness=Number(s.happiness??100);c.otterEvolvedStage=Number(s.otterEvolvedStage)||0;c.name=s.companionName||'Reading Companion';c.appearance=s.appearance||c.appearance||{};window.wc196Capture(s,c)}}localStorage.setItem(KEY,JSON.stringify(s))}catch{}};const say=t=>{$('message').textContent=t};const companionName=()=>String(s.companionName||'').trim()||'Reading Companion';const renderCompanionName=()=>{$('companionName').textContent=companionName()};$('editCompanionName').addEventListener('click',()=>{$('companionNameInput').value=String(s.companionName||'');$('companionNameForm').hidden=false;$('companionNameInput').focus()});$('cancelCompanionName').addEventListener('click',()=>{$('companionNameForm').hidden=true});const saveCompanionName=()=>{const name=$('companionNameInput').value.trim();if(!name){$('companionNameInput').focus();return;}s.companionName=name.slice(0,25);persist();renderCompanionName();$('companionNameForm').hidden=true;say('Your companion is now named '+s.companionName+'! 🐾');};$('saveCompanionName').addEventListener('click',saveCompanionName);$('companionNameForm').addEventListener('submit',e=>{e.preventDefault();saveCompanionName();});renderCompanionName();
 const DIFFICULTIES={cat:{label:'Casual',steps:[2,4],forms:['Kitten','Mystic Cat','Nekomata']},otter:{label:'Casual',steps:[2,4],forms:['Otter Pup','Tide Otter','River Guardian']},wolf:{label:'Standard',steps:[3,6],forms:['Wolf Pup','Lunar Wolf','Moon Wolf']},griffin:{label:'Standard',steps:[3,6],forms:['Griffin Hatchling','Storm Griffin','Tempest Griffin']},dragon:{label:'Battle-Hardened',steps:[3,5,8],forms:['Dragon Hatchling','Drake','Wyvern','Elder Dragon']},phoenix:{label:'Battle-Hardened',steps:[3,5,8],forms:['Phoenix Hatchling','Ember Phoenix','Inferno Phoenix','Eternal Phoenix']},leviathan:{label:'Mythic',steps:[2,5,10,15],forms:['Leviathan Hatchling','Sea Serpent Leviathan','Tide Serpent Leviathan','Abyssal Leviathan','Primordial Leviathan']},behemoth:{label:'Mythic',steps:[2,5,10,15],forms:['Stoneborn Calf','Stonehide Behemoth','Earthshaker Behemoth','Worldbreaker Behemoth','World Titan Behemoth']}};
 function currentDifficulty(){const kind=document.body.dataset.wcSpecies;return DIFFICULTIES[kind]||DIFFICULTIES.cat}
@@ -1999,6 +1999,8 @@ wcStartAudio.onclick=async()=>{
  startEl('wcStartConfirm').disabled=true;
  try{
   const audio=window.WheelChildAudiobooks;
+  const values=await audio.setup(startDialog,title);
+  if(!values||!valid())return;
   if(pages!==null){
    await applyNewBook(0,'pages',pages,true);
    if(startDialog.open||readKey(s.title)!==readKey(title)||!s.wc179ReadId)return;
@@ -2006,13 +2008,13 @@ wcStartAudio.onclick=async()=>{
    try{
     await window.wcCloudSaveNow();
     if(window.wc179.active()!==adventure||s.wc179ReadId!==id||!window.wcSoloAudioAccountReady?.(uid))return;
-    await window.wcSoloAudioStorage(uid,adventure).save(id,0,{format:'audio',minutes:0,duration:null},{},title);
+    await window.wcSoloAudioStorage(uid,adventure).save(id,0,values,{},title);
    }catch(error){$('readingNotice').textContent='Book started with its known page count. Choose Track as audiobook to finish setting up listening.';}
    return;
   }
   const id=await audio.standaloneId(title,author);
   if(!valid())throw Error('The current reader changed. Please try again.');
-  await audio.soloCatalog(window.wcSoloAudioStorage(uid,adventure)).add(id,title,author);
+  await audio.soloCatalog(window.wcSoloAudioStorage(uid,adventure)).add(id,title,author,values);
   if(!valid())return;
   const winner=pendingWheelStart;
   pendingWheelStart=null;syncReadInputs();startDialog.close();

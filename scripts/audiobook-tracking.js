@@ -65,73 +65,140 @@
     fill.style.width=value+'%';bar.append(fill);
     return bar;
   }
-  function edit({title, record, current, save, standalone=false}) {
-    if (document.querySelector('dialog[open]')) return null;
+  // The player reports wall-clock time. Round remaining time up, so a
+  // fractional minute cannot advance a checkpoint or turn into a finish.
+  function fromRemaining(duration,left,hundredths) {
+    if(!wholeMinutes(duration)||!duration||!Number.isSafeInteger(left)||left<1||
+       !Number.isSafeInteger(hundredths)||hundredths<50||hundredths>300)
+      throw Error('Enter time left above zero and a valid playback speed.');
+    const remaining=Math.ceil(left*hundredths/100);
+    if(remaining>duration)throw Error('Time left at that speed exceeds the original duration.');
+    return duration-remaining;
+  }
+
+  function edit({title, record, current, save, standalone=false, parent, reference}) {
+    if (parent ? !parent.open : document.querySelector('dialog[open]')) return null;
     const previous = record || empty;
     const dialog = element('dialog');
     dialog.className = 'wc178-dialog wc-audio-reading-dialog';
     dialog.setAttribute('aria-label', 'Audiobook tracking');
     const heading = element('h2', 'Audiobook tracking');
     const form = element('form');
-    const notice = element('p', standalone||previous.format === 'audio'
-      ? 'Starting positions and duration changes earn no XP. Save the exact end position before confirming completion.'
-      : 'Switch to audiobook tracking for this read? Your saved pages, percentage and earned rewards stay in place.');
-    form.append(element('strong', title), notice);
-    function timeFields(text, value) {
-      const group = element('fieldset');
-      group.append(element('legend', text));
-      const inputs = ['Hours','Minutes'].map((unit, index) => {
-        const label = element('label', unit);
-        const input = element('input');
-        input.type = 'number';
-        input.inputMode = 'numeric';
-        input.min = '0';
-        input.max = String(index ? 59 : maxMinutes / 60);
-        input.step = '1';
-        input.value = value === null ? '' : String(index ? value % 60 : Math.floor(value / 60));
-        label.append(input);
-        group.append(label);
+    const switching=!standalone && previous.format!=='audio';
+    const initial=!!parent || !record || switching || !previous.duration;
+    const shared=!previous.duration && wholeMinutes(reference) && reference>0;
+    form.append(element('strong',title),element('p',switching ?
+      'Your pages and earned rewards stay saved. Switching formats earns no XP.' :
+      initial ? 'Starting positions earn no XP.' : 'Duration corrections earn no XP. Finish separately after saving the end.'));
+    function timeFields(text,value,maxHours=1000) {
+      const group=element('fieldset'),legend=element('legend',text);
+      group.append(legend);
+      const inputs=['Hours','Minutes'].map((unit,index)=>{
+        const label=element('label',unit), input=element('input');
+        input.type='number';input.inputMode='numeric';input.min='0';
+        input.max=String(index?59:maxHours);input.step='1';
+        input.value=value==null?'':String(index?value%60:Math.floor(value/60));
+        label.append(input);group.append(label);
         return input;
       });
       form.append(group);
-      return () => inputs.every(input => input.value === '') ? null :
-        Number(inputs[0].value || 0) * 60 + Number(inputs[1].value || 0);
+      return {group,inputs,read(){
+        if(inputs.some(i=>!i.validity.valid || (i.value && !/^\d+$/.test(i.value))))
+          throw Error('Enter whole hours and use 0 to 59 for minutes.');
+        if(inputs.every(i=>!i.value))return null;
+        return Number(inputs[0].value)*60+Number(inputs[1].value);
+      }};
     }
-    const readPosition = timeFields('Listened position', previous.minutes);
-    const readDuration = timeFields('Total duration (optional)', previous.duration);
-    const error = element('p');
-    error.setAttribute('role', 'status');
-    const actions = element('div');
-    actions.className = 'wc-audio-actions';
-    const submit = element('button', standalone||previous.format === 'audio' ? 'Save listening progress' : 'Switch to audiobook');
-    const cancel = element('button', 'Cancel');
-    cancel.type = 'button';
-    cancel.onclick = () => dialog.close();
-    actions.append(submit, cancel);
-    form.append(error, actions);
-    form.addEventListener('submit', async event => {
+    const method=element('select'),choice=element('label','Enter your position as');
+    method.add(new Option('Time listened at 1×','elapsed'));
+    method.add(new Option('Time left at playback speed','left'));
+    choice.append(method);form.append(choice);
+    const elapsed=timeFields('Listened position at 1×',previous.minutes);
+    const left=timeFields('Time left on player',null,2000);
+    const speed=element('select'),rate=element('label','Playback speed');
+    for(let n=50;n<=300;n+=5)
+      speed.add(new Option(n/100+'×',String(n),false,n===100));
+    rate.append(speed);
+    const tip=element('small','Use the speed shown beside time left. This only converts time, never multiplies XP. The 3× reward pace limit still applies.');
+    form.append(rate,tip);
+    const duration=timeFields('Original duration at 1× (required)',shared?reference:previous.duration);
+    form.append(element('small',(shared?'Check the shared duration against your edition. ':'')+
+      'Use the original length to calculate progress and check completion and XP.'));
+    const preview=element('p'), error=element('p'), actions=element('div');
+    preview.className='wc-listening-preview';preview.setAttribute('role','status');
+    error.setAttribute('role','alert');
+    const submit=element('button',parent?'Confirm starting position':switching?'Switch to audiobook':'Save listening progress');
+    const cancel=element('button','Cancel');
+    cancel.type='button';cancel.onclick=()=>dialog.close();
+    actions.className='wc-audio-actions';actions.append(submit,cancel);
+    form.append(preview,error,actions);
+    function values(){
+      const total=duration.read();
+      if(!total || !wholeMinutes(total))throw Error('Enter the full duration at 1×, up to 1,000 hours.');
+      const remaining=method.value==='left';
+      const input=(remaining?left:elapsed).read();
+      if(input===null)throw Error('Enter your position in hours or minutes.');
+      if(remaining && input===0)throw Error('At the end? Enter the full length under Time listened, then confirm completion separately.');
+      const minutes=remaining?fromRemaining(total,input,Number(speed.value)):input;
+      if(minutes>total)throw Error('Listened position exceeds the duration.');
+      if(minutes===0 && previous.minutes>0 && remaining)
+        throw Error('This returns you to the beginning. To save zero, enter it under Time listened.');
+      return {format:'audio',minutes,duration:total};
+    }
+    function refresh(){
+      const remaining=method.value==='left';
+      elapsed.group.hidden=remaining;
+      left.group.hidden=rate.hidden=tip.hidden=!remaining;
+      elapsed.inputs.forEach(i=>i.disabled=remaining);
+      left.inputs.forEach(i=>i.disabled=!remaining);
+      error.textContent='';
+      try{
+        const v=values(),pct=v.minutes===v.duration?'100':Math.min(99.9,percent(v)).toFixed(1);
+        preview.textContent=units(v.minutes)+' listened ('+pct+'%) · '+units(v.duration-v.minutes)+' left at 1×'+
+          (remaining && left.read()*Number(speed.value)%100?' · Time left rounded up to a whole minute.':'')+
+          (v.minutes===v.duration?' · Saving does not finish the book.':'')+
+          (initial && !previous.meter && v.minutes*4>v.duration*3?' · Starting past 75% is tracking only, with no XP.':'');
+        submit.disabled=false;
+      }catch(e){preview.textContent=e.message;submit.disabled=true;}
+    }
+    form.addEventListener('input',refresh);form.addEventListener('change',refresh);refresh();
+    form.onsubmit=async event=>{
       event.preventDefault();
-      if (submit.disabled) return;
-      try {
-        if (!current()) throw Error('This read has changed. Open it again to edit your listening progress.');
-        const values = {format:'audio', minutes:readPosition() ?? 0, duration:readDuration()};
-        next(record, values);
-        submit.disabled = true;
-        cancel.disabled = true;
-        await save(values);
+      if(submit.disabled||form.inert)return;
+      try{
+        if(!current())throw Error('This read has changed. Reopen it to edit your progress.');
+        const v=values();
+        next(record,v);
+        if(v.minutes===0 && previous.minutes>0 && !root.confirm('Save your listened position as zero?'))return;
+        form.inert=true;
+        await save(v);
         dialog.close();
-      } catch (failure) {
-        error.textContent = failure.code === 'permission-denied'
-          ? 'Audiobook tracking is unavailable for this read.' : failure.message;
-        submit.disabled = false;
-        cancel.disabled = false;
+      }catch(failure){
+        form.inert=false;
+        error.textContent=failure.code==='permission-denied'?
+          'Could not save. Check your position, listening time and access.':failure.message;
       }
-    });
-    dialog.append(heading, form);
-    document.body.append(dialog);
-    dialog.addEventListener('close', () => dialog.remove(), {once:true});
+    };
+    dialog.oncancel=e=>{if(form.inert)e.preventDefault();};
+    dialog.append(heading,form);document.body.append(dialog);
+    dialog.addEventListener('close',()=>dialog.remove(),{once:true});
     dialog.showModal();
     return dialog;
+  }
+
+  // Validate before the existing title/start action can write anything.
+  function setup(parent,title) {
+    return new Promise(resolve=>{
+      let result=null;
+      const child=edit({parent,title,standalone:true,current:()=>parent.open,save:v=>{result=v;}});
+      if(!child)return resolve(null);
+      const abort=()=>child.close();
+      parent.addEventListener('close',abort,{once:true});
+      child.addEventListener('close',()=>{
+        parent.removeEventListener('close',abort);
+        resolve(parent.open?result:null);
+      },{once:true});
+    });
   }
 
   function watchServer(sdk, ref, receive, denied) {
@@ -325,7 +392,9 @@
       try{
         const name=title.value.trim(), writer=author.value.trim();
         const id=await standaloneId(name,writer);
-        await save(id,name,writer);
+        const values=await setup(dialog,name);
+        if(!values||!current()){submit.disabled=false;return;}
+        await save(id,name,writer,values);
         dialog.close();
       }catch(error){message.textContent=error.message;submit.disabled=false;}
     };
@@ -381,12 +450,18 @@
       }
       if(!catalog)section.append(heading);
       if(canManage())section.append(action('Add audiobook',()=>{
-        dialog=titleDialog(()=>!closed&&canManage(),async(id,title,author)=>{
+        dialog=titleDialog(()=>!closed&&canManage(),async(id,title,author,values)=>{
           if(conflicts?.(title))throw Error('Use the existing book and choose Track as audiobook to keep its progress.');
           if(books.some(entry=>entry.id===id)){
             throw Error('This audiobook is already saved. Choose it here or restore it from Archived audiobooks.');
           }
-          await storage.add(id,title,author);
+          await storage.add(id,title,author,values);
+          if(storage.readers && !closed){
+            // Shared title creation cannot carry a duration under the current rules.
+            // Use the same independent first-position transaction as Begin listening.
+            try{await storage.progress(id,0,values);}
+            catch{if(!closed)root.alert('The book is on the shelf. Check your position and choose Begin listening if it was not saved.');}
+          }
           preferred=id;choose?.(id);draw();
         });
       }));
@@ -421,7 +496,7 @@
         const finish=finishControl(own,save);
         if(finish)section.append(finish);
         if(!own?.paused&&!own?.meter?.done)section.append(action(own?'Edit audiobook position':'Begin listening',()=>{
-          dialog=edit({title:book.title,record:own,current:valid,save,standalone:true});
+          dialog=edit({title:book.title,record:own,current:valid,save,standalone:true,reference:book.reference});
         }));
         if(own&&!own.meter?.done)section.append(action(own.paused?'Resume audiobook':'DNF for me',async()=>{
           if(await root.wc244Confirm(own.paused?'Resume listening at your saved position?':
@@ -474,7 +549,7 @@
         allRecords?.(entries,true);
         receive(entries.filter(book=>book.id.startsWith('listen-')&&book.title));
       },error=>{allRecords?.([],false);denied(error);}),
-      add:(id,title,author)=>storage.save(id,0,{format:'audio'},{title,author,archived:false}),
+      add:(id,title,author,values)=>storage.save(id,0,values||{format:'audio'},{title,author,archived:false}),
       progress:(id,revision,changes)=>storage.save(id,revision,{format:'audio',...changes}),
       archive:(book,archived)=>storage.save(book.id,book.revision,{}, {archived})
     };
@@ -493,7 +568,7 @@
       date:meter.done.toDate().toLocaleDateString(), minutes:record.minutes, duration:record.duration,
       creature:record.creature, earned:meter.paid>0, units:meter.paid>0?(length?.units??null):0};
   }
-  const api = {soloCompletion, standaloneId, finishControl, listeningStatus, advanceMeter, lengthReward, next, percent, position, edit, mountSolo, soloStorage, watchServer, soloCatalog, mountShelf};
+  const api = {setup, fromRemaining, soloCompletion, standaloneId, finishControl, listeningStatus, advanceMeter, lengthReward, next, percent, position, edit, mountSolo, soloStorage, watchServer, soloCatalog, mountShelf};
   if (typeof module === 'object') module.exports = api;
   else root.WheelChildAudiobooks = api;
 }(typeof window === 'object' ? window : globalThis));

@@ -63,3 +63,16 @@ html body dialog.wc178-dialog.wc-audio-reading-dialog form .wc-audio-actions > b
 html body dialog.wc178-dialog.wc-audio-reading-dialog form .wc-audio-actions > button:enabled:hover {
   background:var(--wc-ui-selected,#39302f)!important;
 }
+
+html body dialog.wc-audio-reading-dialog {width:min(28rem,calc(100vw - 24px));padding:clamp(12px,4vw,22px);overscroll-behavior:contain}
+.wc-audio-reading-dialog form {overflow-wrap:anywhere}
+.wc-audio-reading-dialog form p,.wc-audio-reading-dialog h2 {margin:.45rem 0;line-height:1.35}
+.wc-audio-reading-dialog form p:empty {display:none}
+.wc-audio-reading-dialog fieldset {min-inline-size:0;margin-inline:0;padding:.45rem .7rem;border-radius:10px}
+.wc-audio-reading-dialog fieldset[hidden],.wc-audio-reading-dialog form > label[hidden] {display:none!important}
+.wc-audio-reading-dialog :is(legend,label) {color:var(--wc-ui-text);max-width:100%;min-width:0}
+.wc-audio-reading-dialog :is(input,select) {min-height:44px;font-size:16px}
+html body dialog.wc-audio-reading-dialog select {display:block;box-sizing:border-box;width:100%;margin-top:.2rem;border-radius:9px;padding:.5rem;color:var(--wc-ui-text);background:var(--wc-ui-coffee);border:1px solid var(--wc-ui-border);color-scheme:dark}
+.wc-audio-reading-dialog select:focus-visible {outline:2px solid var(--wc-ui-accent);outline-offset:2px}
+.wc-audio-reading-dialog .wc-listening-preview {background:var(--wc-ui-canvas);border-inline-start:3px solid var(--wc-ui-accent);padding:.7rem;border-radius:6px;font-weight:600}
+.wc-audio-reading-dialog .wc-audio-actions > button {flex:auto}
