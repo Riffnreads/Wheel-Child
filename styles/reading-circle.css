@@ -94,3 +94,41 @@
 }
 #wc234Reader .wc-circle-visitor-identity {flex-wrap:nowrap}
 #wc234Reader .wc-circle-visitor-identity .wc-circle-bubble {flex:1 1 auto;min-width:0}
+
+/* Friends' posts stay separate from expiring notes. */
+#companionMenu #wcReadingCircle {width:min(100%,1040px)}
+#wcReadingCircle .circle-columns {display:grid;gap:1rem;align-items:start}
+#wcReadingCircle .circle-columns>* {min-width:0}
+#wcReadingCircle .circle-notes .hint {margin:1rem 0}
+#circlePosts {overflow-wrap:anywhere}
+#circlePosts h3 {margin-top:0}
+#circlePosts :is(p,time,#postCount) {font:400 .9rem/1.5 var(--wc-ui-body);color:var(--wc-ui-text)}
+#circlePosts p:empty {display:none}
+#circlePosts form {padding:1rem 0;margin-bottom:1rem;border-block:1px solid var(--wc-ui-divider)}
+#circlePosts textarea {display:block;box-sizing:border-box;width:100%;resize:vertical;min-height:88px;padding:.7rem;margin:.5rem 0;border-radius:10px;border:1px solid var(--wc-ui-border);background:var(--wc-ui-canvas);color:var(--wc-ui-text);font:1rem/1.5 var(--wc-ui-body)}
+#circlePosts textarea:focus-visible {outline:2px solid var(--wc-ui-accent)}
+#circlePosts .post-actions,#circlePosts .post-author {display:flex;flex-wrap:wrap;align-items:center;gap:.5rem}
+#circlePosts #sendPost {background:var(--wc-ui-accent);color:var(--wc-ui-canvas);font-weight:700}
+#circlePosts article {border-top:1px solid var(--wc-ui-divider);padding:1rem 0}
+#circlePosts .post-author {background:transparent;box-shadow:none;border:0;padding:0;max-width:100%;font-weight:bold;text-align:left}
+#circlePosts .post-author b {flex:1;min-width:0}
+#circlePosts .post-text {white-space:pre-wrap;font-size:1rem;unicode-bidi:plaintext}
+#circlePosts time {font-size:.8rem;color:var(--wc-ui-muted)}
+@media(min-width:850px){#wcReadingCircle .circle-columns{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}}
+#wcReadingCircle #jumpCircleNotes {display:none}
+@media(max-width:849px){
+  #wcReadingCircle #jumpCircleNotes {display:block;margin-inline:auto}
+  #wcReadingCircle .circle-notes {padding-bottom:calc(5rem + env(safe-area-inset-bottom,0px))}
+  #wcCircleOwnerHeading {scroll-margin-top:1rem}
+}
+#circlePosts .thread-toggle {margin-top:.6rem}
+#circlePosts .thread-panel {padding:.75rem;margin-top:.5rem;border:1px solid var(--wc-ui-divider);border-radius:1rem;background:var(--wc-ui-canvas);overflow-wrap:anywhere}
+#circlePosts .thread-panel p {font-size:.9rem;line-height:1.5;margin:.55rem 0}
+#circlePosts .thread-panel .thread-body {white-space:pre-wrap;unicode-bidi:plaintext;font-size:1rem}
+#circlePosts .thread-item {padding:.8rem 0;border-top:1px solid var(--wc-ui-divider)}
+#circlePosts .thread-item time {display:block}
+#circlePosts .thread-controls,#circlePosts .thread-panel form,#circlePosts .thread-item {display:flex;flex-wrap:wrap;gap:.4rem;align-items:center}
+#circlePosts .thread-item :is(strong,time,p) {flex:0 0 100%;min-width:0}
+#circlePosts .thread-panel button {max-width:100%;white-space:normal}
+#circlePosts .thread-panel [aria-pressed=true],#circlePosts .thread-panel button[type=submit] {background:var(--wc-ui-accent);color:var(--wc-ui-canvas)}
+#circlePosts .thread-panel button {scroll-margin-block:5rem}

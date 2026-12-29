@@ -645,9 +645,27 @@ let queue=Promise.resolve();function ask(kind,message,value=''){const run=()=>ne
 <section id="wcReadingCircle" class="menu-subview" hidden aria-labelledby="wcReadingCircleHeading">
  <button type="button" id="wcReadingCircleBack" class="menu-back">← Main Menu</button>
  <h2 id="wcReadingCircleHeading" tabindex="-1"><img src="assets/ReadingFeed/menu-icon.png" alt="">Reading Circle</h2>
- <p class="hint">A little space for your reading friends. Notes are optional, visible only to mutual friends, and disappear after 24 hours.</p>
+ <button type="button" id="jumpCircleNotes">24-hour notes ↓</button>
+ <div class="circle-columns">
+ <section class="wc-circle-section" id="circlePosts" aria-labelledby="postsHeading">
+  <h3 id="postsHeading">Friends’ posts</h3>
+  <p>Only you and your mutual friends can read your posts. Posts stay until you delete them.</p>
+  <form id="postForm">
+   <label for="postBody">Share a reading thought</label>
+   <textarea id="postBody" rows="3" maxlength="500" placeholder="What are you reading?" aria-describedby="postCount"></textarea>
+   <div class="post-actions"><span id="postCount">0 / 500</span><button id="sendPost" type="submit">Publish post</button><button id="cancelPost" type="button" hidden>Cancel edit</button></div>
+   <p id="postFeedback" role="status"></p>
+  </form>
+  <div class="post-actions"><button id="loadPosts" type="button">Show posts</button><button id="otherAuthors" type="button" hidden>Next group</button></div>
+  <p id="postScope"></p>
+  <p id="postStatus" role="status"></p>
+  <div id="postRows"></div>
+  <button type="button" id="olderPosts" hidden>Older posts</button>
+ </section>
+ <div class="circle-notes">
+ <p class="hint">Notes are visible to mutual friends for 24 hours.</p>
  <section class="wc-circle-section" aria-labelledby="wcCircleOwnerHeading">
-  <h3 id="wcCircleOwnerHeading">Your note</h3>
+  <h3 id="wcCircleOwnerHeading" tabindex="-1">Your note</h3>
   <div class="wc-circle-note-row"><div id="wcCircleOwnerIdentity" class="wc-circle-person"></div><p id="wcCircleOwnerNote" class="wc-circle-bubble"></p></div>
   <button type="button" id="wcCircleOwnerEdit">Write a note</button>
  </section>
@@ -659,6 +677,8 @@ let queue=Promise.resolve();function ask(kind,message,value=''){const run=()=>ne
    <button type="button" id="wcCirclePrevious">Previous</button><span id="wcCirclePaginationLabel"></span><button type="button" id="wcCircleNext">Next</button>
   </nav>
  </section>
+ </div>
+ </div>
 </section>
 <dialog id="wcCircleNoteEditor" aria-labelledby="wcCircleNoteEditorTitle">
  <h3 id="wcCircleNoteEditorTitle">Your Reading Circle note</h3>
@@ -3435,6 +3455,8 @@ window.wcVisitorProfiles={
 window.wcPrivateProfileCanOpen=(viewer,reader)=>viewer===wc287UID()&&friends.includes(reader)&&incoming.includes(reader);
 window.wcReaderNotes=window.WheelChildCircle.connect({db,doc,onSnapshot,setDoc,deleteDoc,serverTimestamp,auth,viewer:()=>wc287UID(),
  mutualFriends:uid=>uid===wc287UID()?friends.filter(reader=>incoming.includes(reader)):[],canOpen:window.wcPrivateProfileCanOpen,profile:wc231Profile,avatar:wc231Avatar});
+import {mountCirclePosts} from './scripts/circle-posts.js';
+mountCirclePosts({doc,getDocFromServer,writeBatch,runTransaction,profile:wc231Profile,avatar:wc231Avatar,api:window.wcReaderNotes,db,collection,query,orderBy,limit,startAfter,getDocsFromServer,addDoc,updateDoc,deleteDoc,serverTimestamp});
 window.wcPrivateProfilePartnerAvatar=(viewer,reader,name)=>{
  if(!window.wcPrivateProfileCanOpen(viewer,reader))return null;
  const avatar=wc231Avatar(reader,name);
