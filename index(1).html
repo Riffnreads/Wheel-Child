@@ -551,11 +551,11 @@ html body #wcAccountGate .wc-account-card button {margin:5px 0;box-sizing:border
 let queue=Promise.resolve();function ask(kind,message,value=''){const run=()=>new Promise(resolve=>{const d=document.createElement('dialog');d.id='wc244Dialog';d.setAttribute('aria-labelledby','wc244Title');d.setAttribute('aria-describedby','wc244Message');d.innerHTML='<h3 id="wc244Title"></h3><p id="wc244Message"></p><div class="wc244Actions"><button type="button" data-cancel>Cancel</button><button type="button" data-ok>Continue</button></div>';d.querySelector('h3').textContent=kind==='prompt'?'Enter details':kind==='alert'?'Wheel Child':'Confirm action';d.querySelector('p').textContent=message;const actions=d.querySelector('.wc244Actions'),cancel=d.querySelector('[data-cancel]'),ok=d.querySelector('[data-ok]');let field; if(kind==='prompt'){field=document.createElement(message.includes('one per line')?'textarea':'input');field.value=value;field.setAttribute('aria-label',message);d.insertBefore(field,actions);ok.textContent='Save'}else if(kind==='alert'){cancel.hidden=true;ok.textContent='OK'}const previous=document.activeElement;let done=false;function finish(accepted){if(done)return;done=true;const result=kind==='prompt'?(accepted?field.value:null):accepted;d.close();d.remove();if(previous?.isConnected&&!previous.closest('[hidden]'))previous.focus({preventScroll:true});resolve(result)}cancel.onclick=()=>finish(false);ok.onclick=()=>finish(true);d.addEventListener('cancel',e=>{e.preventDefault();finish(false)});d.addEventListener('keydown',e=>{if(e.key==='Enter'&&field&&field.tagName!=='TEXTAREA'){e.preventDefault();finish(true)}});document.body.append(d);d.showModal();(field|| (kind==='confirm'?cancel:ok)).focus();if(field?.tagName==='INPUT')field.select();});const result=queue.then(run);queue=result.catch(()=>{});return result}window.wc244Confirm=m=>ask('confirm',m);window.wc244Prompt=(m,v='')=>ask('prompt',m,v);window.wc244Alert=m=>ask('alert',m);
 })();</script><link rel="stylesheet" href="styles/library-home.css"><link rel="stylesheet" href="styles/library-hub.css"><link rel="stylesheet" href="styles/evolution-cinematics.css"><link rel="stylesheet" href="styles/collections.css">
 <link rel="stylesheet" href="styles/reader-profile.css">
-<link rel="stylesheet" href="styles/mini-games.css"><script defer src="scripts/mini-games.js"></script><link rel="stylesheet" href="styles/library-dash.css"><script defer src="scripts/library-dash-course.js"></script><script defer src="scripts/library-dash.js"></script><link rel="stylesheet" href="styles/shelf-fit.css"><script defer src="scripts/shelf-fit-puzzle.js"></script><script defer src="scripts/shelf-fit.js"></script><link rel="stylesheet" href="styles/reading-bingo.css"></head><body><div id="wcAccountGate"><div class="wc-account-card"><button id="wc235AuthMute" type="button" aria-label="Mute all audio"></button><h1>Wheel Child</h1><p>Every story deserves a companion.</p><div id="wcAuthForm"><input id="wcAuthEmail" type="email" autocomplete="email" placeholder="Email address"><input id="wcAuthPassword" type="password" autocomplete="current-password" placeholder="Password (6+ characters)"><input id="wcAuthConfirm" type="password" autocomplete="new-password" placeholder="Confirm password" hidden><button id="wcAuthSubmit" type="button">Sign In</button><button id="wcAuthGoogle" type="button">Continue with Google</button><button id="wcAuthSwitch" class="wc-link" type="button">Create an Account</button><button id="wcAuthReset" class="wc-link" type="button">Forgot password?</button></div><div id="wcChooseUsername" hidden><h2>Choose Your Username</h2><p>What should your fellow readers call you?</p><input id="wcNewUsername" autocomplete="nickname" maxlength="24" placeholder="Username (3–24 characters)"><button id="wcSaveUsername" type="button">Continue to Wheel Child →</button></div><p id="wcAuthStatus" class="wc-account-error" role="status"></p><small>Your adventures are saved to your Wheel Child account and follow you to any device.</small></div></div><section id="companionMenu" hidden><div class="wc-title-paint" aria-hidden="true"></div><div class="wc-eye-glow" aria-hidden="true"></div><div class="wc-water-ripple" aria-hidden="true"></div>
+<link rel="stylesheet" href="styles/mini-games.css"><link rel="stylesheet" href="styles/reading-circle.css"><script defer src="scripts/mini-games.js"></script><link rel="stylesheet" href="styles/library-dash.css"><script defer src="scripts/library-dash-course.js"></script><script defer src="scripts/library-dash.js"></script><link rel="stylesheet" href="styles/shelf-fit.css"><script defer src="scripts/shelf-fit-puzzle.js"></script><script defer src="scripts/shelf-fit.js"></script><link rel="stylesheet" href="styles/reading-bingo.css"></head><body><div id="wcAccountGate"><div class="wc-account-card"><button id="wc235AuthMute" type="button" aria-label="Mute all audio"></button><h1>Wheel Child</h1><p>Every story deserves a companion.</p><div id="wcAuthForm"><input id="wcAuthEmail" type="email" autocomplete="email" placeholder="Email address"><input id="wcAuthPassword" type="password" autocomplete="current-password" placeholder="Password (6+ characters)"><input id="wcAuthConfirm" type="password" autocomplete="new-password" placeholder="Confirm password" hidden><button id="wcAuthSubmit" type="button">Sign In</button><button id="wcAuthGoogle" type="button">Continue with Google</button><button id="wcAuthSwitch" class="wc-link" type="button">Create an Account</button><button id="wcAuthReset" class="wc-link" type="button">Forgot password?</button></div><div id="wcChooseUsername" hidden><h2>Choose Your Username</h2><p>What should your fellow readers call you?</p><input id="wcNewUsername" autocomplete="nickname" maxlength="24" placeholder="Username (3–24 characters)"><button id="wcSaveUsername" type="button">Continue to Wheel Child →</button></div><p id="wcAuthStatus" class="wc-account-error" role="status"></p><small>Your adventures are saved to your Wheel Child account and follow you to any device.</small></div></div><section id="companionMenu" hidden><div class="wc-title-paint" aria-hidden="true"></div><div class="wc-eye-glow" aria-hidden="true"></div><div class="wc-water-ripple" aria-hidden="true"></div>
 <div class="wc-music-control" id="wcMusicControl"><button type="button" id="wcMusicToggle" aria-label="Settings" title="Settings"><span class="wc229-fallback">R</span></button></div><audio id="wcTitleMusic" src="assets/audio/Enchanted%20Forest%20(1).mp3" preload="auto" loop></audio>
 <div id="wcProfileOverlay" hidden role="dialog" aria-modal="true" aria-labelledby="wcProfileHeading"><div class="wc-profile-card"><button id="wcProfileClose" type="button">Back</button><h2 id="wcProfileHeading" tabindex="-1">My Profile</h2>
 <header class="gallery-hero">
- <div class="gallery-id"><div class="wc225-identity"><button type="button" id="wc225Avatar" aria-label="Change profile picture">R</button><div class="wc225-identity-text"><div class="wc233-name-row"><button type="button" id="wc233Edit" aria-label="Edit display name"><span class="wc-profile-name" id="wcProfileName">Reader</span><span class="wc238-edit-hint">Tap to edit</span></button></div><div class="wc-profile-detail" id="wcProfileInfo"></div></div></div><div class="gallery-actions"><button id="wcManageFriends" type="button">Manage friends <span id="wcFriendBadge"></span></button><button id="wc247gIncoming" class="wc291-badged" type="button"><span aria-hidden="true">✉&#xfe0e;</span> Invites <span id="wc290InviteBadge" class="wc291-invite-count" aria-hidden="true"></span></button>
+ <div class="gallery-id"><div class="wc225-identity"><button type="button" id="wc225Avatar" aria-label="Change profile picture">R</button><div class="wc225-identity-text"><div class="wc233-name-row"><button type="button" id="wc233Edit" aria-label="Edit display name"><span class="wc-profile-name" id="wcProfileName">Reader</span><span class="wc238-edit-hint">Tap to edit</span></button></div><div class="wc-profile-detail" id="wcProfileInfo"></div><div class="wc-circle-profile-note"><p id="wcCircleProfileNoteText" class="wc-circle-bubble" hidden></p><button id="wcCircleProfileEdit" type="button" disabled>Write a note</button></div></div></div><div class="gallery-actions"><button id="wcManageFriends" type="button">Manage friends <span id="wcFriendBadge"></span></button><button id="wc247gIncoming" class="wc291-badged" type="button"><span aria-hidden="true">✉&#xfe0e;</span> Invites <span id="wc290InviteBadge" class="wc291-invite-count" aria-hidden="true"></span></button>
  <button id="galleryEdit" type="button" aria-expanded="false" aria-controls="galleryEditor">Edit profile</button></div></div>
  <section id="wcReaderFavorite" aria-labelledby="wcReaderFavoriteHeading">
  <h3 id="wcReaderFavoriteHeading">Favorite Wheel Child</h3>
@@ -631,7 +631,7 @@ let queue=Promise.resolve();function ask(kind,message,value=''){const run=()=>ne
 </nav>
 </div></div><div class="wc-settings-overlay" id="wcSettingsOverlay" hidden><div class="wc-settings-panel" role="dialog" aria-modal="true" aria-labelledby="wcSettingsHeading"><div class="wc291-settings-heading"><h2 id="wcSettingsHeading">Settings</h2><button type="button" class="small-btn wc291-invite-entry" id="wc291SettingsInvites" hidden><span aria-hidden="true">✉&#xfe0e;</span> Invites <span class="wc291-invite-count" aria-hidden="true"></span></button></div><div class="wc206-tabs" role="tablist" aria-label="Settings sections"><button type="button" id="wc206SettingsTab" role="tab" aria-selected="true" aria-controls="wc206Settings">Settings</button><button type="button" id="wc206AudioTab" role="tab" aria-selected="false" aria-controls="wc206Audio" tabindex="-1">Audio</button></div><div id="wc206Audio" role="tabpanel" aria-labelledby="wc206AudioTab" hidden><label for="wcMusicVolume">Music Volume <span id="wcMusicPercent">50%</span></label><div class="wc-audio-control"><input id="wcMusicVolume" type="range" min="0" max="100" value="50"><button type="button" class="wc-audio-mute" id="wcMusicMute" aria-label="Mute music" aria-pressed="false" title="Mute music">🔊</button></div><label for="wcUiVolume">UI Volume <span id="wcUiPercent">60%</span></label><div class="wc-audio-control"><input id="wcUiVolume" type="range" min="0" max="100" value="60"><button type="button" class="wc-audio-mute" id="wcUiMute" aria-label="Mute UI sounds" aria-pressed="false" title="Mute UI sounds">🔊</button></div><p id="wcMusicStatus" class="hint" role="status">Music starts after your first tap.</p></div><div id="wc206Settings" role="tabpanel" aria-labelledby="wc206SettingsTab"><div class="wc-settings-account"><button type="button" class="small-btn wc291-badged" id="wcSettingsProfile">View My Profile<span class="wc291-invite-count" aria-hidden="true"></span></button><button type="button" class="small-btn" id="wcSettingsSignOut">Sign Out</button><button type="button" class="small-btn" id="wcSettingsHome">Main Menu</button><button type="button" class="small-btn" id="wc236Toggle" aria-pressed="true">Tutorials: ON</button><button type="button" class="small-btn" id="wc236Replay">Replay Tutorial</button></div></div><button type="button" class="small-btn" id="wcSettingsClose">Close</button></div></div>
 <div class="menu-sky" aria-hidden="true"><span>✦</span><span>✧</span><span>✦</span><span>✧</span></div>
-<div class="menu-landing" id="menuLanding"><canvas id="wcTitleAtmosphere" aria-hidden="true"></canvas><div class="menu-brand"><h1 class="menu-title">WHEEL<br><em>CHILD</em></h1><p>Every story deserves a companion.</p><p class="menu-subtagline">Read together. Evolve together.</p></div><div class="menu-buttons"><button type="button" id="showStartReading" class="menu-action">Start Adventure</button><button type="button" id="showExisting" class="menu-action">My Adventures</button><button type="button" id="showJoin" class="menu-action">My Collections</button></div><button type="button" id="wcMiniGamesOpen" aria-haspopup="dialog"><img src="assets/MiniGames/menu-icon.png" alt="">Mini-Games</button><p id="wcSignedInAs" aria-live="polite" hidden></p><p id="menuNotice" class="hint" aria-live="polite"></p><div class="wc-cloud-toolbar" id="wcCloudToolbar" hidden><button id="wcCloudProfile" type="button">My Profile</button><button id="wcCloudSignOut" type="button" hidden>Sign Out</button></div></div>
+<div class="menu-landing" id="menuLanding"><canvas id="wcTitleAtmosphere" aria-hidden="true"></canvas><div class="menu-brand"><h1 class="menu-title">WHEEL<br><em>CHILD</em></h1><p>Every story deserves a companion.</p><p class="menu-subtagline">Read together. Evolve together.</p></div><div class="menu-buttons"><button type="button" id="showStartReading" class="menu-action">Start Adventure</button><button type="button" id="showExisting" class="menu-action">My Adventures</button><button type="button" id="showJoin" class="menu-action">My Collections</button></div><div class="wc-circle-home-secondary"><button type="button" id="wcMiniGamesOpen" aria-haspopup="dialog"><img src="assets/MiniGames/menu-icon.png" alt="">Mini-Games</button><button type="button" id="wcReadingCircleOpen"><img src="assets/ReadingFeed/menu-icon.png" alt="">Reading Circle</button></div><p id="wcSignedInAs" aria-live="polite" hidden></p><p id="menuNotice" class="hint" aria-live="polite"></p><div class="wc-cloud-toolbar" id="wcCloudToolbar" hidden><button id="wcCloudProfile" type="button">My Profile</button><button id="wcCloudSignOut" type="button" hidden>Sign Out</button></div></div>
 <section id="wcCollections" class="menu-subview" hidden aria-labelledby="wcCollectionsHeading">
  <button type="button" id="wcCollectionsBack" class="menu-back">← Main Menu</button>
  <h2 id="wcCollectionsHeading" tabindex="-1"><img src="assets/Collections/menu-icon.png" alt="">My Collections</h2>
@@ -642,6 +642,33 @@ let queue=Promise.resolve();function ask(kind,message,value=''){const run=()=>ne
  <p id="wcCollectionsStatus" role="status"></p>
  <div id="wcCollectionsGrid"></div>
 </section>
+<section id="wcReadingCircle" class="menu-subview" hidden aria-labelledby="wcReadingCircleHeading">
+ <button type="button" id="wcReadingCircleBack" class="menu-back">← Main Menu</button>
+ <h2 id="wcReadingCircleHeading" tabindex="-1"><img src="assets/ReadingFeed/menu-icon.png" alt="">Reading Circle</h2>
+ <p class="hint">A little space for your reading friends. Notes are optional, visible only to mutual friends, and disappear after 24 hours.</p>
+ <section class="wc-circle-section" aria-labelledby="wcCircleOwnerHeading">
+  <h3 id="wcCircleOwnerHeading">Your note</h3>
+  <div class="wc-circle-note-row"><div id="wcCircleOwnerIdentity" class="wc-circle-person"></div><p id="wcCircleOwnerNote" class="wc-circle-bubble"></p></div>
+  <button type="button" id="wcCircleOwnerEdit">Write a note</button>
+ </section>
+ <section class="wc-circle-section" aria-labelledby="wcCircleNotesHeading">
+  <div class="wc-circle-section-header"><h3 id="wcCircleNotesHeading">Friends’ notes</h3><button type="button" id="wcCircleRefresh">Refresh notes</button></div>
+  <p id="wcCircleStatus" role="status"></p>
+  <div id="wcCircleNotesList"></div>
+  <nav class="wc-circle-page-controls" aria-label="Friend notes pages">
+   <button type="button" id="wcCirclePrevious">Previous</button><span id="wcCirclePaginationLabel"></span><button type="button" id="wcCircleNext">Next</button>
+  </nav>
+ </section>
+</section>
+<dialog id="wcCircleNoteEditor" aria-labelledby="wcCircleNoteEditorTitle">
+ <h3 id="wcCircleNoteEditorTitle">Your Reading Circle note</h3>
+ <form id="wcCircleNoteForm">
+  <label for="wcCircleNoteInput">What’s on your mind?</label><input id="wcCircleNoteInput" maxlength="60" autocomplete="off" placeholder="Up to 60 characters">
+  <p class="hint">Publishing replaces your previous note. Mutual friends can see it for 24 hours. Nothing is posted automatically.</p>
+  <p id="wcCircleNoteStatus" role="status"></p>
+  <div class="wc-circle-editor-actions"><button type="submit" id="wcCircleNoteSubmit">Publish note</button><button type="button" id="wcCircleNoteRemove">Remove note</button><button type="button" id="wcCircleNoteCancel">Cancel</button></div>
+ </form>
+</dialog>
 <dialog id="wcMiniGames" aria-labelledby="wcMiniGamesTitle">
   <header class="wc-mini-header">
     <button type="button" id="wcMiniGamesBack">← Home</button>
@@ -838,7 +865,7 @@ function displayPanel(which){
  if(musicControl && createPanel && which==='create' && musicControl.parentElement!==createPanel){createPanel.appendChild(musicControl);}
  // Restore the usual menu placement when leaving the creation screen.
  if(musicControl && menuRoot && which!=='create' && musicControl.parentElement!==menuRoot){menuRoot.insertBefore(musicControl,menuRoot.firstChild);}
- $('menuLanding').hidden=which!=='landing';$('startAdventurePanel').hidden=which!=='start';$('adventuresPanel').hidden=which!=='adventures';$('existingPanel').hidden=which!=='existing';createPanel.hidden=which!=='create';$('wcCollections').hidden=which!=='collections';
+ $('menuLanding').hidden=which!=='landing';$('startAdventurePanel').hidden=which!=='start';$('adventuresPanel').hidden=which!=='adventures';$('existingPanel').hidden=which!=='existing';createPanel.hidden=which!=='create';$('wcCollections').hidden=which!=='collections';$('wcReadingCircle').hidden=which!=='circle';
  if(which==='existing')drawMenu();window.scrollTo({top:0,behavior:'smooth'})
 }
 $('showJoin').addEventListener('click',()=>{
@@ -847,6 +874,8 @@ $('showJoin').addEventListener('click',()=>{
  $('wcCollectionsHeading').focus();
 });
 $('wcCollectionsBack').addEventListener('click',()=>{displayPanel('landing');$('showJoin').focus()});
+$('wcReadingCircleOpen').addEventListener('click',()=>{if(window.wcAccountActions?.getUser?.()?.uid){displayPanel('circle');$('wcReadingCircleHeading').focus();}});
+$('wcReadingCircleBack').addEventListener('click',()=>{displayPanel('landing');$('wcReadingCircleOpen').focus();});
 let adventureSaveMode='buddy';let adventureSavePage=1;
 window.wc247gRefreshJoined=()=>{if(document.body.dataset.wcScreen==='menu'&&!$('existingPanel').hidden&&adventureSaveMode==='buddy')drawMenu()};
 function isSoloAdventure(p){return p.mode==='solo'||(p.mode!=='buddy'&&p.group===p.name)}
@@ -2423,7 +2452,7 @@ body[data-wc-species="otter"] #wcOtterEvolveButton.wc-ready{display:block}
 @keyframes wcWaterTitle{0%,72%{opacity:0;transform:translateY(10px)}83%,94%{opacity:1;transform:translateY(0)}100%{opacity:0}}
 @media(prefers-reduced-motion:reduce){#wcOtterEvolveButton{animation:none}#wcOtterEvolveScene,#wcOtterEvolveScene *{animation:none!important}}
 </style>
-<script src="scripts/evolution-cinematics.js"></script><script src="scripts/collections-persistence.js"></script><script src="scripts/buddy-evolution-reveal.js"></script><script id="wc-otter-evolution-button" src="scripts/otter-evolution.js"></script>
+<script src="scripts/evolution-cinematics.js"></script><script src="scripts/collections-persistence.js"></script><script src="scripts/reading-circle.js"></script><script src="scripts/buddy-evolution-reveal.js"></script><script id="wc-otter-evolution-button" src="scripts/otter-evolution.js"></script>
 
 <style id="wc-riverguard-cinematic-v2">
 .stage{isolation:isolate}
@@ -2694,6 +2723,7 @@ body[data-wc-species="leviathan"] .stage #petPlaceholder img.wc-leviathan-model{
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js';
 import {getAuth,onAuthStateChanged,createUserWithEmailAndPassword,signInWithEmailAndPassword,GoogleAuthProvider,signInWithPopup,signInWithRedirect,getRedirectResult,sendPasswordResetEmail,updateProfile,signOut} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
 import {getFirestore,doc,collection,onSnapshot,getDoc,getDocFromServer,setDoc,serverTimestamp,runTransaction} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
+import {normalizeCoverRef} from './scripts/open-library-catalog.mjs';
 const config={apiKey:'AIzaSyB1bZbQb4kH4zIbJcJkeTrOCwhcbaFvi-Y',authDomain:'wheel-child.firebaseapp.com',projectId:'wheel-child',storageBucket:'wheel-child.firebasestorage.app',messagingSenderId:'688529433956',appId:'1:688529433956:web:4216ce6fe8478262214671'};
 const app=initializeApp(config),auth=getAuth(app),db=getFirestore(app);window.wcFirebase={app,auth,db};
 const REG='wheel-child-companions-v01',ACTIVE='wheel-child-active-companion-v01',DATA=['wheel-child-prototype-v01','wheel-child-tbr-v02','wheel-child-discussions-v01','wheel-child-lounge-books-v01','wc179-wheel-authors','wc210-remove-on-start'];
@@ -2708,6 +2738,42 @@ window.wcSoloAudioStorage=(uid,adventure)=>window.WheelChildAudiobooks.soloStora
  ()=>window.wcSoloAudioAccountReady(uid)&&document.body.dataset.wcSolo==='true'&&window.wc179.active()===adventure);
 
 window.wcWardrobeAccountReady=uid=>Boolean(uid&&ready&&user?.uid===uid&&auth.currentUser?.uid===uid);
+// Private optional catalog reference: never mutates book identity, reading ledgers or visitor proof.
+let wcCatalogGateCache=null;
+window.wcBookCatalogStore={
+ reset(){wcCatalogGateCache=null;},
+ async available(uid,force=false){
+  const off={enabled:false,covers:false};
+  if(!window.wcWardrobeAccountReady(uid))return off;
+  if(!force&&wcCatalogGateCache?.uid===uid&&Date.now()-wcCatalogGateCache.at<60000)return wcCatalogGateCache.promise;
+  const promise=getDocFromServer(doc(db,'wcBookCatalogConfig','availability')).then(snapshot=>{
+   const data=snapshot.data();
+   return window.wcWardrobeAccountReady(uid)&&data?.enabled===true?{enabled:true,covers:data.covers===true}:off;
+  }).catch(()=>off);
+  wcCatalogGateCache={uid,at:Date.now(),promise};
+  return promise;
+ },
+ async read(uid,book){
+  if(!window.wcWardrobeAccountReady(uid))return null;
+  const title=book.title||'',author=book.author||'';
+  const id=await window.WheelChildReading.bookIdentity(title,author);
+  if(!window.wcWardrobeAccountReady(uid))return null;
+  const saved=(await getDocFromServer(doc(db,'wcReaderBookCatalog',uid,'books',id))).data();
+  return window.wcWardrobeAccountReady(uid)?normalizeCoverRef(saved?.coverRef):null;
+ },
+ async save(uid,book,coverRef){
+  coverRef=normalizeCoverRef(coverRef);
+  const title=book?.title,author=book?.author||'';
+  if(!coverRef||typeof title!=='string'||!title.trim()||title.length>150||typeof author!=='string'||author.length>120)
+   throw Error('Invalid book cover reference.');
+  const gate=await this.available(uid,true);
+  if(!gate.enabled||!window.wcWardrobeAccountReady(uid))throw Error('Catalog lookup is unavailable.');
+  const id=await window.WheelChildReading.bookIdentity(title,author);
+  if(!window.wcWardrobeAccountReady(uid))throw Error('Your account changed.');
+  await setDoc(doc(db,'wcReaderBookCatalog',uid,'books',id),{title,author,coverRef});
+  return gate;
+ }
+};
 window.wcPrivateReaderShelf={
  async read(uid,now=false){
   if(!window.wcWardrobeAccountReady(uid))throw Error('Sign in to view your shelf.');
@@ -3043,11 +3109,13 @@ function wcMessageRefresh(){
 wcMessageDesktop.addEventListener('change',wcMessageRefresh);
 function show(v){if(wcMessageCats.includes(v)&&v!==wcMessageCategory)wcMessagePreviews.clear();wcMessageOpenGeneration++;wcMessageRemember();wcMessageSaveDraft();wcMessageStop();wc291StopReadingInvites();wc290CloseReaders();wc231Cache.clear();view=v;activeChat=null;if(unsubMessages){unsubMessages();unsubMessages=null}status('');$('wcSocialNav').hidden=['friends','groups','buddyInvites'].includes(v);$('wcSocialHeading').textContent={friends:'Manage Friends',buddyInvites:'Buddy Read Invites',chats:'Messages',groupchats:'Messages',requests:'Message Requests',newchat:'New Message',groups:'Add Readers'}[v]||'Messages';const root=$('wcSocialBody');root.className=v==='newchat'?'wc-flex':'';root.replaceChildren();if(wcMessageCats.includes(v)||v==='inbox'){wcMessageLayout('inbox',v==='inbox'?'chats':v);const hint=document.createElement('div');hint.className='wc-message-empty';hint.textContent='Select a conversation to begin.';root.append(hint)}
 else wcMessageLayout(v==='newchat'?'compose':null);if(v==='groups')renderGroups(root);if(v==='friends')renderFriends(root);if(v==='buddyInvites')wc247gRenderIncoming(root);wc291UpdateInvites();if(v==='newchat')renderNewChat(root);if(!me)status('Sign in to access your social account.');}
-let wc234Off=null, wcVisitorOff=null;
-function wc234Close(){if(wcVisitorOff){wcVisitorOff();wcVisitorOff=null}if(wc234Off){wc234Off();wc234Off=null}document.getElementById('wc234Reader')?.remove()}
+let wc234Off=null, wcVisitorOff=null, wcCircleVisitorOff=null;
+function wc234Close(){if(wcCircleVisitorOff){wcCircleVisitorOff();wcCircleVisitorOff=null}if(wcVisitorOff){wcVisitorOff();wcVisitorOff=null}if(wc234Off){wc234Off();wc234Off=null}document.getElementById('wc234Reader')?.remove()}
 function wc234Link(el,uid){if(!uid||uid===me?.uid)return;el.classList.add('wc234-link');el.tabIndex=0;el.setAttribute('role','button');el.setAttribute('aria-label','View reader profile');el.onclick=e=>{e.stopPropagation();wc234Open(uid)};el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();el.click()}}}
-async function wc234Open(uid,returnToProfile=false){if(!me||uid===me.uid)return;wc234Close();const owner=me.uid;const shade=document.createElement('div');shade.id='wc234Reader';shade.className='wc-modal-shade';const box=document.createElement('div');box.className='wc-action-pop wc234-card';box.setAttribute('role','dialog');box.setAttribute('aria-label','Reader profile');shade.append(box);$('wcSocialWindow').append(shade);shade.onclick=e=>{if(e.target===shade)wc234Close()};const back=button('← Back',()=>{if(returnToProfile&&wc287UID()===owner){close();window.wcOpenProfile?.();}else wc234Close();});back.className='wc-link';const name=document.createElement('h3'),handle=document.createElement('p'),details=document.createElement('div'),actions=document.createElement('div');name.textContent='Reader';const avatar=wc231Avatar(uid,'Reader');box.append(avatar,name,handle,details,actions,back);const alive=()=>shade.isConnected&&me?.uid===owner;const profile=await wc231Profile(uid);if(!alive())return;name.textContent=profile.readerDisplayName||profile.username||'Reader';handle.textContent=profile.username?'@'+profile.username:'';
+async function wc234Open(uid,returnToProfile=false){if(!me||uid===me.uid)return;wc234Close();const owner=me.uid;const shade=document.createElement('div');shade.id='wc234Reader';shade.className='wc-modal-shade';const box=document.createElement('div');box.className='wc-action-pop wc234-card';box.setAttribute('role','dialog');box.setAttribute('aria-label','Reader profile');shade.append(box);$('wcSocialWindow').append(shade);shade.onclick=e=>{if(e.target===shade)wc234Close()};const back=button('← Back',()=>{if(returnToProfile&&wc287UID()===owner){close();if(returnToProfile!=="circle")window.wcOpenProfile?.();}else wc234Close();});back.className='wc-link';const name=document.createElement('h3'),handle=document.createElement('p'),details=document.createElement('div'),actions=document.createElement('div');name.textContent='Reader';const avatar=wc231Avatar(uid,'Reader');box.append(avatar,name,handle,details,actions,back);const alive=()=>shade.isConnected&&me?.uid===owner;const profile=await wc231Profile(uid);if(!alive())return;name.textContent=profile.readerDisplayName||profile.username||'Reader';handle.textContent=profile.username?'@'+profile.username:'';
 const draw=()=>{if(!alive())return;if(wc234Off){wc234Off();wc234Off=null}details.replaceChildren();actions.replaceChildren();const mutual=()=>alive()&&wc287UID()===owner&&friends.includes(uid)&&incoming.includes(uid);
+if(mutual()){if(!wcCircleVisitorOff)wcCircleVisitorOff=window.WheelChildCircle?.mountVisitor(owner,uid,avatar,mutual);}
+else if(wcCircleVisitorOff){wcCircleVisitorOff();wcCircleVisitorOff=null;}
 if(wcVisitorOff){wcVisitorOff();wcVisitorOff=null}
 const visitorContent=document.createElement('div');
 visitorContent.className='wc-reader-visitor-content';
@@ -3365,17 +3433,19 @@ window.wcVisitorProfiles={
  }
 };
 window.wcPrivateProfileCanOpen=(viewer,reader)=>viewer===wc287UID()&&friends.includes(reader)&&incoming.includes(reader);
+window.wcReaderNotes=window.WheelChildCircle.connect({db,doc,onSnapshot,setDoc,deleteDoc,serverTimestamp,auth,viewer:()=>wc287UID(),
+ mutualFriends:uid=>uid===wc287UID()?friends.filter(reader=>incoming.includes(reader)):[],canOpen:window.wcPrivateProfileCanOpen,profile:wc231Profile,avatar:wc231Avatar});
 window.wcPrivateProfilePartnerAvatar=(viewer,reader,name)=>{
  if(!window.wcPrivateProfileCanOpen(viewer,reader))return null;
  const avatar=wc231Avatar(reader,name);
  avatar.setAttribute('aria-hidden','true');
  return avatar;
 };
-window.wcOpenPrivateProfilePartner=(viewer,reader)=>{
+window.wcOpenPrivateProfilePartner=(viewer,reader,origin)=>{
  if(!window.wcPrivateProfileCanOpen(viewer,reader))return false;
  $('wcProfileOverlay').hidden=true;
  open('friends');
- wc234Open(reader,true);
+ wc234Open(reader,origin==='circle'?'circle':true);
  return true;
 };
 function wc234PaintJoinedCard(button,data){

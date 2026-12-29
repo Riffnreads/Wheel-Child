@@ -429,3 +429,12 @@ html body #wcProfileOverlay .wc226-panel .wc227-initial-grid button:not([aria-pr
 #wcProfileOverlay .wc-active-choice-feedback{flex-basis:100%;color:var(--secondary,#cbb6a6);margin:4px 0}
 #wcProfileOverlay #activeChoices>small{width:100%;overflow-wrap:anywhere}
 #wcProfileOverlay #wcReaderBooks .wc-reader-cover-placeholder{--cloth:#432f28}
+
+#wcProfileOverlay .wc-catalog-picker{box-sizing:border-box;width:min(520px,calc(100% - 24px));max-height:calc(100dvh - 36px);overflow:auto;padding:18px;border:1px solid #8b6e48;border-radius:14px;background:#30292b;color:#f0e7da}
+#wcProfileOverlay .wc-catalog-picker::backdrop{background:#171318aa}
+#wcProfileOverlay .wc-catalog-picker form,#wcProfileOverlay .wc-catalog-picker form label{display:grid;gap:7px}
+#wcProfileOverlay .wc-catalog-picker form input{box-sizing:border-box;width:100%;min-width:0;background:#3c3035;color:#f0e7da;border:1px solid #8b6e48}
+#wcProfileOverlay .wc-catalog-picker button{margin-block:5px;overflow-wrap:anywhere;max-width:100%}
+#wcProfileOverlay .wc-catalog-picker > div{display:grid}
+.wc-reader-cover-placeholder.wc-real-cover:has(img)::before,.wc-reader-cover-placeholder.wc-real-cover:has(img)::after{display:none}
+.wc-reader-cover-placeholder.wc-real-cover img{display:block;width:100%;height:100%;object-fit:cover;border-radius:2px}
