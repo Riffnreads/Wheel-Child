@@ -41,8 +41,8 @@
     const cover=node('span');
     cover.className='wc-reader-cover-placeholder';
     cover.setAttribute('role','img');
-    cover.setAttribute('aria-label','Cover unavailable');
-    cover.append(node('span',title));
+    cover.setAttribute('aria-label',title?'Cover unavailable for '+title:'Cover unavailable');
+    cover.append(node('span',title||'Book'));
     return cover;
   }
   window.wcReaderBookCard=(row,book)=>{
@@ -70,13 +70,17 @@
   el('galleryMore').onclick=()=>{
     const view=current;
     if(!active(view)||!view.history)return;
-    const next=view.visible;
-    view.visible+=10;
+    const expand=view.visible===10;
+    const next=expand?10:0;
+    view.visible=expand?20:10;
     drawHistory(view);
     const row=el('wcReaderBooks').children[next];
     if(row){row.tabIndex=-1;row.focus();}
   };
-  el('galleryJump').onclick=()=>el('galleryHistoryHeading').focus();
+  el('galleryJump').onclick=()=>{
+    const heading=el('galleryHistoryHeading');
+    heading.scrollIntoView({block:'start',behavior:'auto'});heading.focus({preventScroll:true});
+  };
   el('galleryAvatar').onclick=()=>el('wc225Avatar').click();
   el('galleryName').onclick=()=>el('wc233Edit').click();
 
@@ -181,8 +185,12 @@
   function drawHistory(view){
     const body=el('wcReaderBooks');
     body.replaceChildren();
-    el('galleryMore').hidden=view.history.length<=view.visible;
-    for(const entry of view.history.slice(0,view.visible)){
+    el('galleryMore').hidden=view.history.length<=10;
+    el('galleryMore').textContent=view.visible===10?'View All (latest 20)':'Show less';
+    el('galleryMore').setAttribute('aria-expanded',String(view.visible>10));
+    el('galleryHistoryLimit').textContent=view.history.length>view.visible?
+      'Showing the latest '+view.visible+' available completed books.' : '';
+    for(const entry of view.history.slice(0,Math.min(view.visible,20))){
       const row = node('li');
       const copy = node('div');
       copy.append(node('strong',entry.title),node('small',entry.author));
@@ -193,7 +201,9 @@
         people.append(window.wcPrivateProfileCanOpen?.(view.uid,reader.uid)
           ? readerLink(view,reader,'View '+reader.name) : node('span',reader.name));
       }
-      const cover=binding('');
+      const cover=node('span');
+      cover.className='wc-reader-cover-placeholder';
+      cover.setAttribute('aria-hidden','true');
       row.append(cover,copy,node('span',entry.type),node('time',entry.date || 'Date unavailable'),people);
       body.append(row);
     }
@@ -271,7 +281,7 @@
       form.hidden=!books||books.length>=limit&&edit==null;
       count.textContent=books?'· '+books.length+' / '+limit:'';
       if(now){
-        el('findActive').disabled=!books||saving||books.length>=limit;
+        el('findActive').disabled=!books||saving||books.length>=limit||!!request?.busy;
         if(books&&!books.length)list.append(node('li','Choose Manage to add a book or pick an active read.'));
       }else el('galleryEmpty').hidden=!books||!!books.length;
       if(!books)return;
@@ -327,41 +337,52 @@
         if(active(view)&&view.roster===window.wcProfileRosterKey())return;
         request=null;
         choices.replaceChildren();
+        if(active(view))paint();
       });
       el('findActive').onclick=async()=>{
-        if(!active(view)||!shelf||saving||shelf.books.length>=limit)return;
-        const owner=view,token=request={},seen=new Set(shelf.books.map(key));
+        if(!active(view)||!shelf||saving||shelf.books.length>=limit||request?.busy)return;
+        const owner=view,token=request={busy:true},seen=new Set(shelf.books.map(key));
         const valid=()=>request===token&&view===owner&&active(owner)&&!saving&&shelf?.books.length<limit;
-        choices.replaceChildren();
+        choices.replaceChildren();paint();
+        const feedback=node('p');feedback.setAttribute('role','status');
+        feedback.className='wc-active-choice-feedback';choices.append(feedback);
         function add(books){
-          for(const book of books){
+          let added=0;
+          for(const book of Array.isArray(books)?books:[]){
             if(typeof book.title!=='string'||!book.title.trim()||book.title.length>150||typeof book.author!=='string'||book.author.length>120||seen.has(key(book)))continue;
-            seen.add(key(book));
-            choices.append(button([book.title,book.author,book.listening?'Audiobook':''].filter(Boolean).join(' · '),()=>{if(valid())fill(book);}));
+            seen.add(key(book));added++;
+            choices.insertBefore(button([book.title,book.author,book.listening?'Audiobook':''].filter(Boolean).join(' · '),()=>{if(valid())fill(book);}),feedback);
           }
+          return added;
         }
-        async function load(next){
+        async function load(next,control){
+          if(!valid()||token.loading)return;
+          token.loading=token.busy=true;
+          if(control)control.disabled=true;
+          paint();feedback.textContent='Checking active reads…';
+          const result=await Promise.resolve().then(next).catch(()=>null);
           if(!valid())return;
-          const waiting=node('p','Checking active reads…');
-          choices.append(waiting);
-          const result=await next().catch(()=>null);
-          waiting.remove();
-          if(!valid())return;
-          if(!result){choices.append(node('p','Some Buddy reads may be unavailable.'));return;}
-          add(result.books);
+          if(control)control.remove();
+          token.loading=token.busy=false;paint();
+          if(!result){
+            feedback.textContent='Could not check more Buddy reads. Try again, or enter a book manually.';
+            const retry=button('Try again',()=>load(next,retry));
+            choices.append(retry);return;
+          }
+          const added=add(result.books);
           if(result.more){
-            const more=button('Check more Buddy reads',()=>{more.remove();load(result.more);});
+            feedback.textContent=added?'Choose a title, or check more Buddy reads.':'No additional eligible reads on this page. You can check more.';
+            const more=button('Check more Buddy reads',()=>load(result.more,more));
             choices.append(more);
-          }else if(!choices.childElementCount)choices.textContent='No other eligible reads found.';
+          }else feedback.textContent=added||seen.size> shelf.books.length?
+            'No more eligible reads found. Choose one above or enter a book manually.':'No eligible active reads found. You can enter a book manually.';
         }
-        const pending=node('p','Checking active reads…');
-        choices.append(pending);
+        feedback.textContent='Checking active reads…';
         const result=await soloReads(owner,false).catch(()=>({books:[],incomplete:true}));
-        pending.remove();
         if(!valid())return;
         add(result.books);
-        if(result.incomplete)choices.append(node('p','Some Solo reads may be unavailable.'));
-        load(()=>window.wcProfileActiveBooks(owner.uid));
+        if(result.incomplete){const note=node('small','Some Solo reads may be unavailable.');choices.insertBefore(note,feedback);}
+        await load(()=>window.wcProfileActiveBooks(owner.uid));
       };
     }
     const close=disclosure(now?'manageCurrent':'galleryManage','Manage','Done',open=>{
@@ -399,6 +420,7 @@
     el('wcReaderBooks').replaceChildren();
     el('wcReaderPartnerList').replaceChildren();
     el('wcReaderHistoryStatus').textContent = '';
+    el('galleryHistoryLimit').textContent='';
 
     el('wcProfileBooks').textContent = '—';
   }

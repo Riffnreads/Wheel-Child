@@ -268,11 +268,11 @@ html body #wcProfileOverlay .gallery-id #wc233Edit #wcProfileName{font:700 clamp
   box-shadow:inset 4px 0 3px #0003,0 5px 8px #120d1080;border-radius:5px 3px 3px 5px;
   margin:2px auto 6px;text-align:center;
 }
-:is(#wcProfileOverlay,#wc234Reader) li:nth-child(6n+2) .wc-reader-cover-placeholder{--cloth:#533957;--stamp:'✦'}
+:is(#wcProfileOverlay,#wc234Reader) li:nth-child(6n+2) .wc-reader-cover-placeholder{--cloth:#48352d;--stamp:'✦'}
 :is(#wcProfileOverlay,#wc234Reader) li:nth-child(6n+3) .wc-reader-cover-placeholder{--cloth:#594332;--stamp:'△'}
-:is(#wcProfileOverlay,#wc234Reader) li:nth-child(6n+4) .wc-reader-cover-placeholder{--cloth:#2e5142;--stamp:'◇'}
-:is(#wcProfileOverlay,#wc234Reader) li:nth-child(6n+5) .wc-reader-cover-placeholder{--cloth:#344161;--stamp:'✧'}
-:is(#wcProfileOverlay,#wc234Reader) li:nth-child(6n+6) .wc-reader-cover-placeholder{--cloth:#633939;--stamp:'◯'}
+:is(#wcProfileOverlay,#wc234Reader) li:nth-child(6n+4) .wc-reader-cover-placeholder{--cloth:#3e3d30;--stamp:'◇'}
+:is(#wcProfileOverlay,#wc234Reader) li:nth-child(6n+5) .wc-reader-cover-placeholder{--cloth:#39302e;--stamp:'✧'}
+:is(#wcProfileOverlay,#wc234Reader) li:nth-child(6n+6) .wc-reader-cover-placeholder{--cloth:#56392e;--stamp:'◯'}
 .wc-reader-cover-placeholder::after{content:'';position:absolute;inset:5%;border:1px solid #d6b673aa;border-radius:2px}
 .wc-reader-cover-placeholder::before{content:var(--stamp);font:40px/1 Georgia,serif}
 .wc-reader-cover-placeholder>span{font:700 12px/1.24 var(--display);color:#ffe7bc;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;max-width:78%}
@@ -424,3 +424,8 @@ html body #wcProfileOverlay .wc226-panel .wc227-initial-grid button:not([aria-pr
 
 #wcProfileOverlay #wcReaderFavoritePreview figcaption {color:var(--secondary);font-size:.88rem}
 #wcProfileOverlay #wcReaderCurrent #currentList:empty {display:none}
+
+#galleryHistoryLimit:empty{display:none}
+#wcProfileOverlay .wc-active-choice-feedback{flex-basis:100%;color:var(--secondary,#cbb6a6);margin:4px 0}
+#wcProfileOverlay #activeChoices>small{width:100%;overflow-wrap:anywhere}
+#wcProfileOverlay #wcReaderBooks .wc-reader-cover-placeholder{--cloth:#432f28}
