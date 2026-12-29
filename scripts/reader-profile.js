@@ -161,6 +161,7 @@ import {createOpenLibraryCatalog,normalizeCoverRef,mountOpenLibraryCover} from '
   }
   const closeEditor=disclosure('galleryEdit','Edit profile','Done',open=>{
     el('galleryEditor').hidden=!open;
+    if (!open) el('wcReaderVisitorSettings').open=false;
     if(!open && !el('wcReaderFavoriteSave').disabled) {
       el('wcReaderFavoriteChoice').dispatchEvent(new Event('gallery-cancel'));
     }

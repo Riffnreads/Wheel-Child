@@ -89,11 +89,13 @@
     ctx.fill();
   }
 
-  // One world unit per tier lookahead. Fade in half a unit earlier, ease
-  // away from the horizon and reach the existing contact plane at exactly 1.
+  // Same horizon, early warning and contact plane as before. In the near
+  // field increase perspective acceleration continuously (no row snapping or
+  // change to arrival timestamps, lane coordinates, collision or jump physics).
   function depthAt(distance) {
     const u = (distance + .5) / 1.5;
-    return u * (.3 + .7 * u);
+    const q = Math.max(0, (distance - .35) / .65);
+    return u * (.3 + .7 * u) + .40 * q * q * (q - 1);
   }
 
   function travel() {
@@ -101,22 +103,31 @@
   }
 
   function paintFloor(w, h) {
-    if (reduced.matches || mode !== 'running') return;
-    // Four running cycles per unit. Let the reflected light move down the
-    // two borders with the floor. The room and camera remain still.
-    for (let i = 0; i < 8; i++) {
-      const distance = (travel() + i / 4) % 2 - .5;
-      const depth = depthAt(distance);
-      if (depth > 1.35) continue;
-      const fade = Math.min(1, depth * 4, (1.35 - depth) * 4);
-      for (const lane of [.15, 1.85]) {
+    if (reduced.matches || !['running', 'paused', 'failed'].includes(mode)) return;
+    // Stagger the moving plank joints across lanes. Their anchor, scale,
+    // acceleration and phase use the very same world travel as obstacles.
+    // A shadow/highlight pair reveals forward movement even between props;
+    // original library artwork, borders and camera remain untouched.
+    for (const lane of [0, 1, 2]) {
+      for (let i = 0; i < 8; i++) {
+        const distance = (travel() + i / 4 + lane * .08333) % 2 - .5;
+        const depth = depthAt(distance);
+        if (depth > 1.24) continue;
+        const fade = Math.min(1, depth * 5, (1.24 - depth) * 5);
         const { x, y, scale } = projection(lane, depth, w, h);
-        ctx.fillStyle = `rgba(244,192,121,${.17 * fade})`;
+        const left = projection(lane - .41, depth, w, h).x;
+        const right = projection(lane + .41, depth, w, h).x;
+        const thickness = Math.max(.5, h * .004 * scale);
+        ctx.fillStyle = `rgba(39,19,11,${.48 * fade})`;
+        ctx.fillRect(left, y, right - left, thickness);
+        ctx.fillStyle = `rgba(230,170,100,${.32 * fade})`;
+        ctx.fillRect(left, y + thickness, right - left, Math.max(.5, thickness * .48));
+        if (lane === 1) continue;
+        // Keep the light reflections but make them follow these same joints.
+        ctx.fillStyle = `rgba(244,192,121,${.14 * fade})`;
         ctx.beginPath();
-        ctx.ellipse(x, y, w * .057 * scale, w * .011 * scale, 0, 0, Math.PI * 2);
+        ctx.ellipse(x, y, w * .04 * scale, w * .009 * scale, 0, 0, Math.PI * 2);
         ctx.fill();
-        ctx.fillStyle = `rgba(255,217,154,${.42 * fade})`;
-        ctx.fillRect(x - w * .022 * scale, y, w * .044 * scale, 1.8 * scale);
       }
     }
   }

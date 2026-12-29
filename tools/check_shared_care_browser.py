@@ -35,7 +35,7 @@ for attributes, body in re.findall(r"<script\b([^>]*)>(.*?)</script>", HTML, re.
     if src:
         path = src[1]
         assert path.startswith("scripts/")
-        body = (ROOT / path).read_text()
+        body = (ROOT / path.split("?", 1)[0]).read_text()
         LOCAL[path] = (body, "text/javascript")
     mode = "module" if 'type="module"' in attributes else "commonjs"
     subprocess.run(["node", "--check", "--input-type=" + mode], input=body, text=True, check=True)

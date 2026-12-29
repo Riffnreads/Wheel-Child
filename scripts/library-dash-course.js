@@ -28,9 +28,9 @@
   // Milliseconds. Each tier keeps a fixed scroll speed. Leave enough approach
   // time for two lane changes and a jump even on the shortest third-tier gap.
   const ROUNDS = [
-    { count: 6, gap: 2160, lookahead: 2300, moveLead: 1240, jumps: [] },
-    { count: 9, gap: 1550, lookahead: 1870, moveLead: 1050, jumps: [3, 7] },
-    { count: 12, gap: 1170, lookahead: 1630, moveLead: 880, jumps: [1, 4, 6, 9, 11] },
+    { count: 6, gap: 1650, lookahead: 1900, moveLead: 1120, jumps: [] },
+    { count: 9, gap: 1260, lookahead: 1500, moveLead: 900, jumps: [3, 7] },
+    { count: 12, gap: 1020, lookahead: 1320, moveLead: 800, jumps: [1, 4, 6, 9, 11] },
   ];
 
   function seededRandom(seed) {
@@ -124,7 +124,7 @@
     return ROUNDS.map(({ count, gap, lookahead, moveLead, jumps }, round) => {
       let lastRoute = 1;
       const rows = Array.from({ length: count }, (_, index) => {
-        const time = 2850 + index * gap + Math.floor(random() * 100);
+        const time = 2400 + index * gap + Math.floor(random() * 100);
         const required = jumps.includes(index);
         const pair = round === 2 || (round === 1 && index % 3 !== 0) || index === 5;
         // Alternate the open lane or low hurdle. A mixed pair also offers a shortcut.

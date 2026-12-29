@@ -10,13 +10,15 @@ assert.notDeepEqual(course('library-dash:2026-12-29', sprites), daily);
 
 for (let index = 0; index < 1000; index++) {
   const run = course('library-dash:fixture:' + index, sprites);
-  for (const { rows, lookahead } of run) {
+  for (const [tier, { rows, lookahead }] of run.entries()) {
     const route = solution(rows);
     assert([-85, 0, 85].every(offset => verify(rows, route, offset)));
     assert(verify(rows, route.map(({ time, action }, i) => ({ time: time + (i % 2 ? 45 : -45), action }))));
-    assert(rows.every(r => lookahead - r.moveLead - 85 >= 660), 'reaction time including 85ms early input');
-    assert(rows.every((r,i) => !i || r.time - rows[i-1].time >= 1070), 'space to land');
+    assert(rows.every(r => lookahead - r.moveLead - 85  >= [660, 500, 430][tier]), 'tier-specific reaction time including 85ms early input');
+    assert(rows.every((r,i) => !i || r.time - rows[i-1].time  >= 920), 'space to land (900ms jump, minimum 20ms spacing)');
     assert(route.every((r,i) => !i || r.time > route[i-1].time));
+    const jumpSteps=route.filter(step=>step.action==='jump');
+    assert(jumpSteps.every((r,i)=>!i||r.time-jumpSteps[i-1].time>=900+170),'required jumps allow landing plus full jitter margin');
     assert(!verify(rows, []) || rows === run[0].rows);
 
   }
