@@ -59,12 +59,17 @@
         art.append(img);
       }
       if (!unlocked) card.classList.add('wc-collection-locked');
-      card.append(art,item('h3',name),item('small',known ? unlocked ? 'Unlocked' : companions ? 'Not confirmed' : 'No account grant' : 'Ownership unavailable'));
+      const unlockedLabel = companions
+        ? current.permanent?.has(entry.id) ? 'Unlocked · saved' : 'Unlocked · current'
+        : 'Unlocked';
+      card.append(art,item('h3',name),item('small',known ? unlocked ? unlockedLabel : companions ? 'Not confirmed' : 'No account grant' : 'Ownership unavailable'));
       if (entry.buddyExclusive) card.append(item('small','Buddy exclusive'));
       grid.append(card);
     }
     status.textContent = !known ? (current.owned === null ? 'Ownership is currently unavailable.' : 'Verifying this collection…') : !all.length ? 'Collection unavailable.'
-      : !visible.length ? 'No items match this filter.' : '';
+      : !visible.length ? 'No items match this filter.'
+      : companions && current.verification === 'loading' ? 'Checking saved discoveries…'
+      : companions && current.verification === 'unavailable' ? 'Some saved discoveries unavailable; showing available records.' : '';
   }
 
   function refreshEvidence(current) {
@@ -77,7 +82,7 @@
       }
       draw(current);
     };
-    current.evidence = new Set();
+    current.evidence = new Set(current.permanent);
     apply(window.wcCollectionsSoloEvidence());
     window.wcCollectionsBuddyEvidence?.(current.uid).then(apply);
   }
@@ -93,9 +98,23 @@
     close();
     const uid = activeUid();
     if (!accountReady(uid)) return;
-    const current = view = {uid,category:'Companions',evidence:new Set()};
+    const current = view = {uid,category:'Companions',evidence:new Set(),permanent:new Set(),verification:'loading'};
     filter.value = 'all';
     refreshEvidence(current);
+    // Permanent receipts are account-wide and unaffected by roster reloads.
+    // Fetch once on open; discard an in-flight response after account change.
+    const persisted = window.wcCollectionsPersistence?.load(uid);
+    Promise.resolve(persisted).then(result=>{
+      if (view !== current || !accountReady(uid)) return;
+      current.permanent = result?.forms || new Set();
+      current.verification = !result || result.unavailable ? 'unavailable' : 'ready';
+      for (const form of current.permanent) current.evidence.add(form);
+      draw(current);
+    }).catch(()=>{
+      if (view !== current || !accountReady(uid)) return;
+      current.verification = 'unavailable';
+      draw(current);
+    });
     window.WheelChildCollectionCatalogs().then(result=>{
       if (view !== current || !accountReady(uid)) return;
       catalog = result;

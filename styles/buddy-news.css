@@ -1,0 +1,15 @@
+#wcBuddyNews:not([hidden]) + #wcBuddyNewsComingSoon {display:none}
+#wcBuddyNews p:empty {display:none}
+#wcBuddyNews .wc-buddy-news-list {list-style:none; margin:0; padding:0; display:grid; gap:6px}
+#wcBuddyNews .wc-buddy-news-list li {
+  display:grid; gap:5px; padding:12px; overflow-wrap:anywhere;
+  background:var(--wc-ui-surface); color:var(--wc-ui-text);
+  border:1px solid var(--wc-ui-divider); border-radius:8px;
+}
+#wcBuddyNews time {font-size:.85rem; color:var(--wc-ui-accent)}
+#wcBuddyNews .wc-buddy-news-controls {display:flex; gap:8px; flex-wrap:wrap; margin-top:10px}
+#gameShell button[data-wc-buddy-news-control] {
+  background:var(--wc-ui-coffee)!important; color:var(--wc-ui-text)!important;
+  border:1px solid var(--wc-ui-border)!important; padding:9px 12px!important;
+  border-radius:10px!important; min-height:44px; width:auto; max-width:100%; white-space:normal;
+}

@@ -63,6 +63,9 @@
   }
   const closeEditor=disclosure('galleryEdit','Edit profile','Done',open=>{
     el('galleryEditor').hidden=!open;
+    if(!open && !el('wcReaderFavoriteSave').disabled) {
+      el('wcReaderFavoriteChoice').dispatchEvent(new Event('gallery-cancel'));
+    }
   });
   el('galleryMore').onclick=()=>{
     const view=current;
@@ -99,7 +102,7 @@
       const prior = source.get(id);
       source.set(id,{...prior,...entry,type:prior?.type || (entry.mode === 'solo' ? 'Solo' : entry.mode === 'buddy' ? 'Buddy Read' : '')});
     }
-    return [...source.values()].filter(entry=>entry.title.trim() && entry.status !== 'dnf');
+    return [...source.values()].filter(entry=>entry.title.trim() && entry.status !== 'dnf' && !entry.dnf).map(entry=>({...entry,verifiedBuddy:false,partners:[]}));
   }
 
   async function refreshHistory(view) {
@@ -113,8 +116,14 @@
     el('wcReaderPartnerList').replaceChildren();
     el('wcReaderHistoryStatus').textContent = 'Loading reading history…';
     el('wcProfileBooks').textContent = '—';
-    const shared = await window.wcPrivateBuddyHistory?.(view.uid).catch(()=>null);
+    const [shared,solo]=await Promise.all([window.wcPrivateBuddyHistory(view.uid).catch(()=>null),soloReads(view,true)]);
+    privateBooks.push(...solo.books);
     if (!active(view) || view.refresh !== refresh) return;
+    document.dispatchEvent(new CustomEvent('wc:reader-milestone-evidence',{detail:{
+      uid:view.uid,completed:[...privateBooks,...shared?.books || []].map(book=>({
+        title:book.title,author:book.author,verifiedBuddy:book.verifiedBuddy===true
+      }))
+    }}));
     const dateValue=entry=>entry.finishedAt?.toMillis?.()||Date.parse(entry.date)||0;
     const books = new Map();
     const partners = new Map();
@@ -137,20 +146,21 @@
         partners.set(id,bucket);
       }
     }
-    el('wcProfileBooks').textContent = books.size + (!shared || shared.incomplete ? '+' : '');
+    el('wcProfileBooks').textContent = books.size + (!shared || shared.incomplete || solo.incomplete ? '+' : '');
     const history = [...books.values()].sort((a,b)=>dateValue(b)-dateValue(a));
     view.history=history;
     drawHistory(view);
-    view.partnerHistoryIncomplete = !shared || shared.incomplete;
+    view.partnerHistoryIncomplete = !shared || shared.incomplete || solo.incomplete;
     view.ranked = [...partners.values()].sort((a,b)=>b.ids.size-a.ids.size || a.name.localeCompare(b.name)||String(a.uid||normalize(a.name)).localeCompare(String(b.uid||normalize(b.name)))).slice(0,3);
     drawPartners(view);
-    el('wcReaderHistoryStatus').textContent = !shared || shared.incomplete ? 'Some Buddy history may be unavailable.'
+    el('wcReaderHistoryStatus').textContent = !shared || shared.incomplete || solo.incomplete ? 'Some reading history may be unavailable.'
       : !books.size ? 'No completed books recorded.' : '';
   }
 
   function drawPartners(view) {
     if (!active(view)||!view.ranked) return;
     el('wcReaderPartnerList').replaceChildren();
+    el('wcReaderPartners').querySelector('h3').textContent=view.partnerHistoryIncomplete?'Top reading partners · partial history':'Top reading partners';
     for (const partner of view.ranked) {
       const entry=node('li');
       const open=partner.uid&&window.wcPrivateProfileCanOpen?.(view.uid,partner.uid);
@@ -189,78 +199,220 @@
     }
   }
 
-  function activeSolo(){
-    const id=localStorage.getItem('wheel-child-active-companion-v01');
+  // Reuse only the private, bounded saved-card projection. A fresh picker
+  // rechecks the current account and sidecars before any explicit pin.
+  async function soloReads(view,history){
+    const books=[],id=localStorage.getItem('wheel-child-active-companion-v01');
     const storage='wheel-child-prototype-v01';
     const registry=parse(localStorage.getItem('wheel-child-companions-v01'),[]);
-    const result=[];
-    for(const save of Array.isArray(registry)?registry:[]){
-      if(save?.mode!=='solo'||!save.id)continue;
-      const state=parse(save.id===id?localStorage.getItem(storage):save.data?.[storage],{});
-      for(const book of [state,...(Array.isArray(state.soloParkedReads)?state.soloParkedReads:[])]){
-        if(book?.startedAt&&!book.completedAt&&!book.removedAt&&!book.archivedAt&&!book.dnf&&book.status!=='dnf')
-          result.push({title:book.title,author:book.author||''});
-      }
-    }
-    return result;
+    const saves=(Array.isArray(registry)?registry:[]).filter(save=>save?.mode==='solo'&&save.id);
+    const own=()=>new Set(window.wc234OwnAdventures?.().solo.map(save=>save.id));
+    const ids=own();
+    let incomplete=saves.length>4||ids.size>saves.length;
+    await Promise.all(saves.slice(0,4).map(async save=>{
+      if(!active(view)||!ids.has(save.id)){incomplete=true;return;}
+      try{
+        const {reading}=await window.wcReadSoloAudioPreview({uid:view.uid,adventure:save.id});
+        if(!active(view)||!own().has(save.id)){incomplete=true;return;}
+        incomplete ||= reading.partial;
+        const records=new Map(reading.audioRecords.map(item=>[item.id,item]));
+        const state=parse(save.id===id?localStorage.getItem(storage):save.data?.[storage],{});
+        const print=[state,...(Array.isArray(state.soloParkedReads)?state.soloParkedReads:[])];
+        for(const record of records.values()){
+          if(history){
+            if(!record.meter?.done?.toMillis)continue;
+            const done=window.WheelChildAudiobooks.soloCompletion(record);
+            if(!done){incomplete=true;continue;}
+            const original=print.find(item=>item?.wc179ReadId===record.id);
+            books.push({...done,author:done.author||original?.author||'',type:'Solo · Audiobook',finishedAt:record.meter.done});
+          }else if(/^listen-[a-f0-9]{64}$/.test(record.id)&&record.title&&!record.archived&&!record.paused&&!record.meter?.done){
+            books.push({title:record.title,author:record.author||'',listening:true});
+          }
+        }
+        if(history)return;
+        for(const book of print){
+          if(!book?.startedAt||book.completedAt||book.removedAt||book.archivedAt||book.dnf||book.status==='dnf')continue;
+          const listen=records.get(book.wc179ReadId);
+          if(!listen&&reading.partial||listen?.paused||listen?.archived||listen?.meter?.done)continue;
+          books.push({title:book.title,author:book.author||'',listening:listen?.format==='audio'});
+        }
+      }catch{incomplete=true;}
+    }));
+    return {books:active(view)?books:[],incomplete};
   }
 
-  // This panel never saves, pins or shares an adventure.
-  function showBooks(view,books) {
-    for(const entry of books) {
-      if(!entry.title?.trim() || view.seen.has(key(entry)))continue;
-      view.seen.add(key(entry));
-      const card=node('li');
-      window.wcReaderBookCard(card,entry);
-      el('currentList').append(card);
+  function makeShelf(now){
+    const limit=now?3:6;
+    const list=el(now?'currentList':'wcReaderNextList'), form=el(now?'currentForm':'wcReaderNextForm');
+    const share=el(now?'shareCurrent':'wcReaderShareShelf'), status=el(now?'currentStatus':'wcReaderShelfStatus');
+    const cancel=el(now?'currentCancel':'wcReaderNextCancel'), count=el(now?'currentCount':'galleryCount');
+    const submit=form.querySelector('[type=submit]');
+    const choices=el('activeChoices');
+    let view,shelf,edit,saving,request;
+    const fields=()=>Object.fromEntries(['title','author'].map(k=>[k,form.elements[k].value.trim().normalize('NFC')]));
+    function reset(){
+      edit=null;form.reset();cancel.hidden=true;submit.textContent='Add book';
+      if(now){request=null;choices.replaceChildren();}
     }
+    function fill(book,index=null){
+      reset();
+      edit=index;
+      form.elements.title.value=book.title;
+      form.elements.author.value=book.author;
+      form.hidden=cancel.hidden=false;
+      submit.textContent=index==null?'Add book':'Save book';
+      form.elements.title.focus();
+    }
+    function paint(){
+      const books=shelf?.books;
+      list.replaceChildren();
+      share.checked=shelf?.shared===true;
+      share.disabled=!books||saving;
+      form.hidden=!books||books.length>=limit&&edit==null;
+      count.textContent=books?'· '+books.length+' / '+limit:'';
+      if(now){
+        el('findActive').disabled=!books||saving||books.length>=limit;
+        if(books&&!books.length)list.append(node('li','Choose Manage to add a book or pick an active read.'));
+      }else el('galleryEmpty').hidden=!books||!!books.length;
+      if(!books)return;
+      for(const [i,book] of books.entries()){
+        const row=node('li'), controls=node('div');
+        controls.className='shelf-actions';
+        window.wcReaderBookCard(row,book);
+        const move=offset=>{
+          const next=books.slice();
+          [next[i],next[i+offset]]=[next[i+offset],next[i]];
+          save(next,share.checked,i+offset);
+        };
+        const up=button('Move up',()=>move(-1)),down=button('Move down',()=>move(1));
+        up.disabled=i===0;down.disabled=i===books.length-1;
+        for(const control of [up,down])control.setAttribute('aria-label',control.textContent+' '+book.title);
+        controls.append(up,down,button('Edit',()=>fill(book,i)),button('Remove',()=>save(books.filter((_,j)=>i!==j))));
+        row.append(controls);list.append(row);
+      }
+    }
+    async function save(books,shared=shelf.shared,focus){
+      const owner=view;
+      if(!active(owner)||!shelf||saving||books.length>limit)return;
+      saving=share.disabled=submit.disabled=true;status.textContent='Saving…';
+      list.inert=true;form.inert=true;
+      try{
+        const result=await window.wcPrivateReaderShelf.save(owner.uid,shelf.revision,books,shared,now);
+        if(owner!==view||!active(owner))return;
+        shelf=result;
+        reset();status.textContent='Shelf saved.';
+      }catch(error){
+        if(owner===view&&active(owner))status.textContent=error.message||'Could not save shelf.';
+      }finally{
+        if(view===owner&&active(owner)){
+          saving=submit.disabled=list.inert=form.inert=false;
+          paint();
+          list.children[focus]?.querySelector('button:not(:disabled)')?.focus();
+        }
+      }
+    }
+    form.onsubmit=event=>{
+      event.preventDefault();
+      if(!shelf||saving||!active(view))return;
+      const book=fields(), books=shelf.books.slice();
+      if(!book.title||edit==null&&books.length>=limit)return;
+      if(books.some((b,i)=>i!==edit&&key(b)===key(book))){status.textContent='This book is already on your shelf.';return;}
+      books[edit??books.length]=book;
+      save(books);
+    };
+    share.onchange=()=>{if(shelf)save(shelf.books,share.checked);};
+    cancel.onclick=()=>{reset();paint();};
+    if(now){
+      document.addEventListener('wc:collections-membership',()=>{
+        if(active(view)&&view.roster===window.wcProfileRosterKey())return;
+        request=null;
+        choices.replaceChildren();
+      });
+      el('findActive').onclick=async()=>{
+        if(!active(view)||!shelf||saving||shelf.books.length>=limit)return;
+        const owner=view,token=request={},seen=new Set(shelf.books.map(key));
+        const valid=()=>request===token&&view===owner&&active(owner)&&!saving&&shelf?.books.length<limit;
+        choices.replaceChildren();
+        function add(books){
+          for(const book of books){
+            if(typeof book.title!=='string'||!book.title.trim()||book.title.length>150||typeof book.author!=='string'||book.author.length>120||seen.has(key(book)))continue;
+            seen.add(key(book));
+            choices.append(button([book.title,book.author,book.listening?'Audiobook':''].filter(Boolean).join(' · '),()=>{if(valid())fill(book);}));
+          }
+        }
+        async function load(next){
+          if(!valid())return;
+          const waiting=node('p','Checking active reads…');
+          choices.append(waiting);
+          const result=await next().catch(()=>null);
+          waiting.remove();
+          if(!valid())return;
+          if(!result){choices.append(node('p','Some Buddy reads may be unavailable.'));return;}
+          add(result.books);
+          if(result.more){
+            const more=button('Check more Buddy reads',()=>{more.remove();load(result.more);});
+            choices.append(more);
+          }else if(!choices.childElementCount)choices.textContent='No other eligible reads found.';
+        }
+        const pending=node('p','Checking active reads…');
+        choices.append(pending);
+        const result=await soloReads(owner,false).catch(()=>({books:[],incomplete:true}));
+        pending.remove();
+        if(!valid())return;
+        add(result.books);
+        if(result.incomplete)choices.append(node('p','Some Solo reads may be unavailable.'));
+        load(()=>window.wcProfileActiveBooks(owner.uid));
+      };
+    }
+    const close=disclosure(now?'manageCurrent':'galleryManage','Manage','Done',open=>{
+      el(now?'wcReaderCurrent':'wcReaderNext').dataset.managing=String(open);
+      if(!open){
+        reset();paint();
+        if(status.textContent==='Shelf saved.')status.textContent='';
+      }
+    });
+    return {
+      clear(){
+        view=shelf=null;saving=submit.disabled=form.inert=list.inert=false;
+        close();status.textContent='';
+      },
+      async open(owner){
+        view=owner;
+        try{
+          const value=await window.wcPrivateReaderShelf.read(owner.uid,now);
+          if(view!==owner||!active(owner))return;
+          if(!Number.isSafeInteger(value.revision)||!Array.isArray(value.books)||value.books.length>limit||
+            value.books.some(b=>typeof b?.title!=='string'||typeof b.author!=='string'))throw Error();
+          shelf=value;
+          paint();
+        }catch{if(view===owner&&active(owner))status.textContent='Could not load your shelf.';}
+      }
+    };
   }
-  const load=el('findActive');
-  load.onclick=async()=>{
-    const view=current;
-    if(!active(view)||load.disabled)return;
-    load.disabled=true;
-    if(!view.more)showBooks(view,activeSolo());
-    try{
-      const result=await (view.more?view.more():window.wcProfileActiveBooks(view.uid));
-      if(!active(view))return;
-      showBooks(view,result.books);
-      view.more=result.more;
-      load.hidden=!view.more;
-      load.textContent='More active reads';
-      el('currentStatus').textContent=view.seen.size?'Only you can see these reads.':view.more?'No active reads in this group.':'No active reads found.';
-    }catch{
-      if(active(view))el('currentStatus').textContent='Buddy reads unavailable. Try again later.';
-    }finally{if(active(view))load.disabled=false;}
-  };
-  function resetShelf(){
-    load.hidden=load.disabled=false;
-    load.textContent='Show my active reads';
-    el('currentStatus').textContent='Private to you. Viewing a book here won’t change your progress.';
-    el('currentList').replaceChildren();
-    el('wcReaderFavoritePreview').replaceChildren();
-  }
-  function clear(){
-    current=undefined;closeEditor();resetShelf();
-    el('wcReaderBooks').replaceChildren();el('wcReaderPartnerList').replaceChildren();
+  const shelves=[makeShelf(true),makeShelf(false)];
+
+  function clear() {
+    current=undefined;
+    closeEditor();
+    shelves.forEach(shelf=>shelf.clear());
     el('galleryMore').hidden=true;
-    el('wcProfileBooks').textContent='—';
+    el('wcReaderBooks').replaceChildren();
+    el('wcReaderPartnerList').replaceChildren();
+    el('wcReaderHistoryStatus').textContent = '';
+
+    el('wcProfileBooks').textContent = '—';
   }
-  function open(){
+
+  function open() {
     clear();
-    const view=current={uid:uid(),seen:new Set(),roster:window.wcProfileRosterKey()};
-    if(!active(view))return;
-    const solo=window.wcCollectionsSoloEvidence()[0];
-    const form=solo&&window.wcCollectionsForms().find(item=>item.species===solo.species&&item.stage===solo.stage);
-    const figure=el('wcReaderFavoritePreview');
-    if(form){
-      const img=node('img');img.src=form.image;img.alt='';
-      figure.append(img,node('figcaption',form.name));
-    }else figure.append(node('figcaption','View My Collections for your available forms.'));
+    const view = current = {uid:uid(),visible:10,roster:window.wcProfileRosterKey()};
+    if (!active(view)) return;
     refreshHistory(view);
+    shelves.forEach(shelf=>shelf.open(view));
   }
+
   document.addEventListener('wc:reader-profile-links',()=>{if(current)drawPartners(current);});
-  document.addEventListener('wc:collections-membership',()=>{if (current && !panel.hidden && current.roster!==window.wcProfileRosterKey()) open();});
+  document.addEventListener('wc:collections-membership',()=>{if(current && !panel.hidden && current.roster!==window.wcProfileRosterKey())open();});
   window.addEventListener('wheelchild:account-hydrated',()=>{
     if (!panel.hidden && !active(current)) open();
   });

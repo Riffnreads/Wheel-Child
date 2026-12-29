@@ -19,13 +19,14 @@
       return onSnapshot(ref(uid,group,creature), {includeMetadataChanges:true}, snapshot => {
         if (valid(uid,group,creature) && !snapshot.metadata.fromCache && !snapshot.metadata.hasPendingWrites) {
           draw(stageIndex(snapshot.data()?.stage));
+          void window.wcCollectionsPersistence?.observeBuddy(uid,group,creature);
         }
       }, fail);
     }
 
     async function reveal(uid, group, creature, from, current) {
       if (!valid(uid,group,creature) || !current()) throw Error('This companion is no longer selected.');
-      return runTransaction(db, async tx => {
+      const perform = (withDiscovery) => runTransaction(db, async tx => {
         const record = ref(uid,group,creature);
         const active = (await tx.get(pointer(group))).data();
         const shown = stageIndex((await tx.get(record)).data()?.stage);
@@ -35,9 +36,23 @@
         if (shown > from) return {stage:shown,animate:false};
         const next = from + 1;
         if (shown !== from || next > stageIndex(active.stage)) throw Error('This evolution is not unlocked yet.');
+        const remember = withDiscovery
+          ? await window.wcCollectionsPersistence.prepareBuddy(tx,uid,group,creature,active,next) : null;
+        if (!valid(uid,group,creature) || !current()) throw Error('This companion is no longer selected.');
         tx.set(record,{stage:next});
+        remember?.();
         return {stage:next,animate:true};
       });
+      // Discovery is optional until its cumulative rules are approved. A
+      // missing rule or a proof that becomes stale during the transaction
+      // must never stop the ordinary reveal or replay its animation.
+      if (!window.wcCollectionsPersistence) return perform(false);
+      try { return await perform(true); }
+      catch (error) {
+        if (error.code !== 'permission-denied') throw error;
+        if (!current() || !valid(uid,group,creature)) throw error;
+        return perform(false);
+      }
     }
     return {read,watch,reveal};
   }

@@ -1,0 +1,180 @@
+  // Visitor projection holds only the explicitly shared shelf. Private saves,
+  // history, companion choices, achievements and ownership never appear here.
+  function profileEdge(a,b) {
+   let edge = get(/databases/$(database)/documents/wcFriendEdges/$(a+'_'+b)).data;
+   return edge.owner == a && edge.friend == b;
+  }
+   function validProfileBook(book) {
+    return book is map && book.keys().hasOnly(['title','author'])
+     && book.title is string && book.title.size() >= 1 && book.title.size() <= 150
+     && book.author is string && book.author.size() <= 120;
+   }
+   function validProfileSlot(books,index) {
+    return books.size() <= index || validProfileBook(books[index]);
+   }
+  match /wcReaderShelfShares/{uid} {
+   function shelf() {
+    return /databases/$(database)/documents/users/$(uid)/profilePreferences/upNext;
+   }
+   function matchesShelf(data,preference) {
+    let books = data.books;
+    return preference.shared == true && books == preference.books
+     && data.keys().hasOnly(['books']) && books is list && books.size() <= 6
+     && validProfileSlot(books,0) && validProfileSlot(books,1) && validProfileSlot(books,2)
+     && validProfileSlot(books,3) && validProfileSlot(books,4) && validProfileSlot(books,5);
+   }
+   allow get: if logged() && (self() == uid
+    || profileEdge(self(),uid)
+     && profileEdge(uid,self())
+     && (resource == null || matchesShelf(resource.data,get(shelf()).data)));
+   allow create, update: if logged() && self() == uid
+    && matchesShelf(request.resource.data,getAfter(shelf()).data);
+   allow delete: if logged() && self() == uid;
+  }
+
+  match /wcReaderCurrentShares/{uid} {
+   function shelf() {
+    return /databases/$(database)/documents/users/$(uid)/profilePreferences/currentReading;
+   }
+   function matchesShelf(data,preference) {
+    let books = data.books;
+    return preference.shared == true && books == preference.books
+     && data.keys().hasOnly(['books']) && books is list && books.size() <= 3
+     && validProfileSlot(books,0) && validProfileSlot(books,1) && validProfileSlot(books,2);
+   }
+   allow get: if logged() && (self() == uid
+    || profileEdge(self(),uid)
+     && profileEdge(uid,self())
+     && (resource == null || matchesShelf(resource.data,get(shelf()).data)));
+   allow create, update: if logged() && self() == uid
+    && matchesShelf(request.resource.data,getAfter(shelf()).data);
+   allow delete: if logged() && self() == uid;
+  }
+
+  // Private bounded milestone memory. No rewards or visitor reads depend on it.
+  match /wcReaderMilestones/{uid} {
+   function evidenceList(values,max) {
+    return values is list && values.size() <= max && values.toSet().size() == values.size();
+   }
+   function preserves(current,previous) {
+    return current.toSet().hasAll(previous.toSet());
+   }
+   function validMilestones(data) {
+    return data.keys().hasOnly(['completed','buddy','owned','forms','slots'])
+     && evidenceList(data.completed,100) && evidenceList(data.buddy,30)
+     && evidenceList(data.owned,30) && evidenceList(data.forms,30)
+     && data.forms.hasOnly(['cat:0','cat:1','cat:2','otter:0','otter:1','otter:2',
+       'wolf:0','wolf:1','wolf:2','griffin:0','griffin:1','griffin:2',
+       'dragon:0','dragon:1','dragon:2','dragon:3','phoenix:0','phoenix:1','phoenix:2','phoenix:3',
+       'leviathan:0','leviathan:1','leviathan:2','leviathan:3','leviathan:4',
+       'behemoth:0','behemoth:1','behemoth:2','behemoth:3','behemoth:4'])
+     && evidenceList(data.slots,3)
+     && data.slots.hasOnly(['first-chapter','bookwyrm','bookbound','fellowship',
+       'ascension','mythic-ascendant','curator','bestiary-keeper'])
+     && (!('first-chapter' in data.slots) || data.completed.size() >= 1)
+     && (!('bookwyrm' in data.slots) || data.completed.size() >= 10)
+     && (!('bookbound' in data.slots) || data.buddy.size() >= 1)
+     && (!('fellowship' in data.slots) || data.buddy.size() >= 5)
+     && (!('curator' in data.slots) || data.owned.size() >= 5)
+     && (!('bestiary-keeper' in data.slots) || data.forms.size() >= 5)
+     && (!('mythic-ascendant' in data.slots) || data.forms.hasAny(['leviathan:4','behemoth:4']))
+     && (!('ascension' in data.slots) || !data.forms.hasOnly([
+       'cat:0','otter:0','wolf:0','griffin:0','dragon:0','phoenix:0','leviathan:0','behemoth:0']));
+   }
+   allow get: if logged() && self() == uid;
+   allow create: if logged() && self() == uid && validMilestones(request.resource.data);
+   allow update: if logged() && self() == uid && validMilestones(request.resource.data)
+    && preserves(request.resource.data.completed,resource.data.completed)
+    && preserves(request.resource.data.buddy,resource.data.buddy)
+    && preserves(request.resource.data.owned,resource.data.owned)
+    && preserves(request.resource.data.forms,resource.data.forms);
+  }
+
+  // Explicit, individually revocable visitor slots. Proofs are owner-private;
+  // the readable projection contains no adventure, book or companion key.
+  match /wcReaderVisitorShares/{uid}/items/{slot} {
+   function proofPath() {
+    return /databases/$(database)/documents/users/$(uid)/profileVisitorProofs/$(slot);
+   }
+   function mutual(a,b) {
+    return profileEdge(a,b)
+     && profileEdge(b,a);
+   }
+   function id(value) {
+    return value is string && value.matches('[A-Za-z0-9][A-Za-z0-9_-]{0,99}');
+   }
+   function members(group) {
+    return id(group) && buddyGroup(group).get('closedAt',null) == null
+     && uid in buddyGroup(group).memberIds && self() in buddyGroup(group).memberIds;
+   }
+   function book(p) {
+    return get(/databases/$(database)/documents/wcGroups/$(p.group)/readingBooks/$(p.book)).data;
+   }
+   function progress(p,reader) {
+    return get(/databases/$(database)/documents/wcGroups/$(p.group)/readingProgress/$(p.book+'_'+reader)).data;
+   }
+   function finished(p,reader) {
+    let read = progress(p,reader);
+    return read.uid == reader && read.start is int && read.start >= 0 && !read.get('dnf',false) && read.book == p.book && read.completedAt is timestamp && read.revision > 0;
+   }
+   function form(p,species,stage,visitor) {
+    let active = get(/databases/$(database)/documents/wcGroups/$(p.group)/companionCare/_current).data;
+    return id(p.creature) && p.creature == active.careId && species == active.species
+     && stage is int && stage >= 0 && stage <= active.stage
+     && (stage == 0 || get(/databases/$(database)/documents/wcGroups/$(p.group)/evolutionReveals/$(uid)/companions/$(p.creature)).data.stage >= stage)
+     && (!visitor || stage == 0 || get(/databases/$(database)/documents/wcGroups/$(p.group)/evolutionReveals/$(self())/companions/$(p.creature)).data.stage >= stage);
+   }
+   function bookShare(data,p) {
+    let title = book(p);
+    return data.keys().hasOnly(['title','author','date'])
+     && title.get('removedAt',null) == null && data.title == title.title && data.author == title.author
+     && data.title is string && data.author is string && data.title.size() <= 150 && data.author.size() <= 120
+     && finished(p,uid) && data.date == progress(p,uid).completedAt.date()
+     && progress(p,uid).start < title.pages * 1000;
+   }
+   function earned(data,p,visitor) {
+    return (data.badge in ['first-chapter','bookbound'] && data.keys().hasOnly(['badge'])
+     && id(p.book) && finished(p,uid) && book(p).get('removedAt',null) == null
+     && progress(p,uid).start <= book(p).pages * 750)
+     || (data.badge in ['ascension','mythic-ascendant'] && data.keys().hasOnly(['badge'])
+      && p.stage > 0 && form(p,p.species,p.stage,visitor)
+      && (data.badge == 'ascension' || p.stage == 4 && p.species in ['behemoth','leviathan']));
+   }
+   function partnerShare(data,p,visitor) {
+    return id(p.book) && id(p.partner) && p.partner != uid
+     && p.partner in buddyGroup(p.group).memberIds
+     && data.keys().hasOnly(['reader']) && data.reader == p.partner
+     && finished(p,uid) && finished(p,p.partner)
+     && (visitor
+       ? accepted(p.group,self()) && accepted(p.group,p.partner)
+        && (self() == p.partner || mutual(self(),p.partner))
+       : accepted(p.group,uid) && accepted(p.group,p.partner) && mutual(uid,p.partner));
+   }
+   function accepted(group,reader) {
+    return buddyGroup(group).hostId == reader || buddyAccepted(group,reader);
+   }
+   function purchased(product) {
+    return product is string && product.size() <= 100 && wardrobePrice(product) > 0
+     && exists(wardrobeGrant(uid,product));
+   }
+   function curator(data,p) {
+    let products = p.products;
+    return data.keys().hasOnly(['badge']) && data.badge == 'curator'
+     && products is list && products.size() == 5 && products.toSet().size() == 5
+     && purchased(products[0]) && purchased(products[1]) && purchased(products[2])
+     && purchased(products[3]) && purchased(products[4]);
+   }
+   function eligible(data,p,visitor) {
+    return p.enabled == true
+     && (slot in ['showcase1','showcase2','showcase3'] && data.get('badge','') == 'curator' && curator(data,p)
+      || members(p.group) && accepted(p.group,uid) && accepted(p.group,self())
+      && (slot == 'favorite' && data.keys().hasOnly(['species','stage']) && form(p,data.species,data.stage,visitor)
+      || slot in ['book1','book2','book3'] && id(p.book) && bookShare(data,p)
+      || slot in ['showcase1','showcase2','showcase3'] && earned(data,p,visitor)
+      || slot == 'partner1' && partnerShare(data,p,visitor)));
+   }
+   allow get: if logged() && (self() == uid
+    || mutual(self(),uid) && (resource == null || eligible(resource.data,get(proofPath()).data,true)));
+   allow create, update: if logged() && self() == uid && eligible(request.resource.data,getAfter(proofPath()).data,false);
+   allow delete: if logged() && self() == uid;
+  }

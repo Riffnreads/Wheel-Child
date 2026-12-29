@@ -1,0 +1,65 @@
+#gameShell [data-wc-solo-audio] :is(#wc183Edit, #wc183Editor, #wc187CollapsedFinish, #finish, #finishHint, .wc-audio-print-progress) {
+  display: none !important;
+}
+#gameShell .wc-audio-solo:not([hidden]), #gameShell .wc-audio-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .65rem;
+}
+#gameShell .wc-audio-solo :is(strong, p, .wc-audio-progress) { flex-basis: 100%; }
+#gameShell .wc-audio-solo p { margin: 0; }
+#gameShell .wc-audio-solo p:empty { display: none; }
+#gameShell .wc-audio-progress { width:100%; max-width:100%; min-width:0; }
+.wc-audio-reading-dialog fieldset {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .6rem;
+  margin: .6rem 0;
+  border: 1px solid var(--wc-ui-border, #92734c);
+}
+.wc-audio-reading-dialog fieldset input { width: 100%; box-sizing: border-box; }
+.wc-audio-reading-dialog .wc-audio-actions { display: flex; flex-wrap: wrap; gap: .6rem; }
+#gameShell .wc-audio-catalog:not([hidden]) {
+  display: grid;
+  gap: .65rem;
+  margin: 1rem 0;
+  padding: 1rem 0;
+  border-top: 1px solid var(--wc-ui-divider, #92734c);
+}
+#gameShell .wc-audio-catalog > :is(p, h3) { margin: 0; }
+#gameShell .wc-audio-catalog p:empty { display: none; }
+
+.wc-audio-reading-dialog form > label { display: block; margin-block: .55rem; }
+.wc-audio-reading-dialog form > label > input { display: block; width: 100%; box-sizing: border-box; }
+#gameShell [data-listening-book] > :is(.wc183-read-summary,.wc-audio-solo,#wc183Editor,.wc-audio-print-progress,#wc183Readers,#wc187CollapsedFinish,#finish,#finishHint,#archiveFeedback) {
+  display:none !important;
+}
+#gameShell .wc-audio-catalog > * { min-width:0; overflow-wrap:anywhere; }
+
+
+/* Match the print progress meter and espresso surfaces in both modes. */
+html body dialog.wc-audio-reading-dialog {
+  background:var(--wc-ui-surface,#282227)!important;
+  color:var(--wc-ui-text,#f0e7da)!important;
+  border-color:var(--wc-ui-border,#8b6e48)!important;
+  max-width:calc(100vw - 24px);max-height:calc(100dvh - 24px);overflow:auto;
+  box-sizing:border-box;
+}
+html body dialog.wc178-dialog.wc-audio-reading-dialog form :is(input,button),
+html body dialog.wc178-dialog.wc-audio-reading-dialog form .wc-audio-actions > button {
+  background:var(--wc-ui-coffee,#453631)!important;color:var(--wc-ui-text,#f0e7da)!important;
+  border-color:var(--wc-ui-border,#8b6e48)!important;
+}
+html body dialog.wc-audio-reading-dialog input { min-width:0; }
+html body dialog.wc-audio-reading-dialog button { white-space:normal;min-height:44px; }
+html body dialog.wc-audio-reading-dialog :is(button,input):focus-visible {
+  outline:2px solid var(--wc-ui-accent,#d7b579);outline-offset:2px;
+}
+
+html body dialog.wc178-dialog.wc-audio-reading-dialog form .wc-audio-actions > button:disabled {
+  background:var(--wc-ui-surface,#282227)!important;color:var(--wc-ui-muted,#b8aaa2)!important;
+}
+html body dialog.wc178-dialog.wc-audio-reading-dialog form .wc-audio-actions > button:enabled:hover {
+  background:var(--wc-ui-selected,#39302f)!important;
+}

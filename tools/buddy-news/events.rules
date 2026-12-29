@@ -1,0 +1,88 @@
+   match /buddyNews/{eventId} {
+   function settings() {
+    return get(/databases/$(database)/documents/wcBuddyNewsConfig/availability).data;
+   }
+   function active() {
+    return logged() && settings().enabled == true && settings().startsAt is timestamp
+     && request.time >= settings().startsAt;
+   }
+   function groupPath() {
+    return /databases/$(database)/documents/wcGroups/$(groupId);
+   }
+   function member(roster) {
+    return roster.get('closedAt',null) == null && self() in roster.memberIds
+     && (roster.hostId == self() || buddyAccepted(groupId,self()));
+   }
+   function eligible() {
+    return active() && member(get(groupPath()).data);
+   }
+   function common(data) {
+    return data.actor == self() && data.at is timestamp;
+   }
+   function floorFor(book,printMarks) {
+    let path=audioPath(book);
+    let meter=exists(path)?get(path).data.meter:null;
+    return audioMax(printMarks,meter==null?0:meter.marks);
+   }
+   function heard(data) {
+    let path=audioPath(data.book);
+    let old=get(path).data;
+    let after=getAfter(path).data;
+    let solo=listeningId(data.book);
+    let source=solo?get(audioCatalogPath(data.book)).data:get(readingBookPath(data.book)).data;
+    let saved=readingProgressPath(data.book);
+    let floor=solo||!exists(saved)?0:readingMilestones(get(saved).data.peak,source.pages);
+    return data.keys().hasOnly(['kind','actor','at','book','revision','from','to','finished','xp','title'])
+     && eventId=='listen-'+data.book+'_'+self()+'_'+string(after.revision)
+     && data.at==request.time && data.title==source.title
+     && after.uid==self() && after.book==data.book && after.revision==old.revision+1 && data.revision==after.revision
+     && data.xp==after.meter.paid && data.xp>0 && audioLinked(data.book)
+     && data.from==audioMax(floor,old.meter.marks) && data.to==after.meter.marks
+     && data.finished==(after.meter.done==request.time) && (data.finished || data.to>data.from);
+   }
+   function readEvent(data) {
+    let point = /databases/$(database)/documents/wcGroups/$(groupId)/readingProgress/$(data.book+'_'+self());
+    let book = /databases/$(database)/documents/wcGroups/$(groupId)/readingBooks/$(data.book);
+    let before = get(point).data;
+    let after = getAfter(point).data;
+    let source = get(book).data;
+    let pages = source.pages;
+    let xp = source.get('rewardEligible',false) && before.get('start',0) <= pages*750
+     ? readingXP(before,after,pages) : 0;
+    return data.kind == 'reading' && data.keys().hasOnly(['kind','actor','at','book','revision','from','to','finished','xp','title'])
+     && data.book is string && data.book.matches('[a-z0-9-]{1,64}') && data.revision is int
+     && eventId == 'read-'+data.book+'_'+self()+'_'+string(data.revision)
+     && before.uid == self() && after.uid == self() && before.book == data.book && after.book == data.book
+     && before.completedAt == null && before.startedAt == after.startedAt && before.startedAt < request.time
+     && after.revision == before.revision+1 && data.revision == after.revision
+     && data.at == request.time && data.from is int && data.to is int && data.from == floorFor(data.book,readingMilestones(before.peak,pages)) && data.to == readingMilestones(after.peak,pages)
+     && data.finished == (after.completedAt == request.time)
+     && data.title == source.title && data.xp is int && data.xp == xp
+     && (xp == 0 || readingRewardLinked(data.book,get(/databases/$(database)/documents/wcGroups/$(groupId)/companionCare/_current).data.careId))
+     && (data.finished || data.to > data.from);
+   }
+   function joinedEvent(data) {
+    return data.kind == 'joined' && data.keys().hasOnly(['kind','actor','at'])
+     && eventId == 'join-'+self() && data.at == request.time
+     && buddyAcceptGroup(groupId) && buddyAcceptInvite(groupId)
+     && getAfter(groupPath()).data.get('closedAt',null) == null;
+   }
+   function cosmeticEvent(data) {
+    let receipt = get(/databases/$(database)/documents/wcWardrobeReceipts/$('g~'+groupId+'~'+data.product)).data;
+    return data.kind == 'cosmetic' && data.keys().hasOnly(['kind','actor','at','product'])
+     && data.product is string && data.product.matches('[a-z0-9-]{1,100}') && eventId == 'cosmetic-'+data.product
+     && receipt.wallet == 'g~'+groupId && receipt.actor == self()
+     && receipt.product == data.product && data.at == receipt.at && receipt.at >= settings().startsAt;
+   }
+
+   allow get: if eligible();
+   allow list: if eligible() && request.query.limit <= 12;
+   allow create: if active() && common(request.resource.data) &&
+    (request.resource.data.kind == 'joined' && joinedEvent(request.resource.data) || member(get(groupPath()).data)
+     && (request.resource.data.kind == 'reading' && readEvent(request.resource.data)
+      || request.resource.data.kind == 'listening' && heard(request.resource.data)
+      || request.resource.data.kind == 'cosmetic' && cosmeticEvent(request.resource.data)));
+   // A real new acceptance can refresh a returning reader's single join row.
+   allow update: if active() && common(request.resource.data)
+    && resource.data.kind == 'joined' && joinedEvent(request.resource.data);
+  }

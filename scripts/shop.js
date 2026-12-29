@@ -591,6 +591,8 @@
       try {
         const bought = await wallet().buy(active, set.id, set.priceTokens);
         if (bought?.legacy) throw Error('This adventure is awaiting wallet reconciliation.');
+        if (active.group && bought?.owned && scope === active)
+          window.wcBuddyNewsStore?.cosmetic(active.group,active.uid,set.id).catch(()=>{});
         if (scope === active) await getAccount();
       } catch (error) {
         if (scope === active) announce(error);

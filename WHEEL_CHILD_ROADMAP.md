@@ -4,6 +4,34 @@
 
 **Workflow:** Chris owns creative direction, meaningful product decisions and signed-in/visual acceptance. Asuna owns implementation, local and automated regression testing, release preparation and reporting. Work in coherent, reviewable batches, not tiny deployments for their own sake.
 
+## Current test build through Deployment 319
+
+[Open the beta](https://riffnreads.github.io/Wheel-Child/index%281%29.html). The test build is on `f2060f0`. The [319 Pages workflow](https://github.com/Riffnreads/Wheel-Child/actions/runs/52410664637) succeeded and 35 hosted files matched their expected hashes, including the unchanged original `index.html`. The table lists changes already published to the beta. Signed-in device acceptance is tracked separately.
+
+| Deployment | Published commit | Change |
+|---|---|---|
+| 306 | `48c52d2` | Canonical creation portraits and evolution paths |
+| 307 | `6d7910b` | Server time for shared companion care |
+| 308 | `63a0942` | Shop, wardrobe and Buddy Settings pilot with purchases off |
+| 309 | `784ec35` | Shop preview alignment, backdrop frames and Pages icon |
+| 310 | `0311f1e` | Espresso styling and local Lounge recovery |
+| 311 | `765de4d` | Messages and optional dictation for editable drafts |
+| 312 | `684348e` | Wheel palette and reading dialogs |
+| 313 | `bd2bde5` | Message actions and mobile positioning |
+| 314 | `d1df33e` | Buddy book starts, Wheel conflicts and discussion history |
+| 315 | `570cccf` | Espresso Settings and confirmations |
+| 316 | `0d76790` | Multiple active Buddy reads, personal DNF and visual fixes |
+| 317 | `69c7f3f` | Buddy announcements and practice mini-games |
+| 318 | `6a1483f` | Buddy save previews, Shelf Fit, Dash controls and Messages styling |
+| 319 | `f2060f0` | Private Profile, My Collections based on available evidence and smoother Dash motion |
+
+### Deployment 320 candidate staged for review
+
+- Audiobook tracking, Buddy News, Profile and Collections are staged together. Combined rules require approval. News remains off pending separate authorization.
+- Permanent Collections discovery records are staged. The live gallery labels missing evidence as unconfirmed.
+- Profile persistence and optional sharing require separate rules review. The live private Profile shows available current reads and history.
+- Practice games do not issue rewards. Purchase activation remains a separate decision.
+
 ## Verified baseline and release history
 
 | Revision / deployment | What is established | What is still open |

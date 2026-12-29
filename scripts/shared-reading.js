@@ -8,6 +8,9 @@
     ? (progress.mode === 'pages' ? 100 * progress.value / book.pages : progress.value / 10) : 0;
   const amount = (book, mode, value) => value * (mode === 'pages' ? 1000 : book.pages);
   const isActive = book => !!(book?.startedAt && !book.archivedAt && !book.removedAt);
+  const isOnHold = book => !!(book?.startedAt && book.archivedAt && !book.removedAt && !book.deletedAt);
+  const canMarkDnf = progress => !!(progress && !progress.completedAt &&
+    (Object.hasOwn(progress,'start') || progress.revision !== 0 || progress.value !== 0));
   const titleKey = title => 'title-' + title.toLowerCase().replace(/ +/g,' ').replace(/^ | $/g,'')
     .replaceAll('%','%25').replaceAll('/','%2f');
   const rewardEligible = (book, read) => book.rewardEligible===true && (read?.start||0)<=book.pages*750;
@@ -67,6 +70,7 @@
     const entryRef = id => doc(db,...root,'readingWheelEntries',id);
     const progressRef = book => doc(db, ...root, 'readingProgress', book + '_' + uid);
     const booksRef = collection(db, ...root, 'readingBooks');
+    const audioRefList = collection(db, ...root, 'readingAudio');
     const progressRefList = collection(db, ...root, 'readingProgress');
     const watchDocs = (ref, onData, onError, options) => onSnapshot(ref,
       snapshot => onData(snapshot.docs.map(entry => ({...entry.data(options), id: entry.id}))), onError);
@@ -80,13 +84,71 @@
       });
     }
 
+    const audioBooks=collection(db,...root,'readingAudioBooks');
+    const audioBook=id=>doc(db,...root,'readingAudioBooks',id);
+    const listenTitle=name=>doc(db,...root,'readingAudioTitles',titleKey(name));
+    const printTitle=name=>doc(db,...root,'readingCanonicalTitles',titleKey(name));
+    async function readTitle(tx,title,id) {
+      const lock=(await tx.get(printTitle(title))).data();
+      if(lock&&lock.book!==id)throw Error('This title already has a saved print record. Open that original read.');
+      return !lock;
+    }
+    async function readAudioTitle(tx,id,title,author) {
+      const canonical=await bookIdentity(title,author);
+      const [oldAudio,oldPrint,retired,exactPrint]=await Promise.all([
+        tx.get(listenTitle(title)),tx.get(printTitle(title)),tx.get(removedTitle(title)),tx.get(bookRef(canonical))
+      ]);
+      if(oldPrint.exists()||retired.exists()||exactPrint.exists())throw Error('Use the original book or restore the archived read.');
+      if(oldAudio.exists()&&oldAudio.data().book!==id)throw Error('Use the original audiobook for this title.');
+      return oldAudio.exists();
+    }
+    function createAudio(tx,id,title,author) {
+      tx.set(listenTitle(title),{book:id});
+      tx.set(audioBook(id),{title,author,archived:false,revision:1});
+    }
+    const audioCatalog={
+      list:(receive,denied)=>window.WheelChildAudiobooks.watchServer(
+        {onSnapshot},audioBooks,snapshot=>receive(snapshot.docs.map(entry=>({id:entry.id,...entry.data()}))),denied),
+      add:(id,title,author)=>runTransaction(db,async tx=>{
+        const ref=audioBook(id), prior=await tx.get(ref);
+        if(!isCurrent()||prior.exists())throw changed();
+        if(await readAudioTitle(tx,id,title,author))throw Error('Use the original audiobook for this title.');
+        createAudio(tx,id,title,author);
+      }),
+      // Keep the legacy print current pointer intact. Only consume the actual
+      // Wheel winner, with optional removal governed by wheel-list permission.
+      startWinner:(id,title,author,wheel,revision,remove)=>change(revision,async(tx,state)=>{
+        if(!isCurrent()||state.winner!==wheel)throw changed();
+        const [entry,print,currentAudio]=await Promise.all([
+          tx.get(entryRef(wheel)),tx.get(bookRef(wheel)),tx.get(audioBook(id))
+        ]);
+        if(!entry.exists()||print.exists()||!sameBookIdentity(entry.data(),title,author))throw changed();
+        const linked=await readAudioTitle(tx,id,title,author);
+        if(currentAudio.exists()){
+          if(!linked||currentAudio.data().archived||!sameBookIdentity(currentAudio.data(),title,author))
+            throw Error('Restore or open the original audiobook first.');
+        }else{
+          if(linked)throw changed();
+          createAudio(tx,id,title,author);
+        }
+        return {winner:'',wheel:remove?state.wheel.filter(item=>item!==wheel):state.wheel};
+      }),
+      archive:(book,archived)=>runTransaction(db,async tx=>{
+        const ref=audioBook(book.id), prior=(await tx.get(ref)).data();
+        if(!isCurrent()||prior?.revision!==book.revision)throw changed();
+        tx.update(ref,{archived,revision:prior.revision+1});
+      })
+    };
+
     return {
       state(onData, onError) {
         return onSnapshot(stateRef, {includeMetadataChanges: true}, snapshot =>
           onData(snapshot.data() || null, snapshot.metadata?.fromCache === true), onError);
       },
       // A pending removal must not look like a restored book while the timestamp resolves.
-      books: (onData, onError) => watchDocs(booksRef, onData, onError, {serverTimestamps:'estimate'}),
+      books: (onData, onError) => onSnapshot(booksRef,{includeMetadataChanges:true},snapshot=>
+        onData(snapshot.docs.map(entry=>({...entry.data({serverTimestamps:'estimate'}),id:entry.id})),
+          !snapshot.metadata.fromCache&&!snapshot.metadata.hasPendingWrites),onError),
       wheelEntries: (onData,onError)=>watchDocs(collection(db,...root,'readingWheelEntries'),onData,onError),
       async enterWheel(revision,title,author,editId,confirmedRecord=null) {
         const normalized=bookTitle(title);
@@ -135,17 +197,93 @@
           return {wheel:[...state.wheel,target]};
         });
       },
+      myListens:(receive,denied)=>window.WheelChildAudiobooks.watchServer(
+        {onSnapshot},query(audioRefList,where('uid','==',uid)),snapshot=>receive(snapshot.docs.map(row=>row.data())),denied),
       mine: (onData, onError) => watchDocs(query(progressRefList, where('uid', '==', uid)), onData, onError),
       progress: (book, onData, onError) => watchDocs(query(progressRefList, where('book', '==', book)), onData, onError),
       history: async book => (await getDocs(query(progressRefList,where('book','==',book)))).docs.map(doc=>doc.data()),
       participation: (book,onData,onError)=>watchDocs(
         query(collection(db,...root,'readingParticipation'),where('book','==',book)),onData,onError),
-      setDnf(book,revision,mark){
+      audio(book,onData,onError){
+        return onSnapshot(query(audioRefList,where('book','==',book)),{includeMetadataChanges:true},snapshot=>{
+          if(!snapshot.metadata.fromCache&&!snapshot.metadata.hasPendingWrites)
+            onData(snapshot.docs.map(entry=>entry.data()));
+        },onError);
+      },
+      async saveAudio(book,revision,changes,standalone=false){
+        let attempted,attached=false;
+        const news=window.wcBuddyNewsStore;
+        let publish=news?.enabled(uid);
+        const run=(denied,serial)=>runTransaction(db,async tx=>{
+          const record=(await tx.get(standalone?audioBook(book):bookRef(book))).data();
+          const ref=doc(db,...root,'readingAudio',book+'_'+uid);
+          const previous=(await tx.get(ref)).data();
+          const active=standalone?record?.archived===false:isActive(record);
+          const held=standalone?record?.archived===true:isOnHold(record);
+          const holdToggle=held&&previous?.format==='audio'&&!previous.meter?.done&&typeof changes.paused==='boolean'
+            &&changes.paused!==previous.paused&&Object.keys(changes).every(key=>key==='paused'||key==='format')
+            &&(!changes.format||changes.format==='audio');
+          if(!isCurrent()||(!active&&!holdToggle)||(previous?.revision||0)!==revision)throw changed();
+          const audio=window.WheelChildAudiobooks;
+          const value={book,uid,...audio.next(previous,changes)};
+          const print=standalone?null:(await tx.get(progressRef(book))).data();
+          if(print?.completedAt || print?.dnf)throw changed();
+          const basis=standalone?audio.lengthReward(record.reference||value.duration):
+            {xp:completionXP(record.pages),units:evolutionUnits(record.pages)};
+          value.meter=audio.advanceMeter(previous,value,{finish:changes.finish,
+            printFloor:print?milestones(print.peak,record.pages):0,
+            eligible:standalone||rewardEligible(record,print),timestamp:serverTimestamp,bonus:basis.xp});
+          if(value.meter?.paid){
+            const pointer=(await tx.get(doc(db,...root,'companionCare','_current'))).data();
+            if(!pointer?.careId)throw Error('The host must connect a companion first.');
+            const creature=pointer.careId;
+            const summary=doc(db,...root,'readingRewards',creature);
+            const marker=doc(db,...root,'readingEvolution',book);
+            const prior=(await tx.get(summary)).data()||blankRewards;
+            if(denied && serial===prior.serial)throw denied;
+            attempted=prior.serial;
+            const first=!!changes.finish&&!(await tx.get(marker)).exists();
+            const {xp,level,tokens,careXP,stage,evolution}=pointer;
+            tx.set(summary,{baseline:prior.baseline||{xp,level,tokens,careXP,stage,evolution:evolution||null},
+              audio:true,book,serial:prior.serial+1,xp:prior.xp+value.meter.paid,
+              completed:prior.completed+Number(first),units:prior.units+(first?basis.units:0)});
+            if(first)tx.set(marker,{uid,creature});
+          }
+          if(standalone && value.duration && !record.reference)tx.update(audioBook(book),{reference:value.duration});
+          if(!isCurrent())throw changed();
+          if(publish&&value.meter?.paid){
+            const from=Math.max(previous.meter.marks,print?milestones(print.peak,record.pages):0);
+            attached=true;
+            news.progress(tx,group,uid,book,value.revision,from,value.meter.marks,!!changes.finish,record.title,value.meter.paid,true);
+          }
+          tx.set(ref,value);
+        });
+        async function confirmed(){
+          try{return await run();}
+          catch(error){
+            if(error.code!=='permission-denied'||attempted===undefined||!isCurrent())throw error;
+            return run(error,attempted);
+          }
+        }
+        try{return await confirmed();}
+        catch(error){
+          if(!attached||error.code!=='permission-denied'||!isCurrent())throw error;
+          publish=false;
+          return confirmed();
+        }
+      },
+      audioCatalog(){
+        return {...audioCatalog,progress:(id,revision,changes)=>
+          this.saveAudio(id,revision,{format:'audio',...changes},true),
+          readers:(id,receive,denied)=>this.audio(id,receive,denied)};
+      },
+      setDnf(book,revision,mark,onHold=false){
         return runTransaction(db,async tx=>{
-          if(!isCurrent()||!isActive((await tx.get(bookRef(book))).data()))throw changed();
+          const record=(await tx.get(bookRef(book))).data();
+          if(!isCurrent()||!(onHold?isOnHold(record):isActive(record)))throw changed();
           const ref=progressRef(book);
           const own=(await tx.get(ref)).data();
-          if(!isCurrent()||!own||own.completedAt||own.revision!==revision||!!own.dnf===mark)throw changed();
+          if(!isCurrent()||!canMarkDnf(own)||own.revision!==revision||!!own.dnf===mark)throw changed();
           const next={...own,revision:revision+1};
           if(mark)next.dnf=true;
           else delete next.dnf;
@@ -166,8 +304,11 @@
         const ref = bookRef(id);
         await runTransaction(db, async tx => {
           const old = (await tx.get(ref)).data();
+          if((await tx.get(listenTitle(data.title))).exists())throw Error('Use the existing audiobook. Its position and rewards are preserved.');
+          const claim=await readTitle(tx,data.title,id);
           if (book) {
             if (!old || old.startedAt || old.removedAt || ['title','author','pages'].some(key=>old[key]!==book[key])) throw changed();
+            if(claim)tx.set(printTitle(data.title),{book:id});
             tx.update(ref, {...data, rewardEligible: old.rewardEligible === true && data.rewardEligible});
           } else {
             if(old?.deletedAt)throw new Error('This title was deleted. Enter its original title, author and page count to re-add it.');
@@ -175,6 +316,7 @@
             if(old)throw new Error('That book is already on the shelf.');
             const retired = await tx.get(removedTitle(data.title));
             if(retired.exists())throw new Error('An earlier record reserves this title. Use its original title, author and page count, or restore it from Removed books if it was only removed.');
+            if(claim)tx.set(printTitle(data.title),{book:id});
             tx.set(ref, {...data, startedAt: null, archivedAt: null});
           }
         });
@@ -222,6 +364,8 @@
             if(!wheelStart)throw changed();
             const entry=(await tx.get(entryRef(book))).data();
             if(!entry||entry.title!==wheelStart.title||entry.author!==wheelStart.author)throw changed();
+            if((await tx.get(listenTitle(entry.title))).exists())throw Error('Open the original audiobook.');
+            if(await readTitle(tx,entry.title,book))tx.set(printTitle(entry.title),{book});
             tx.set(ref,{...entry,pages:wheelStart.pages,rewardEligible:wheelStart.rewardEligible,
               startedAt:serverTimestamp(),archivedAt:null});
           }
@@ -321,8 +465,10 @@
           }
         });
       },
-      async save(book, revision, mode, value, finish = false) {
+      async save(book, revision, mode, value, finish = false, listening = null) {
         let attempted, creature;
+        const news=window.wcBuddyNewsStore;
+        let publish=news?.enabled(uid), attached=false;
         const transact = (denied, previous) => runTransaction(db, async tx => {
           attempted = undefined;
           if (!isCurrent()) throw changed();
@@ -345,8 +491,9 @@
           const currentBook = (await tx.get(bookRef(book.id))).data();
           if (!isActive(currentBook) || currentBook.pages !== book.pages) throw changed();
           const peak = Math.max(old.peak, units);
-          const xp = rewardEligible(currentBook,old)
-            ? 25 * (milestones(peak, book.pages) - milestones(old.peak, book.pages))
+          const floor = Math.max(milestones(old.peak,book.pages), listening?.meter?.marks || 0);
+          const xp = rewardEligible(currentBook,old) && !(listening?.meter?.origin*4>listening?.meter?.length*3)
+            ? 25 * Math.max(0,milestones(peak, book.pages) - floor)
               + (finish ? completionXP(book.pages) : 0)
             : 0;
           if (xp) {
@@ -374,19 +521,30 @@
             if (first) tx.set(markerRef, {uid, creature: pointer.careId});
           }
           if (!isCurrent()) throw changed();
+          if(publish && (finish || milestones(peak,book.pages)>floor)){
+            attached=true;
+            news.progress(tx,group,uid,book.id,revision+1,floor,
+              milestones(peak,book.pages),finish,currentBook.title,xp);
+          }
           tx.update(ref, {
             mode, value, peak, revision: revision + 1,
             completedAt: finish ? serverTimestamp() : null
           });
         });
-        try {
-          return await transact();
-        } catch (error) {
-          // A concurrent write can fail the state-dependent rules before the SDK
-          // reports a version conflict. Only retry against a changed ledger
-          // or a newer shared companion checkpoint during the first award.
-          if (error.code !== 'permission-denied' || attempted === undefined || !isCurrent()) throw error;
-          return transact(error, attempted);
+        // Preserve the original ledger-conflict retry before dropping an optional row.
+        // Two readers can cross the same threshold on different devices at once.
+        const saveWithRetry = async () => {
+          try { return await transact(); }
+          catch (error) {
+            if (error.code !== 'permission-denied' || attempted === undefined || !isCurrent()) throw error;
+            return transact(error, attempted);
+          }
+        };
+        try { return await saveWithRetry(); }
+        catch(error){
+          if(!attached || error.code!=='permission-denied' || !isCurrent())throw error;
+          publish=false;
+          return saveWithRetry();
         }
       }
     };
@@ -537,9 +695,12 @@
     requestAnimationFrame(animate);
   }
 
-  window.WheelChildReading = {connect, percent, rewards, showWheelResult, paintWheelFace, showWheelSparks, mount({wheelPanel, bookPanel, service, can, members, local, localBooks, readerName, viewer, groupId, isHost, resolveReaderName, onBooks, onCurrent}) {
+  window.WheelChildReading = {bookIdentity,connect, percent, rewards, showWheelResult, paintWheelFace, showWheelSparks, mount({wheelPanel, bookPanel, service, can, members, local, localBooks, readerName, viewer, groupId, isHost, resolveReaderName, onBooks, onCurrent}) {
     let closed = false, state, books = [], mine = [], readers = [], wheelEntries = [];
     let selectedBook='', preferredBook='', subscribedBook, stopProgress, initPending = false, busy = false, loungeKey;
+    let stopAudio, audioDialog, audioReady=false, audioEntries=[];
+    const audioTracking=window.WheelChildAudiobooks;
+    const audioFor=uid=>audioEntries.find(entry=>entry.uid===uid);
     let readingLoad = 'connecting', readingTimer, stopState;
     const wheelDraft={title:'',author:''};
     let rotation=0, wheelMotion, wheelTween, wheelTimer, winnerDialog, winnerRights, revealWinner=false, pendingWinnerPopup=false;
@@ -549,6 +710,17 @@
     wheel.className = shelf.className = 'wc292-reading';
     wheelPanel.append(wheel);
     bookPanel.append(shelf);
+    const audioRoot=element('div');
+    shelf.append(audioRoot);
+    let listens=[],chosenListen='',pendingListen='',catalogReady=false,booksReady=false,listeningHistory=new Map();
+    const listenForMe=id=>listeningHistory.get(id);
+    const finished=id=>listenForMe(id)?.meter?.done||mineFor(id)?.completedAt;
+    const pickListen=id=>{pendingListen=id;chosenListen=id;draw();};
+    const audioShelf=audioTracking?.mountShelf(audioRoot,service.audioCatalog(),{
+      canManage:()=>can('books'),viewer,readerName,choose:pickListen,
+      conflicts:title=>!booksReady||!catalogReady||books.some(book=>bookTitle(book.title)===bookTitle(title)),
+      catalog:(items,ready)=>{catalogReady=ready;listens=items;if(state)draw();}
+    });
 
     let excluded=new Set(), stopParticipation, progressDialog;
     const expanded=new Map(), historyReaders=new Map();
@@ -590,7 +762,7 @@
       control.type='button';control.className='small-btn';control.onclick=handler;
       return control;
     }
-    function startPosition(book,correction=false,startBook=null,afterStart=null){
+    function startPosition(book,correction=false,startBook=null,afterStart=null,startAudio=null){
       const content=element('div');
       content.append(element('p',book.title+(book.pages?' · '+book.pages+' pages':'')));
       const total=book.pages?null:input(content,'Total pages','number','');
@@ -639,6 +811,7 @@
           note.textContent=finished?'This will save a completed read without XP, Pages or evolution credit.':
            'This read starts over 75% and will be tracked without XP, Pages or evolution credit.';
           format.hidden=true;label.hidden=true;if(total)total.parentElement.hidden=true;
+          if(listen)listen.hidden=true;
           save.textContent=finished?'Add to Past Reads':'Add Anyway';
           confirmed=true;return;
         }
@@ -651,14 +824,45 @@
           afterStart?.();
         }catch(error){
           feedback.textContent=error.code==='permission-denied'
-            ? 'The starting position could not be saved. Check that you are participating in this book.' : error.message;
+            ? 'The starting position could not be saved. Refresh Wheel Child and check that you are still participating.' : error.message;
         }finally{save.disabled=false;}
       });
       const cancel=button('Cancel',()=>dialog.close());
-      content.append(save,cancel);
+      const listen=startAudio&&button('Start audiobook',async()=>{
+        if(confirmed)return;
+        const length=total?.value.trim()?pageCount():null;
+        if(length!==null&&(!Number.isSafeInteger(length)||length<1||length>100000)){
+          feedback.textContent='Enter a valid total page count, or leave it blank for duration-based rewards.';return;
+        }
+        listen.disabled=true;save.disabled=true;
+        let printStarted=false;
+        try{
+          if(length===null)await startAudio();
+          else{
+            const onShelf={...book,pages:length};
+            await startBook(onShelf);startBook=null;printStarted=true;
+            await service.join(onShelf,'pages',0);
+            await service.saveAudio(book.id,0,{format:'audio',minutes:0,duration:null});
+            afterStart?.();
+          }
+          dialog.close();
+        }catch(error){
+          if(printStarted){
+            dialog.close();afterStart?.();
+            notify('Book started with the known page count. Choose Track as audiobook to finish setting up listening.');
+          }else feedback.textContent=error.message;
+        }finally{listen.disabled=false;save.disabled=false;}
+      });
+      content.append(save);
+      if(listen){
+        content.append(listen,element('small','For audiobooks, enter the page count if known; otherwise leave it blank.'));
+      }
+      content.append(cancel);
     }
     const manager = (book,options) => {
-      const control=button('⋯',()=>menu(book.title,options));
+      const control=button('⋯',()=>{if(!busy&&!closed)menu(book.title,options);});
+      control.disabled=busy;
+      controls.push(control);
       control.setAttribute('aria-label','Manage '+book.title);
       return control;
     };
@@ -743,18 +947,42 @@
     }
 
     const openBookshelf=id=>{
-      if(id){preferredBook=id;draw();}
+      if(id){pendingListen='';chosenListen='';preferredBook=id;draw();}
       wheelPanel.parentElement.querySelector('[data-tab="library"]')?.click();
     };
     function spinWheel(again, revision=state?.revision) {
       if(closed||!can('wheel')||wheelMotion||revision!==state?.revision)throw changed();
       return service.spin(revision,again);
     }
+    const listenFor=entry=>listens.find(item=>sameBookIdentity(item,entry.title,entry.author));
+    async function beginAudioWinner(entry,id,revision,known=null) {
+      if(closed||!can('books')||!booksReady||!catalogReady||state?.winner!==id||state.revision!==revision)throw changed();
+      if(books.some(book=>bookTitle(book.title)===bookTitle(entry.title)))
+        throw Error('A print record already exists for this title. Open or restore the original book to keep its reading history.');
+      if(listens.some(book=>bookTitle(book.title)===bookTitle(entry.title)&&!sameBookIdentity(book,entry.title,entry.author)))
+        throw Error('This title has an earlier audiobook with different author details. Review the saved record first.');
+      const audioId=known?.id||await audioTracking.standaloneId(entry.title,entry.author);
+      const remove=can('wheelList')&&localStorage.getItem('wc210-remove-on-start')!=='false';
+      await service.audioCatalog().startWinner(audioId,entry.title,entry.author,id,revision,remove);
+      pickListen(audioId);openBookshelf();
+    }
     function startWinner(id,revision) {
       if(closed||busy||!can('books')||!mineReady||state?.winner!==id||state.revision!==revision)return;
+      if(!booksReady||!catalogReady){notify('Reading history is still connecting. Try again when the shelf is loaded.');return;}
       const entry=wheelEntry(id);
       if(!entry||(entry.removedAt&&!entry.deletedAt))return;
+      const listen=listenFor(entry);
+      if(listen){
+        if(listen.archived){notify('Restore this title from Archived audiobooks first.');return;}
+        return performAction(()=>beginAudioWinner(entry,id,revision,listen));
+      }
       if(isActive(bookById(id))){openBookshelf(id);return;}
+      if(books.some(book=>book.id!==id&&bookTitle(book.title)===bookTitle(entry.title))){
+        notify('This title already has a saved print history. Open or restore that record from Bookshelf.');return;
+      }
+      if(listens.some(book=>bookTitle(book.title)===bookTitle(entry.title))){
+        notify('This title already has an audiobook with different author details. Review the original record.');return;
+      }
       const start=book=>{
         if(closed||!can('books'))throw changed();
         const known=local&&localBooks().some(item=>bookTitle(item.title)===bookTitle(book.title));
@@ -777,7 +1005,7 @@
           openBookshelf(id);
         });
       }
-      startPosition(entry,false,start,()=>openBookshelf(id));
+      startPosition(entry,false,start,()=>openBookshelf(id),!bookById(id)?()=>beginAudioWinner(entry,id,revision):null);
     }
     function presentWheelWinner() {
       const id=state?.winner, entry=wheelEntry(id);
@@ -786,7 +1014,7 @@
       const actions=[];
       if(can('wheel')&&state.wheel.length>=2)actions.push(['Spin Again',()=>performAction(()=>spinWheel(true,revision))]);
       if(can('books')&&mineReady&&(!entry.removedAt||entry.deletedAt))actions.push([
-        entry.deletedAt?'Re-add and start':isActive(bookById(id))?'Open Current Read':'Start Buddy Read',()=>startWinner(id,revision)]);
+        listenFor(entry)?'Open audiobook':entry.deletedAt?'Re-add and start':isActive(bookById(id))?'Open Current Read':'Start Buddy Read',()=>startWinner(id,revision)]);
       winnerRights=[can('wheel'),can('books')].join();
       winnerDialog=showWheelResult(entry,actions,()=>wheel.querySelector('[data-wc292-focus="wheel-result"]'),wheel.querySelector('.wheel-frame'));
     }
@@ -891,7 +1119,7 @@
         const winner=entries[winnerIndex];
         if(can('books')&&mineReady&&(!winner.removedAt||winner.deletedAt)){
           const id=state.winner,revision=state.revision;
-          const start=button(winner.deletedAt?'Re-add and start':isActive(bookById(id))?'Open Current Read':'Start Buddy Read',()=>startWinner(id,revision));
+          const start=button(listenFor(winner)?'Open audiobook':winner.deletedAt?'Re-add and start':isActive(bookById(id))?'Open Current Read':'Start Buddy Read',()=>startWinner(id,revision));
           start.disabled=busy;
           wheel.append(start);
         }
@@ -1041,7 +1269,17 @@
         if(!name){
           feedback.textContent='Enter a title.';return;
         }
-        const matches=books.filter(item=>item.id!==editing?.id&&bookTitle(item.title)===bookTitle(name)&&bookTitle(item.author)===bookTitle(writer));
+        if(!booksReady||!catalogReady){
+          feedback.textContent='The saved bookshelf is still connecting. Try again in a moment.';return;
+        }
+        if(listens.some(item=>bookTitle(item.title)===bookTitle(name))){
+          feedback.textContent='This title already has a saved audiobook. Open or restore it to preserve progress.';return;
+        }
+        const sameTitle=books.filter(item=>item.id!==editing?.id&&bookTitle(item.title)===bookTitle(name));
+        const matches=sameTitle.filter(item=>bookTitle(item.author)===bookTitle(writer));
+        if(sameTitle.length!==matches.length){
+          feedback.textContent='A saved print record with this title has different author details. Review the earlier record first.';return;
+        }
         if(matches.length){
           const original=matches.length===1?matches[0]:null;
           if(editing||!original?.deletedAt){
@@ -1078,7 +1316,8 @@
             await service.start(state.revision,item.id);
             startPosition(item,false,null,()=>{preferredBook=item.id;draw();});
           }
-        }catch(error){feedback.textContent=error.message;}
+        }catch(error){feedback.textContent=error.code==='permission-denied'?
+          'The title could not be saved. Refresh Wheel Child and check your book permissions. Your existing reading history is unchanged.':error.message;}
         finally{save.disabled=false;}
       });
       editor.append(feedback,save,button('Cancel',()=>dialog.close()));
@@ -1164,7 +1403,7 @@
             progressStatus.textContent='Progress saved on this device. Open Edit reading and save to share it online.';
             dialog.close();draw();return;
           }
-          await service.save(book,own.revision,mode,scaled,false);
+          await service.save(book,own.revision,mode,scaled,false,audioFor(viewer));
           clearReadingDraft(book);
           if(dialog.open){
             progressStatus.textContent='Progress saved · '+percent(book,{mode,value:scaled}).toFixed(1)+'%.';
@@ -1200,6 +1439,7 @@
       const check=()=>{
         if(!canStart(bookById(item.id))||state.revision!==revision)throw changed();
       };
+      if(!mineReady)throw new Error('Saved reader progress is still loading. Try again in a moment.');
       check();
       const own=mineFor(item.id);
       const pending=state.winner&&state.winner!==item.id?state.winner:'';
@@ -1251,13 +1491,19 @@
     }
 
     async function changeDnf(item,own){
-      const message=own.dnf
-        ? 'Resume '+item.title+' from your saved progress? Previously earned rewards won’t repeat.'
-        : 'Mark '+item.title+' as Did Not Finish (DNF) for yourself? Your group can see this status. Your progress and earned rewards stay saved. Other readers can continue.';
-      if(!await window.wc244Confirm(message))return;
-      if(closed||selectedBook!==item.id||!isActive(bookById(item.id))||excluded.has(viewer))throw changed();
-      await service.setDnf(item.id,own.revision,!own.dnf);
-      if(!closed&&selectedBook===item.id)progressStatus.textContent=own.dnf?'Resumed at your saved progress.':'Marked DNF for you only.';
+      const onHold=isOnHold(item);
+      const action=own.dnf
+        ? (onHold?'Undo DNF for '+item.title+'?':'Resume '+item.title+' from your saved progress? Previously earned rewards won’t repeat.')
+        : 'Mark '+item.title+' as Did Not Finish (DNF) for yourself? Your group can see this status. Your progress and earned rewards stay saved.';
+      const context=onHold?' The shared book will stay on hold.':own.dnf?'':' Other readers can continue.';
+      if(!await window.wc244Confirm(action+context))return;
+      const current=bookById(item.id);
+      const eligible=onHold?isOnHold(current):selectedBook===item.id&&isActive(current)&&!excluded.has(viewer);
+      if(closed||!eligible)throw changed();
+      await service.setDnf(item.id,own.revision,!own.dnf,onHold);
+      if(closed)return;
+      if(onHold)notify(own.dnf?'DNF undone. The shared book is still on hold.':'Marked DNF for you. The shared book is still on hold.');
+      else if(selectedBook===item.id)progressStatus.textContent=own.dnf?'Resumed at your saved progress.':'Marked DNF for you only.';
     }
 
     function bookOptions(item,own){
@@ -1271,16 +1517,23 @@
         else{
           if(!item.startedAt)options.push(['Edit Book Details',()=>openBookEditor(item)]);
           const revision=state.revision;
-          if(canStart(item))options.push([item.startedAt?'Resume shared book':'Start shared book',()=>startExisting(item,revision)]);
+          if(available(item))options.push([item.startedAt?'Resume shared book':'Start shared book',()=>startExisting(item,revision)]);
           if(isActive(item))options.push(['Archive shared book',()=>service.archive(revision,item.id)]);
           options.push(['Remove Book',()=>removeBook(item)]);
         }
       }
-      if(item.id===selectedBook&&isActive(item)&&!own?.completedAt){
+      if(isOnHold(item)){
+        const listen=listenForMe(item.id);
+        if(listen&&!listen.meter?.done)options.push([listen.paused?'Undo DNF':'DNF for me',()=>changeHeldListen(item,listen)]);
+        else if(!listen&&canMarkDnf(own))options.push([own.dnf?'Undo DNF':'DNF for me',()=>changeDnf(item,own)]);
+      }
+      if(item.id===selectedBook&&isActive(item)&&!finished(item.id)){
         if(own?.dnf)return [...options,['Resume my read',()=>changeDnf(item,own)]];
-        if(own?.revision===0&&own?.value===0&&!Object.hasOwn(own,'start'))options.push(
-          ['Set starting position',()=>startPosition(item,true)]);
-        else if(own&&!excluded.has(viewer))options.push(['DNF for me',()=>changeDnf(item,own)]);
+        if(audioFor(viewer)?.format!=='audio'){
+          if(own?.revision===0&&own?.value===0&&!Object.hasOwn(own,'start'))options.push(
+            ['Set starting position',()=>startPosition(item,true)]);
+          else if(canMarkDnf(own)&&!excluded.has(viewer))options.push(['DNF for me',()=>changeDnf(item,own)]);
+        }
         options.push([excluded.has(viewer)?'Join this read':'Sit out this book',
           ()=>service.setParticipation(item.id,viewer,excluded.has(viewer))]);
       }
@@ -1296,15 +1549,22 @@
         const row=element('li'), label=uid===viewer?'Your progress':readerName(uid)+' progress';
         const entry=uid===viewer?own:readers.find(entry=>entry.uid===uid);
         const heading=element('div');heading.className='row';
-        heading.append(element('strong',label));
-        const amount=entry?percent(book,entry):0;
-        heading.append(element('span',amount.toFixed(1)+'%'));
+        const tracking=audioFor(uid);
+        heading.append(element('strong',label+(tracking?.meter?.done?' · Finished':tracking?.paused?' · DNF':'')));
+        const audio=tracking?.format==='audio';
+        const amount=audio?audioTracking.percent(tracking):entry?percent(book,entry):0;
+        heading.append(element('span',amount===null?'Duration unknown':amount.toFixed(1)+'%'));
+        const units=audio?audioTracking.position(tracking):
+          entry?.mode==='pages'?entry.value+' / '+book.pages+' pages':'';
+        if(units)row.append(heading,element('small',units));
+        else row.append(heading);
+        if(amount===null){roster.append(row);continue;}
         const bar=element('div'),fill=element('div');
         bar.className='bar';fill.className='fill';fill.style.width=amount+'%';
         bar.setAttribute('role','progressbar');
         bar.setAttribute('aria-label',label);
         bar.setAttribute('aria-valuenow',String(amount));
-        bar.append(fill);row.append(heading,bar);roster.append(row);
+        bar.append(fill);row.append(bar);roster.append(row);
       }
       return roster;
     }
@@ -1316,7 +1576,7 @@
       for(const uid of memberIds.filter(uid=>uid!==viewer)){
         const row=element('div');
         const inactive=excluded.has(uid);
-        const dnf=readers.some(entry=>entry.uid===uid&&entry.dnf);
+        const dnf=audioFor(uid)?.paused||readers.some(entry=>entry.uid===uid&&entry.dnf);
         row.append(element('span',readerName(uid)+(dnf?' · DNF':inactive?' · Sitting out':'')));
         if(can('books')&&!dnf)row.append(action(inactive?'Add reader':'Remove reader',()=>service.setParticipation(book.id,uid,inactive)));
         partners.append(row);
@@ -1324,6 +1584,13 @@
       return partners;
     }
 
+    async function changeHeldListen(item,record){
+      const message=record.paused?'Undo your DNF? The shared book will remain archived.':
+        'Mark this audiobook Did Not Finish for yourself? Your saved position is retained; the shared book stays archived.';
+      if(!await window.wc244Confirm(message))return;
+      if(item.id.startsWith('listen-'))await service.audioCatalog().progress(item.id,record.revision,{paused:!record.paused});
+      else await service.saveAudio(item.id,record.revision,{paused:!record.paused});
+    }
     function historySection(title,items,kind){
       const section=libraryLabel(kind,true);
       section.className='wc292-history';
@@ -1341,8 +1608,11 @@
       for(const item of items){
         const own=mineFor(item.id), row=element('li'), info=element('div');
         info.append(element('strong',item.title));
-        const parts=[item.author];
-        if(own?.completedAt){
+        const parts=[item.author],listen=listenForMe(item.id);
+        if(listen){
+          parts.push(listen.meter?.done?'Finished · '+listen.meter.done.toDate().toLocaleDateString():listen.paused?'DNF':'Listening');
+          parts.push(audioTracking.position(listen));
+        }else if(own?.completedAt){
           parts.push(new Date(own.completedAt.toMillis()).toLocaleDateString());
           const known=historyReaders.get(item.id);
           if(known?.length)parts.push('Read with '+known.join(', '));
@@ -1358,12 +1628,47 @@
         const meta=element('small',parts.filter(Boolean).join(' · '));
         meta.className='muted';
         info.append(meta);row.append(info);
-        const options=bookOptions(item,own);
+        const options=item.id.startsWith('listen-')?
+          (item.archived?(listen&&!listen.meter?.done?[[listen.paused?'Undo DNF':'DNF for me',()=>changeHeldListen(item,listen)]]:[])
+           :[['Open audiobook',()=>pickListen(item.id)]]):bookOptions(item,own);
         if(options.length)row.append(manager(item,options));
         list.append(row);
       }
       if(!items.length)list.append(element('li',kind==='removed'?'All removed books are hidden on this device.':'No reads yet.'));
       section.append(list);shelf.append(section);
+    }
+
+    function audioControls(book, own, record) {
+      const section=element('div');
+      const current=()=>!closed&&selectedBook===book.id&&!excluded.has(viewer);
+      const save=changes=>{
+        if(!current())throw changed();
+        return service.saveAudio(book.id,record?.revision||0,changes);
+      };
+      if(record?.format==='audio'){
+        section.append(element('p',audioTracking.listeningStatus(record,rewardEligible(book,own))));
+        if(record.meter?.done)return section;
+        const finish=audioTracking.finishControl(record,save);
+        if(finish&&!own?.dnf)section.append(finish);
+        if(!record.paused&&!own?.dnf)section.append(action('Switch to pages or percentage',async()=>{
+          if(await window.wc244Confirm('Return to your saved pages or percentage? Listening progress stays saved.'))
+            await save({format:'print',paused:false});
+        }));
+        if(!own?.dnf) section.append(action(record.paused?'Resume my listen':'DNF my listen',async()=>{
+          const message=record.paused?'Resume from your saved listening position?':
+            'Mark this audiobook as Did Not Finish for yourself? Your group can see this status. Your position stays saved.';
+          if(await window.wc244Confirm(message))await save({paused:!record.paused});
+        }));
+      }
+      if(!record?.paused&&!own?.dnf){
+        const label=record?.format==='audio'?'Edit listening progress':'Track as audiobook';
+        const edit=button(label,()=>{
+          audioDialog=audioTracking.edit({title:book.title,record,current,save});
+        });
+        edit.dataset.wc292Focus='audio-tracking';
+        section.append(edit);
+      }
+      return section;
     }
 
     function shelfView() {
@@ -1372,28 +1677,29 @@
       shelf.append(heading);
       const hint=element('p','Start a Wheel result or add a book to this Buddy Read.');
       hint.className='hint';shelf.append(hint);
-      const activeBooks=books.filter(isActive);
-      const book=activeBooks.find(item=>item.id===selectedBook);
+      const activeBooks=[...books.filter(isActive),...listens.filter(item=>!item.archived)];
+      const book=chosenListen?null:activeBooks.find(item=>item.id===selectedBook);
       const active=element('div'), label=element('label','Active reads ('+activeBooks.length+')');
       active.className='wc-active-read-row';
       const select=element('select');
       select.dataset.wc292Focus='active-read-picker';
-      if(!book)select.add(new Option('No active book','current'));
+      if(!book&&!chosenListen)select.add(new Option('No active book','current'));
       for(const item of activeBooks){
-        select.add(new Option(item.title+(item.author?' · '+item.author:''),item.id));
+        select.add(new Option((item.id.startsWith('listen-')?'Audio · ':'')+item.title+(item.author?' · '+item.author:''),item.id));
       }
       const revision=state.revision;
       const choices=books.filter(canStart);
       for(const item of choices)select.add(new Option((item.startedAt?'Resume · ':'Start · ')+item.title+
         (item.author?' · '+item.author:''),item.id));
-      select.value=book?.id||'current';
+      select.value=chosenListen||book?.id||'current';
       select.disabled=activeBooks.length+choices.length===0;
       select.onchange=()=>{
         const id=select.value;
         if(activeBooks.some(item=>item.id===id)){
-          preferredBook=id;draw();return;
+          if(id.startsWith('listen-')){pickListen(id);return;}
+          pendingListen='';chosenListen='';preferredBook=id;draw();return;
         }
-        select.value=book?.id||'current';
+        select.value=chosenListen||book?.id||'current';
         const item=choices.find(item=>item.id===id);
         if(item)performAction(()=>startExisting(item,revision));
       };
@@ -1411,6 +1717,7 @@
       shelf.append(label,active);
       if(book){
         const own=mineFor(book.id), memberIds=members(), sittingOut=excluded.has(viewer);
+        const audioRecord=audioFor(viewer), listening=audioRecord?.format==='audio';
         const summary=element('div'), details=element('div');
         summary.className='wc183-read-summary';
         const title=element('strong',book.title), author=element('small',(book.author?book.author+' · ':'')+book.pages+' pages');
@@ -1418,7 +1725,7 @@
         author.className='wc292-current-author';
         details.append(title,author);
         summary.append(details);
-        if(!sittingOut&&!own?.dnf&&!own?.completedAt){
+        if(!listening&&!sittingOut&&!own?.dnf&&!own?.completedAt){
           const edit=button(own?'Edit reading':'Begin my read',()=>own?editReading(book,own):startPosition(book));
           edit.className='wc292-edit-button';
           edit.dataset.wc292Focus='edit-reading';
@@ -1429,18 +1736,25 @@
         shelf.append(summary);
         const card=element('section');
         card.setAttribute('aria-label','Currently reading');
+        if(audioReady&&!sittingOut&&!own?.completedAt)card.append(audioControls(book,own,audioRecord));
+        if(audioRecord?.paused)card.append(element('p','Did Not Finish · Your listening position is saved.'));
         if(own?.dnf)card.append(element('p','Did Not Finish · Your progress and rewards are saved.'),
           action('Resume my read',()=>changeDnf(book,own)));
         else if(sittingOut)card.append(element('p','You are sitting out this book.'),action('Join this read',()=>service.setParticipation(book.id,viewer,true)));
         else if(own?.completedAt)card.append(element('p','You finished this book.'));
-        if(!rewardEligible(book,own))card.append(element('p','Tracking only. This read does not award shared companion rewards.'));
+        if(!listening&&!rewardEligible(book,own))card.append(element('p','Tracking only. This read does not award shared companion rewards.'));
         card.append(progressStatus);
         const draft=readingDraft(book);
-        if(draft&&!own?.completedAt)card.append(element('p','Offline draft · '+percent(book,draft).toFixed(1)+'% on this device.'));
+        if(draft&&!listening&&!own?.completedAt)card.append(element('p','Offline draft · '+percent(book,draft).toFixed(1)+'% on this device.'));
+        if(window.wcBuddyNewsStore?.enabled(viewer)){
+          const evidence=window.WheelChildBuddyNews.checkpoints({groupId,viewer,book,memberIds,readerName,
+            current:()=>!closed&&selectedBook===book.id&&members().join(',')===memberIds.join(',')});
+          card.append(evidence);
+        }
         card.append(progressBars(book,own,memberIds.filter(uid=>!excluded.has(uid)&&!readers.some(entry=>entry.uid===uid&&entry.dnf))));
         const milestones=element('p','Eligible reading milestones at 25%, 50%, 75% and 100% contribute to the shared Pages reward bar.');
         milestones.className='muted';card.append(milestones,readingPartners(book,memberIds));
-        if(own&&!own.completedAt&&!own.dnf&&!sittingOut){
+        if(own&&!listening&&!own.completedAt&&!own.dnf&&!sittingOut){
           const finish=action("I'm finished!",async()=>{
             if(!await window.wc244Confirm('Finish '+book.title+'?'))return '';
             const last=own.mode==='pages'?book.pages:1000;
@@ -1448,7 +1762,7 @@
               if(!saveReadingDraft(book,own.mode,last,true))throw Error('This device could not store the draft.');
               return 'Finish saved on this device. Confirm again online to finish the shared read.';
             }
-            try{await service.save(book,own.revision,own.mode,last,true);}
+            try{await service.save(book,own.revision,own.mode,last,true,audioFor(viewer));}
             catch(error){
               if(error.code==='unavailable'&&saveReadingDraft(book,own.mode,last,true)){
                 return 'Finish saved on this device. Confirm again online to finish the shared read.';
@@ -1461,12 +1775,14 @@
           finish.className='wc187-link';card.append(finish);
         }
         shelf.append(card);
-      }else shelf.append(element('p','There is no current shared book.'));
+      }else if(!chosenListen)shelf.append(element('p','There is no current shared book.'));
+      shelf.append(audioRoot);
       shelf.append(element('hr'));
-      const visible=books.filter(item=>!item.removedAt||mineFor(item.id)?.completedAt);
-      historySection('Reads for This Adventure',visible.filter(item=>!item.removedAt&&!item.archivedAt&&!mineFor(item.id)?.completedAt),'library');
-      historySection('Past Reads',visible.filter(item=>mineFor(item.id)?.completedAt),'past');
-      historySection('Unfinished Reads',visible.filter(item=>item.archivedAt&&!mineFor(item.id)?.completedAt&&!item.removedAt),'unfinished');
+      const visible=[...books.filter(item=>!item.removedAt||finished(item.id)),
+        ...listens.map(item=>({...item,archivedAt:item.archived}))];
+      historySection('Reads for This Adventure',visible.filter(item=>!item.removedAt&&!item.archivedAt&&!listenForMe(item.id)?.paused&&!finished(item.id)),'library');
+      historySection('Past Reads',visible.filter(item=>finished(item.id)),'past');
+      historySection('Unfinished Reads',visible.filter(item=>(item.archivedAt||listenForMe(item.id)?.paused)&&!finished(item.id)&&!item.removedAt),'unfinished');
       const removed=books.filter(item=>item.removedAt&&!item.deletedAt);
       if(can('books')&&removed.length)historySection('Removed books',removed,'removed');
       if(isHost()){
@@ -1482,13 +1798,19 @@
 
     function draw() {
       if (closed) return;
-      const current=state&&(books.find(item=>item.id===preferredBook&&isActive(item))||
+      if(pendingListen&&listens.some(item=>item.id===pendingListen&&!item.archived)){
+        chosenListen=pendingListen;pendingListen='';
+      }
+      if(!listens.some(item=>item.id===chosenListen&&!item.archived))chosenListen='';
+      if(!chosenListen&&!books.some(isActive))chosenListen=listens.find(item=>!item.archived)?.id||'';
+      audioShelf?.select(chosenListen);
+      const current=state&&(listens.find(item=>item.id===chosenListen)||books.find(item=>item.id===preferredBook&&isActive(item))||
         books.find(item=>item.id===selectedBook&&isActive(item))||
         books.find(item=>item.id===state.current&&isActive(item))||books.find(isActive));
-      selectedBook=current?.id||'';
+      selectedBook=chosenListen?'':current?.id||'';
       if(selectedBook&&preferredBook===selectedBook)preferredBook='';
       subscribeToCurrentBook(selectedBook);
-      onBooks?.(books,selectedBook);
+      onBooks?.([...books,...listens.map(item=>({...item,archivedAt:item.archived}))],chosenListen||selectedBook);
       const nextKey=current?.id||'';
       if(nextKey!==loungeKey){loungeKey=nextKey;onCurrent?.(current||null);}
       const focused=document.activeElement;
@@ -1552,12 +1874,20 @@
     function subscribeToCurrentBook(id) {
       if (id !== subscribedBook) {
         stopProgress?.(); stopParticipation?.(); readers=[]; excluded=new Set(); progressDialog?.close();
+        stopAudio?.(); audioDialog?.close(); audioReady=false; audioEntries=[];
         progressStatus.textContent=''; subscribedBook=id;
         const selected=subscribedBook;
         stopProgress=selected ? service.progress(selected,entries=>{
           if (closed || subscribedBook!==selected) return;
           readers=entries; draw();
         },unavailable) : null;
+        stopAudio=selected&&audioTracking ? service.audio(selected,entries=>{
+          if(closed||subscribedBook!==selected)return;
+          audioEntries=entries;audioReady=true;draw();
+        },()=>{
+          if(closed||subscribedBook!==selected)return;
+          audioDialog?.close();audioReady=false;audioEntries=[];draw();
+        }) : null;
         stopParticipation=selected?service.participation(selected,entries=>{
           if(closed||subscribedBook!==selected)return;
           excluded=new Set(entries.filter(item=>!item.active).map(item=>item.uid));draw();
@@ -1593,8 +1923,13 @@
       subscribeToCurrentBook(null);
       notify('');
       watchReadingState();
-      unlisten.push(service.books(entries=>{books=entries;draw();},unavailable));
+      booksReady=false;
+      unlisten.push(service.books((entries,ready)=>{books=entries;booksReady=ready;draw();},()=>{booksReady=false;unavailable();}));
       unlisten.push(service.wheelEntries(entries=>{wheelEntries=entries;draw();},unavailable));
+      if(audioTracking&&service.myListens)unlisten.push(service.myListens(entries=>{
+        listeningHistory=new Map(entries.filter(item=>item.format==='audio').map(item=>[item.book,item]));
+        draw();
+      },()=>{listeningHistory.clear();draw();}));
       unlisten.push(service.mine(entries=>{
         mine=entries;mineReady=true;
         if(mineFor(selectedBook)?.dnf)progressDialog?.close();
@@ -1605,10 +1940,10 @@
     watchSharedReading();
 
     return {
-      refresh(){if(winnerDialog?.open&&winnerRights!==[can('wheel'),can('books')].join())winnerDialog.close();hydrate();draw();},
+      refresh(){audioShelf?.refresh();if(winnerDialog?.open&&winnerRights!==[can('wheel'),can('books')].join())winnerDialog.close();hydrate();draw();},
       close(){
-        closed=true; clearTimeout(readingTimer); stopState?.(); clearTimeout(wheelTimer); wheelTween?.cancel(); winnerDialog?.close(); onCurrent?.(null,true); stopProgress?.(); stopParticipation?.(); dialogs.forEach(dialog=>dialog.close()); unlisten.forEach(stop=>stop());
-        wheel.remove(); shelf.remove(); status.remove(); wheelStatus.remove();
+        closed=true; clearTimeout(readingTimer); stopState?.(); clearTimeout(wheelTimer); wheelTween?.cancel(); winnerDialog?.close(); onCurrent?.(null,true); stopProgress?.(); stopParticipation?.(); stopAudio?.(); audioDialog?.close(); dialogs.forEach(dialog=>dialog.close()); unlisten.forEach(stop=>stop());
+        wheel.remove(); shelf.remove(); audioShelf?.close(); audioRoot.remove(); status.remove(); wheelStatus.remove();
         wheelPanel.parentElement.querySelectorAll('.wc292-return').forEach(node=>node.remove());
         delete document.body.dataset.wc292LocalTab;
       }

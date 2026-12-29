@@ -295,6 +295,22 @@
       }, () => publish(''));
     }
 
+    async function readFavoriteLook(scope) {
+      if (!enabled) return {};
+      const [outfit, decoration] = await Promise.all([
+        getDocFromServer(appearance(scope)), getDocFromServer(decor(scope))
+      ]);
+      const worn = outfit.data() || {};
+      return {costume:worn.costume,backdrop:worn.backdrop,aura:decoration.data()?.aura};
+    }
+
+    async function readOwned(uid) {
+      const ref = collection(db,'wcWardrobeGrants');
+      const snapshot = await getDocsFromServer(query(ref,where('uid','==',uid),limit(251)));
+      if(snapshot.size > 250 || snapshot.metadata.hasPendingWrites) throw Error('Ownership unavailable.');
+      return new Set(snapshot.docs.map(row=>row.data().product));
+    }
+
     function watch(scope, publish, publishBalance) {
       if (!enabled) return () => {};
       function subscribe(ref, next, failed = () => next(null)) {
@@ -348,6 +364,46 @@
       return result;
     }
 
+    const audioTitle=(scope,key)=>doc(wallet(scope),'audioTitles',key);
+    const listening=(scope,id)=>doc(db,'wcSoloAudio',scope.uid,'adventures',scope.adventure,'books',id);
+
+    async function soloAudio(scope,id,revision,changes,metadata,title,current) {
+      const result=await guarded(scope,async(tx,account)=>{
+        const ref=listening(scope,id);
+        const prior=(await tx.get(ref)).data();
+        if(!current() || (prior?.revision||0)!==revision)throw Error('Listening progress changed. Review it again.');
+        if(prior&&!prior.walletKey)return {legacy:true};
+        const key=prior?.walletKey||bookKey(scope,title||metadata.title);
+        const book=(await tx.get(doc(wallet(scope),'books',key))).data();
+        const link=(await tx.get(audioTitle(scope,key))).data();
+        if(link && link.id!==id)throw Error('Use the original listening record for this title.');
+        if(id.startsWith('listen-')?book:!book||book.done)throw Error('Open the original active read for this title.');
+        const retired=(await tx.get(doc(wallet(scope),'retiredBooks',key))).data();
+        const audio=window.WheelChildAudiobooks;
+        const rewardEligible=(!book||book.start<=book.pages*750)&&(retired?.marks||0)<4;
+        const value={...prior,...metadata,...audio.next(prior,changes),walletKey:key,creature:sourceKey(scope),credited:0,rewardEligible};
+        if(book){value.printTitle=book.title;value.printPages=book.pages;}
+        value.peakMinutes=Math.max(prior?.peakMinutes||0,value.minutes);
+        value.meter=audio.advanceMeter(prior,value,{finish:changes.finish,
+          eligible:rewardEligible,printFloor:Math.max(book?.marks||0,retired?.marks||0),
+          timestamp:serverTimestamp,bonus:book?completion(book.pages):audio.lengthReward(prior?.meter?.length||value.duration).xp});
+        const xp=value.meter?.paid||0;
+        if(xp){
+          const old=(await tx.get(source(scope))).data();
+          if(!old)throw Error('Select an enrolled companion first.');
+          const update={action:'listen',book:key};
+          if(old.species==='leviathan'&&Number.isInteger(old.eligible))update.eligible=old.eligible+Number(!!changes.finish);
+          credit(tx,scope,account,old,old.xp+xp,update);
+        }
+        if(!link)tx.set(audioTitle(scope,key),{id});
+        if(!current())throw Error('The active reader changed.');
+        tx.set(ref,value);
+        return {xp};
+      });
+      if(result.xp&&changes.finish&&scope.species==='leviathan')await certify(scope);
+      return result;
+    }
+
     async function soloBook(scope, event) {
       if (!enabled) return {legacy: true};
       const result = await guarded(scope, async (tx, account) => {
@@ -379,7 +435,12 @@
         const next = eligible ? Math.max(book.marks, marks(peak, book.pages)) : book.marks;
         const done = event.type === 'finish';
         if (book.position === event.position && !done) return {xp: 0};
-        const xp = eligible ? (next - book.marks) * 25 + (done ? completion(book.pages) : 0) : 0;
+        const link=(await tx.get(audioTitle(scope,key))).data();
+        const audio=link&&(await tx.get(listening(scope,link.id))).data();
+        if(audio && audio.format!=='print')throw Error('Return to pages or percentage before saving.');
+        const meter=audio?.meter;
+        const floor=Math.max(book.marks,meter?.marks||0);
+        const xp = eligible && !(meter?.origin*4>meter?.length*3) ? Math.max(0,next-floor) * 25 + (done ? completion(book.pages) : 0) : 0;
         if (xp) {
           const old = (await tx.get(source(scope))).data();
           if (!old) throw Error('This companion is awaiting wallet enrollment.');
@@ -555,7 +616,7 @@
       });
     }
 
-    return {load, watch, watchOwned, settle, sharedUpdated, buy, equip, soloCare, soloBook, currentScope, configure, protectedSolo, enroll, prepareGroupEnrollment, retireSolo, prepareSharedSource, deferSolo, flushSolo, hasPending, icons, discoveredCalf, selectIcon, watchIcon, watchEmote, sendEmote, enrollmentEnabled:uid=>enrollment && !!uid && pilotUid===uid, protectedActive:()=>enabled, behemothUnlocked:uid=>uid===unlockUid&&behemoth};
+    return {load, readOwned, readFavoriteLook, watch, watchOwned, settle, sharedUpdated, buy, equip, soloCare, soloBook, soloAudio, currentScope, configure, protectedSolo, enroll, prepareGroupEnrollment, retireSolo, prepareSharedSource, deferSolo, flushSolo, hasPending, icons, discoveredCalf, selectIcon, watchIcon, watchEmote, sendEmote, enrollmentEnabled:uid=>enrollment && !!uid && pilotUid===uid, protectedActive:()=>enabled, behemothUnlocked:uid=>uid===unlockUid&&behemoth};
   }
 
   window.WheelChildWallet = {connect};

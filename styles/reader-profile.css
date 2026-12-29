@@ -65,7 +65,24 @@ html body #wcProfileOverlay .wc-profile-card {
   overflow:hidden;
   margin-bottom:5px;
 }
-.wc-reader-favorite-scene > img { position:relative; width:100%; height:100%; object-fit:contain; }
+#wcProfileOverlay .wc-reader-favorite-scene[data-ground] {
+  background-image:var(--wc-landscape);
+  background-position:center var(--wc-origin);
+  background-size:cover;
+}
+#wcProfileOverlay .wc-reader-favorite-scene > img {
+  position:absolute;
+  left:50%;
+  bottom:var(--wc-gap,0%);
+  width:91%;
+  height:var(--wc-height,100%);
+  transform:translateX(-50%);
+  object-fit:contain;
+  object-position:center bottom;
+}
+#wcProfileOverlay .wc-reader-favorite-scene[data-wc-toned] > img {
+  filter:saturate(.84) brightness(.98) contrast(.97);
+}
 #wcReaderAchievements {
   margin:18px 0;
   padding:14px;
@@ -405,6 +422,5 @@ html body #wcProfileOverlay .wc226-panel .wc227-initial-grid button:not([aria-pr
 #wcProfileOverlay .wc-profile-card #galleryMore {justify-self:start}
 #wcProfileOverlay .wc-profile-card #wcReaderBooks {margin-bottom:10px}
 
-#wcProfileOverlay #wcReaderFavoritePreview img { width:min(100%,156px); height:135px; object-fit:contain; }
 #wcProfileOverlay #wcReaderFavoritePreview figcaption {color:var(--secondary);font-size:.88rem}
 #wcProfileOverlay #wcReaderCurrent #currentList:empty {display:none}

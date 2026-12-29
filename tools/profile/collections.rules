@@ -1,0 +1,63 @@
+  // Permanent private collection discovery. The source's species is protected
+  // by the wardrobe ledger; a host's mutable presentation stage is not proof.
+  function collectionsSpecies() {
+   return ['cat','otter','wolf','griffin','dragon','phoenix','leviathan','behemoth'];
+  }
+  function collectionsEvolutionSteps(species) {
+   return species in ['cat','otter'] ? [2,4]
+    : species in ['wolf','griffin'] ? [3,6]
+    : species in ['dragon','phoenix'] ? [3,5,8] : [2,5,10,15];
+  }
+  function collectionsMember(groupId,uid,data) {
+   return data.get('closedAt',null) == null && uid in data.memberIds
+    && (data.hostId == uid || buddyAccepted(groupId,uid));
+  }
+  function collectionsEarned(groupId,creature,species,stage) {
+   let reward = get(/databases/$(database)/documents/wcGroups/$(groupId)/readingRewards/$(creature)).data;
+   let steps = collectionsEvolutionSteps(species);
+   let threshold = steps[stage-1];
+   // Do not use the host-controlled baseline, projected stage, or progress.
+   return species in ['dragon','phoenix','leviathan']
+    ? reward.completed >= threshold : reward.units >= 2*threshold;
+  }
+  function collectionsHappy(groupId,creature) {
+   let care = get(/databases/$(database)/documents/wcGroups/$(groupId)/companionCare/$(creature)).data;
+   let elapsed = request.time.toMillis() - care.updated;
+   return care.happiness - (elapsed > 0 ? elapsed : 0) >= 777600000;
+  }
+  function collectionsNewReveal(groupId,uid,creature,stage) {
+   let path = /databases/$(database)/documents/wcGroups/$(groupId)/evolutionReveals/$(uid)/companions/$(creature);
+   let prior = exists(path) ? get(path).data.stage : 0;
+   // Higher discovery is only written alongside an actual new personal reveal.
+   // An old reveal cannot retroactively certify what its owner had earned then.
+   return getAfter(path).data.stage == stage && prior+1 == stage;
+  }
+  function collectionsDiscovery(uid,species,data) {
+   let groupId = data.group;
+   let creature = data.creature;
+   let active = get(/databases/$(database)/documents/wcGroups/$(groupId)/companionCare/_current).data;
+   let groupPath = /databases/$(database)/documents/wcGroups/$(groupId);
+   let source = get(wardrobeSource('g~'+groupId,creature)).data;
+   return data.keys().hasOnly(['group','creature','stage'])
+    && species in collectionsSpecies()
+    && groupId is string && groupId.matches('[A-Za-z0-9][A-Za-z0-9_-]{0,99}')
+    && creature is string && creature.matches('[A-Za-z0-9][A-Za-z0-9_-]{0,99}')
+    && data.stage is int && data.stage >= 0 && data.stage <= collectionsEvolutionSteps(species).size()
+    && collectionsMember(groupId,uid,get(groupPath).data)
+    && collectionsMember(groupId,uid,getAfter(groupPath).data)
+    && active.careId == creature && active.species == species && source.species == species
+    && (data.stage == 0
+     || collectionsEarned(groupId,creature,species,data.stage)
+      && (species == 'otter' || collectionsHappy(groupId,creature))
+      && collectionsNewReveal(groupId,uid,creature,data.stage));
+  }
+  match /wcCollectionsDiscovery/{uid}/forms/{species} {
+   allow get: if logged() && self() == uid;
+   allow list: if logged() && self() == uid && request.query.limit <= 8;
+   allow create: if logged() && self() == uid
+    && collectionsDiscovery(uid,species,request.resource.data);
+   allow update: if logged() && self() == uid
+    && request.resource.data.stage > resource.data.stage
+    && collectionsDiscovery(uid,species,request.resource.data);
+   allow delete: if false;
+  }
