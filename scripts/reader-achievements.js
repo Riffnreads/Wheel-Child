@@ -56,6 +56,39 @@
     return item;
   }
 
+  const criteria={
+    totalCompletedBooks:'Finish distinct books with both a title and an author.',
+    verifiedBuddyBooksCompleted:'Finish distinct books in verified Buddy Reads.',
+    validEvolutionAchieved:'Reveal a companion’s first evolution or higher.',
+    mythicFinalFormsAttained:'Reach the final form of Leviathan or Behemoth.',
+    distinctOwnedCosmetics:'Own different cosmetic items on your account.',
+    distinctDiscoveredForms:'Discover different companion forms across species and stages.'
+  };
+  const summary=el('achievementSummary');
+  const note=el('achievementHistoryNote');
+  function galleryCard(state,family){
+    const level=tier(state,family), count=metric(state,family.metric);
+    const targets=family.tiers;
+    const item=node('article');
+    const art=new Image();
+    art.src=family.asset;
+    art.alt='';
+    if(!level)item.dataset.locked='';
+    const copy=node('div');
+    const tierText=targets.length>1?' · Tier '+level+' of '+targets.length:'';
+    const description=family.id==='first-chapter'?'Finish a book with a title and author.'
+      : family.id==='bookbound'?'Finish a book in a verified Buddy Read.':criteria[family.metric];
+    copy.append(node('strong',family.name),node('small',level?'Earned'+tierText:'Locked'),
+      node('p',description));
+    const progress=level===targets.length
+      ? (targets.length===1?'1 / 1 · Goal reached':targets[level-1]+' reached · Top tier')
+      : count+' / '+targets[level]+(level?' · Next tier':' · To unlock');
+    copy.append(node('b',progress));
+    if(targets.length>1)copy.append(node('span','Tier goals  '+targets.join(' · ')));
+    item.append(art,copy);
+    return item;
+  }
+
   function render(session){
     if(!active(session)||!session.state||!session.families)return;
     el('wcReaderAchievementsOpen').disabled=false;
@@ -67,16 +100,25 @@
       if(family)showcase.append(card(state,family));
     }
     if(!showcase.children.length)showcase.append(node('p','Choose up to three earned achievements in View All.'));
+    const focused=list.contains(document.activeElement)?document.activeElement.dataset.family:null;
+    const scroller=list.parentElement;
+    const offset=scroller.scrollTop;
+    summary.textContent=earned.length+' of '+families.length+' earned · '+state.slots.length+' of 3 featured';
+    note.textContent=session.missingAuthor
+      ? 'Some finished books have no author listed. They appear in history, but only distinct title and author pairs count toward book achievements.'
+      : 'Each title and author pair counts once toward book achievements, even on rereads.';
     list.replaceChildren();
     for(const family of families){
       const row=node('li');
-      row.append(card(state,family));
+      row.append(galleryCard(state,family));
       const featured=state.slots.includes(family.id);
       if(tier(state,family)){
-        const action=node('button',featured?'Remove from showcase':'Feature achievement');
+        const action=node('button',featured?'Remove':'Feature');
         action.type='button';
+        action.dataset.family=family.id;
         action.disabled=session.saving||!featured&&state.slots.length>=3;
         action.setAttribute('aria-label',(featured?'Remove ':'Feature ')+family.name);
+        action.setAttribute('aria-pressed',String(featured));
         action.onclick=()=>{
           update(session,{}, {id:family.id,feature:!featured},family.id);
         };
@@ -84,6 +126,8 @@
       }
       list.append(row);
     }
+    scroller.scrollTop=offset;
+    if(focused)list.querySelector('button[data-family="'+focused+'"]')?.focus({preventScroll:true});
     status.textContent='';
   }
 
@@ -95,7 +139,10 @@
       try {
         session.state=await window.wcPrivateMilestones.update(session.uid,evidence,slots);
       } catch {
-        if(active(session))status.textContent='Could not verify achievement progress.';
+        if(active(session)){
+          status.textContent='Could not verify achievement progress.';
+          if(dialog.open)summary.textContent=status.textContent;
+        }
         return;
       } finally {
         session.saving=false;
@@ -125,6 +172,8 @@
   async function completed({detail}){
     const session=current;
     if(!active(session)||detail.uid!==session.uid)return;
+    session.missingAuthor=detail.completed.some(book=>typeof book.title==='string'&&book.title.trim()&&
+      (typeof book.author!=='string'||!book.author.trim()));
     const ids=await Promise.all(detail.completed.filter(book=>
       typeof book.title==='string'&&book.title.trim()&&typeof book.author==='string'&&book.author.trim()
     ).map(async book=>({id:await window.WheelChildReading.bookIdentity(book.title,book.author),buddy:book.verifiedBuddy})));
@@ -134,6 +183,7 @@
   function clear(){
     current?.stop?.();
     current=undefined;
+    summary.textContent=note.textContent='';
     el('wcReaderAchievementsOpen').disabled=true;
     if(dialog.open)dialog.close();
     list.replaceChildren();
@@ -165,7 +215,10 @@
     if(!active(current)||!current.state)return;
     render(current);
     dialog.showModal();
+    list.parentElement.scrollTop=0;
   };
+  // Escape belongs to the topmost dialog. Leave native dismissal intact.
+  dialog.addEventListener('keydown',event=>{if(event.key==='Escape')event.stopPropagation();});
   dialog.addEventListener('close',()=>{if(active(current))el('wcReaderAchievementsOpen').focus();});
   document.addEventListener('wc:reader-milestone-evidence',completed);
   document.addEventListener('wc:collections-membership',()=>{if(active(current))companions(current);});

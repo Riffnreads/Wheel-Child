@@ -75,9 +75,14 @@
     const horizon = narrow.matches ? .29 : .24;
     const floor = .88;
     const spread = narrow.matches ? .236 : .183;
+    // The contact plane stays fixed. Past it, accelerate the foreground
+    // vertically without changing their established scale: a tall prop's top had been
+    // lingering in front of the following row even after its feet passed Atlas.
+    // Apply the same projection to the moving floor; no pop at depth 1.
+    const foregroundExit = 3.5 * Math.max(0, depth - 1) ** 2;
     return {
       x: w * (.5 + (lane - 1) * spread * (.08 + .92 * depth)),
-      y: h * (horizon + (floor - horizon) * depth),
+      y: h * (horizon + (floor - horizon) * depth + foregroundExit),
       scale: .13 + .87 * depth
     };
   }
@@ -132,10 +137,13 @@
     }
   }
 
-  function paintProps(w, h) {
+  function paintProps(w, h, foreground = false) {
     const track = rounds?.[round];
     if (!track || !['running', 'paused', 'failed'].includes(mode)) return;
     for (const row of [...track.rows].reverse()) {
+      // Rows beyond Atlas are behind him; an already crossed row passes
+      // in front of him and exits. A collision still freezes on contact.
+      if ((row.time < run.time) !== foreground) continue;
       const distance = 1 - (row.time - run.time) / track.lookahead;
       if (distance < -.5 || distance > 1.55) continue;
       const depth = depthAt(distance);
@@ -206,6 +214,7 @@
     paintFloor(w, h);
     paintProps(w, h);
     drawAtlas(w, h);
+    paintProps(w, h, true);
   }
 
   function setMode(next) {
@@ -216,7 +225,16 @@
 
   function describeApproach(track) {
     const next = track.rows.find(row => row.time >= run.time && row.time - run.time <= track.lookahead);
-    if (!next || next === reminder) return;
+    if (!next) {
+      // The old row has passed. Don't leave its lane instructions showing
+      // during the clear beat, when the player is free to reposition.
+      if (reminder) {
+        reminder = null;
+        cue.textContent = 'Clear ahead · Reposition';
+      }
+      return;
+    }
+    if (next === reminder) return;
     reminder = next;
     // Keep one short instruction per occupied lane so wrapping cannot
     // push the centered game surface up or down as each row passes.

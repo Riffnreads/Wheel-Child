@@ -3,6 +3,8 @@
 const SEARCH_URL = 'https://openlibrary.org/search.json';
 const COVER_ROOT = 'https://covers.openlibrary.org/b/';
 const RESULT_LIMIT = 8;
+const CANDIDATE_LIMIT = 24;
+const EDITION_LIMIT = 24;
 const CACHE_SIZE = 32;
 const CACHE_MS = 15 * 60 * 1000;
 const START_GAP_MS = 1100;
@@ -57,7 +59,7 @@ function summarize(payload,isbn=null) {
   }
   const books = [];
   const seen = new Set();
-  for (const item of payload.docs.slice(0, RESULT_LIMIT)) {
+  for (const item of payload.docs.slice(0, CANDIDATE_LIMIT)) {
     const title = clean(item?.title).slice(0, 150);
     if (!title) continue;
     const author = Array.isArray(item.author_name)
@@ -79,9 +81,40 @@ function summarize(payload,isbn=null) {
     else if(edition)coverRef={kind:'olid',id:edition};
     if(coverRef)coverRef=Object.freeze({...coverRef,...(work?{work}:{}),...(edition?{edition}:{})});
     const year=Number.isInteger(item.first_publish_year)&&item.first_publish_year>0&&item.first_publish_year<10000?item.first_publish_year:null;
-    books.push(Object.freeze({ title, author, coverRef, detail:[year,work||edition].filter(Boolean).join(' · ') }));
+    books.push(Object.freeze({ title, author, coverRef, work, detail:[year,work||edition].filter(Boolean).join(' · ') }));
   }
   return Object.freeze(books);
+}
+
+// Ranking uses exact, normalized labels rather than provider search order alone.
+const normalizedLabel = value => clean(value).toLowerCase();
+function matches(book,title,author) {
+  return normalizedLabel(book.title)===normalizedLabel(title)&&(!author||normalizedLabel(book.author)===normalizedLabel(author));
+}
+function ranked(books,title,author) {
+  const t=normalizedLabel(title),a=normalizedLabel(author);
+  const score=b=>(normalizedLabel(b.title)===t?4:0)+(a&&normalizedLabel(b.author)===a?2:0)+(b.coverRef?1:0);
+  const unique=new Map();
+  for(const b of books){const id=b.work||b.coverRef?.work||b.coverRef?.edition||JSON.stringify([b.title,b.author,b.coverRef]);if(!unique.has(id))unique.set(id,b);}
+  return Object.freeze([...unique.values()].sort((a,b)=>score(b)-score(a)).slice(0,RESULT_LIMIT));
+}
+function summarizeEditions(payload,work,title,author){
+  if(!Array.isArray(payload?.entries))throw new CatalogError('response','The edition list could not be read.');
+  const out=[],seen=new Set();
+  for(const item of payload.entries.slice(0,EDITION_LIMIT)){
+    const edition=editionId(item?.key);
+    if(!edition||seen.has(edition))continue;
+    // The response is scoped by the verified work URL. Reject conflicting work IDs.
+    if(Array.isArray(item.works)&&item.works.length&&!item.works.some(w=>workId(w?.key)===work))continue;
+    seen.add(edition);
+    const cover=Array.isArray(item.covers)?item.covers.find(coverId):undefined;
+    const publisher=Array.isArray(item.publishers)?item.publishers.map(clean).filter(Boolean).slice(0,2).join(', ').slice(0,120):'';
+    const published=clean(item.publish_date).slice(0,60);
+    out.push(Object.freeze({title:clean(item.title).slice(0,150)||title,author,edition,
+      detail:[publisher,published,edition].filter(Boolean).join(' · '),
+      coverRef:cover?Object.freeze({kind:'id',id:cover,work,edition}):null}));
+  }
+  return Object.freeze(out.sort((a,b)=>Number(!!b.coverRef)-Number(!!a.coverRef)));
 }
 
 function wait(ms, signal) {
@@ -110,7 +143,7 @@ export function createOpenLibraryCatalog({ fetchSearch = globalThis.fetch } = {}
   let startAfter = 0;
   let limitedUntil = 0;
 
-  async function request(params,signal,isbn=null) {
+  async function request(params,signal,isbn=null,selectedWork=null) {
     while (true) {
       signal.throwIfAborted();
       const now=performance.now();
@@ -118,10 +151,10 @@ export function createOpenLibraryCatalog({ fetchSearch = globalThis.fetch } = {}
       if(now>=startAfter){startAfter=now+START_GAP_MS;break;}
       await wait(startAfter-now,signal);
     }
-    const url=new URL(SEARCH_URL);
+    const url=new URL(selectedWork?'https://openlibrary.org/works/'+selectedWork.work+'/editions.json':SEARCH_URL);
     for(const [key,value] of Object.entries(params))if(value)url.searchParams.set(key,value);
-    url.searchParams.set('fields','key,title,author_name,cover_i,editions,editions.key,isbn,first_publish_year');
-    url.searchParams.set('limit',String(RESULT_LIMIT));
+    if(!selectedWork)url.searchParams.set('fields','key,title,author_name,cover_i,editions,editions.key,isbn,first_publish_year');
+    url.searchParams.set('limit',String(selectedWork?EDITION_LIMIT:CANDIDATE_LIMIT));
     const deadline=new AbortController();
     const timeout=setTimeout(()=>deadline.abort(new CatalogError('timeout','The catalog did not respond in time. You can enter the book manually.')),REQUEST_MS);
     const request=AbortSignal.any([signal,deadline.signal]);
@@ -133,7 +166,8 @@ export function createOpenLibraryCatalog({ fetchSearch = globalThis.fetch } = {}
         throw new CatalogError('rate-limit','The catalog is temporarily limiting searches. Try again later or enter the book manually.');
       }
       if(!response.ok)throw new CatalogError('http','The catalog is unavailable. You can enter the book manually.');
-      const books=summarize(await response.json(),isbn);
+      const payload=await response.json();
+      const books=selectedWork?summarizeEditions(payload,selectedWork.work,selectedWork.title,selectedWork.author):summarize(payload,isbn);
       request.throwIfAborted();return books;
     }catch(error){
       request.throwIfAborted();
@@ -153,10 +187,17 @@ export function createOpenLibraryCatalog({ fetchSearch = globalThis.fetch } = {}
     if(hit&&hit.expiresAt>Date.now()){cache.delete(key);cache.set(key,hit);return hit.books;}
     cache.delete(key);
     let books=isbn?await request({isbn},signal,isbn):[];
-    if(!books.length&&title.length>=2)books=await request({title,author},signal);
-    // A normal combined query is useful for separately indexed authors/titles.
-    // It is deliberately limited to one fallback, not recursive scraping.
-    if(!books.length&&title.length>=2&&author)books=await request({q:title+' '+author},signal);
+    if(!books.length&&title.length>=2){
+      books=await request({title,author},signal);
+      // One bounded refinement, never a recursive search or background request.
+      if(!books.some(b=>matches(b,title,author))&&author){
+        books=[...books,...await request({q:title+' '+author},signal)];
+      }else if(!author&&books.length===CANDIDATE_LIMIT&&!books.some(b=>matches(b,title,''))){
+        const quoted='"'+title.replace(/[\\"]/g,'\\$&')+'"';
+        books=[...books,...await request({title:quoted},signal)];
+      }
+    }
+    books=ranked(books,title,author);
     signal.throwIfAborted();
     cache.set(key,{books,expiresAt:Date.now()+CACHE_MS});
     if(cache.size>CACHE_SIZE)cache.delete(cache.keys().next().value);
@@ -166,11 +207,13 @@ export function createOpenLibraryCatalog({ fetchSearch = globalThis.fetch } = {}
   function createSession() {
     let active = null;
     let selections = new WeakMap();
+    let editionSelections = new WeakMap();
 
     function reset() {
       active?.abort();
       active = null;
       selections = new WeakMap();
+      editionSelections = new WeakMap();
     }
 
     return {
@@ -194,8 +237,32 @@ export function createOpenLibraryCatalog({ fetchSearch = globalThis.fetch } = {}
         }
       },
       select(row) {
-        if (!selections.has(row)) throw new CatalogError('selection', 'Choose a book from the current search results.');
-        const {title,author,coverRef}=selections.get(row);return Object.freeze({title,author,coverRef});
+        const book=selections.get(row)||editionSelections.get(row);
+        if(!book)throw new CatalogError('selection','Choose a book from the current search results.');
+        const {title,author,coverRef}=book;return Object.freeze({title,author,coverRef});
+      },
+      canChooseEditions(row){return !!workId(selections.get(row)?.work);},
+      async editions(row){
+        const selected=selections.get(row),work=workId(selected?.work);
+        if(!work)throw new CatalogError('selection','Choose a catalog work with available editions first.');
+        active?.abort();editionSelections=new WeakMap();
+        const controller=new AbortController();active=controller;
+        const key='editions:'+work;
+        try{
+          let books=cache.get(key);
+          if(books?.expiresAt>Date.now())books=books.books;
+          else{
+            books=await request({},controller.signal,null,{work,title:selected.title,author:selected.author});
+            controller.signal.throwIfAborted();
+            cache.set(key,{books,expiresAt:Date.now()+CACHE_MS});
+            if(cache.size>CACHE_SIZE)cache.delete(cache.keys().next().value);
+          }
+          controller.signal.throwIfAborted();
+          return Object.freeze(books.map(book=>{
+            const result=Object.freeze({title:book.title,author:selected.author,detail:book.detail,hasCover:!!book.coverRef});
+            editionSelections.set(result,{...book,author:selected.author});return result;
+          }));
+        }finally{if(active===controller)active=null;}
       },
     };
   }

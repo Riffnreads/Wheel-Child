@@ -308,7 +308,7 @@ body[data-wc-screen="menu"] .menu-landing .menu-buttons .menu-action small{
 }
 </style>
 
-<link rel="stylesheet" href="styles/companion-selection.css">
+<link rel="stylesheet" href="styles/companion-selection.css?v=440e6295f061">
 <style id="wc-create-mobile-scroll-panel">
 /* Create Buddy Read: fixed library backdrop + independently scrolling framed panel. */
 @media (max-width: 600px) {
@@ -549,9 +549,9 @@ html body #wcAccountGate .wc-account-card button {margin:5px 0;box-sizing:border
 #wc244Dialog{box-sizing:border-box;width:min(440px,calc(100% - 32px));max-height:85dvh;overflow:auto;background:#241a32;color:#f8e9d0;border:1px solid #b99a5b;border-radius:18px;padding:22px;box-shadow:0 16px 60px #000a;font:inherit;margin:auto;position:fixed;inset:0}#wc244Dialog::backdrop{background:#080510bd}#wc244Dialog h3{color:#e8c88b;margin:0 0 12px;font-size:1.25rem}#wc244Dialog p{white-space:pre-wrap;line-height:1.5;margin:0 0 16px}#wc244Dialog input,#wc244Dialog textarea{box-sizing:border-box;width:100%;background:#160f24;color:#fff;border:1px solid #8c7654;border-radius:9px;padding:12px;font:inherit;font-size:16px;margin-bottom:16px}#wc244Dialog textarea{min-height:130px;resize:vertical}#wc244Dialog .wc244Actions{display:flex;gap:10px;justify-content:flex-end}#wc244Dialog button{flex:1;min-height:44px;border:1px solid #a88a54;border-radius:9px;background:#39284b;color:#f8e9d0;font:inherit;cursor:pointer}#wc244Dialog button[data-ok]{background:#e1c183;color:#21162e;font-weight:bold}#wc244Dialog [hidden]{display:none!important}
 </style><script id="wc244Dialogs">(()=>{
 let queue=Promise.resolve();function ask(kind,message,value=''){const run=()=>new Promise(resolve=>{const d=document.createElement('dialog');d.id='wc244Dialog';d.setAttribute('aria-labelledby','wc244Title');d.setAttribute('aria-describedby','wc244Message');d.innerHTML='<h3 id="wc244Title"></h3><p id="wc244Message"></p><div class="wc244Actions"><button type="button" data-cancel>Cancel</button><button type="button" data-ok>Continue</button></div>';d.querySelector('h3').textContent=kind==='prompt'?'Enter details':kind==='alert'?'Wheel Child':'Confirm action';d.querySelector('p').textContent=message;const actions=d.querySelector('.wc244Actions'),cancel=d.querySelector('[data-cancel]'),ok=d.querySelector('[data-ok]');let field; if(kind==='prompt'){field=document.createElement(message.includes('one per line')?'textarea':'input');field.value=value;field.setAttribute('aria-label',message);d.insertBefore(field,actions);ok.textContent='Save'}else if(kind==='alert'){cancel.hidden=true;ok.textContent='OK'}const previous=document.activeElement;let done=false;function finish(accepted){if(done)return;done=true;const result=kind==='prompt'?(accepted?field.value:null):accepted;d.close();d.remove();if(previous?.isConnected&&!previous.closest('[hidden]'))previous.focus({preventScroll:true});resolve(result)}cancel.onclick=()=>finish(false);ok.onclick=()=>finish(true);d.addEventListener('cancel',e=>{e.preventDefault();finish(false)});d.addEventListener('keydown',e=>{if(e.key==='Enter'&&field&&field.tagName!=='TEXTAREA'){e.preventDefault();finish(true)}});document.body.append(d);d.showModal();(field|| (kind==='confirm'?cancel:ok)).focus();if(field?.tagName==='INPUT')field.select();});const result=queue.then(run);queue=result.catch(()=>{});return result}window.wc244Confirm=m=>ask('confirm',m);window.wc244Prompt=(m,v='')=>ask('prompt',m,v);window.wc244Alert=m=>ask('alert',m);
-})();</script><link rel="stylesheet" href="styles/library-home.css"><link rel="stylesheet" href="styles/library-hub.css"><link rel="stylesheet" href="styles/evolution-cinematics.css"><link rel="stylesheet" href="styles/collections.css">
-<link rel="stylesheet" href="styles/reader-profile.css">
-<link rel="stylesheet" href="styles/mini-games.css"><link rel="stylesheet" href="styles/reading-circle.css"><script defer src="scripts/mini-games.js"></script><link rel="stylesheet" href="styles/library-dash.css"><script defer src="scripts/library-dash-course.js?v=680521b89b06"></script><script defer src="scripts/library-dash.js?v=95ecfbfad0b0"></script><link rel="stylesheet" href="styles/shelf-fit.css"><script defer src="scripts/shelf-fit-puzzle.js"></script><script defer src="scripts/shelf-fit.js"></script><link rel="stylesheet" href="styles/reading-bingo.css"></head><body><div id="wcAccountGate"><div class="wc-account-card"><button id="wc235AuthMute" type="button" aria-label="Mute all audio"></button><h1>Wheel Child</h1><p>Every story deserves a companion.</p><div id="wcAuthForm"><input id="wcAuthEmail" type="email" autocomplete="email" placeholder="Email address"><input id="wcAuthPassword" type="password" autocomplete="current-password" placeholder="Password (6+ characters)"><input id="wcAuthConfirm" type="password" autocomplete="new-password" placeholder="Confirm password" hidden><button id="wcAuthSubmit" type="button">Sign In</button><button id="wcAuthGoogle" type="button">Continue with Google</button><button id="wcAuthSwitch" class="wc-link" type="button">Create an Account</button><button id="wcAuthReset" class="wc-link" type="button">Forgot password?</button></div><div id="wcChooseUsername" hidden><h2>Choose Your Username</h2><p>What should your fellow readers call you?</p><input id="wcNewUsername" autocomplete="nickname" maxlength="24" placeholder="Username (3–24 characters)"><button id="wcSaveUsername" type="button">Continue to Wheel Child →</button></div><p id="wcAuthStatus" class="wc-account-error" role="status"></p><small>Your adventures are saved to your Wheel Child account and follow you to any device.</small></div></div><section id="companionMenu" hidden><div class="wc-title-paint" aria-hidden="true"></div><div class="wc-eye-glow" aria-hidden="true"></div><div class="wc-water-ripple" aria-hidden="true"></div>
+})();</script><link rel="stylesheet" href="styles/library-home.css?v=767c31043fca"><link rel="stylesheet" href="styles/library-hub.css"><link rel="stylesheet" href="styles/evolution-cinematics.css"><link rel="stylesheet" href="styles/collections.css">
+<link rel="stylesheet" href="styles/reader-profile.css?v=3501cc8a1174">
+<link rel="stylesheet" href="styles/mini-games.css"><link rel="stylesheet" href="styles/reading-circle.css?v=199272583f3b"><script defer src="scripts/mini-games.js"></script><link rel="stylesheet" href="styles/library-dash.css"><script defer src="scripts/library-dash-course.js?v=026bf7f9fdef"></script><script defer src="scripts/library-dash.js?v=f04acfe0842b"></script><link rel="stylesheet" href="styles/shelf-fit.css"><script defer src="scripts/shelf-fit-puzzle.js"></script><script defer src="scripts/shelf-fit.js"></script><link rel="stylesheet" href="styles/reading-bingo.css"></head><body><div id="wcAccountGate"><div class="wc-account-card"><button id="wc235AuthMute" type="button" aria-label="Mute all audio"></button><h1>Wheel Child</h1><p>Every story deserves a companion.</p><div id="wcAuthForm"><input id="wcAuthEmail" type="email" autocomplete="email" placeholder="Email address"><input id="wcAuthPassword" type="password" autocomplete="current-password" placeholder="Password (6+ characters)"><input id="wcAuthConfirm" type="password" autocomplete="new-password" placeholder="Confirm password" hidden><button id="wcAuthSubmit" type="button">Sign In</button><button id="wcAuthGoogle" type="button">Continue with Google</button><button id="wcAuthSwitch" class="wc-link" type="button">Create an Account</button><button id="wcAuthReset" class="wc-link" type="button">Forgot password?</button></div><div id="wcChooseUsername" hidden><h2>Choose Your Username</h2><p>What should your fellow readers call you?</p><input id="wcNewUsername" autocomplete="nickname" maxlength="24" placeholder="Username (3–24 characters)"><button id="wcSaveUsername" type="button">Continue to Wheel Child →</button></div><p id="wcAuthStatus" class="wc-account-error" role="status"></p><small>Your adventures are saved to your Wheel Child account and follow you to any device.</small></div></div><section id="companionMenu" hidden><div class="wc-title-paint" aria-hidden="true"></div><div class="wc-eye-glow" aria-hidden="true"></div><div class="wc-water-ripple" aria-hidden="true"></div>
 <div class="wc-music-control" id="wcMusicControl"><button type="button" id="wcMusicToggle" aria-label="Settings" title="Settings"><span class="wc229-fallback">R</span></button></div><audio id="wcTitleMusic" src="assets/audio/Enchanted%20Forest%20(1).mp3" preload="auto" loop></audio>
 <div id="wcProfileOverlay" hidden role="dialog" aria-modal="true" aria-labelledby="wcProfileHeading"><div class="wc-profile-card"><button id="wcProfileClose" type="button">Back</button><h2 id="wcProfileHeading" tabindex="-1">My Profile</h2>
 <header class="gallery-hero">
@@ -587,8 +587,15 @@ let queue=Promise.resolve();function ask(kind,message,value=''){const run=()=>ne
  <p id="wcReaderAchievementsStatus" role="status"></p>
  <button type="button" id="wcReaderAchievementsOpen" disabled>View All</button>
  <dialog id="wcReaderAchievementsDialog" aria-labelledby="wcReaderAchievementsListHeading">
-  <h3 id="wcReaderAchievementsListHeading">All achievements</h3><ol id="wcReaderAchievementsList"></ol>
-  <form method="dialog"><button>Close</button></form>
+  <div class="achievement-head">
+   <h3 id="wcReaderAchievementsListHeading">All achievements</h3>
+   <form method="dialog"><button autofocus>Close</button></form>
+   <span id="achievementSummary" role="status"></span>
+  </div>
+  <div class="achievement-scroll" tabindex="0" role="region" aria-label="Achievement progress">
+   <p id="achievementHistoryNote"></p>
+   <ol id="wcReaderAchievementsList"></ol>
+  </div>
  </dialog>
 </section>
 
@@ -625,7 +632,7 @@ let queue=Promise.resolve();function ask(kind,message,value=''){const run=()=>ne
 </div>
 <p id="wcReaderHistoryStatus" role="status"></p><ol id="wcReaderBooks"></ol>
 <p id="galleryHistoryLimit" class="hint"></p><button id="galleryMore" type="button" hidden aria-controls="wcReaderBooks" aria-expanded="false">View All (latest 20)</button></section>
-<nav class="wc-profile-grid" aria-label="Your adventures">
+<nav class="wc-profile-grid" aria-label="Your adventures" hidden>
  <button type="button" class="wc-profile-stat wc225-shortcut" id="wc225Solo">Solo Adventures</button>
  <button type="button" class="wc-profile-stat wc225-shortcut" id="wc225Buddy">Buddy Reads</button>
 </nav>
@@ -2474,7 +2481,7 @@ body[data-wc-species="otter"] #wcOtterEvolveButton.wc-ready{display:block}
 @keyframes wcWaterTitle{0%,72%{opacity:0;transform:translateY(10px)}83%,94%{opacity:1;transform:translateY(0)}100%{opacity:0}}
 @media(prefers-reduced-motion:reduce){#wcOtterEvolveButton{animation:none}#wcOtterEvolveScene,#wcOtterEvolveScene *{animation:none!important}}
 </style>
-<script src="scripts/evolution-cinematics.js"></script><script src="scripts/collections-persistence.js"></script><script src="scripts/reading-circle.js"></script><script src="scripts/buddy-evolution-reveal.js"></script><script id="wc-otter-evolution-button" src="scripts/otter-evolution.js"></script>
+<script src="scripts/evolution-cinematics.js"></script><script src="scripts/collections-persistence.js"></script><script src="scripts/reading-circle.js?v=d01bbf8b45cb"></script><script src="scripts/buddy-evolution-reveal.js"></script><script id="wc-otter-evolution-button" src="scripts/otter-evolution.js"></script>
 
 <style id="wc-riverguard-cinematic-v2">
 .stage{isolation:isolate}
@@ -2744,8 +2751,8 @@ body[data-wc-species="leviathan"] .stage #petPlaceholder img.wc-leviathan-model{
 <script type="module" id="wcFirebaseAccountModule">
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js';
 import {getAuth,onAuthStateChanged,createUserWithEmailAndPassword,signInWithEmailAndPassword,GoogleAuthProvider,signInWithPopup,signInWithRedirect,getRedirectResult,sendPasswordResetEmail,updateProfile,signOut} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
-import {getFirestore,doc,collection,onSnapshot,getDoc,getDocFromServer,setDoc,serverTimestamp,runTransaction} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
-import {normalizeCoverRef} from './scripts/open-library-catalog.mjs';
+import {getFirestore,doc,collection,onSnapshot,getDoc,getDocFromServer,setDoc,deleteDoc,serverTimestamp,runTransaction} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
+import {normalizeCoverRef} from './scripts/open-library-catalog.mjs?v=1d2fe6537e33';
 const config={apiKey:'AIzaSyB1bZbQb4kH4zIbJcJkeTrOCwhcbaFvi-Y',authDomain:'wheel-child.firebaseapp.com',projectId:'wheel-child',storageBucket:'wheel-child.firebasestorage.app',messagingSenderId:'688529433956',appId:'1:688529433956:web:4216ce6fe8478262214671'};
 const app=initializeApp(config),auth=getAuth(app),db=getFirestore(app);window.wcFirebase={app,auth,db};
 const REG='wheel-child-companions-v01',ACTIVE='wheel-child-active-companion-v01',DATA=['wheel-child-prototype-v01','wheel-child-tbr-v02','wheel-child-discussions-v01','wheel-child-lounge-books-v01','wc179-wheel-authors','wc210-remove-on-start'];
@@ -2794,6 +2801,14 @@ window.wcBookCatalogStore={
   if(!window.wcWardrobeAccountReady(uid))throw Error('Your account changed.');
   await setDoc(doc(db,'wcReaderBookCatalog',uid,'books',id),{title,author,coverRef});
   return gate;
+ },
+ async clear(uid,book){
+  if(!window.wcWardrobeAccountReady(uid))throw Error('Your account changed.');
+  const title=book?.title,author=book?.author||'';
+  if(typeof title!=='string'||!title.trim()||title.length>150||typeof author!=='string'||author.length>120)throw Error('Invalid book reference.');
+  const id=await window.WheelChildReading.bookIdentity(title,author);
+  if(!window.wcWardrobeAccountReady(uid))throw Error('Your account changed.');
+  await deleteDoc(doc(db,'wcReaderBookCatalog',uid,'books',id));
  }
 };
 window.wcPrivateReaderShelf={
@@ -3457,7 +3472,7 @@ window.wcVisitorProfiles={
 window.wcPrivateProfileCanOpen=(viewer,reader)=>viewer===wc287UID()&&friends.includes(reader)&&incoming.includes(reader);
 window.wcReaderNotes=window.WheelChildCircle.connect({db,doc,onSnapshot,setDoc,deleteDoc,serverTimestamp,auth,viewer:()=>wc287UID(),
  mutualFriends:uid=>uid===wc287UID()?friends.filter(reader=>incoming.includes(reader)):[],canOpen:window.wcPrivateProfileCanOpen,profile:wc231Profile,avatar:wc231Avatar});
-import {mountCirclePosts} from './scripts/circle-posts.js';
+import {mountCirclePosts} from './scripts/circle-posts.js?v=6c0bcd6b7918';
 mountCirclePosts({doc,getDocFromServer,writeBatch,runTransaction,profile:wc231Profile,avatar:wc231Avatar,api:window.wcReaderNotes,db,collection,query,orderBy,limit,startAfter,getDocsFromServer,addDoc,updateDoc,deleteDoc,serverTimestamp});
 window.wcPrivateProfilePartnerAvatar=(viewer,reader,name)=>{
  if(!window.wcPrivateProfileCanOpen(viewer,reader))return null;
@@ -5153,10 +5168,10 @@ dialog.wc-buddy-departure .wc-buddy-departure-cancel{background:#21192e;border-c
 #readingLounge [hidden]{display:none!important}
 </style>
 <script src="scripts/collections.js" defer></script>
-<script type="module" src="scripts/reader-profile.js"></script>
+<script type="module" src="scripts/reader-profile.js?v=a183ac5c8f51"></script>
 <script src="scripts/reader-favorite.js" defer></script>
 <script src="scripts/reader-visitor.js" defer></script>
-<script src="scripts/reader-achievements.js" defer></script>
+<script src="scripts/reader-achievements.js?v=8c54acb1df0c" defer></script>
 </body></html>
 
 <style>#wcSocialWindow .wc-chatline{position:relative}#wcSocialWindow .wc-message-actions{display:none;position:absolute;top:0;z-index:2;gap:3px;white-space:nowrap}#wcSocialWindow .wc-mine .wc-message-actions{right:100%}#wcSocialWindow .wc-theirs .wc-message-actions{left:100%}#wcSocialWindow .wc-chatline:hover .wc-message-actions,#wcSocialWindow .wc-chatline:focus-within .wc-message-actions{display:flex}#wcSocialWindow .wc-message-actions button,#wcSocialWindow .wc-reaction-count button{min-height:28px;padding:3px 6px;font-size:12px}#wcSocialWindow .wc-action-pop{position:absolute;z-index:10;left:50%;top:50%;transform:translate(-50%,-50%);background:#291a39;border:1px solid #c59c60;border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:5px;box-shadow:0 0 0 100vmax #0008;max-width:95%}#wcSocialWindow{position:relative}#wcSocialWindow .wc-reaction-picker{display:flex;gap:4px}#wcSocialWindow .wc-reaction-picker button{font-size:20px;padding:5px}#wcSocialWindow .wc-quote{border-left:2px solid #c59c60;padding:4px 7px;margin-bottom:5px;opacity:.8;font-size:12px}#wcSocialWindow .wc-chatline small{display:block;opacity:.7;font-size:10px}#wcSocialWindow .wc-reaction-count{display:flex;gap:3px;flex-wrap:wrap}@media(pointer:coarse){#wcSocialWindow .wc-message-actions{display:none!important}}</style><style>#wcSocialWindow .wc-link,#wcSocialWindow .wc-message-actions button,#wcSocialWindow .wc-inbox-x{background:none;border:0;box-shadow:none;color:#e4c68d;padding:4px;min-height:24px;font:14px system-ui}#wcSocialWindow .wc-message-actions{top:50%;transform:translateY(-50%);gap:2px}#wcSocialWindow .wc-chatline{max-width:calc(100% - 85px)}#wcSocialWindow .wc-message-actions button{font-size:17px;width:25px}#wcSocialWindow .wc-reaction-count{position:absolute;right:4px;bottom:-13px}#wcSocialWindow .wc-reaction-count button{background:#302d35;border:0;border-radius:20px;box-shadow:none;min-height:22px;padding:2px 7px;font:13px system-ui}#wcSocialWindow .wc-has-reaction{margin-bottom:14px}#wcSocialWindow .wc-replybar:not([hidden]){display:flex;align-items:center;justify-content:space-between;border-top:1px solid #967047;padding:7px;gap:8px}#wcSocialWindow .wc-replybar>div{min-width:0;flex:1}#wcSocialWindow .wc-replybar strong,#wcSocialWindow .wc-replybar span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:13px system-ui}#wcSocialWindow .wc-replybar span{color:#cdbdd5}#wcSocialWindow .wc-detail-title{text-align:center;margin:24px 0 6px}#wcSocialWindow .wc-center{display:block;margin:auto}#wcSocialWindow .wc-detail-actions{display:flex;justify-content:space-evenly;margin:22px 0;border-bottom:1px solid #75537a;padding-bottom:20px}#wcSocialWindow .wc-detail-actions button{display:flex;flex-direction:column;align-items:center;gap:6px}#wcSocialWindow .wc-inbox-wrap{position:relative}#wcSocialWindow .wc-inbox-x{position:absolute;right:8px;top:8px;opacity:0;font-size:22px}#wcSocialWindow .wc-inbox-wrap:hover .wc-inbox-x,#wcSocialWindow .wc-inbox-wrap:focus-within .wc-inbox-x{opacity:1}#wcSocialWindow .wc-inbox-wrap .wc-social-card{padding-right:38px}#wcSocialWindow .wc-modal-shade{position:absolute;inset:0;z-index:30;background:#0008}#wcSocialWindow .wc-modal-shade .wc-action-pop{box-shadow:none;width:min(320px,90%)}@media(pointer:coarse){#wcSocialWindow .wc-inbox-x{display:none}#wcSocialWindow .wc-chatline{max-width:85%}}</style>

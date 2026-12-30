@@ -52,7 +52,7 @@
         // Neither a cached value nor an optimistic write is authorized display.
         if(snapshot.metadata.fromCache||snapshot.metadata.hasPendingWrites){receive(null,false);return;}
         receive(snapshot.data()||null,true);
-      },()=>receive(null,true));
+      },()=>receive(null,true,true));
     }
     async function publish(uid,text){
       text=normalized(text);
@@ -79,11 +79,11 @@
   // listeners, background polling or retained notes when the view disappears.
   function session({api,uid,authors,active,change,status,visibility=()=>document.visibilityState,
     visibilityTarget=document,schedule=setTimeout,cancel=clearTimeout}){
-    let generation=0,stopped=false,stops=[],timer,clock,values=new Map(),pending=new Set();
+    let generation=0,stopped=false,stops=[],timer,clock,values=new Map(),pending=new Set(),unavailable=new Set();
     const live=()=>!stopped&&active()&&api.viewer()===uid&&visibility()!=='hidden';
     const clear=()=>{
       generation++;stops.forEach(off=>off());stops=[];cancel(timer);timer=undefined;clock=null;
-      values.clear();pending.clear();change(new Map());
+      values.clear();pending.clear();unavailable.clear();change(new Map());
     };
     function paint(){
       cancel(timer);timer=undefined;
@@ -116,10 +116,12 @@
       status(pending.size?'checking':'ready',pending);
       if(!pending.size)return;
       for(const author of eligible){
-        const off=api.watch(uid,author,(data,settled)=>{
+        const off=api.watch(uid,author,(data,settled,failed=false)=>{
           if(!live()||token!==generation)return;
           if(data&&api.allowed(uid,author))values.set(author,data);else values.delete(author);
-          if(settled){pending.delete(author);status(pending.size?'checking':'ready',pending);}
+          if(failed)unavailable.add(author);else unavailable.delete(author);
+          if(settled)pending.delete(author);else pending.add(author);
+          status(pending.size?'checking':'ready',pending,unavailable);
           paint();
         });
         stops.push(off);
@@ -135,33 +137,94 @@
   const circle=$('wcReadingCircle'),profileOverlay=$('wcProfileOverlay'),editor=$('wcCircleNoteEditor');
   const gateway=()=>window.wcReaderNotes;
   const text=(node,value)=>{node.textContent=value;};
-  let circleView,ownView,editorView;
+  let circleView,ownView,editorView,removalPrompt;
   const currentUid=()=>gateway()?.viewer();
   function ownerReady(uid){return !!uid&&uid===currentUid()&&window.wcWardrobeAccountReady?.(uid);}
   function element(tag,label){const node=document.createElement(tag);if(label)text(node,label);return node;}
   function pulse(node,note,empty=''){text(node,note?.text||empty);node.hidden=!note&&!empty;}
-  // Removal needs owner authorization, never a clock sample or cached text.
+  const activeView=view=>!!view&&ownerReady(view.uid)&&
+    ((circleView===view&&!circle.hidden)||(ownView===view&&!profileOverlay.hidden));
+  function cancelRemoval(view){
+    if(removalPrompt&&(!view||removalPrompt.view===view))removalPrompt.finish(false);
+  }
+  // This modal contains no note text. Cancel on view/account reset and
+  // re-check the same active owner after the explicit confirmation.
+  function confirmRemoval(view,unknown=false){
+    if(!activeView(view)||removalPrompt)return Promise.resolve(false);
+    return new Promise(resolve=>{
+      const dialog=element('dialog');dialog.id='wcCircleRemoveConfirm';
+      dialog.setAttribute('aria-labelledby','wcCircleRemoveTitle');
+      dialog.setAttribute('aria-describedby','wcCircleRemoveMessage');
+      const heading=element('h3','Remove your note?');heading.id='wcCircleRemoveTitle';
+      const message=element('p',unknown?'Remove your current note, if any. This cannot be undone.':'Your current note will be removed. This cannot be undone.');
+      message.id='wcCircleRemoveMessage';
+      const actions=element('div');actions.className='wc-circle-editor-actions';
+      const cancel=element('button','Cancel'),remove=element('button','Remove note');
+      cancel.type=remove.type='button';remove.className='wc-circle-remove-action';
+      actions.append(cancel,remove);dialog.append(heading,message,actions);
+      let settled=false;
+      const finish=accepted=>{
+        if(settled)return;settled=true;
+        if(dialog.open)dialog.close();
+        dialog.remove();removalPrompt=null;resolve(accepted&&activeView(view));
+      };
+      removalPrompt={view,finish};
+      cancel.onclick=()=>finish(false);remove.onclick=()=>finish(true);
+      dialog.addEventListener('keydown',event=>{if(event.key==='Escape')event.stopPropagation();});
+      dialog.addEventListener('cancel',event=>{event.preventDefault();finish(false);});
+      dialog.addEventListener('close',()=>finish(false));
+      document.body.append(dialog);
+      try{dialog.showModal();cancel.focus();}catch{finish(false);}
+    });
+  }
+  function syncEdit(view){
+    const button=view.edit;
+    if(!button)return;
+    const pencil=view.canEdit&&!!view.note;
+    const label=view.canEdit?(pencil?'Edit or remove note':'Write a note'):view.unknown?'Note unavailable':'Checking note…';
+    button.disabled=!view.canEdit;
+    button.setAttribute('aria-label',label);button.title=label;
+    button.dataset.noteAction=pencil?'edit':'write';
+    if(pencil){
+      // A full-size touch target with just a compact pencil glyph.
+      button.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 20l4.5-1 11-11a2.5 2.5 0 0 0-3.5-3.5l-11 11L4 20zm10-13 3.5 3.5"/></svg>';
+    }else text(button,label);
+    view.toggleFallback?.(!view.unknown||view.recoveryRemoved);
+  }
+  function ownStatus(view,value,pending,unavailable){
+    view.unknown=value==='unavailable'||!!unavailable?.has(view.uid);
+    view.canEdit=!view.unknown&&!!pending&&!pending.has(view.uid);
+    if(view.canEdit)view.recoveryRemoved=false;
+    syncEdit(view);
+  }
+  // Owner-only removal recovery needs no clock sample or cached text.
+  // Show it only when presence could not be determined, never for a confirmed
+  // absent/expired note.
   function removalFallback(view,edit){
-    const remove=element('button','Remove my note'),status=element('span');
-    remove.type='button';status.setAttribute('role','status');
+    const remove=element('button','Remove note if present'),status=element('span');
+    remove.type='button';remove.className='wc-circle-note-recovery';remove.hidden=true;status.setAttribute('role','status');
     edit.after(remove,status);
-    const active=()=>remove.isConnected&&ownerReady(view.uid)&&(circleView===view||ownView===view);
+    const active=()=>remove.isConnected&&activeView(view);
     remove.onclick=async()=>{
-      if(!active()||remove.disabled||!window.confirm('Remove my current Reading Circle note, if any? This cannot be undone.')||!active())return;
-      remove.disabled=true;text(status,'Removing note…');
+      if(!active()||remove.disabled||!view.unknown)return;
+      remove.disabled=true;
+      if(!await confirmRemoval(view,true)||!active()){
+        if(active()){remove.disabled=false;remove.focus();}return;
+      }
+      text(status,'Removing note…');
       try{
         await gateway().remove(view.uid);
-        if(active())text(status,'No note remains.');
+        if(active()){view.recoveryRemoved=true;remove.hidden=true;text(status,'No note remains.');}
       }catch{
-        if(active())text(status,'Could not remove your note. Please try again.');
+        if(active()){text(status,'Could not remove your note. Please try again.');remove.focus();}
       }finally{if(active())remove.disabled=false;}
     };
     view.removeFallback=()=>{remove.remove();status.remove();};
-    view.toggleFallback=hidden=>{remove.hidden=hidden;if(hidden)text(status,'');};
+    view.toggleFallback=hidden=>{remove.hidden=hidden;if(hidden&&!view.recoveryRemoved)text(status,'');};
   }
   function updateOwn(view,note){
     if(!view)return;
-    view.note=note||null;view.toggleFallback(!!note);
+    view.note=note||null;syncEdit(view);
   }
   function openEditor(view,button){
     if(!view||!view.canEdit||!ownerReady(view.uid)||editor.open)return;
@@ -174,16 +237,25 @@
   }
   function closeEditor(){if(editor.open)editor.close();}
   $('wcCircleNoteCancel').addEventListener('click',closeEditor);
+  editor.addEventListener('keydown',event=>{if(event.key==='Escape')event.stopPropagation();});
   editor.addEventListener('close',()=>{
     const last=editorView;editorView=null;$('wcCircleNoteInput').value='';text($('wcCircleNoteStatus'),'');
-    if(last&&ownerReady(last.uid)&&last.returnFocus?.isConnected)last.returnFocus.focus();
+    if(last){cancelRemoval(last.view);if(activeView(last.view)&&last.returnFocus?.isConnected)last.returnFocus.focus();}
   });
   async function saveEditor(remove=false){
     const target=editorView,api=gateway();
-    if(!target||!ownerReady(target.uid))return;
+    if(!target||!activeView(target.view))return;
     const value=normalized($('wcCircleNoteInput').value);
     if(!remove&&!validText(value)){text($('wcCircleNoteStatus'),'Enter 1–60 characters.');return;}
     $('wcCircleNoteSubmit').disabled=true;$('wcCircleNoteRemove').disabled=true;
+    if(remove){
+      const confirmed=await confirmRemoval(target.view);
+      if(editorView!==target||!activeView(target.view))return;
+      if(!confirmed){
+        $('wcCircleNoteSubmit').disabled=false;$('wcCircleNoteRemove').disabled=false;
+        $('wcCircleNoteRemove').focus();return;
+      }
+    }
     text($('wcCircleNoteStatus'),remove?'Removing note…':'Publishing note…');
     try{
       if(remove)await api.remove(target.uid);else await api.publish(target.uid,value);
@@ -194,14 +266,14 @@
       target.view.session?.refresh();
     }catch{
       if(editorView!==target||!ownerReady(target.uid))return;
-      text($('wcCircleNoteStatus'),'Could not save your note. Please try again.');
+      text($('wcCircleNoteStatus'),remove?'Could not remove your note. Please try again.':'Could not save your note. Please try again.');
       $('wcCircleNoteSubmit').disabled=false;$('wcCircleNoteRemove').disabled=false;
     }
   }
   $('wcCircleNoteForm').addEventListener('submit',event=>{event.preventDefault();void saveEditor();});
   $('wcCircleNoteRemove').addEventListener('click',()=>void saveEditor(true));
   function closeCircle(){
-    const previous=circleView;circleView=null;previous?.removeFallback();previous?.session?.stop();
+    const previous=circleView;circleView=null;if(previous)cancelRemoval(previous);previous?.removeFallback();previous?.session?.stop();
     $('wcCircleNotesList').replaceChildren();$('wcCircleOwnerNote').textContent='';
     $('wcCircleOwnerIdentity').replaceChildren();$('wcCircleStatus').textContent='';
     if(editorView?.view===previous)closeEditor();
@@ -209,8 +281,7 @@
   function renderCircle(view,notes){
     if(circleView!==view||circle.hidden||!ownerReady(view.uid))return;
     updateOwn(view,notes.get(view.uid));
-    pulse($('wcCircleOwnerNote'),view.note,'No active note.');
-    text($('wcCircleOwnerEdit'),view.note?'Edit or remove note':'Write a note');
+    pulse($('wcCircleOwnerNote'),view.note);
     const list=$('wcCircleNotesList');list.replaceChildren();
     const rows=[...notes.entries()].filter(([author])=>author!==view.uid&&gateway().allowed(view.uid,author))
       .sort((a,b)=>b[1].publishedAt-a[1].publishedAt||a[0].localeCompare(b[0]));
@@ -233,8 +304,8 @@
     if(circle.hidden||!ownerReady(uid)||!$('wcSocialOverlay')?.hidden)return;
     const friends=api.friends(uid),pages=Math.max(1,Math.ceil(friends.length/pageSize));
     page=Math.max(0,Math.min(pages-1,page));
-    const view=circleView={uid,page,signature:JSON.stringify(friends),note:null,session:null,canEdit:false};
-    $('wcCircleOwnerEdit').disabled=true;
+    const view=circleView={uid,page,signature:JSON.stringify(friends),note:null,session:null,canEdit:false,unknown:false,edit:$('wcCircleOwnerEdit')};
+    syncEdit(view);
     text($('wcCirclePaginationLabel'),'Page '+(page+1)+' of '+pages);
     $('wcCirclePrevious').disabled=page===0;$('wcCircleNext').disabled=page===pages-1;
     const ownerRow=$('wcCircleOwnerIdentity');
@@ -245,25 +316,30 @@
     removalFallback(view,$('wcCircleOwnerEdit'));
     view.session=session({api,uid,authors:[uid,...friends.slice(page*pageSize,(page+1)*pageSize)],
       active:()=>circleView===view&&!circle.hidden&&ownerReady(uid),change:notes=>renderCircle(view,notes),
-      status:(value,pending)=>{if(circleView!==view)return;if(value==='unavailable')text($('wcCircleOwnerNote'),'Note unavailable.');view.canEdit=value!=='unavailable'&&!!pending&&!pending.has(uid);$('wcCircleOwnerEdit').disabled=!view.canEdit;text($('wcCircleStatus'),value==='checking'?'Checking notes…':value==='unavailable'?'Cannot verify note expiry. Refresh when connected.':friends.length?'':'Add mutual friends to see their notes.');}});
+      status:(value,pending,unavailable)=>{if(circleView!==view)return;ownStatus(view,value,pending,unavailable);text($('wcCircleStatus'),view.unknown?'Cannot verify note expiry. Refresh when connected.':value==='checking'?'Checking notes…':friends.length?'':'Add mutual friends to see their notes.');}});
   }
+  // Place the owner action beside the bubble on both wide and compact screens.
+  const circleOwnActions=element('div');circleOwnActions.className='wc-circle-own-note';
+  $('wcCircleOwnerNote').before(circleOwnActions);
+  circleOwnActions.append($('wcCircleOwnerNote'),$('wcCircleOwnerEdit'));
   $('wcCircleOwnerEdit').addEventListener('click',event=>openEditor(circleView,event.currentTarget));
   $('wcCircleRefresh').addEventListener('click',()=>openCircle(circleView?.page||0));
   $('wcCirclePrevious').addEventListener('click',()=>openCircle((circleView?.page||0)-1));
   $('wcCircleNext').addEventListener('click',()=>openCircle((circleView?.page||0)+1));
   new MutationObserver(()=>circle.hidden?closeCircle():openCircle()).observe(circle,{attributes:true,attributeFilter:['hidden']});
   function closeOwn(){
-    const previous=ownView;ownView=null;previous?.removeFallback();previous?.session?.stop();pulse($('wcCircleProfileNoteText'),null);
+    const previous=ownView;ownView=null;if(previous)cancelRemoval(previous);previous?.removeFallback();previous?.session?.stop();pulse($('wcCircleProfileNoteText'),null);
     if(editorView?.view===previous)closeEditor();
   }
   function openOwn(){
     closeOwn();const api=gateway(),uid=api?.viewer();
     if(profileOverlay.hidden||!ownerReady(uid))return;
-    const view=ownView={uid,note:null,session:null,canEdit:false};
-    const button=$('wcCircleProfileEdit');button.disabled=true;text(button,'Checking note…');
-    removalFallback(view,button);
+    const button=$('wcCircleProfileEdit');
+    const view=ownView={uid,note:null,session:null,canEdit:false,unknown:false,edit:button};
+    syncEdit(view);removalFallback(view,button);
     view.session=session({api,uid,authors:[uid],active:()=>ownView===view&&!profileOverlay.hidden&&ownerReady(uid),
-      change:notes=>{if(ownView!==view)return;updateOwn(view,notes.get(uid));pulse($('wcCircleProfileNoteText'),view.note);if(view.canEdit)text(button,view.note?'Edit or remove note':'Write a note');},status:(value,pending)=>{if(ownView!==view)return;view.canEdit=value!=='unavailable'&&!!pending&&!pending.has(uid);button.disabled=!view.canEdit;text(button,view.canEdit?(view.note?'Edit or remove note':'Write a note'):value==='unavailable'?'Note unavailable':'Checking note…');}});
+      change:notes=>{if(ownView!==view)return;updateOwn(view,notes.get(uid));pulse($('wcCircleProfileNoteText'),view.note);},
+      status:(value,pending,unavailable)=>{if(ownView!==view)return;ownStatus(view,value,pending,unavailable);}});
   }
   $('wcCircleProfileEdit').addEventListener('click',event=>openEditor(ownView,event.currentTarget));
   new MutationObserver(()=>profileOverlay.hidden?closeOwn():openOwn()).observe(profileOverlay,{attributes:true,attributeFilter:['hidden']});

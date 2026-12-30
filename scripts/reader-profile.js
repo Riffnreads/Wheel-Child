@@ -1,4 +1,4 @@
-import {createOpenLibraryCatalog,normalizeCoverRef,mountOpenLibraryCover} from './open-library-catalog.mjs';
+import {createOpenLibraryCatalog,normalizeCoverRef,mountOpenLibraryCover} from './open-library-catalog.mjs?v=1d2fe6537e33';
 (() => {
   const el = id => document.getElementById(id);
   const panel = el('wcProfileOverlay');
@@ -24,8 +24,8 @@ import {createOpenLibraryCatalog,normalizeCoverRef,mountOpenLibraryCover} from '
   };
   const names = value => [...new Map(String(value || '').split(',').map(text=>text.trim()).filter(Boolean)
     .map(name=>[normalize(name),name])).values()];
-  let current, catalogPicker;
-  const coverReads=new Map();
+  let current, catalogPicker, openCoverMenu;
+  const coverReads=new Map(),coverPending=new Set();
   const catalog=createOpenLibraryCatalog();
   const closeCatalog=()=>{
     if(catalogPicker){
@@ -35,13 +35,61 @@ import {createOpenLibraryCatalog,normalizeCoverRef,mountOpenLibraryCover} from '
     }
   };
   let visibleCovers;
+  const cacheKeyFor=(view,book)=>JSON.stringify([view.uid,key(book)]);
+  function setCover(view,book,ref){
+    if(!active(view))return;
+    const cacheKey=cacheKeyFor(view,book);coverReads.set(cacheKey,Promise.resolve(ref));
+    for(const el of panel.querySelectorAll('.wc-reader-cover-placeholder')){
+      if(el.wcCoverKey!==cacheKey)continue;
+      if(ref)showCover(view,book,el,ref);
+      else{el.classList.remove('wc-real-cover');el.replaceChildren();if(!el.closest('#wcReaderBooks'))el.append(node('span',book.title||'Book'));}
+    }
+  }
+  function coverMenu(view,book,cover){
+    const wrap=node('span'),toggle=button('⋯',()=>{
+      if(!active(view)||!wrap.isConnected)return;
+      if(!popup.hidden){close();return;}
+      openCoverMenu?.close();openCoverMenu={close,wrap,position};popup.hidden=false;toggle.setAttribute('aria-expanded','true');position();
+      reset.disabled=true;message.textContent='';const cacheKey=cacheKeyFor(view,book);
+      find.disabled=coverPending.has(cacheKey);
+      if(!coverReads.has(cacheKey))coverReads.set(cacheKey,window.wcBookCatalogStore.read(view.uid,book).catch(()=>null));
+      const pending=coverReads.get(cacheKey);
+      pending.then(ref=>{if(active(view)&&!popup.hidden&&wrap.isConnected&&coverReads.get(cacheKey)===pending)reset.disabled=coverPending.has(cacheKey)||!normalizeCoverRef(ref);});
+    });
+    const popup=node('span'),message=node('small');message.setAttribute('role','status');
+    wrap.className='wc-cover-menu';popup.className='wc-cover-popup';popup.hidden=true;
+    toggle.className='wc-cover-dots';toggle.setAttribute('aria-label','Cover options for '+book.title);toggle.setAttribute('aria-expanded','false');
+    const close=()=>{popup.hidden=true;toggle.setAttribute('aria-expanded','false');if(openCoverMenu?.wrap===wrap)openCoverMenu=null;};
+    const position=()=>{
+      if(!wrap.isConnected||!active(view)){close();return;}
+      const r=toggle.getBoundingClientRect(),w=Math.min(180,window.innerWidth-16);
+      popup.style.width=w+'px';popup.style.left=Math.max(8,Math.min(r.right-w,window.innerWidth-w-8))+'px';
+      const h=popup.getBoundingClientRect().height;popup.style.top=Math.max(8,r.bottom+h<=window.innerHeight-8?r.bottom:r.top-h)+'px';
+    };
+    const reset=button('Use default cover',async()=>{
+      const cacheKey=cacheKeyFor(view,book);
+      if(reset.disabled||coverPending.has(cacheKey)||!active(view)||!wrap.isConnected)return;
+      coverPending.add(cacheKey);reset.disabled=find.disabled=true;message.textContent='Restoring default…';
+      try{await window.wcBookCatalogStore.clear(view.uid,book);if(!active(view))return;setCover(view,book,null);close();toggle.focus();}
+      catch(error){if(active(view)&&wrap.isConnected){message.textContent=error.message||'Could not restore default cover.';reset.disabled=false;}}
+      finally{coverPending.delete(cacheKey);find.disabled=false;}
+    });
+    reset.disabled=true;const find=button('Find cover',()=>{if(coverPending.has(cacheKeyFor(view,book)))return;close();findCover(view,book,cover);});
+    popup.append(find,reset,message);wrap.append(toggle,popup);return wrap;
+  }
+  document.addEventListener('click',event=>{if(openCoverMenu&&!openCoverMenu.wrap.contains(event.target))openCoverMenu.close();});
+  document.addEventListener('keydown',event=>{if(event.key==='Escape'&&openCoverMenu){openCoverMenu.wrap.querySelector('button')?.focus();openCoverMenu.close();}});
+  window.addEventListener('resize',()=>openCoverMenu?.position());
+  window.addEventListener('scroll',event=>{if(openCoverMenu&&!openCoverMenu.wrap.contains(event.target))openCoverMenu.position();},true);
   function showCover(view,book,cover,ref){
     if(!active(view)||!cover.isConnected||!normalizeCoverRef(ref))return;
-    mountOpenLibraryCover(cover,ref,'S',cover.closest('#wcReaderBooks')?'':book.title);
+    mountOpenLibraryCover(cover,ref,cover.closest('#wcReaderBooks')&&window.devicePixelRatio<1.5?'S':'M',cover.closest('#wcReaderBooks')?'':book.title);
     cover.classList.add('wc-real-cover');
   }
   function observeCover(view,book,cover){
-    if(!view||!active(view)||!window.IntersectionObserver)return;
+    if(!view||!active(view))return;
+    cover.wcCoverKey=cacheKeyFor(view,book);
+    if(!window.IntersectionObserver)return;
     if(!visibleCovers)visibleCovers=new IntersectionObserver(entries=>{
       for(const entry of entries)if(entry.isIntersecting){
         visibleCovers.unobserve(entry.target);
@@ -55,8 +103,8 @@ import {createOpenLibraryCatalog,normalizeCoverRef,mountOpenLibraryCover} from '
         if(!gate.covers||!active(view)||!cover.isConnected)return;
         const cacheKey=JSON.stringify([view.uid,key(book)]);
         if(!coverReads.has(cacheKey))coverReads.set(cacheKey,window.wcBookCatalogStore.read(view.uid,book).catch(()=>null));
-        const ref=await coverReads.get(cacheKey);
-        showCover(view,book,cover,ref);
+        const pending=coverReads.get(cacheKey),ref=await pending;
+        if(coverReads.get(cacheKey)===pending)showCover(view,book,cover,ref);
       }catch{}
     };
     visibleCovers.observe(cover);
@@ -68,8 +116,9 @@ import {createOpenLibraryCatalog,normalizeCoverRef,mountOpenLibraryCover} from '
     catalogPicker={dialog,session};
     dialog.className='wc-catalog-picker';
     dialog.setAttribute('aria-label','Find a book cover');
-    const heading=node('h3','Find a cover'),desc=node('p','Search Open Library for this book. Only the search terms you enter are sent. This never changes the book, page count, progress or rewards.');
-    const form=node('form'),results=node('div'),status=node('p');
+    const heading=node('h3','Find a cover'),desc=node('p','Search by title and author. ISBN is optional. Only the search terms you enter are sent to Open Library. Choosing a cover never changes your saved book, page count, progress or rewards.');
+    const form=node('form'),results=node('div'),detail=node('section'),status=node('p');
+    detail.className='wc-catalog-detail';detail.hidden=true;
     status.setAttribute('role','status');
     const fields={};
     for(const [label,name,value,max] of [['Title','title',book.title,150],['Author','author',book.author||'',120],['ISBN (optional)','isbn','',24]]){
@@ -77,48 +126,105 @@ import {createOpenLibraryCatalog,normalizeCoverRef,mountOpenLibraryCover} from '
       input.type='text';input.name=name;input.maxLength=max;input.value=value;wrap.append(input);form.append(wrap);fields[name]=input;
     }
     const search=node('button','Search Open Library');search.type='submit';
-    const keep=button('Keep manual cover',closeCatalog);
-    form.append(search);dialog.append(heading,desc,form,status,results,keep);
+    const keep=button('Keep current cover',closeCatalog);
+    form.append(search);dialog.append(heading,desc,form,status,results,detail,keep);
     panel.append(dialog);dialog.showModal();
-    dialog.addEventListener('cancel',event=>{event.preventDefault();closeCatalog();});
+    let busy=false,saving=false,gateCovers=false;
+    dialog.addEventListener('cancel',event=>{event.preventDefault();if(!saving)closeCatalog();});
     const valid=()=>active(view)&&catalogPicker?.dialog===dialog;
+    const label=item=>[item.title,item.author].filter(Boolean).join(' · ');
+    const setBusy=value=>{
+      busy=value;search.disabled=value;
+      for(const field of Object.values(fields))field.disabled=value;
+      for(const control of dialog.querySelectorAll('.wc-catalog-detail button, :scope > div button'))control.disabled=value;
+      keep.disabled=saving;
+    };
+    function clearDetail(){detail.hidden=true;detail.replaceChildren();results.hidden=false;}
+    for(const field of Object.values(fields))field.addEventListener('input',()=>{
+      if(busy)return;session.reset();results.replaceChildren();clearDetail();status.textContent='Search again with your updated details.';
+    });
+    async function saveCover(ref){
+      const cacheKey=cacheKeyFor(view,book);
+      if(!valid()||busy||!ref||coverPending.has(cacheKey))return;
+      coverPending.add(cacheKey);saving=true;setBusy(true);status.textContent='Saving cover only…';
+      try{
+        const savedGate=await window.wcBookCatalogStore.save(view.uid,book,ref);
+        if(!valid())return;
+        closeCatalog();if(savedGate.covers)setCover(view,book,ref);
+        else coverReads.set(cacheKeyFor(view,book),Promise.resolve(ref));
+      }catch(error){if(valid())status.textContent=error.message||'Could not save the cover.';}
+      finally{coverPending.delete(cacheKey);saving=false;if(valid())setBusy(false);}
+    }
+    function pick(row,workRow,back){
+      if(!valid()||busy)return;
+      const selected=session.select(row),ref=normalizeCoverRef(selected.coverRef);
+      const differs=normalize(selected.title)!==normalize(book.title)||(book.author&&normalize(selected.author)!==normalize(book.author));
+      results.hidden=true;detail.hidden=false;detail.replaceChildren();
+      const title=node('h4',differs?'Confirm the cover for your saved book':'Choose your cover');
+      const saved=node('p','Saved book: '+label(book)),chosen=node('p','Catalog: '+label(selected));
+      detail.append(title,saved,chosen);
+      if(row.detail)detail.append(node('small',row.detail));
+      if(differs)detail.append(node('p','The title or author differs. Only attach this image if it is the cover you want. Your saved title, author, progress and rewards stay exactly as they are.'));
+      if(ref&&gateCovers){
+        const preview=node('div');preview.className='wc-catalog-cover-preview';preview.setAttribute('aria-label','Selected cover preview');
+        detail.append(preview);mountOpenLibraryCover(preview,ref,'M','Cover image unavailable');
+      }else if(!ref)detail.append(node('p','This result has no listed cover image. Try another edition, search again or keep your current cover.'));
+      if(ref)detail.append(button(differs?'Use this cover only':'Use this cover',()=>saveCover(ref)));
+      if(workRow===row&&session.canChooseEditions(workRow))detail.append(button('Choose edition',()=>showEditions(workRow,back)));
+      detail.append(button(workRow===row?'Back to search results':'Back to editions',back));
+      status.textContent=differs?'Check the saved and catalog labels before attaching this cover.':'Preview and select the cover you want.';
+      detail.scrollIntoView({block:'nearest'});detail.querySelector('button')?.focus({preventScroll:true});
+    }
+    async function showEditions(workRow,back){
+      if(!valid()||busy)return;
+      setBusy(true);status.textContent='Looking for editions of the selected work…';
+      try{
+        const editions=await session.editions(workRow);
+        if(!valid())return;
+        function paint(){
+          if(!valid())return;
+          detail.hidden=false;results.hidden=true;detail.replaceChildren(node('h4','Choose edition'),node('p',label(workRow)),node('p','Up to 24 catalog editions. Select an edition to preview its cover. Your saved book is unchanged.'));
+          if(!editions.length)detail.append(node('p','No editions were found in Open Library. You can use the work cover or keep your current cover.'));
+          else if(!editions.some(e=>e.hasCover))detail.append(node('p','None of these editions lists a cover image. You can use the work cover or keep your current cover.'));
+          for(const edition of editions){
+            const choice=button([edition.title,edition.detail,edition.hasCover?'':'No listed cover'].filter(Boolean).join(' · '),()=>pick(edition,workRow,paint));
+            detail.append(choice);
+          }
+          detail.append(button('Back to work cover',()=>pick(workRow,workRow,back)));
+          status.textContent=editions.length?'Choose an edition by publisher and publication date.':'No alternate editions found.';
+          detail.scrollIntoView({block:'nearest'});
+        }
+        paint();
+      }catch(error){if(valid())status.textContent=error.message||'Edition lookup unavailable. Try the work cover instead.';}
+      finally{if(valid())setBusy(false);}
+    }
     form.onsubmit=async event=>{
       event.preventDefault();
-      if(!valid()||search.disabled)return;
-      search.disabled=true;results.replaceChildren();session.reset();status.textContent='Checking catalog availability…';
+      if(!valid()||busy)return;
+      const query=Object.fromEntries(Object.entries(fields).map(([name,input])=>[name,input.value]));
+      results.replaceChildren();clearDetail();session.reset();setBusy(true);status.textContent='Checking catalog availability…';
       try{
         const gate=await window.wcBookCatalogStore.available(view.uid,true);
         if(!valid())return;
         if(!gate.enabled){status.textContent='Catalog lookup is not available yet. Your manual entry is unaffected.';return;}
+        gateCovers=gate.covers===true;
         status.textContent='Searching…';
-        const rows=await session.search(Object.fromEntries(Object.entries(fields).map(([name,input])=>[name,input.value])));
+        const rows=await session.search(query);
         if(!valid())return;
-        status.textContent=rows.length?'Choose the matching book.':'No matching catalog entry. Keep your manual cover.';
+        const tidy=value=>normalize(value).replace(/\s+/gu,' '), exact=row=>tidy(row.title)===tidy(query.title)&&(!query.author.trim()||tidy(row.author)===tidy(query.author));
+        const found=rows.some(exact);
+        status.textContent=found?'Matching title'+(query.author.trim()?' and author':'')+' shown first. Choose the book you want.':rows.length?'No exact title'+(query.author.trim()?' and author':'')+' match. Similar results follow. '+(!query.author.trim()?'Add the author to narrow this search.':'Check the spelling or try the title alone.'):'No catalog results. Check the spelling, add the author or keep your manual cover. Indie books and ARCs may not be listed.';
+        const summary=status.textContent;
         for(const row of rows){
-          const choice=button([row.title,row.author,row.detail].filter(Boolean).join(' · '),async()=>{
-            if(!valid()||choice.disabled||search.disabled)return;
-            const chosen=session.select(row);
-            // Existing profile/reading identity is authoritative. Search results are only optional cover evidence.
-            if(normalize(chosen.title)!==normalize(book.title)||(book.author&&normalize(chosen.author)!==normalize(book.author))){
-              status.textContent='Catalog title or author differs from your saved book. Keep the manual cover or search again.';return;
-            }
-            const ref=normalizeCoverRef(chosen.coverRef);
-            if(!ref){status.textContent='This catalog entry has no available cover reference. Your manual cover remains available.';return;}
-            search.disabled=true;for(const control of results.querySelectorAll('button'))control.disabled=true;
-            try{
-              const savedGate=await window.wcBookCatalogStore.save(view.uid,book,ref);
-              if(!valid())return;
-              coverReads.set(JSON.stringify([view.uid,key(book)]),Promise.resolve(ref));
-              closeCatalog();
-              if(savedGate.covers)showCover(view,book,cover,ref);
-            }catch(error){
-              if(valid())status.textContent=error.message||'Could not save the cover.';
-            }finally{if(valid()){search.disabled=false;for(const control of results.querySelectorAll('button'))control.disabled=false;}}
+          const choice=button([row.title,row.author,row.detail].filter(Boolean).join(' · '),()=>{
+            if(!valid()||busy)return;
+            pick(row,row,()=>{clearDetail();status.textContent=summary;choice.focus();});
           });
+          if(!exact(row))choice.classList.add('wc-catalog-similar');
           results.append(choice);
         }
       }catch(error){if(valid())status.textContent=error.message||'Search unavailable. Keep your manual cover.';}
-      finally{if(valid())search.disabled=false;}
+      finally{if(valid())setBusy(false);}
     };
   }
 
@@ -304,7 +410,7 @@ import {createOpenLibraryCatalog,normalizeCoverRef,mountOpenLibraryCover} from '
       cover.className='wc-reader-cover-placeholder';
       cover.setAttribute('aria-hidden','true');
       observeCover(view,entry,cover);
-      copy.append(button('Find cover',()=>findCover(view,entry,cover)));
+      copy.append(coverMenu(view,entry,cover));
       row.append(cover,copy,node('span',entry.type),node('time',entry.date || 'Date unavailable'),people);
       body.append(row);
     }
@@ -390,7 +496,7 @@ import {createOpenLibraryCatalog,normalizeCoverRef,mountOpenLibraryCover} from '
         const row=node('li'), controls=node('div');
         controls.className='shelf-actions';
         window.wcReaderBookCard(row,book,view);
-        controls.append(button('Find cover',()=>findCover(view,book,row.querySelector('.wc-reader-cover-placeholder'))));
+        row.append(coverMenu(view,book,row.querySelector('.wc-reader-cover-placeholder')));
         const move=offset=>{
           const next=books.slice();
           [next[i],next[i+offset]]=[next[i+offset],next[i]];
@@ -516,7 +622,7 @@ import {createOpenLibraryCatalog,normalizeCoverRef,mountOpenLibraryCover} from '
 
   function clear() {
     current=undefined;
-    closeCatalog();catalog.clearCache();coverReads.clear();visibleCovers?.disconnect();window.wcBookCatalogStore?.reset?.();
+    openCoverMenu?.close();closeCatalog();catalog.clearCache();coverReads.clear();visibleCovers?.disconnect();window.wcBookCatalogStore?.reset?.();
     closeEditor();
     shelves.forEach(shelf=>shelf.clear());
     el('galleryMore').hidden=true;

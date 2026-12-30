@@ -1,3 +1,35 @@
+// Compact action disclosure, shared by post and comment owners. No data reads.
+let openActions;
+export function closeCircleOwnerActions(){openActions?.close();}
+export function circleOwnerActions(label,actions,valid){
+  const wrap=document.createElement('span'),toggle=document.createElement('button'),menu=document.createElement('span');
+  wrap.className='circle-owner-actions';toggle.className='circle-action-dots';toggle.textContent='⋯';toggle.type='button';
+  toggle.setAttribute('aria-label',label);toggle.setAttribute('aria-expanded','false');
+  menu.className='circle-action-menu';menu.hidden=true;
+  const close=()=>{menu.hidden=true;toggle.setAttribute('aria-expanded','false');if(openActions?.wrap===wrap)openActions=null;};
+  toggle.onclick=()=>{
+    if(!valid())return;
+    if(!menu.hidden){close();return;}
+    closeCircleOwnerActions();openActions={wrap,close,toggle};menu.hidden=false;toggle.setAttribute('aria-expanded','true');
+  };
+  for(const [text,action,aria] of actions){
+    const item=document.createElement('button');item.type='button';item.textContent=text;
+    if(aria)item.setAttribute('aria-label',aria);
+    item.onclick=()=>{close();if(valid())action();};menu.append(item);
+  }
+  wrap.append(toggle,menu);return wrap;
+}
+if(typeof document!=='undefined'){
+  document.addEventListener('click',e=>{if(openActions&&!openActions.wrap.contains(e.target))closeCircleOwnerActions();});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&openActions){openActions.toggle.focus();closeCircleOwnerActions();}});
+}
+function textIcon(button,label,icon,text=''){
+  const span=document.createElement('span');span.className='circle-action-icon';span.setAttribute('aria-hidden','true');if(icon==='discussion'){
+    const svg=document.createElementNS('http://www.w3.org/2000/svg','svg'),path=document.createElementNS('http://www.w3.org/2000/svg','path');
+    svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('width','20');svg.setAttribute('height','20');svg.setAttribute('fill','none');svg.setAttribute('stroke','currentColor');svg.setAttribute('stroke-width','1.6');svg.setAttribute('stroke-linejoin','round');path.setAttribute('d','M5 3.5h14a2.5 2.5 0 0 1 2.5 2.5v9a2.5 2.5 0 0 1-2.5 2.5h-7l-5 4v-4H5A2.5 2.5 0 0 1 2.5 15V6A2.5 2.5 0 0 1 5 3.5z');svg.append(path);span.append(svg);
+  }else span.textContent=icon;
+  button.replaceChildren(span);if(text)button.append(document.createTextNode(text));button.setAttribute('aria-label',label);button.title=label;
+}
 // One open thread. No listeners or child reads on the timeline itself.
 export function createDiscussion({db,doc,collection,getDocFromServer,getDocsFromServer,
   runTransaction,query,orderBy,startAfter,limit,profile,addDoc,updateDoc,deleteDoc,serverTimestamp}) {
@@ -12,10 +44,10 @@ export function createDiscussion({db,doc,collection,getDocFromServer,getDocsFrom
     b.type='button';b.onclick=action;
     return b;
   }
-  return (card,post,uid,valid,unavailable)=>{
+  return (card,post,uid,valid,unavailable,toolbar=card)=>{
     const toggle=button('Likes & comments',open,'thread-toggle');
     toggle.setAttribute('aria-expanded','false');
-    card.append(toggle);
+    textIcon(toggle,'Discussion: Likes & comments','discussion','Discussion');toolbar.append(toggle);
     function open(){
       const expanded=toggle.getAttribute('aria-expanded')==='true';
       close?.();
@@ -23,17 +55,18 @@ export function createDiscussion({db,doc,collection,getDocFromServer,getDocsFrom
       const panel=el('section','','thread-panel'), list=el('div'), status=el('p'),
         controls=el('div','','thread-controls'), form=el('form'), box=document.createElement('textarea'),
         send=el('button','Post comment'), cancel=button('Cancel edit',reset),
-        count=el('span'), refresh=button('Refresh discussion',()=>read()),
-        older=button('Older comments',()=>read(cursor)), like=button('Like',react);
+        count=el('span','','thread-like-count'), refresh=button('Refresh discussion',()=>read(),'thread-refresh'),
+        older=button('Older comments',()=>read(cursor),'thread-older'), like=button('Like',react,'thread-like');
       const comments=collection(post.ref,'comments'), likes=collection(post.ref,'likes'),
         mine=doc(likes,uid);
       let editing=null, cursor=null, liked=false, busy=false;
       const active=()=>panel.isConnected && valid();
       close=()=>{
-        panel.remove();toggle.setAttribute('aria-expanded','false');
-        toggle.textContent='Likes & comments';close=null;
+        closeCircleOwnerActions();panel.remove();toggle.setAttribute('aria-expanded','false');
+        textIcon(toggle,'Discussion: Likes & comments','discussion','Discussion');close=null;
       };
-      toggle.setAttribute('aria-expanded','true');toggle.textContent='Close discussion';
+      toggle.setAttribute('aria-expanded','true');textIcon(toggle,'Close discussion','discussion','Close');
+      textIcon(like,'Like','♡');like.setAttribute('aria-pressed','false');textIcon(refresh,'Refresh discussion','↻','Refresh');send.className='circle-submit';
       panel.setAttribute('aria-label','Likes and comments');
       status.setAttribute('role','status');
       box.setAttribute('aria-label','Your comment');box.maxLength=500;
@@ -98,12 +131,12 @@ export function createDiscussion({db,doc,collection,getDocFromServer,getDocsFrom
         body.dir='auto';
         item.append(el('strong',name),el('time',c.createdAt.toDate().toLocaleString()+
           (c.createdAt.isEqual(c.updatedAt)?'':' · Edited')),body);
-        if (own) item.append(button('Edit comment',()=>{
+        if (own) {item.classList.add('has-owner-actions');item.append(circleOwnerActions('Comment options',[['Edit',()=>{
           if (!active() || busy || (box.value && !confirm('Replace your comment draft?'))) return;
           editing=snapshot;box.value=c.body;cancel.hidden=false;send.textContent='Save comment';box.focus();
-        }),button('Delete comment',()=>{
+        },'Edit comment'],['Delete',()=>{
           if (confirm('Delete your comment?')) write(()=>deleteDoc(snapshot.ref),'Comment deleted.',editing?.id===snapshot.id);
-        }));
+        },'Delete comment']],()=>active()&&!busy));}
         return item;
       }
       async function read(after=null,message=''){
@@ -122,7 +155,7 @@ export function createDiscussion({db,doc,collection,getDocFromServer,getDocsFrom
           if (!parent.data().updatedAt.isEqual(post.data().updatedAt)) return unavailable();
           const items=await Promise.all(page.docs.slice(0,8).map(row));
           if (!active()) return;
-          liked=own.exists();like.textContent=liked?'Unlike':'Like';
+          liked=own.exists();textIcon(like,liked?'Unlike':'Like',liked?'♥':'♡');
           like.setAttribute('aria-pressed',String(liked));
           count.textContent=total.size>20?'20+ likes':total.size+(total.size===1?' like':' likes');
           list.replaceChildren(...items);cursor=page.docs[7];older.hidden=page.size<=8;

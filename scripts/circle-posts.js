@@ -24,7 +24,7 @@ export async function postPage(authors, cursors, fetchChunk, current) {
   return {rows,next,more:false};
 }
 
-import {createDiscussion} from './circle-discussion.js';
+import {createDiscussion,circleOwnerActions,closeCircleOwnerActions} from './circle-discussion.js?v=e3c633049f93';
 
 export function mountCirclePosts(deps) {
   const {avatar,api,db,collection,query,orderBy,limit,startAfter,getDocsFromServer,
@@ -50,7 +50,7 @@ export function mountCirclePosts(deps) {
     rows.inert=!!value;
   }
   function clearFeed(){
-    generation++;authors=[];batch=0;cursors.clear();rows.replaceChildren();
+    closeCircleOwnerActions();generation++;authors=[];batch=0;cursors.clear();rows.replaceChildren();
     scope.textContent=status.textContent='';group.hidden=older.hidden=true;
     load.textContent='Show posts';load.disabled=!!writing;
   }
@@ -74,25 +74,25 @@ export function mountCirclePosts(deps) {
     stamp.dateTime=date.toISOString();
     const body=node('p',data.body);body.className='post-text';body.dir='auto';
     card.append(link,stamp,body);
-    if (uid===author) {
-      const actions=node('div',''), edit=node('button','Edit'), del=node('button','Delete');
-      actions.className='post-actions';edit.type=del.type='button';
-      edit.onclick=()=>{
-        if (!valid() || writing || (box.value && !confirm('Replace your current draft?'))) return;
-        editing=snap;box.value=data.body;count();cancel.hidden=false;
-        send.textContent='Save edit';feedback.textContent='Editing your post.';box.focus();
-      };
-      del.onclick=()=>{
-        if (!valid() || writing || !confirm('Delete this post for everyone who can see it?') || !valid()) return;
-        save(uid,()=>writeBatch(db)
-          .set(doc(db,'wcCircleAuthors',author,'removed',snap.id),{removed:true})
-          .delete(snap.ref).commit(),'Post deleted.',editing?.id===snap.id);
-      };
-      actions.append(edit,del);card.append(actions);
-    }
+    const toolbar=node('div','');toolbar.className='post-toolbar';card.append(toolbar);
     discussion(card,snap,uid,valid,()=>{
       clearFeed();status.textContent='This discussion could not be verified. Refresh posts to try again.';
-    });
+    },toolbar);
+    if (uid===author) {
+      toolbar.append(circleOwnerActions('Post options',[
+        ['Edit',()=>{
+          if (!valid() || writing || (box.value && !confirm('Replace your current draft?'))) return;
+          editing=snap;box.value=data.body;count();cancel.hidden=false;
+          send.textContent='Save edit';feedback.textContent='Editing your post.';box.focus();
+        },'Edit post'],
+        ['Delete',()=>{
+          if (!valid() || writing || !confirm('Delete this post for everyone who can see it?') || !valid()) return;
+          save(uid,()=>writeBatch(db)
+            .set(doc(db,'wcCircleAuthors',author,'removed',snap.id),{removed:true})
+            .delete(snap.ref).commit(),'Post deleted.',editing?.id===snap.id);
+        },'Delete post']
+      ],()=>valid()&&!writing));
+    }
     return card;
   }
   async function show(index=0,continuing=false){
@@ -104,7 +104,7 @@ export function mountCirclePosts(deps) {
     authors=roster(uid);batch=index;
     const list=authors.slice(index*4,index*4+4), total=Math.ceil(authors.length/4);
     const valid=()=>token===generation && allowed(uid) && !document.hidden && list.every(id=>api.allowed(uid,id));
-    rows.replaceChildren();older.hidden=group.hidden=true;load.disabled=true;
+    closeCircleOwnerActions();rows.replaceChildren();older.hidden=group.hidden=true;load.disabled=true;
     load.textContent='Refresh posts';scope.textContent='';status.textContent='Checking posts…';
     if (!continuing) cursors.clear();
     try{
@@ -122,12 +122,10 @@ export function mountCirclePosts(deps) {
         const person=identities[list.indexOf(row.author)];
         return display(row,uid,{name:person.name,avatar:avatar(row.author,person.name)},valid);
       });
-      scope.textContent=(total>1?'Group '+(index+1)+' of '+total+' · ':'')+
-        list.map((id,i)=>id===uid?'You':identities[i].name).join(', ')+
-        (total>1?' · Only these readers are shown.':'');
+      scope.textContent=total>1?'Showing posts · Group '+(index+1)+' of '+total+' · Next group for more friends.':'Showing posts from you and your mutual friends.';
       group.hidden=total===1;
       group.textContent=index+1===total?'First group':'Next group';
-      status.textContent=cards.length?'Newest first · Refresh for updates.':'No posts here yet.';
+      status.textContent=cards.length?(total>1?'Newest first within this group · Refresh for updates.':'Newest first · Refresh for updates.'):'No posts here yet.';
       rows.replaceChildren(...cards);cursors=page.next;older.hidden=!page.more;
       if (continuing || index) {status.tabIndex=-1;status.focus();status.scrollIntoView({block:'start'});}
     }catch{

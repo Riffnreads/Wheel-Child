@@ -40,8 +40,9 @@ test('construction is inert and an explicit lookup sends only bounded public cat
   assert.equal(url.origin + url.pathname, 'https://openlibrary.org/search.json');
   assert.deepEqual(Object.fromEntries(url.searchParams), {
     title: 'A&b=x', author: 'Someone',
-    fields: 'key,title,author_name,cover_i,editions,editions.key,isbn,first_publish_year', limit: '8',
+    fields: 'key,title,author_name,cover_i,editions,editions.key,isbn,first_publish_year', limit: '24',
   });
+  assert.equal(calls.length,2); // one bounded author refinement, no recursive fallback
   assert.equal(options.credentials, 'omit');
   assert.equal(options.referrerPolicy, 'no-referrer');
   assert.equal(options.redirect, 'error');
@@ -85,7 +86,7 @@ test('the public in-memory cache normalizes queries and does not transfer select
   assert.throws(() => first.select(rows[0]), { code: 'selection' });
   const next = catalog.createSession();
   const latest = await next.search({ title: 'CAFÉ Books', author: 'austen' });
-  assert.equal(requests, 1);
+  assert.equal(requests, 2); // refinements cached as one user query
   assert.throws(() => next.select(rows[0]), { code: 'selection' });
   assert.equal(next.select(latest[0]).title, 'Pride and Prejudice');
 });
@@ -202,4 +203,40 @@ test('manual ARC needs no ISBN and a missing catalog entry never manufactures a 
  assert.deepEqual(await catalog.createSession().search(manual),[]);
  assert.equal(normalizeCoverRef(null),null);
  assert.equal(manual.title,'Indie ARC');
+});
+
+
+test('exact title and author outrank provider order, at most eight rows are visible',async()=>{
+ const calls=[];const catalog=createOpenLibraryCatalog({fetchSearch(url){calls.push(url);return reply([
+  ...Array.from({length:17},(_,i)=>({key:'OL'+(i+100)+'W',title:'Around The Headlight '+i,author_name:['Una Writer'],cover_i:i+100})),
+  {key:'OL500W',title:'Headlights',author_name:['Other Writer'],cover_i:1000},
+  {key:'OL501W',title:'HEADLIGHTS',author_name:['Desired Writer'],cover_i:1001},
+ ])}});
+ const session=catalog.createSession(),rows=await session.search({title:'Headlights',author:'Desired Writer'});
+ assert.equal(calls.length,1);assert.equal(rows.length,8);assert.equal(rows[0].author,'Desired Writer');assert.equal(rows[1].author,'Other Writer');
+ assert.equal(session.select(rows[0]).coverRef.id,1001);
+});
+
+test('explicit work edition lookup is bounded, verified and selection-scoped; no bulk cover requests',async()=>{
+ const calls=[];const catalog=createOpenLibraryCatalog({fetchSearch(url,options){calls.push({url,options});
+ if(url.pathname.endsWith('/editions.json'))return Response.json({entries:[
+  {key:'/books/OL5M',title:'Example',publishers:['Second Publisher'],publish_date:'2024',covers:[777],works:[{key:'/works/OL42W'}]},
+  {key:'/books/OL6M',title:'Example',publishers:['Old Publisher'],publish_date:'2018',covers:[-1]},
+  {key:'/books/OL7M',title:'Other work',covers:[678],works:[{key:'/works/OL41W'}]},
+  {key:'/books/OL5M',title:'duplicate',covers:[888]},
+ ]});return reply([example]);
+ }});
+ const session=catalog.createSession(),rows=await session.search({title:'Pride and Prejudice',author:'Jane Austen'});
+ assert.equal(calls.length,1);assert.equal(session.canChooseEditions(rows[0]),true);
+ await assert.rejects(session.editions({...rows[0]}),{code:'selection'});
+ const editions=await session.editions(rows[0]);assert.equal(editions.length,2);assert.equal(editions[0].detail,'Second Publisher · 2024 · OL5M');assert.equal(editions[1].hasCover,false);
+ assert.equal(calls.length,2);assert.equal(calls[1].url.pathname,'/works/OL42W/editions.json');assert.equal(calls[1].url.searchParams.get('limit'),'24');assert.equal(calls[1].options.credentials,'omit');
+ assert.deepEqual(session.select(editions[0]).coverRef,{kind:'id',id:777,work:'OL42W',edition:'OL5M'});assert.equal(session.select(editions[1]).coverRef,null);
+ const again=await session.editions(rows[0]);assert.equal(calls.length,2);assert.throws(()=>session.select(editions[0]),{code:'selection'});
+ session.reset();assert.throws(()=>session.select(again[0]),{code:'selection'});
+});
+
+test('title-only lookup ranks exact names, and only one bounded quoted fallback is allowed',async()=>{
+ const calls=[];const catalog=createOpenLibraryCatalog({fetchSearch(url){calls.push(url);return reply(calls.length===1?Array.from({length:24},(_,i)=>({title:'Approximate '+i,key:'OL'+(100+i)+'W',cover_i:i+1})):[{title:'Headlights',key:'OL500W',author_name:['Writer'],cover_i:999}]);}});
+ const rows=await catalog.createSession().search({title:'Headlights'});assert.equal(rows[0].title,'Headlights');assert.equal(rows.length,8);assert.equal(calls.length,2);assert.equal(calls[1].searchParams.get('title'),'"Headlights"');
 });

@@ -25,12 +25,15 @@
   const mobile = { atlas: .46, prop: .33 };
   const sizes = narrow => narrow ? mobile : desktop;
   const LANES = [0, 1, 2];
-  // Milliseconds. Each tier keeps a fixed scroll speed. Leave enough approach
-  // time for two lane changes and a jump even on the shortest third-tier gap.
+  // Milliseconds. Travel speed and the interval between rows are separate.
+  // A clear beat after a crossing lets Atlas land and reposition; the tier
+  // difficulty comes from tighter gaps and the same increasingly mixed rows,
+  // not a slow-moving foreground obstacle. With ±99ms row jitter, the shortest
+  // gap (round 3) is still 1601ms.
   const ROUNDS = [
-    { count: 6, gap: 1650, lookahead: 1900, moveLead: 1120, jumps: [] },
-    { count: 9, gap: 1260, lookahead: 1500, moveLead: 900, jumps: [3, 7] },
-    { count: 12, gap: 1020, lookahead: 1320, moveLead: 800, jumps: [1, 4, 6, 9, 11] },
+    { count: 6, gap: 2150, lookahead: 1450, moveLead: 700, jumps: [] },
+    { count: 9, gap: 1900, lookahead: 1400, moveLead: 800, jumps: [3, 7] },
+    { count: 12, gap: 1700, lookahead: 1320, moveLead: 800, jumps: [1, 4, 6, 9, 11] },
   ];
 
   function seededRandom(seed) {

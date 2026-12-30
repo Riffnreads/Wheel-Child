@@ -122,3 +122,49 @@
     padding-bottom: 12px;
   }
 }
+
+/* Current creation catalogue, same DOM and selection behavior. Keep its
+   painted habitat/background; theme only the frame, cards and labels. */
+html:where(:not([data-wc-theme]),[data-wc-theme="fantasy"]) body[data-wc-screen="menu"] #companionMenu #createPanel::after {
+  background:linear-gradient(155deg,
+    color-mix(in srgb,var(--wc-ui-surface,#282227) 94%,transparent),
+    color-mix(in srgb,var(--wc-ui-canvas,#211c20) 96%,transparent))!important;
+  border-color:var(--wc-ui-border,#8b6e48)!important;
+  box-shadow:0 10px 36px #130c0866!important;
+}
+html:where(:not([data-wc-theme]),[data-wc-theme="fantasy"]) body #companionMenu #createPanel {
+  scrollbar-color:var(--wc-ui-border,#8b6e48) var(--wc-ui-canvas,#211c20);
+}
+html:where(:not([data-wc-theme]),[data-wc-theme="fantasy"]) body #createPanel #speciesGrid .difficulty-description,
+html:where(:not([data-wc-theme]),[data-wc-theme="fantasy"]) body #createPanel #speciesGrid small {
+  color:var(--wc-ui-muted,#b8aaa2);
+}
+html:where(:not([data-wc-theme]),[data-wc-theme="fantasy"]) body #createPanel #speciesGrid :is(.species-choice,#speciesPreview,.selection-stage) {
+  border-color:var(--wc-ui-divider,#53413b)!important;
+}
+html:where(:not([data-wc-theme]),[data-wc-theme="fantasy"]) body #createPanel #speciesGrid :is(.species-choice[aria-pressed="true"],.selection-stage:first-child) {
+  border-color:var(--wc-ui-accent,#d7b579)!important;
+}
+html:where(:not([data-wc-theme]),[data-wc-theme="fantasy"]) body #createPanel #speciesGrid .selection-stage small:last-child {
+  color:var(--wc-ui-accent,#d7b579);
+}
+
+/* Wider screens use the available desktop space, rather than the mobile
+   520px panel and its viewport-percentage gutters. Keep two species tiles
+   and the existing full-width evolution preview within each difficulty. */
+@media(min-width:760px) {
+  html body[data-wc-screen="menu"] #companionMenu #createPanel {
+    width:min(100%,980px);max-width:980px;
+    padding-inline:clamp(22px,3.5vw,44px);
+  }
+  #createPanel #speciesGrid .difficulty-section {padding:clamp(10px,1.5vw,16px)}
+  #createPanel #speciesGrid .difficulty-section .species-grid {gap:12px}
+  #createPanel #speciesGrid .species-choice {
+    width:min(100%,320px);
+  }
+  #createPanel #speciesGrid .species-choice:first-child {justify-self:end}
+  #createPanel #speciesGrid .species-choice:nth-child(2) {justify-self:start}
+  #createPanel #speciesGrid #speciesPreview {padding:10px!important}
+  #createPanel #speciesGrid #speciesPreviewArt {gap:8px}
+  #createPanel #speciesGrid .selection-stage {min-width:0;padding:8px 5px}
+}

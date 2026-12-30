@@ -555,3 +555,55 @@ html:where(:not([data-wc-theme]),[data-wc-theme="fantasy"]) {
     --message-border: var(--wc-ui-border);
   }
 }
+
+
+/* Scope the remaining social-menu theme to Manage Friends and Buddy Read
+   Invites; Messages retains its own layout, controls and conversation colors. */
+html:where(:not([data-wc-theme]),[data-wc-theme="fantasy"]) body #wcSocialOverlay
+#wcSocialWindow:not([data-wc-message-ui]):has(#wcSocialBody>.wc-tabs:first-child,#wc291InviteList) {
+  background:var(--wc-ui-panel)!important;color:var(--wc-ui-text)!important;
+  border-color:var(--wc-ui-border)!important;
+  & > header {border-color:var(--wc-ui-divider)!important}
+  & #wcSocialBody,& .wc-scroll {scrollbar-color:var(--wc-ui-border) var(--wc-ui-canvas)!important}
+  & :is(.wc-row,.wc-action-pop,.wc216-menu) {
+    background:var(--wc-ui-card)!important;color:var(--wc-ui-text)!important;
+    border-color:var(--wc-ui-border)!important;
+  }
+  & :is(.wc-row strong,.wc-action-pop p) {color:var(--wc-ui-text)!important}
+  & .wc-muted {color:var(--wc-ui-muted)!important}
+  & :is(header,#wcSocialBody,.wc-modal-shade) button:not(.danger,.wc-link) {
+    background:var(--wc-ui-control)!important;color:var(--wc-ui-text)!important;
+    border:1px solid var(--wc-ui-border)!important;min-height:44px!important;
+    &:enabled:hover {background:var(--wc-ui-coffee)!important;border-color:var(--wc-ui-accent)!important}
+    &:enabled:active {box-shadow:inset 0 2px 4px #0008!important}
+    &:focus-visible {outline:2px solid var(--wc-ui-accent)!important;outline-offset:2px}
+    &[aria-pressed="true"],&[aria-expanded="true"] {
+      background:var(--wc-ui-selected)!important;color:var(--wc-ui-accent)!important;
+      border-color:var(--wc-ui-accent)!important;
+    }
+  }
+  & #wcSocialBody>.wc-tabs:first-child>button {
+    flex:1 1 auto;min-width:0;white-space:normal;padding:.45rem .5rem!important;
+  }
+  & .wc216-actions {gap:4px}
+  & .wc216-actions button.wc216-icon {
+    width:44px;min-width:44px;height:44px;padding:0!important;
+    background:var(--wc-ui-control)!important;border:1px solid var(--wc-ui-border)!important;
+    color:var(--wc-ui-accent)!important;
+  }
+  & #wcSocialBody input {
+    background:var(--wc-ui-canvas)!important;color:var(--wc-ui-text)!important;
+    border-color:var(--wc-ui-border)!important;box-sizing:border-box;
+    &:focus-visible {outline:2px solid var(--wc-ui-accent)!important;outline-offset:2px}
+  }
+}
+/* A native select still uses the OS selection UI; supply matching option
+   colors where the browser supports them, without replacing native controls. */
+html:where(:not([data-wc-theme]),[data-wc-theme="fantasy"]) body #wcProfileOverlay #wcReaderFavoriteChoice {
+  color-scheme:dark;
+  background-color:var(--wc-ui-canvas)!important;color:var(--wc-ui-text)!important;
+  border-color:var(--wc-ui-border)!important;
+}
+html:where(:not([data-wc-theme]),[data-wc-theme="fantasy"]) body #wcProfileOverlay #wcReaderFavoriteChoice option {
+  background-color:var(--wc-ui-canvas)!important;color:var(--wc-ui-text)!important;
+}
