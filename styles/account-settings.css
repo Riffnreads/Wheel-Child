@@ -1,0 +1,18 @@
+#wcIdentity [hidden], #wcAccountSettings[hidden]{display:none!important}
+#wcIdentity{margin:auto;width:min(27rem,94vw);box-sizing:border-box;max-height:90vh;max-height:90dvh;overflow:auto;border:1px solid var(--wc-ui-border,#8b6e48);border-radius:18px;padding:clamp(14px,4vw,24px);background:var(--wc-ui-surface,#282227);color:var(--wc-button-text,#f0e7da);line-height:1.45;color-scheme:dark;scrollbar-color:var(--wc-ui-border,#8b6e48) var(--wc-ui-canvas,#211c20)}
+#wcIdentity::backdrop{background:#100c0ad9}
+#wcIdentity header,#wcIdentity #idActions{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+#wcIdentity h2{font:600 1.35rem Georgia,serif;margin:0;color:var(--wc-ui-text,#f0e7da)}
+#wcIdentity strong,#wcIdentity p{overflow-wrap:anywhere}
+#wcIdentity label{display:block;margin:10px 0}
+#wcIdentity input,#wcIdentity button{min-height:44px;padding:9px 12px;border-radius:10px;border:1px solid var(--wc-button-edge,#53413b);background:var(--wc-button-default,#332d31);color:var(--wc-button-text,#f0e7da);font-size:16px;box-sizing:border-box}
+#wcIdentity button{cursor:pointer;min-width:44px}
+#wcIdentity input{display:block;margin-top:4px;width:100%;background:var(--wc-ui-canvas,#211c20);color:var(--wc-ui-text,#f0e7da)}
+#wcIdentity button:disabled{opacity:.65}
+#wcIdentity :is(button,input):focus-visible{outline:2px solid var(--wc-button-focus,#d7b579);outline-offset:2px}
+#wcIdentity #idStatus{color:var(--wc-ui-accent,#d7b579);margin:12px 0 0}
+#wcIdentity #idCheck,#wcIdentity #idCancel{margin-top:8px}
+html body #wcIdentity label{color:var(--wc-ui-text,#f0e7da)!important;font-size:15px}
+html body #wcIdentity :is(button,input){color:var(--wc-button-text,#f0e7da)!important;border-color:var(--wc-button-edge,#53413b)!important;background:var(--wc-button-default,#332d31)!important}
+html body #wcIdentity button:hover:enabled{background:var(--wc-button-selected,#39302f)!important}
+html body #wcIdentity :is(button,input):focus-visible{outline:2px solid var(--wc-button-focus,#d7b579)!important}
