@@ -32,13 +32,31 @@
 
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   const duration = { pet: 1450, play: 1550, feed: 1500 };
-  let current;
+  let current, inView = true;
+
+  // Compare opaque edges relative to the authored contact anchor. Skip
+  // large silhouette jumps until a matching blink drawing is available.
+  function steadyBlink(source,idleSource) {
+    const frame = window.wcStory?.fromSource(source);
+    if (!frame) return true;
+    const rest = window.wcStory.fromSource(idleSource);
+    return !rest || [5,6,7,8].every(i => {
+      const anchor = i % 2 ? 3 : 4;
+      return Math.abs((frame[i]-frame[anchor])-(rest[i]-rest[anchor])) <= (rest[8]-rest[6])*.08;
+    });
+  }
 
   // Keep src intact for the existing model observers and Kitten background selector.
   // A single 1x candidate also works at higher device pixel ratios.
   function paint(session) {
     const { img, pose, assets, species, model } = session;
-    session.animation?.cancel();
+    const resting = pose === 'idle' || pose === 'blink';
+    const animate = !motion.matches && !panel.dataset.wcEvolutionRunning && !!img.animate;
+    const continuous = animate && resting && session.breathing === img && session.animation?.playState !== 'idle';
+    if (!continuous) {
+      session.animation?.cancel();
+      session.breathing = null;
+    }
     const source=session.costume?.idle || sourceFor(model,species,'idle');
     if (window.wcStory?.fromSource(source)) {
       const fallback=pose==='idle' ? (session.costume?'./'+source:'') : assets[pose];
@@ -52,9 +70,9 @@
     // The crouching Kitten has 24 more transparent pixels below the yarn.
     img.style.translate = !window.wcStory && !session.costume && !model.placement && species === 'cat' && pose === 'play' ? '0 4.7%' : '';
     img.style.transformOrigin = '50% 94%';
-    if (motion.matches || panel.dataset.wcEvolutionRunning || !img.animate) return;
+    if (!animate || continuous) return;
 
-    const idle = pose === 'idle' || pose === 'blink';
+    const idle = resting;
     const stretch = species === 'behemoth' ? 1.022 : 1.013;
     let frames = [{ scale: '1' }, { scale: '1 ' + stretch }, { scale: '1' }];
     if (!idle) {
@@ -70,14 +88,19 @@
       duration: idle ? model.breath : duration[pose], iterations: idle ? Infinity : 1,
       easing: 'ease-in-out'
     });
-    if (idle) session.animation.currentTime = performance.now() % model.breath;
+    if (idle) {
+      session.breathing = img;
+      session.animation.currentTime = performance.now() % model.breath;
+      if (!inView) session.animation.pause();
+    }
   }
 
   function idle(session) {
     clearTimeout(session.timer);
     session.pose = 'idle';
     paint(session);
-    if (!motion.matches && !panel.dataset.wcEvolutionRunning) session.timer = setTimeout(() => react(session, 'blink'), 3000 + Math.random()*3000);
+    if (inView && session.blink && !motion.matches && !panel.dataset.wcEvolutionRunning)
+      session.timer = setTimeout(() => react(session, 'blink'), 8000 + Math.random()*6000);
   }
 
   function react(session, pose) {
@@ -93,11 +116,12 @@
     clearTimeout(session.timer);
     session.pose = pose;
     paint(session);
-    session.timer = setTimeout(() => idle(session), pose === 'blink' ? 130 + Math.random()*40 : duration[pose]);
+    session.timer = setTimeout(() => idle(session), pose === 'blink' ? 165 + Math.random()*35 : duration[pose]);
   }
 
   function release(session) {
     session.animation?.cancel();
+    session.breathing = null;
     const { img } = session;
     window.wcStory?.original(img);
     img.removeAttribute('srcset');
@@ -190,8 +214,11 @@
       }
       return current;
     }
-    current = { img, id, species, model, costume, assets: {}, loading: new Set(poses) };
-    for (const pose of poses) prepare(current, pose);
+    const blink = steadyBlink(costume?.blink || sourceFor(model,species,'blink'), costume?.idle || idlePath);
+    const loading = new Set(poses);
+    if (!blink) loading.delete('blink');
+    current = { img, id, species, model, costume, assets: {}, loading, blink };
+    for (const pose of loading) prepare(current, pose);
     idle(current);
     return current;
   }
@@ -213,6 +240,18 @@
   observer.observe(label, { childList:true, characterData:true, subtree:true });
   observer.observe(document.body, { attributeFilter:['data-wc-screen','data-wc-species'] });
   for (const el of [panel, document.getElementById('gameShell')]) observer.observe(el, { attributeFilter:['hidden'] });
+  if (window.IntersectionObserver) new IntersectionObserver(([entry]) => {
+    inView = entry.isIntersecting;
+    if (!current || !['idle','blink'].includes(current.pose)) return;
+    if (!inView) {
+      clearTimeout(current.timer);
+      if (current.pose === 'blink') idle(current);
+      current.breathing && current.animation.pause();
+    } else {
+      if (current.breathing && !motion.matches && !panel.dataset.wcEvolutionRunning) current.animation.play();
+      idle(current);
+    }
+  }).observe(holder);
   document.addEventListener('visibilitychange', sync);
   document.addEventListener('wc:wardrobe-outfit', sync);
   document.addEventListener('wc:evolution-presentation', () => { const session=sync();if(session)idle(session); });

@@ -54,7 +54,7 @@ export function createDiscussion({db,doc,collection,getDocFromServer,getDocsFrom
       if (expanded || !valid()) return;
       const panel=el('section','','thread-panel'), list=el('div'), status=el('p'),
         controls=el('div','','thread-controls'), form=el('form'), box=document.createElement('textarea'),
-        send=el('button','Post comment'), cancel=button('Cancel edit',reset),
+        send=el('button'), cancel=button('Cancel edit',reset),
         count=el('span','','thread-like-count'), refresh=button('Refresh discussion',()=>read(),'thread-refresh'),
         older=button('Older comments',()=>read(cursor),'thread-older'), like=button('Like',react,'thread-like');
       const comments=collection(post.ref,'comments'), likes=collection(post.ref,'likes'),
@@ -70,15 +70,33 @@ export function createDiscussion({db,doc,collection,getDocFromServer,getDocsFrom
       panel.setAttribute('aria-label','Likes and comments');
       status.setAttribute('role','status');
       box.setAttribute('aria-label','Your comment');box.maxLength=500;
-      box.rows=2;box.placeholder='Write a comment…';
+      box.rows=1;box.placeholder='Write a comment…';
       cancel.hidden=older.hidden=true;send.type='submit';
       controls.append(like,count,refresh);
-      form.append(box,send,cancel);
-      panel.append(controls,el('p','Everyone who can see this post can read comments. For a private reply, use Messages.'),
-        form,status,list,older);
-      card.append(panel);
+      const entry=el('div','','thread-entry');
+      function resize(){
+        box.style.height='auto';
+        box.style.height=(box.scrollHeight+2)+'px';
+      }
+      function update(){
+        const label=editing?'Save comment':'Post comment';
+        send.title=label;send.setAttribute('aria-label',label);
+        send.disabled=busy || !/[^\s\p{Z}\p{C}]/u.test(box.value) || box.value.length>500;
+        resize();
+      }
+      box.addEventListener('input',update);
+      box.addEventListener('keydown',e=>{
+        if(e.key==='Enter' && (e.ctrlKey||e.metaKey) && !e.isComposing && !send.disabled){
+          e.preventDefault();form.requestSubmit(send);
+        }
+      });
+      const arrow=el('span','↑');arrow.setAttribute('aria-hidden','true');send.append(arrow);
+      entry.append(box,send);form.append(entry,cancel);
+      panel.append(controls,el('p','Comments are visible to everyone who can see this post.'),
+        older,list,status,form);
+      card.append(panel);update();
       function reset(){
-        editing=null;box.value='';cancel.hidden=true;send.textContent='Post comment';
+        editing=null;box.value='';cancel.hidden=true;update();
       }
       function wait(text){
         busy=true;status.textContent=text;
@@ -126,14 +144,32 @@ export function createDiscussion({db,doc,collection,getDocFromServer,getDocsFrom
       };
       async function row(snapshot){
         const c=snapshot.data(), own=c.reader===uid;
-        const name=own?'You':(await profile(c.reader)).username || 'Reader';
+        const username=own?'':(await profile(c.reader)).username;
+        const name=own?'You':username || 'Reader';
         const item=el('div','','thread-item'), body=el('p',c.body,'thread-body');
         body.dir='auto';
         item.append(el('strong',name),el('time',c.createdAt.toDate().toLocaleString()+
           (c.createdAt.isEqual(c.updatedAt)?'':' · Edited')),body);
+        if (!own) {
+          const reply=button('Reply',()=>{
+            if (!active() || busy) return;
+            if (editing) {status.textContent='Save or cancel your edit before replying.';return;}
+            const prefix=username?'@'+username.replace(/^@/,'')+' ':name+': ';
+            if (!box.value.startsWith(prefix)) {
+              if (prefix.length+box.value.length>box.maxLength) {
+                status.textContent='Shorten the draft to add a reply.';box.focus();return;
+              }
+              box.value=prefix+box.value;
+            }
+            update();box.focus();box.setSelectionRange(box.value.length,box.value.length);
+            status.textContent='Plain text reply. No alert will be sent.';
+          },'thread-reply');
+          reply.setAttribute('aria-label','Reply to '+name);
+          item.append(reply);
+        }
         if (own) {item.classList.add('has-owner-actions');item.append(circleOwnerActions('Comment options',[['Edit',()=>{
           if (!active() || busy || (box.value && !confirm('Replace your comment draft?'))) return;
-          editing=snapshot;box.value=c.body;cancel.hidden=false;send.textContent='Save comment';box.focus();
+          editing=snapshot;box.value=c.body;cancel.hidden=false;update();box.focus();
         },'Edit comment'],['Delete',()=>{
           if (confirm('Delete your comment?')) write(()=>deleteDoc(snapshot.ref),'Comment deleted.',editing?.id===snapshot.id);
         },'Delete comment']],()=>active()&&!busy));}
@@ -158,10 +194,10 @@ export function createDiscussion({db,doc,collection,getDocFromServer,getDocsFrom
           liked=own.exists();textIcon(like,liked?'Unlike':'Like',liked?'♥':'♡');
           like.setAttribute('aria-pressed',String(liked));
           count.textContent=total.size>20?'20+ likes':total.size+(total.size===1?' like':' likes');
-          list.replaceChildren(...items);cursor=page.docs[7];older.hidden=page.size<=8;
-          status.textContent=message || (items.length?(after?'Older comments':'Newest comments first'):'No comments here yet.');
+          list.replaceChildren(...items.reverse());cursor=page.docs[7];older.hidden=page.size<=8;
+          status.textContent=message || (items.length?(after?'Older comments':'Latest comments'):'No comments here yet.');
           busy=false;
-          send.disabled=cancel.disabled=false;
+          cancel.disabled=false;update();
           for (const item of [controls,list,older]) item.inert=false;
           if (after) {status.tabIndex=-1;status.focus();}
         } catch {if (active()) unavailable();}

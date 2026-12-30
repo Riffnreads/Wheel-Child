@@ -230,3 +230,21 @@ html body #wcProfileOverlay .wc-circle-profile-note #wcCircleProfileEdit:focus-v
 #wcReadingCircle #circlePosts button:disabled{opacity:.45;cursor:not-allowed}
 #wcReadingCircle #circlePosts button:focus-visible{outline:2px solid var(--wc-ui-accent,#d7b579)!important;outline-offset:2px}
 #wcReadingCircle #circlePosts .circle-action-menu[hidden]{display:none!important}
+
+/* The comment field stays below the current page of replies. */
+#wcReadingCircle #circlePosts .thread-panel form {width:100%;min-width:0;margin-top:.5rem}
+#wcReadingCircle #circlePosts .thread-entry {flex:1 0 100%;min-width:0;position:relative}
+#wcReadingCircle #circlePosts .thread-entry textarea {
+ display:block;box-sizing:border-box;width:100%;min-height:46px;max-height:8rem;
+ padding:11px 52px 11px 12px;line-height:22px;font-size:1rem;margin:0;
+ resize:none;overflow-y:auto;border-radius:20px;scroll-margin-block:6rem
+}
+#wcReadingCircle #circlePosts #postRows .thread-panel form .thread-entry button.circle-submit[type=submit] {
+ position:absolute;right:1px;bottom:1px;min-width:44px;width:44px;height:44px;min-height:44px;
+ border:0!important;border-radius:50%!important;padding:0!important;background:transparent!important;
+ color:var(--wc-ui-accent,#eac688)!important;font:600 1.4rem/1 sans-serif
+}
+#wcReadingCircle #circlePosts .thread-entry button:disabled {opacity:.42}
+#wcReadingCircle #circlePosts .thread-entry :focus-visible {outline:2px solid var(--wc-ui-accent,#eac688);outline-offset:1px}
+#wcReadingCircle #circlePosts .thread-panel button.thread-reply {background:transparent!important;border:0!important;padding:.25rem .5rem;min-height:44px}
+#wcReadingCircle #circlePosts .thread-entry .circle-submit span {display:block;font:600 24px/1 sans-serif;color:var(--wc-ui-accent,#eac688)}

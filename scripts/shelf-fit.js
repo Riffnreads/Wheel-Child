@@ -178,7 +178,7 @@
     status.textContent = 'Selection cancelled.';
   }
 
-  function positionAt(clientX, clientY) {
+  function positionAt(clientX, clientY, tap = false) {
     const row = rows.findIndex(element => {
       const box = element.getBoundingClientRect();
       return clientX >= box.left && clientX < box.right && clientY >= box.top && clientY < box.bottom;
@@ -188,8 +188,14 @@
     const { width } = board.rows[row];
     const unit = (clientX - box.left) * width / box.width;
     const x = Math.max(0, Math.min(width - picked.width, Math.round(unit - picked.width / 2)));
-    // Nudge edge taps by at most one slot, only within the gap under the finger.
     if (puzzle.error(board, placed, picked, row, x)) {
+      // Only a tap in an exact fit has one unambiguous anchor. Keep drag and wider gaps local.
+      if (tap) {
+        const others = placed.filter(piece => piece.id !== picked.id);
+        const gap = puzzle.gaps(board, others).find(space => space.row === row &&
+          space.width === picked.width && unit >= space.x && unit < space.x + space.width);
+        if (gap && !puzzle.error(board, placed, picked, row, gap.x)) return { row, x: gap.x };
+      }
       for (const near of [x - 1, x + 1]) {
         if (unit >= near && unit < near + picked.width && !puzzle.error(board, placed, picked, row, near)) {
           return { row, x: near };
@@ -353,7 +359,7 @@
     if (button) {
       togglePiece(button, event.detail === 0);
     } else if (picked && event.target.closest('.wc-shelf-row') && event.detail !== 0) {
-      const point = positionAt(event.clientX, event.clientY);
+      const point = positionAt(event.clientX, event.clientY, true);
       if (point) commitPiece(point.row, point.x);
     }
   });

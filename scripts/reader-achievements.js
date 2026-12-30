@@ -89,6 +89,22 @@
     return item;
   }
 
+  const validOwned=owned=>[...owned].filter(id=>typeof id==='string'&&/^[a-z0-9-]{1,80}$/.test(id));
+
+  // One private snapshot per explicit gallery visit. Reuse confirmed collection evidence
+  // without opening Profile, scanning histories, or writing a milestone transaction.
+  window.wcCollectionAchievements=async owner=>{
+    const [{families},snapshot]=await Promise.all([catalog,window.wcPrivateMilestones.read(owner)]);
+    return (evidence,owned)=>{
+      const forms=window.wcCollectionsForms().filter(form=>evidence.has(form.id)).map(form=>form.id);
+      const state=snapshot({forms,owned:validOwned(owned||[])});
+      return families.map(family=>({
+        earned:tier(state,family)>0,
+        card:()=>galleryCard(state,family)
+      }));
+    };
+  };
+
   function render(session){
     if(!active(session)||!session.state||!session.families)return;
     el('wcReaderAchievementsOpen').disabled=false;
@@ -202,7 +218,7 @@
       // Use the last confirmed snapshot. Local Firestore cache and pending
       // writes never supply cosmetic ownership evidence.
       session.stop=window.wcWardrobeStore.watchOwned(session.uid,owned=>{
-        if(active(session))update(session,{owned:[...owned].filter(id=>typeof id==='string'&&/^[a-z0-9-]{1,80}$/.test(id))});
+        if(active(session))update(session,{owned:validOwned(owned)});
       },()=>{});
       update(session,{});
       companions(session);

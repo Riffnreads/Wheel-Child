@@ -14,9 +14,6 @@ fixture = {"__file__": str(fixture_path)}
 source = fixture_path.read_text().split("with sync_playwright() as playwright:")[0]
 source = source.replace('service_workers="block", viewport', 'service_workers="block", has_touch=True, viewport')
 exec(compile(source, str(fixture_path), "exec"), fixture)
-fixture["LOCAL"]["styles/espresso-library.css"] = (
-    (root / "styles/espresso-library.css").read_text(), "text/css"
-)
 puzzles = json.loads(subprocess.check_output([
     "node", "-e", """
 const {generate,solve,decoy}=require('./scripts/shelf-fit-puzzle.js');
@@ -74,6 +71,28 @@ def tap_place(page, board, move):
     row = page.locator(f'.wc-shelf-row[data-row="{move["row"]}"]')
     row.scroll_into_view_if_needed()
     page.touchscreen.tap(*target(page, board, move))
+
+
+def check_gap_taps(page, board, move):
+    shelf = page.locator('.wc-shelf-row[data-row="0"]')
+    book = shelf.locator(f'[data-shelf-piece="{move["id"]}"]')
+    width = board["rows"][0]["width"]
+    # Four units at [8, 12), fixed books on both sides. [0, 6) allows three starts.
+    for unit, expected in ((8.25, 8), (10, 8), (11.75, 8), (7.75, None), (12.25, None),
+                           (2, 0), (3, 1), (4, 2), (5.75, None)):
+        item(page, move["id"]).tap()
+        shelf.scroll_into_view_if_needed()
+        box = shelf.bounding_box()
+        page.touchscreen.tap(box["x"] + box["width"] * unit / width, box["y"] + box["height"] * .4)
+        if expected is None:
+            expect(book).to_have_count(0)
+            expect(page.locator("#wcShelfStatus")).to_have_text("That space is occupied.")
+        else:
+            expect(book, f"Tap at {unit} should place the book at {expected}").to_have_count(1)
+            start = book.evaluate("el => parseFloat(el.style.left)") * width / 100
+            assert abs(start - expected) < .01, (unit, start, expected)
+        page.locator("#wcShelfUndo").tap()  # Cancel an invalid selection or undo a placement.
+        expect(page.locator("#wcShelfUndo")).to_be_disabled()
 
 
 def touch_drag(page, board, move):
@@ -141,6 +160,9 @@ with sync_playwright() as playwright:
         page.get_by_role("button", name="Cancel", exact=True).tap()
         expect(tray.locator("button")).to_have_count(len(board["tray"]))
         expect(page.locator("#wcShelfUndo")).to_be_disabled()
+
+        if width in (320, 390):
+            check_gap_taps(page, board, next(m for m in answer if m["row"] == 0 and m["x"] == 8))
 
         if width == 390:
             # The four-unit gap starts at 8. Tap near its left edge after rotation.

@@ -168,3 +168,24 @@ html:where(:not([data-wc-theme]),[data-wc-theme="fantasy"]) body #createPanel #s
   #createPanel #speciesGrid #speciesPreviewArt {gap:8px}
   #createPanel #speciesGrid .selection-stage {min-width:0;padding:8px 5px}
 }
+
+/* Prototype toggle only. The painted selector frame and earned lock stay independent. */
+html body #companionMenu:has(> #createPanel:not([hidden])) {
+  background-color:var(--wc-ui-canvas,#211c20)!important;
+}
+#createPanel #wcBehemothTestControls {
+  background:var(--wc-ui-card,#30292b);
+  border-color:var(--wc-ui-border,#8b6e48);
+  color:var(--wc-ui-accent,#d7b579);
+}
+#createPanel #wcBehemothTestControls label {color:var(--wc-ui-text,#f0e7da)}
+#createPanel #wcBehemothTestControls small {color:var(--wc-ui-muted,#b8aaa2)}
+#createPanel #wcBehemothTestToggle {
+  accent-color:var(--wc-ui-accent,#d7b579);
+  background:transparent!important;
+  box-shadow:none!important;
+}
+#createPanel #wcBehemothTestToggle:focus-visible {
+  outline:2px solid var(--wc-ui-accent,#d7b579);
+  outline-offset:2px;
+}

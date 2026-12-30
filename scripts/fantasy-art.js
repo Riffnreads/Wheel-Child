@@ -48,6 +48,13 @@
     }
     extent.set(form,box);
   }
+  // Only static, uncostumed selection cards use idle bounds. Interactive
+  // scenes keep the shared all-pose envelope. Values are [height, foot line].
+  const selectionFit = {
+    'otter:2:':[.68,.79],
+    'wolf:1:':[.68,.755], 'wolf:3:':[.75,.805],
+    'behemoth:3:':[.65,.735], 'behemoth:4:':[.71,.78], 'behemoth:5:':[.77,.84]
+  };
   function position(scene) {
     const state=scenes.get(scene);
     if(!state)return;
@@ -55,12 +62,13 @@
     if(!scene.contains(img))return;
     const [species,number]=key.split(':'), stage=Number(number);
     const [,cw,ch,ax,ay]=frame;
-    const [l,t,r,b]=extent.get(species+':'+stage);
+    const fit=scene.matches('.selection-scene') && frame===pack.frames[key].idle && selectionFit[key];
+    const [l,t,r,b]=fit ? [ax-frame[5],ay-frame[6],frame[7]-ax,frame[8]-ay] : extent.get(species+':'+stage);
     const w=scene.clientWidth,h=scene.clientHeight;
     if(!w||!h)return;
     const hub=img.parentElement.id==='petPlaceholder';
     const card=scene.matches('.wc-shop-scene-art,.selection-scene');
-    const baseline=p?.petBaselineY??ground[species];
+    const baseline=fit ? fit[1] : (p?.petBaselineY??ground[species]);
     const x=w*(p?.petCenterX??.5), y=h*baseline;
     // In a wide frame, align the source waterline with the same viewport
     // waterline. When cropped horizontally the authored Y crop has no effect.
@@ -70,7 +78,7 @@
     }
     const desired=p?.petMaxHeight??(card?.69:Math.min(.74,.56+.047*(stage-1)));
     const safe=hub&&w<=600?53:4;
-    const scale=Math.min(h*desired/690,w*(p?.petMaxWidth??.93)/(l+r),
+    const scale=Math.min(fit ? h*fit[0]/(frame[8]-frame[6]) : h*desired/690,w*(p?.petMaxWidth??.93)/(l+r),
       (x-3)/l,(w-x-3)/r,Math.max(1,y-safe)/t,b>0?(h-y-2)/b:Infinity);
     for (const [prop,v] of Object.entries({x:x-ax*scale,y:y-ay*scale,w:cw*scale,h:ch*scale}))
       img.style.setProperty('--story-'+prop,v+'px');
@@ -85,8 +93,17 @@
     scene.style.removeProperty('--story-bg');
     scene.style.removeProperty('--story-crop');
   }
+  // Static selection cards reserve a sized image slot. Queue the original
+  // only if either the chosen idle or its habitat actually fails.
+  const selections=new WeakMap();
+  function selection(img,source,attempts){
+    if(!fromSource(source))return false;
+    selections.set(img,{source,attempts});
+    return true;
+  }
   function original(img,fallback) {
     requests.delete(img);
+    if(img.isConnected && selections.has(img))img.src=selections.get(img).source;
     delete img.dataset.storyFrame;
     delete img.dataset.storyLoading;
     if(fallback)img.srcset=fallback;
@@ -108,6 +125,18 @@
     const habitat=species==='otter'?habitats.otter[stage-1]:habitats[species];
     const bg=scene && (reward?pack.rewards[reward]?.[0]:pack.defaults[habitat]);
     const previous=requests.get(img);
+    // Retry transient failures on a newly visible card only. Do not restart
+    // for an error fallback, animation tick or repeated observer delivery.
+    if(!previous && selections.has(img)){
+      if(img.hasAttribute('src'))return;
+      // Collections can redraw a card while evidence arrives. Only a fresh
+      // visit should retry a failed file, not each render within that visit.
+      const {attempts}=selections.get(img);
+      if(!attempts?.has(file)){
+        attempts?.add(file);
+        for(const asset of [file,bg])if(failed.delete(asset))ready.delete(asset);
+      }
+    }
     if(previous?.file===file&&previous.reward===reward&&previous.scene===scene)return;
     const ticket={file,reward,scene,key,fallback};
     requests.set(img,ticket);
@@ -142,7 +171,7 @@
   // by several independent views. Only match exact existing asset paths.
   function refresh(img){
     if(!img.isConnected||img.parentElement.id==='petPlaceholder')return;
-    const src=img.getAttribute('src');
+    const src=selections.get(img)?.source||img.getAttribute('src');
     render(img,src,img.dataset.pose||aliases.get(path(src))?.[1]||'idle');
   }
   const visible=new IntersectionObserver(entries=>{
@@ -158,6 +187,7 @@
   document.addEventListener('error',event=>{
     const img=event.target, ticket=requests.get(img);
     if(!ticket || !img.currentSrc?.endsWith('/'+ticket.file))return;
+    if(selections.has(img))event.stopImmediatePropagation();
     failed.add(ticket.file);
     original(img,ticket.fallback);
   },true);
@@ -201,7 +231,7 @@
     image.src=root+row[0];
     try{await image.decode();return {image,x:row[1],y:row[2]};}catch{return null;}
   }
-  window.wcStory={resolve,fromSource,render,original,warm,backdrop,atlas,root,
+  window.wcStory={selection,resolve,fromSource,render,original,warm,backdrop,atlas,root,
     legacyBackdrop(id){
       legacy.add(id);
       if(id!=='lilypond-haven')return;

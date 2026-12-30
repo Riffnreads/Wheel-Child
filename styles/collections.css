@@ -46,3 +46,12 @@ html body #companionMenu #wcCollections {padding-bottom:calc(88px + env(safe-are
   #wcCollectionsCategories {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
   #wcCollectionsCategories button {font-size:.875rem;line-height:1.35;padding:4px;overflow-wrap:anywhere}
 }
+
+/* Limit the warm surround to the open Collections screen. */
+html body #companionMenu:has(> #wcCollections:not([hidden])) {
+  background-color:var(--wc-ui-canvas,#211c20)!important;
+}
+#wcCollectionBadges li p {margin:8px 0;color:#e7d6c1;font:400 14px/1.45 system-ui}
+#wcCollectionsCategories button {min-height:44px;text-wrap:balance}
+#wcCollections .hint {color:var(--wc-ui-muted,#b8aaa2)}
+#wcCollections label[for="wcCollectionsFilter"] {color:var(--wc-ui-text,#f0e7da)}

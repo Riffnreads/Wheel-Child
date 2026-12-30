@@ -64,7 +64,7 @@ export async function postPage(feed,fetchHead,current) {
   return {rows,next,more:pools.some(pool=>pool.some(lane=>!lane.done||lane.head))};
 }
 
-import {createDiscussion,circleOwnerActions,closeCircleOwnerActions} from './circle-discussion.js?v=e3c633049f93';
+import {createDiscussion,circleOwnerActions,closeCircleOwnerActions} from './circle-discussion.js?v=d6fb45ae3308';
 
 export function mountCirclePosts(deps) {
   const {avatar,api,db,collection,query,orderBy,limit,startAfter,getDocsFromServer,
@@ -80,7 +80,8 @@ export function mountCirclePosts(deps) {
   const roster=uid=>[uid,...api.friends(uid)];
   let generation=0, authors=[], feed=null, seen=new Set(), editing=null, writing=null, pending=null;
   let scrollIntent=0, mayContinue=false, autoReady=false;
-  const sameRoster=uid=>JSON.stringify(roster(uid))===JSON.stringify(authors);
+  let opened=null, waiting=false;
+  const sameRoster=uid=>deps.rosterReady(uid)&&JSON.stringify(roster(uid))===JSON.stringify(authors);
   function controls(){
     load.disabled=older.disabled=send.disabled=!!(writing||pending);
     cancel.disabled=box.disabled=!!writing;
@@ -99,13 +100,32 @@ export function mountCirclePosts(deps) {
     closeCircleOwnerActions();generation++;authors=[];feed=null;seen.clear();rows.replaceChildren();
     scrollIntent=mayContinue=autoReady=false;
     scope.textContent=status.textContent='';older.hidden=true;
-    load.textContent='Show posts';controls();
+    load.textContent='Refresh posts';controls();
   }
-  function reset(){busy(null);resetEditor();clearFeed();}
+  function reset(){opened=null;waiting=false;busy(null);resetEditor();clearFeed();}
+  // Coalesce roster changes while the previous, now invalid page drains.
+  // A failed read waits for an explicit retry, never a profile refresh.
   function changeLinks(){
-    if (authors.length && (!allowed(authors[0]) || !sameRoster(authors[0]))) {
-      clearFeed();status.textContent='Your circle changed. Show posts again for the current list.';
+    if(!opened)return;
+    if(!allowed(opened)||api.viewer()!==opened){reset();return;}
+    if(document.hidden||!navigator.onLine)return;
+    if(authors.length&&!sameRoster(opened)){clearFeed();waiting=true;}
+    if(!waiting)return;
+    if(!deps.rosterReady(opened)){
+      status.textContent='Waiting for confirmed friends. If this continues, reopen when online.';
+      return;
     }
+    if(pending||writing)return;
+    waiting=false;
+    void show();
+  }
+  function enter(){
+    reset();
+    if(circle.hidden)return;
+    opened=api.viewer();
+    waiting=true;
+    if(!navigator.onLine)status.textContent='Reconnect to check posts.';
+    else changeLinks();
   }
   function display({author,snap},uid,person,valid){
     const data=snap.data(), card=node('article',''), link=node('button','');
@@ -148,6 +168,9 @@ export function mountCirclePosts(deps) {
     if (!allowed(uid) || document.hidden || !navigator.onLine) {
       clearFeed();status.textContent='Reconnect to check posts.';return;
     }
+    if(opened!==uid)return;
+    if(!deps.rosterReady(uid)){waiting=true;changeLinks();return;}
+    waiting=false;
     if(continuing && (!mayContinue||!feed||!sameRoster(uid)))return;
     if(!continuing){
       clearFeed();authors=roster(uid);feed=newPostFeed(authors);
@@ -190,12 +213,13 @@ export function mountCirclePosts(deps) {
         (mayContinue?'No recent posts in this portion of your circle. Load more to keep looking.':'No posts here yet.'):
         (!mayContinue?'You’re caught up. Refresh for updates.':authors.length<=POST_POOL_SIZE?'Newest first · Refresh for updates.':'Refresh for updates.');
     }catch{
-      if(token===generation){clearFeed();status.textContent='Posts could not be verified. Try again.';}
+      if(token===generation){clearFeed();load.textContent='Retry posts';status.textContent='Posts could not be verified. Try again.';}
     }finally{
       if(pending===op){pending=null;controls();}
       // If authorization changed without an event during a request, still
       // discard all previously rendered rows.
-      if(token===generation&&!valid()){clearFeed();status.textContent='Your circle changed. Show posts again for the current list.';}
+      if(token===generation&&!valid()){clearFeed();status.textContent='Your circle changed. Refresh for the current list.';}
+      if(waiting)changeLinks();
     }
   }
   async function save(uid,write,message,clearDraft){
@@ -208,7 +232,7 @@ export function mountCirclePosts(deps) {
       if (clearDraft) resetEditor();
       feedback.textContent=message;busy(null);void show();
     }catch{
-      if (op===writing) {busy(null);feedback.textContent='Could not save the change. Try again.';}
+      if (op===writing) {busy(null);if(waiting)changeLinks();feedback.textContent='Could not save the change. Try again.';}
     }
   }
   $('jumpCircleNotes').onclick=()=>{
@@ -262,7 +286,16 @@ export function mountCirclePosts(deps) {
   },{capture:true,passive:true});
   document.addEventListener('wc:reader-profile-links',changeLinks);
   window.addEventListener('wc229-avatar-clear',reset);
-  window.addEventListener('offline',clearFeed);
-  document.addEventListener('visibilitychange',()=>{if(document.hidden)clearFeed();});
-  new MutationObserver(reset).observe(circle,{attributes:true,attributeFilter:['hidden']});
+  window.addEventListener('offline',()=>{
+    if(!opened)return;
+    clearFeed();waiting=true;status.textContent='Reconnect to check posts.';
+  });
+  window.addEventListener('online',changeLinks);
+  document.addEventListener('visibilitychange',()=>{
+    if(!opened)return;
+    if(document.hidden){waiting=false;clearFeed();}
+    else if(waiting)changeLinks();
+    else if(!authors.length)status.textContent='Refresh for the latest posts.';
+  });
+  new MutationObserver(enter).observe(circle,{attributes:true,attributeFilter:['hidden']});
 }

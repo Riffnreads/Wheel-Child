@@ -4,7 +4,10 @@
   const filter = document.getElementById('wcCollectionsFilter');
   const grid = document.getElementById('wcCollectionsGrid');
   const status = document.getElementById('wcCollectionsStatus');
-  const categories = ['Companions','Costumes','Backdrops','Icons','Emotes','Auras','Banners'];
+  const badges = document.getElementById('wcCollectionBadges');
+  const hint = panel.querySelector('.hint');
+  const collectionHint = hint.textContent;
+  const categories = ['Companions','Costumes','Backdrops','Icons','Emotes','Auras','Banners','Achievements'];
   const activeUid = () => window.wcAccountActions?.getUser?.()?.uid;
   const accountReady = uid => !!uid && uid === activeUid() && window.wcWardrobeAccountReady?.(uid);
   let view, catalog;
@@ -18,10 +21,13 @@
   function draw(current) {
     if (panel.hidden || current !== view || !accountReady(current.uid)) return;
     const {category, evidence, owned} = current;
+    const achievements = category === 'Achievements';
+    const entries = current.badges?.(evidence,owned);
     const companions = category === 'Companions';
     const all = companions ? window.wcCollectionsForms() : catalog?.[category.toLowerCase()] || [];
     const known = companions ? evidence : owned;
     const scores = new Map();
+    if (entries) scores.set('Achievements', entries.filter(entry=>entry.earned).length + ' / ' + entries.length);
     for (const name of categories) {
       const list = name === 'Companions' ? window.wcCollectionsForms() : catalog?.[name.toLowerCase()];
       const unlocked = name === 'Companions' ? evidence : owned;
@@ -29,8 +35,31 @@
     }
     for (const control of tabs.children) {
       const name = control.dataset.category;
-      control.textContent = scores.has(name) ? name + ' · ' + scores.get(name) : name;
+      control.textContent = scores.has(name) ? name + ' · ' + scores.get(name).replaceAll(' ', '\u00a0') : name;
       control.setAttribute('aria-pressed', String(name === category));
+    }
+    filter.options[1].textContent = achievements ? 'Earned' : 'Unlocked';
+    filter.options[2].textContent = achievements ? 'Locked' : 'Not confirmed';
+    hint.textContent = achievements
+      ? 'Each badge counts once across tiers. Book achievements count distinct title and author pairs. Choose featured badges in Profile.'
+      : collectionHint;
+    badges.hidden = !achievements;
+    badges.replaceChildren();
+    if (achievements) {
+      grid.replaceChildren();
+      filter.disabled = !entries;
+      if (!entries) {
+        status.textContent = current.badgesFailed ? 'Achievements unavailable. Reopen My Collections to retry.' : 'Checking achievements…';
+        return;
+      }
+      for (const entry of entries) {
+        if (filter.value !== 'all' && entry.earned !== (filter.value === 'owned')) continue;
+        const row = item('li');
+        row.append(entry.card());
+        badges.append(row);
+      }
+      status.textContent = badges.children.length ? '' : 'No achievements match this filter.';
+      return;
     }
     filter.disabled = !known;
     const visible = filter.value === 'all' || !known ? all
@@ -51,10 +80,16 @@
         icon.src = 'assets/Collections/menu-icon.png';
         icon.alt = '';
         art.append(icon);
+      } else if (companions && current.images.has(entry.id)) {
+        // Keep an in-flight or decoded portrait across ownership redraws.
+        art.append(current.images.get(entry.id));
       } else {
         const img = item('img');
+        if (companions) current.images.set(entry.id,img);
         img.loading = 'lazy';
-        img.src = entry.image;
+        // Register only an already-discovered form. The existing lazy observer
+        // will decode the approved image first and restore the legacy on failure.
+        if (!companions || !window.wcStory?.selection?.(img,entry.image,current.attempts)) img.src = entry.image;
         img.alt = '';
         art.append(img);
       }
@@ -90,6 +125,8 @@
   function close() {
     view?.stop?.();
     view = undefined;
+    badges.replaceChildren();
+    for (const control of tabs.children) control.textContent = control.dataset.category;
     grid.replaceChildren();
     status.textContent = '';
   }
@@ -98,7 +135,7 @@
     close();
     const uid = activeUid();
     if (!accountReady(uid)) return;
-    const current = view = {uid,category:'Companions',evidence:new Set(),permanent:new Set(),verification:'loading'};
+    const current = view = {uid,images:new Map(),attempts:new Set(),category:'Companions',evidence:new Set(),permanent:new Set(),verification:'loading'};
     filter.value = 'all';
     refreshEvidence(current);
     // Permanent receipts are account-wide and unaffected by roster reloads.
@@ -119,7 +156,7 @@
       if (view !== current || !accountReady(uid)) return;
       catalog = result;
       draw(current);
-    }).catch(()=>{if (view===current) status.textContent = 'Cosmetic catalog unavailable.';});
+    }).catch(()=>{if (view===current && current.category!=='Achievements') status.textContent = 'Cosmetic catalog unavailable.';});
     current.stop = window.wcWardrobeStore?.watchOwned(uid, grants=>{
       if (view !== current || !accountReady(uid)) return;
       current.owned = grants;
@@ -137,6 +174,19 @@
     control.dataset.category = name;
     control.addEventListener('click',()=>{
       if (!view) return;
+      const current = view;
+      if (name === 'Achievements' && !current.requested) {
+        current.requested = true;
+        window.wcCollectionAchievements(current.uid).then(render=>{
+          if (view !== current || !accountReady(current.uid)) return;
+          current.badges = render;
+          draw(current);
+        }).catch(()=>{
+          if (view !== current || !accountReady(current.uid)) return;
+          current.badgesFailed = true;
+          draw(current);
+        });
+      }
       view.category = name;
       draw(view);
     });

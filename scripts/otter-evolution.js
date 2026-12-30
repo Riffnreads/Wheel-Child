@@ -1,7 +1,7 @@
 (()=>{'use strict';
 const KEY='wheel-child-prototype-v01';const read=()=>{try{return JSON.parse(localStorage.getItem(KEY)||'{}')}catch{return {}}};
 const status=document.getElementById('evolution');if(!status)return;
-const button=document.createElement('button');button.type='button';button.id='wcOtterEvolveButton';button.textContent='Evolve into Tide Otter';status.insertAdjacentElement('afterend',button);
+const button=document.createElement('button');button.type='button';button.id='wcOtterEvolveButton';button.textContent='Evolve into Tide Otter';document.getElementById('wcHubCareStatus').before(button);
 const evolutionPoints=state=>{
  const local=Number(state.books)||0;
  return local+(window.wc292HostedEvolution?.('otter',local)||0);

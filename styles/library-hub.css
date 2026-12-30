@@ -447,3 +447,52 @@ html body #gameShell #readingLounge button[type="button"].wc-lounge-recovery {
   text-decoration: underline;
   text-underline-offset: 3px;
 }
+
+/* The Shop button already has the Messages control surface. Keep the
+   adjacent balance and the existing footprint without a second outline. */
+html:where(:not([data-wc-theme]),[data-wc-theme="fantasy"]) body #gameShell [data-panel="home"] .companion-meta:has(> #companionShop) {
+  border-color:transparent!important;
+  background:transparent!important;
+}
+html:where(:not([data-wc-theme]),[data-wc-theme="fantasy"]) body[data-wc-solo="true"] dialog.wc178-dialog.wc203-edit {
+  background:var(--wc-ui-surface)!important;
+  color:var(--wc-ui-text)!important;
+  border-color:var(--wc-ui-border)!important;
+  scrollbar-color:var(--wc-ui-border) var(--wc-ui-canvas);
+  &::backdrop {background:rgb(20 15 13 / 72%)}
+  & h3 {color:var(--wc-ui-accent)!important}
+  & :is(label,li) {color:var(--wc-ui-text)!important}
+  & :is(input,select,option) {
+    color-scheme:dark;
+    background:var(--wc-ui-canvas)!important;
+    color:var(--wc-ui-text)!important;
+    border-color:var(--wc-ui-divider)!important;
+  }
+  & :is(input,select):focus-visible {
+    outline:2px solid var(--wc-ui-accent)!important;
+    outline-offset:2px;
+  }
+}
+
+/* Keep each existing evolution action directly below care. Static at all
+   motion settings, and only ready, enabled actions receive a gold ring. */
+@layer wc-button-family {
+  #gameShell :is(#wcOtterEvolveButton,#wcBuddyHostReveal,button[data-wc-buddy-reveal]) {
+    box-sizing:border-box;
+    width:100%!important;
+    min-height:44px!important;
+    margin:12px 0 6px!important;
+    animation:none!important;
+    box-shadow:none!important;
+  }
+  #gameShell :is(#wcOtterEvolveButton.wc-ready,#wcBuddyHostReveal,button[data-wc-buddy-reveal]):not([hidden]):enabled {
+    background:var(--wc-button-selected,#403432)!important;
+    color:#ffe5ab!important;
+    border:1px solid #edc47a!important;
+    box-shadow:0 0 0 2px #d8a55680,0 0 14px #d9a24e66!important;
+  }
+  #gameShell :is(#wcOtterEvolveButton,#wcBuddyHostReveal,button[data-wc-buddy-reveal]):focus-visible {
+    outline:3px solid #ffedc8!important;
+    outline-offset:4px!important;
+  }
+}

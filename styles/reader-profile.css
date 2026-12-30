@@ -118,20 +118,20 @@ html body #wcProfileOverlay .wc-profile-card {
 #wcReaderAchievementsDialog .achievement-scroll::-webkit-scrollbar-thumb {background:#b78c5c;border-radius:7px}
 #wcReaderAchievementsDialog .achievement-scroll::-webkit-scrollbar-track {background:#2d201d}
 #wcProfileOverlay #wcReaderAchievementsDialog p {margin:0 0 12px; color:#e7d6c1; font:400 14px/1.45 system-ui}
-#wcReaderAchievementsDialog #wcReaderAchievementsList {
+#wcReaderAchievementsDialog #wcReaderAchievementsList, #wcCollectionBadges:not([hidden]) {
   display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;list-style:none;
   margin:0;padding:0;overflow:visible;max-height:none;
 }
-#wcReaderAchievementsList li {
+:is(#wcReaderAchievementsList,#wcCollectionBadges) li {
   display:flex;flex-direction:column;gap:10px;align-items:start;min-width:0;
   background:#362723;border:1px solid #795938;border-radius:14px;padding:15px;overflow-wrap:anywhere;
 }
-#wcReaderAchievementsList article {display:grid;grid-template-columns:78px minmax(0,1fr);gap:14px;width:100%}
-#wcReaderAchievementsList article img {width:100%;height:auto;aspect-ratio:1;object-fit:contain}
-#wcReaderAchievementsList [data-locked] img {filter:grayscale(.85);opacity:.49}
-#wcReaderAchievementsList strong {font:700 20px/1.2 'Playfair Display',Georgia,serif;color:#fff0d4}
-#wcReaderAchievementsList :is(small,span,b) {display:block;font:500 13px/1.45 system-ui;color:#d8c5b2;margin-top:4px}
-#wcReaderAchievementsList article:not([data-locked]) small,#wcReaderAchievementsList b {color:#edc789;font-weight:700}
+:is(#wcReaderAchievementsList,#wcCollectionBadges) article {display:grid;grid-template-columns:78px minmax(0,1fr);gap:14px;width:100%}
+:is(#wcReaderAchievementsList,#wcCollectionBadges) article img {width:100%;height:auto;aspect-ratio:1;object-fit:contain}
+:is(#wcReaderAchievementsList,#wcCollectionBadges) [data-locked] img {filter:grayscale(.85);opacity:.49}
+:is(#wcReaderAchievementsList,#wcCollectionBadges) strong {font:700 20px/1.2 'Playfair Display',Georgia,serif;color:#fff0d4}
+:is(#wcReaderAchievementsList,#wcCollectionBadges) :is(small,span,b) {display:block;font:500 13px/1.45 system-ui;color:#d8c5b2;margin-top:4px}
+:is(#wcReaderAchievementsList,#wcCollectionBadges) article:not([data-locked]) small,:is(#wcReaderAchievementsList,#wcCollectionBadges) b {color:#edc789;font-weight:700}
 #wcProfileOverlay #wcReaderAchievementsDialog li p {margin:8px 0}
 #wcProfileOverlay #wcReaderAchievementsDialog button {
   width:auto;min-height:44px; padding:7px 15px; margin:0; color:#ffebc5; background:#49322a;
@@ -142,11 +142,11 @@ html body #wcProfileOverlay .wc-profile-card {
 #wcProfileOverlay #wcReaderAchievementsDialog button:hover:not(:disabled) {background:#634333}
 #wcReaderAchievementsDialog :focus-visible {outline:2px solid #f3cb90;outline-offset:-3px}
 @media(max-width:760px) {
-  #wcReaderAchievementsDialog #wcReaderAchievementsList {grid-template-columns:minmax(0,1fr)}
+  #wcReaderAchievementsDialog #wcReaderAchievementsList, #wcCollectionBadges:not([hidden]) {grid-template-columns:minmax(0,1fr)}
   #wcReaderAchievementsDialog :is(.achievement-scroll,.achievement-head) {padding:10px}
-  #wcReaderAchievementsList li {padding:12px}
-  #wcReaderAchievementsList article {grid-template-columns:52px minmax(0,1fr);gap:10px}
-  #wcReaderAchievementsList strong {font-size:18px}
+  :is(#wcReaderAchievementsList,#wcCollectionBadges) li {padding:12px}
+  :is(#wcReaderAchievementsList,#wcCollectionBadges) article {grid-template-columns:52px minmax(0,1fr);gap:10px}
+  :is(#wcReaderAchievementsList,#wcCollectionBadges) strong {font-size:18px}
 }
 #wc234Reader ol { padding-inline-start:1.3rem; text-align:start; }
 #wc234Reader li { padding:7px 0; overflow-wrap:anywhere; }
