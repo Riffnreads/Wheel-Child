@@ -1143,7 +1143,7 @@
         preference.className='wc210-pref';
         const remove=element('input');
         remove.type='checkbox';remove.checked=localStorage.getItem('wc210-remove-on-start')!=='false';
-        remove.onchange=()=>localStorage.setItem('wc210-remove-on-start',String(remove.checked));
+        remove.onchange=()=>window.wcAdventureGuard.setItem('wc210-remove-on-start',String(remove.checked));
         preference.prepend(remove);
         const row=element('form');row.className='add-row wc292-wheel-fields';
         const label=element('label','Add a book');

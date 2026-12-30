@@ -16,7 +16,7 @@ button.addEventListener('click',()=>{
  if(window.WheelChildEvolution?.running()||document.body.dataset.wcSpecies!=='otter'||target>2
    ||evolutionPoints(state)<(target===1?2:4))return;
  state.otterEvolvedStage=target;
- localStorage.setItem(KEY,JSON.stringify(state));
+ if(!window.wcAdventureGuard.setItem(KEY,JSON.stringify(state)))return;
  window.dispatchEvent(new Event('wheelchild:otter-evolved'));
  window.wcCloudSaveNow?.().catch(()=>{});
  sync();
