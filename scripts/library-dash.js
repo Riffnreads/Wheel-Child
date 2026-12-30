@@ -61,8 +61,18 @@
         ...obstacles.sprites.map(sprite => 'obstacles/' + sprite.filename),
         'environments/library-mobile.webp', 'environments/library-desktop.webp'
       ];
-      await Promise.all(files.map(loadImage));
-      art = { rear, front, frames, sprites: obstacles.sprites };
+      const story=new Map();
+      if(window.wcStory){
+        await Promise.all([...rear.frames,...front.frames].map(async ({name})=>{
+          const image=await window.wcStory.atlas(name);
+          if(image)story.set(name,image);
+        }));
+      }
+      await Promise.all(files.filter(file=>{
+        if(file==='atlas/'+front.sheet)return front.frames.some(row=>!story.has(row.name));
+        return !story.has(rear.frames.find(row=>file==='atlas/'+row.image)?.name);
+      }).map(loadImage));
+      art = { rear, front, frames, story, sprites: obstacles.sprites };
       return art;
     }).catch(error => {
       artPromise = undefined;
@@ -162,6 +172,12 @@
   }
 
   function drawRear(frame, x, y, size) {
+    const asset=art.story.get(frame.name);
+    if(asset){
+      const scale=size/asset.image.height;
+      ctx.drawImage(asset.image,x-scale*asset.x,y-scale*asset.y,asset.image.width*scale,size);
+      return;
+    }
     const [width, height] = frame.size;
     const [left, bottom] = frame.anchor;
     ctx.drawImage(picture.get('atlas/' + frame.image), x - size * left / width, y - size * bottom / height, size, size);
@@ -181,6 +197,12 @@
         : sequence[Math.min(Math.max(0, Math.floor(mode === 'intro' ? (phaseTime - 1020) / 135 : phaseTime / 100)), sequence.length - 1)];
       if (name === 'rear-run-01') {
         drawRear(frames.get(rear.runOrder[0]), x, floor, size);
+        return;
+      }
+      const asset=art.story.get(name);
+      if(asset){
+        const scale=size*.78/asset.image.height;
+        ctx.drawImage(asset.image,x-scale*asset.x,floor-scale*asset.y,asset.image.width*scale,asset.image.height*scale);
         return;
       }
       const [col, row] = front.frames.find(frame => frame.name === name).cell;

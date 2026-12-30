@@ -98,7 +98,7 @@
     const root = document.documentElement.style;
     if (!root.getPropertyValue(key)) {
       const probe = new Image();
-      probe.onerror = () => root.setProperty(key, fallback);
+      probe.onerror = () => { root.setProperty(key, fallback); window.wcStory?.legacyBackdrop(item.id); };
       probe.src = './' + item.imageOverride;
       root.setProperty(key, 'url("' + probe.src + '")');
     }
@@ -229,7 +229,7 @@
   const previewBounds = new Map();
   function fitPreview(image, look) {
     const scene = image.parentElement;
-    if (!scene || !image.naturalWidth) return;
+    if (!scene || !image.naturalWidth || image.dataset.storyFrame) return;
     const src = image.currentSrc;
     let bounds = previewBounds.get(src);
     if (!bounds) {
@@ -289,6 +289,9 @@
       const {set, look} = state;
       const source = costumeFrame(set,look.species,look.stage,pose);
       const work = (async () => {
+        const art=window.wcStory?.fromSource(source||state.initial);
+        const alternate=art&&window.wcStory.resolve(look.species,look.stage,set?.id||'',pose);
+        if(alternate && await window.wcStory.warm(alternate[0]))return state.initial;
         const url = source ? './' + source
           : set ? '' : await window.WheelChildPoseArt?.frame(look.species, look.stage, pose);
         if (source) {
@@ -313,6 +316,7 @@
       clearTimeout(timer);
       state.image.dataset.pose = 'idle';
       state.image.src = state.initial;
+      window.wcStory?.render(state.image,state.initial,'idle');
       if (!motion.matches) timer = setTimeout(() => {
         if (!document.hidden) react('blink');
         else idle(state);
@@ -330,6 +334,7 @@
         if (src) {
           state.image.dataset.pose = pose;
           state.image.src = src;
+          window.wcStory?.render(state.image,state.initial,pose);
         }
         timer = setTimeout(() => idle(state), pose === 'blink' ? 150 : window.WheelChildPoseArt?.duration[pose] || 1500);
       } catch {
@@ -347,6 +352,7 @@
         scene.replaceChildren(element('p', 'Companion art unavailable.'));
         return;
       }
+      window.wcStory?.backdrop(scene,look.backdrop);
       scene.dataset.wcPreviewSpecies = look.species;
       scene.dataset.wcPreviewStage = String(look.stage);
       scene.style.removeProperty('background-position');
@@ -713,6 +719,7 @@
       if (appearance?.banner && category === 'Banners') card.classList.add('wc-shop-banner-item');
       if (appearance?.background) {
         if (appearance.backdrop) {
+          window.wcStory?.backdrop(art,appearance.backdrop);
           art.style.backgroundImage = window.wcRewardBackground(appearance.backdrop);
           art.style.backgroundPosition = appearance.position;
           window.wcCompanionTone(art,appearance.species,appearance.stage);
@@ -720,6 +727,7 @@
           window.wcDefaultScene(art,appearance.species,appearance.stage);
         }
         art.classList.add('wc-shop-scene-art');
+        if(!src)window.wcStory?.landscape(art,appearance.species,appearance.stage);
       }
       if (src) {
         const image = element('img');

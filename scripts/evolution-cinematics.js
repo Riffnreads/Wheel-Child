@@ -20,7 +20,8 @@
   const decode = async path => {
     if (!localArt(path)) throw Error('Evolution artwork is unavailable.');
     const image = new Image();
-    image.src = './'+path;
+    const frame=window.wcStory?.fromSource(path);
+    image.src = frame&&await window.wcStory.warm(frame[0]) ? window.wcStory.root+frame[0] : './'+path;
     await image.decode();
     return image;
   };
@@ -358,7 +359,8 @@
       if (!rect.width||!rect.height)return finish();
       const px=bound((sprite.left+sprite.width/2-rect.left)/rect.width,.19,.81);
       const py=bound((sprite.top+sprite.height*.48-rect.top)/rect.height,.27,.68);
-      const foot=bound((sprite.bottom-rect.top)/rect.height,.58,.91);
+      const anchor=window.wcStory?.footprint(image())?.[2]??1;
+      const foot=bound((sprite.top+sprite.height*anchor-rect.top)/rect.height,.58,.91);
       const particles=makeParticles(Math.min(spec.particleLimit,config.runtime.maxParticleLimit));
       const properties=['--wc-evo-shade','--wc-evo-sprite-opacity','--wc-evo-sprite-y','--wc-evo-sprite-scale','--wc-evo-sprite-clip','--wc-evo-jolt-x','--wc-evo-jolt-y'];
       oldStageStyle=properties.map(key=>[key,scene.style.getPropertyValue(key)]);

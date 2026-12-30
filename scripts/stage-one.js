@@ -39,13 +39,18 @@
   function paint(session) {
     const { img, pose, assets, species, model } = session;
     session.animation?.cancel();
-    if (pose === 'idle' && !session.costume) img.removeAttribute('srcset');
+    const source=session.costume?.idle || sourceFor(model,species,'idle');
+    if (window.wcStory?.fromSource(source)) {
+      const fallback=pose==='idle' ? (session.costume?'./'+source:'') : assets[pose];
+      window.wcStory.render(img,source,pose,fallback);
+    }
+    else if (pose === 'idle' && !session.costume) img.removeAttribute('srcset');
     else if (pose === 'idle') img.srcset = './' + session.costume.idle;
     else img.srcset = assets[pose];
     img.dataset.pose = pose;
     // Original calf art is rectangular. Its square poses include the missing padding.
     // The crouching Kitten has 24 more transparent pixels below the yarn.
-    img.style.translate = !session.costume && !model.placement && species === 'cat' && pose === 'play' ? '0 4.7%' : '';
+    img.style.translate = !window.wcStory && !session.costume && !model.placement && species === 'cat' && pose === 'play' ? '0 4.7%' : '';
     img.style.transformOrigin = '50% 94%';
     if (motion.matches || panel.dataset.wcEvolutionRunning || !img.animate) return;
 
@@ -94,6 +99,7 @@
   function release(session) {
     session.animation?.cancel();
     const { img } = session;
+    window.wcStory?.original(img);
     img.removeAttribute('srcset');
     img.style.translate = img.style.transformOrigin = '';
     delete img.dataset.pose;
@@ -136,7 +142,10 @@
     const { model, species } = session;
     try {
       const costume = session.costume?.[pose];
-      const frame = await decodeFrame(costume ? './' + costume : sourceFor(model, species, pose), costume ? null : model);
+      const legacy=costume ? './'+costume : sourceFor(model,species,pose);
+      const art=window.wcStory?.fromSource(legacy);
+      const frame=art && await window.wcStory.warm(art[0]) ? legacy
+        : await decodeFrame(legacy,costume ? null : model);
       if (current !== session) {
         if (frame?.startsWith('blob:')) URL.revokeObjectURL(frame);
         return;
@@ -187,6 +196,7 @@
     return current;
   }
 
+  document.addEventListener('wc:story-background',()=>{if(current)paint(current);});
   document.addEventListener('wc:companion-care', event => {
     // Wolf and Griffin replace a temporary SVG with their PNG in a mutation
     // observer after render(). Wait for that pass, before the next paint.

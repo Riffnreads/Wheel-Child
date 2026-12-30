@@ -47,6 +47,7 @@
       const frame = costume?.stages[entry.form.stage+1]?.idle;
       if (frame) image.src = './'+frame;
       if (backdrop?.placement) {
+        window.wcStory?.backdrop(scene,backdrop);
         const p=backdrop.placement;
         scene.style.backgroundImage=window.wcRewardBackground(backdrop);
         scene.style.backgroundPosition=p.backgroundPosition;

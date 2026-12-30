@@ -36,6 +36,7 @@
     const selected = document.body.dataset.wcScreen === 'game' && window.WheelChildBackdrop?.();
     if (selected === backdrop) return;
     backdrop = selected;
+    window.wcStory?.backdrop(stage,backdrop);
     effect.replaceChildren();
     art.hidden = !backdrop;
     if (!backdrop) {

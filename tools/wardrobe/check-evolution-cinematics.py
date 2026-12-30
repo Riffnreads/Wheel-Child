@@ -103,9 +103,9 @@ with sync_playwright() as playwright:
                 page.evaluate("document.dispatchEvent(new Event('wc:wardrobe-outfit'))")
                 expect(panel).to_have_attribute('data-wc-aura-mounted','')
                 assert panel.get_attribute('data-wc-fantasy-backdrop')
-                expect(panel.locator('#petPlaceholder img')).to_have_attribute('srcset',fixture['re'].compile('/Costumes/'))
+                expect(panel.locator('#petPlaceholder img')).to_have_attribute('srcset',fixture['re'].compile('/RealisticFantasy/'))
 
-            page.wait_for_function("Promise.resolve(document.querySelector('#petPlaceholder img')?.decode()).then(()=>true)",timeout=5000)
+            page.wait_for_function("n=>{const i=document.querySelector('#petPlaceholder img');return i?.dataset.storyFrame?.endsWith('/'+n+'/idle.png')&&i.complete&&i.naturalWidth>0}",arg=spec['fromStage'],polling=50,timeout=10000)
             initial=state(page)
             page.evaluate(start,spec)
             expect(panel).to_have_attribute('data-wc-evolution-transition',spec['id'],timeout=5000)
@@ -150,10 +150,10 @@ with sync_playwright() as playwright:
             advance(page,spec['durationSeconds']*1000-title_time+180)
             done=state(page)
             assert done['finished']==1 and not done['phase'] and done['stage']==spec['toStage'],(width,spec['id'],done)
-            page.wait_for_function("Promise.resolve(document.querySelector('#petPlaceholder img')?.decode()).then(()=>true)",timeout=5000)
+            page.wait_for_function("n=>{const i=document.querySelector('#petPlaceholder img');return i?.dataset.storyFrame?.endsWith('/'+n+'/idle.png')&&i.complete&&i.naturalWidth>0}",arg=spec['toStage'],polling=50,timeout=10000)
             assert state(page)['sprite']!=initial['sprite'],(width,spec['id'],state(page))
             if layers_only:
-                assert '/Costumes/' in state(page)['sprite'] and '/stage-'+str(spec['toStage'])+'/' in state(page)['sprite']
+                assert '/RealisticFantasy/' in state(page)['sprite'] and '/'+str(spec['toStage'])+'/' in state(page)['sprite']
                 expect(panel).to_have_attribute('data-wc-aura-mounted','')
                 assert panel.get_attribute('data-wc-fantasy-backdrop')
 
@@ -161,12 +161,14 @@ with sync_playwright() as playwright:
         # Reduced motion and explicit cancellation use the same engine entry.
         page.evaluate(setup,pool[0])
         page.emulate_media(reduced_motion='reduce')
+        page.wait_for_timeout(200)
         page.evaluate(start,pool[0])
         expect(panel.locator('.wc-evolution-title[data-reduced]')).to_be_visible()
         assert not state(page)['painted'] and state(page)['stage']==pool[0]['toStage']
         advance(page,640)
         page.emulate_media(reduced_motion='no-preference')
         page.evaluate(setup,pool[0])
+        page.wait_for_timeout(200)
         page.evaluate(start,pool[0])
         expect(panel).to_have_attribute('data-wc-evolution-transition',pool[0]['id'])
         page.evaluate('window.cinematicAudit.valid=false')

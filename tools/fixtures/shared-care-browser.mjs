@@ -1,5 +1,6 @@
 // Routed only by check_shared_care_browser.py. No SDK or production requests.
 const auth = {
+  onAuthStateChanged(callback){return onAuthStateChanged(this,callback)},
   get currentUser() {
     const uid = sessionStorage.getItem('fixtureUID');
     return uid ? {uid, email: uid + '@fixture.test', metadata: {}, providerData: []} : null;
@@ -106,3 +107,5 @@ export const deleteField = () => undefined;
 export const getDocFromServer = getDoc;
 
 export const getDocsFromServer = getDocs;
+
+export const startAfter = orderBy;

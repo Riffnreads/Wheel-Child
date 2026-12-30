@@ -41,7 +41,7 @@ for attributes, body in re.findall(r"<script\b([^>]*)>(.*?)</script>", HTML, re.
     subprocess.run(["node", "--check", "--input-type=" + mode], input=body, text=True, check=True)
     SCRIPTS += 1
 for path in re.findall(r'rel="stylesheet" href="(styles/[^"]+)"', HTML):
-    LOCAL[path] = ((ROOT / path).read_text(), "text/css")
+    LOCAL[path] = ((ROOT / path.split("?",1)[0]).read_text(), "text/css")
 
 creature = {"id": "otter", "name": "Tide", "species": "otter", "otterEvolvedStage": 1,
             "happinessEvolutionUnlocked": 1, "books": 2, "actualBooks": 3, "eligibleReads": 2, "happiness": 100,
@@ -135,9 +135,9 @@ def page_for(browser, width, fixture):
             content = (HTML, "text/html; charset=utf-8")
         elif url.startswith(BASE_URL) and url[len(BASE_URL):] in LOCAL:
             content = LOCAL[url[len(BASE_URL):]]
-        elif fixture and url.startswith(BASE_URL + "assets/"):
-            asset = (ROOT / unquote(url[len(BASE_URL):])).resolve()
-            if asset.is_relative_to(ROOT / "assets") and asset.is_file():
+        elif fixture and url.startswith(tuple(BASE_URL + folder for folder in ("assets/", "scripts/", "styles/"))):
+            asset = (ROOT / unquote(url[len(BASE_URL):].split("?",1)[0])).resolve()
+            if any(asset.is_relative_to(ROOT / folder) for folder in ("assets","scripts","styles")) and asset.is_file():
                 request.fulfill(path=asset, content_type=mimetypes.guess_type(asset.name)[0])
             else:
                 request.abort()
@@ -180,7 +180,7 @@ def expect_kitten_pet_frame(page):
       window.fixtureKittenFrame = false;
       const observer = new MutationObserver(() => {
         const image = holder.querySelector('img');
-        if (image?.dataset.pose === 'pet' && image.srcset.endsWith('/Kitten-Pet.png')) {
+        if (image?.dataset.pose === 'pet' && image.srcset.endsWith('/cat/base/1/pet.png')) {
           window.fixtureKittenFrame = true;
           observer.disconnect();
         }
@@ -421,11 +421,11 @@ with sync_playwright() as playwright:
             sprite = page.locator("#petPlaceholder img.wc-cat-model")
             other_sprite = other.locator("#petPlaceholder img.wc-cat-model")
             page.wait_for_function("""() => performance.getEntriesByType('resource')
-                .some(entry => entry.name.endsWith('/Kitten-Pet.png') && entry.responseEnd > 0)""")
+                .some(entry => entry.name.endsWith('/cat/base/1/pet.png') && entry.responseEnd > 0)""")
             expect_kitten_pet_frame(page)
             expect(other_sprite).to_have_attribute("data-pose", "idle")
             expect(sprite).to_have_attribute("data-pose", "idle")
-            expect(sprite).not_to_have_attribute("srcset", re.compile(r".+"))
+            expect(sprite).to_have_attribute("data-story-frame", "cat/base/1/idle.png")
         expect(host.locator("#happyText")).to_have_text("4%")
         expect(reader.locator("#happyText")).to_have_text("4%")
         for page, other in ((host, reader), (reader, host)):

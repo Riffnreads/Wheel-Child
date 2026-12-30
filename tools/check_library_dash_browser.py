@@ -14,7 +14,9 @@ fixture = {"__file__": str(fixture_path)}
 source = fixture_path.read_text().split("with sync_playwright() as playwright:")[0]
 source = source.replace('service_workers="block", viewport', 'service_workers="block", has_touch=True, viewport')
 exec(compile(source, str(fixture_path), "exec"), fixture)
-fixture["LOCAL"]["styles/espresso-library.css"] = (
+import re
+theme = re.search(r"espresso-library[.]css(?:[?]v=[a-f0-9]+)?", (root / "styles/library-home.css").read_text())[0]
+fixture["LOCAL"]["styles/" + theme] = (
     (root / "styles/espresso-library.css").read_text(), "text/css"
 )
 paths = json.loads(subprocess.check_output([

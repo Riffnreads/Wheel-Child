@@ -1,0 +1,27 @@
+/* Layered important declarations take precedence over legacy per-filename
+   geometry. Removing the marker restores that geometry without copying it. */
+@layer fantasy {
+  img[data-story-loading] {visibility:hidden!important}
+  [data-story-scene="paint"]:not([data-wc-fantasy-backdrop]),
+  [data-story-scene="paint"] > .wc-fantasy-scene {
+    background-image:var(--story-bg)!important;
+    background-size:cover!important;
+    background-position:var(--story-crop)!important;
+  }
+  [data-story-scene] {position:relative!important}
+  [data-story-scene] #petPlaceholder {
+    position:absolute!important;inset:0!important;transform:none!important;
+    width:100%!important;height:100%!important;padding:0!important;margin:0!important;
+    min-height:0!important;max-width:none!important;max-height:none!important;
+  }
+  [data-story-scene] > img[data-story-frame], [data-story-scene] #petPlaceholder > img[data-story-frame] {
+    position:absolute!important;inset:var(--story-y) auto auto var(--story-x)!important;
+    width:var(--story-w)!important;height:var(--story-h)!important;
+    max-width:none!important;max-height:none!important;min-width:0!important;min-height:0!important;
+    margin:0!important;padding:0!important;transform:none!important;
+    transform-origin:var(--story-origin)!important;
+    object-fit:contain!important;object-position:center!important;
+    filter:drop-shadow(0 4px 4px rgb(26 14 12 / 23%))!important;
+  }
+  [data-story-scene] > img[data-story-frame] {translate:none!important}
+}

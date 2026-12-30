@@ -19,22 +19,32 @@
     const context = canvas.getContext('2d');
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');
     let sprite, ready, timer, cue, target;
+    const frames=new Map();
 
     function warm() {
       if (!ready) {
         sprite = new Image();
-        ready = new Promise(resolve => {
+        ready = (async()=>{
+          if(window.wcStory) {
+            const keys=Object.keys(window.wcFantasyPack.atlas).filter(k=>k.includes(':'));
+            await Promise.all(keys.map(async key=>{const frame=await window.wcStory.atlas(key);if(frame)frames.set(key,frame);}));
+            if(frames.size===40)return;
+          }
+          await new Promise(resolve => {
           sprite.onload = sprite.onerror = resolve;
           sprite.src = './assets/Tutorial/Atlas/Atlas.png';
-        });
+          });
+        })();
       }
       return ready;
     }
 
     function draw(row, column, pose) {
-      if (!context || !sprite?.naturalWidth) return;
+      const frame=frames.get(row+':'+column);
+      if (!context || !frame && !sprite?.naturalWidth) return;
       context.clearRect(0, 0, cellWidth, cellHeight);
-      context.drawImage(sprite, column * cellWidth, row * cellHeight,
+      if(frame)context.drawImage(frame.image,96-frame.x/2,202-frame.y/2,frame.image.width/2,frame.image.height/2);
+      else context.drawImage(sprite, column * cellWidth, row * cellHeight,
         cellWidth, cellHeight, 0, 0, cellWidth, cellHeight);
       canvas.dataset.atlasPose = pose;
       canvas.dataset.atlasFrame = row + ':' + column;
