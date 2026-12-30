@@ -1,0 +1,297 @@
+{
+  "updated": [
+    {
+      "species": "wolf",
+      "id": "aurora-pines",
+      "legacyPath": "assets/GroundedEnvironments/rewards/wolf/aurora-pines.webp",
+      "localReplacement": "updated/wolf/aurora-pines.webp",
+      "sourceSize": [
+        1536,
+        1024
+      ],
+      "size": [
+        1536,
+        1024
+      ],
+      "sha256": "f4cb3b6b6c27daa22994dabbb269514d865cec33944e9688ff383cda2ed6c153",
+      "originalSha256": "ca5d9a5602257534e05472ef4dd21a89a00018dbc7766a7aff9eb4db309df586",
+      "recommendedPlacement": {
+        "backgroundSize": "cover",
+        "backgroundPosition": "50% 30%",
+        "petCenterX": 0.5,
+        "petBaselineY": 0.79,
+        "petMaxHeight": 0.68,
+        "petMaxWidth": 0.72
+      },
+      "previewStage": 1,
+      "placementNotes": "Use current canonical per-backdrop placement, not a generic .80 baseline. Tested in 570\u00d7321 cover preview. Preserve existing effects/price/entitlements. Runtime portrait/mobile QA still required."
+    },
+    {
+      "species": "griffin",
+      "id": "cloudspire-roost",
+      "legacyPath": "assets/GroundedEnvironments/rewards/griffin/cloudspire-roost.webp",
+      "localReplacement": "updated/griffin/cloudspire-roost.webp",
+      "sourceSize": [
+        1536,
+        1024
+      ],
+      "size": [
+        1536,
+        1024
+      ],
+      "sha256": "502fc80fc3362b68f2de75ed43bd9f233669043882e35ba986f0bce5283988eb",
+      "originalSha256": "97507fb1204def47f86295a3dbe6420863803a7ee526c9ab5a45521e1eebcbbe",
+      "recommendedPlacement": {
+        "backgroundSize": "cover",
+        "backgroundPosition": "50% 38%",
+        "petCenterX": 0.5,
+        "petBaselineY": 0.78,
+        "petMaxHeight": 0.68,
+        "petMaxWidth": 0.72
+      },
+      "previewStage": 1,
+      "placementNotes": "Use current canonical per-backdrop placement, not a generic .80 baseline. Tested in 570\u00d7321 cover preview. Preserve existing effects/price/entitlements. Runtime portrait/mobile QA still required."
+    },
+    {
+      "species": "griffin",
+      "id": "stormwatch-ruins",
+      "legacyPath": "assets/GroundedEnvironments/rewards/griffin/stormwatch-ruins.webp",
+      "localReplacement": "updated/griffin/stormwatch-ruins.webp",
+      "sourceSize": [
+        1536,
+        1024
+      ],
+      "size": [
+        1536,
+        1024
+      ],
+      "sha256": "bd203d6a4b48269f703e367a3b9f9113bf05778704771bf13771ac353e83db11",
+      "originalSha256": "58c724f03e4243cbe6acac403b01b2e2f3a525b03dce48b5d85698716e44fd0b",
+      "recommendedPlacement": {
+        "backgroundSize": "cover",
+        "backgroundPosition": "50% 45%",
+        "petCenterX": 0.5,
+        "petBaselineY": 0.78,
+        "petMaxHeight": 0.68,
+        "petMaxWidth": 0.72
+      },
+      "previewStage": 3,
+      "placementNotes": "Use current canonical per-backdrop placement, not a generic .80 baseline. Tested in 570\u00d7321 cover preview. Preserve existing effects/price/entitlements. Runtime portrait/mobile QA still required."
+    },
+    {
+      "species": "dragon",
+      "id": "amethyst-vault",
+      "legacyPath": "assets/GroundedEnvironments/rewards/dragon/amethyst-vault.webp",
+      "localReplacement": "updated/dragon/amethyst-vault.webp",
+      "sourceSize": [
+        1536,
+        1024
+      ],
+      "size": [
+        1536,
+        1024
+      ],
+      "sha256": "aa99406bfa6158610abb0efeda453a910a58ab85c73a333c63b363d8914063d4",
+      "originalSha256": "c46d07c3db91e7582d79c96c679cca961e7480250221d663c1eefb62c1cc6417",
+      "recommendedPlacement": {
+        "backgroundSize": "cover",
+        "backgroundPosition": "50% 48%",
+        "petCenterX": 0.5,
+        "petBaselineY": 0.66,
+        "petMaxHeight": 0.58,
+        "petMaxWidth": 0.72
+      },
+      "previewStage": 1,
+      "placementNotes": "Use current canonical per-backdrop placement, not a generic .80 baseline. Tested in 570\u00d7321 cover preview. Preserve existing effects/price/entitlements. Runtime portrait/mobile QA still required. Egg bottom alpha anchor must contact the broad top surface, not overhang front edge; canonical baseline .66 (Amethyst) / .72 (Dusklight) is already defined. Crop positioning must be applied."
+    },
+    {
+      "species": "leviathan",
+      "id": "coral-palace",
+      "legacyPath": "assets/GroundedEnvironments/rewards/leviathan/coral-palace.webp",
+      "localReplacement": "updated/leviathan/coral-palace.webp",
+      "sourceSize": [
+        1536,
+        1024
+      ],
+      "size": [
+        1536,
+        1024
+      ],
+      "sha256": "abf50eaf74607a3db0b2fd3aaf92187dc86f5d13b5af785f8c5ef980a87dfe3a",
+      "originalSha256": "5be70839119cfdef68f4047808b6e75fb09958edab732f8e6d0478b6fe98a9b5",
+      "recommendedPlacement": {
+        "backgroundSize": "cover",
+        "backgroundPosition": "50% 55%",
+        "petCenterX": 0.5,
+        "petBaselineY": 0.76,
+        "petMaxHeight": 0.68,
+        "petMaxWidth": 0.72
+      },
+      "previewStage": 1,
+      "placementNotes": "Use current canonical per-backdrop placement, not a generic .80 baseline. Tested in 570\u00d7321 cover preview. Preserve existing effects/price/entitlements. Runtime portrait/mobile QA still required."
+    },
+    {
+      "species": "leviathan",
+      "id": "moon-tide-grotto",
+      "legacyPath": "assets/GroundedEnvironments/rewards/leviathan/moon-tide-grotto.webp",
+      "localReplacement": "updated/leviathan/moon-tide-grotto.webp",
+      "sourceSize": [
+        1536,
+        1024
+      ],
+      "size": [
+        1536,
+        1024
+      ],
+      "sha256": "7d59a0238a540f5982fb80369a64ae148d1bc5afb4b512ca3999562d09354e7d",
+      "originalSha256": "01c981dc6f103be2283bef4a1a314722aac8cd9d384f40d2e9be6ef6da255cef",
+      "recommendedPlacement": {
+        "backgroundSize": "cover",
+        "backgroundPosition": "50% 45%",
+        "petCenterX": 0.5,
+        "petBaselineY": 0.72,
+        "petMaxHeight": 0.64,
+        "petMaxWidth": 0.72
+      },
+      "previewStage": 5,
+      "placementNotes": "Use current canonical per-backdrop placement, not a generic .80 baseline. Tested in 570\u00d7321 cover preview. Preserve existing effects/price/entitlements. Runtime portrait/mobile QA still required."
+    },
+    {
+      "species": "behemoth",
+      "id": "celestial-mesa",
+      "legacyPath": "assets/GroundedEnvironments/rewards/behemoth/celestial-mesa.webp",
+      "localReplacement": "updated/behemoth/celestial-mesa.webp",
+      "sourceSize": [
+        1536,
+        1024
+      ],
+      "size": [
+        1536,
+        1024
+      ],
+      "sha256": "5d35eecaa54be4f6d08660a95cc6a2eb32ee646e02a613448c914af4927d49af",
+      "originalSha256": "75df0852895c329ebe05d513ca4d40d1d64628c3af435252a68005293beb2fcc",
+      "recommendedPlacement": {
+        "backgroundSize": "cover",
+        "backgroundPosition": "50% 40%",
+        "petCenterX": 0.5,
+        "petBaselineY": 0.72,
+        "petMaxHeight": 0.64,
+        "petMaxWidth": 0.72
+      },
+      "previewStage": 1,
+      "placementNotes": "Use current canonical per-backdrop placement, not a generic .80 baseline. Tested in 570\u00d7321 cover preview. Preserve existing effects/price/entitlements. Runtime portrait/mobile QA still required."
+    },
+    {
+      "species": "behemoth",
+      "id": "mosswood-sanctuary",
+      "legacyPath": "assets/GroundedEnvironments/rewards/behemoth/mosswood-sanctuary.webp",
+      "localReplacement": "updated/behemoth/mosswood-sanctuary.webp",
+      "sourceSize": [
+        1536,
+        1024
+      ],
+      "size": [
+        1536,
+        1024
+      ],
+      "sha256": "76c77d37aeffa8ccc4f5dfb63289b23425947ac51d94de4b4edd6a9fb0920344",
+      "originalSha256": "41f517125ea4e691e2fecf663f0c54bfd8f1f44d41abd8868e1903a85b9ae070",
+      "recommendedPlacement": {
+        "backgroundSize": "cover",
+        "backgroundPosition": "50% 50%",
+        "petCenterX": 0.5,
+        "petBaselineY": 0.71,
+        "petMaxHeight": 0.63,
+        "petMaxWidth": 0.72
+      },
+      "previewStage": 5,
+      "placementNotes": "Use current canonical per-backdrop placement, not a generic .80 baseline. Tested in 570\u00d7321 cover preview. Preserve existing effects/price/entitlements. Runtime portrait/mobile QA still required."
+    },
+    {
+      "species": "wolf",
+      "id": "autumn-hearth",
+      "legacyPath": "assets/GroundedEnvironments/rewards/wolf/autumn-hearth.webp",
+      "localReplacement": "updated/wolf/autumn-hearth.webp",
+      "sourceSize": [
+        1536,
+        1024
+      ],
+      "size": [
+        1536,
+        1024
+      ],
+      "sha256": "03f615242265da6e619f3e6ffaab541ac12c88f4b776bf82dc183efa8b3768e0",
+      "originalSha256": "6f9f8a26e69fbf1014e27c9431bb87bbd5f4347e26e2d1f7d63c93f2c4977619",
+      "recommendedPlacement": {
+        "backgroundSize": "cover",
+        "backgroundPosition": "50% 55%",
+        "petCenterX": 0.5,
+        "petBaselineY": 0.78,
+        "petMaxHeight": 0.68,
+        "petMaxWidth": 0.72
+      },
+      "previewStage": 3,
+      "placementNotes": "Use current canonical per-backdrop placement, not a generic .80 baseline. Tested in 570\u00d7321 cover preview. Preserve existing effects/price/entitlements. Runtime portrait/mobile QA still required."
+    },
+    {
+      "species": "dragon",
+      "id": "emberfall-forge",
+      "legacyPath": "assets/GroundedEnvironments/rewards/dragon/emberfall-forge.webp",
+      "localReplacement": "updated/dragon/emberfall-forge.webp",
+      "sourceSize": [
+        1536,
+        1024
+      ],
+      "size": [
+        1536,
+        1024
+      ],
+      "sha256": "48be493fa3503d288252725f0cdc73fd894e399c94000844dff1427723f45516",
+      "originalSha256": "bc43f1770f79d3ceda186f2e1f76726bdfb615614368c125b7bfbe00be42fded",
+      "recommendedPlacement": {
+        "backgroundSize": "cover",
+        "backgroundPosition": "50% 45%",
+        "petCenterX": 0.5,
+        "petBaselineY": 0.78,
+        "petMaxHeight": 0.68,
+        "petMaxWidth": 0.72
+      },
+      "previewStage": 4,
+      "placementNotes": "Use current canonical per-backdrop placement, not a generic .80 baseline. Tested in 570\u00d7321 cover preview. Preserve existing effects/price/entitlements. Runtime portrait/mobile QA still required."
+    },
+    {
+      "species": "phoenix",
+      "id": "dusklight-garden",
+      "legacyPath": "assets/GroundedEnvironments/rewards/phoenix/dusklight-garden.webp",
+      "localReplacement": "updated/phoenix/dusklight-garden.webp",
+      "sourceSize": [
+        1536,
+        1024
+      ],
+      "size": [
+        1536,
+        1024
+      ],
+      "sha256": "fbe757659a51e5b0373ed666a5591c1f00150f107597fbdba0a47175e094e678",
+      "originalSha256": "72b0972d85425f1230d6e0dea26ac45cc175592bdd0f55ac425e1637d074b0da",
+      "recommendedPlacement": {
+        "backgroundSize": "cover",
+        "backgroundPosition": "50% 45%",
+        "petCenterX": 0.5,
+        "petBaselineY": 0.72,
+        "petMaxHeight": 0.64,
+        "petMaxWidth": 0.72
+      },
+      "previewStage": 1,
+      "placementNotes": "Use current canonical per-backdrop placement, not a generic .80 baseline. Tested in 570\u00d7321 cover preview. Preserve existing effects/price/entitlements. Runtime portrait/mobile QA still required. Egg bottom alpha anchor must contact the broad top surface, not overhang front edge; canonical baseline .66 (Amethyst) / .72 (Dusklight) is already defined. Crop positioning must be applied."
+    }
+  ],
+  "unchanged": [
+    "cat/moonlit-orangerie",
+    "cat/witchs-reading-nook",
+    "otter/lantern-riverwalk",
+    "otter/lilypond-haven",
+    "phoenix/sunrise-sanctuary"
+  ]
+}

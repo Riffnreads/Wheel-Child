@@ -1,0 +1,3928 @@
+{
+  "status": "44 advanced idles separate; advanced dragon/phoenix/leviathan/behemoth wardrobe interaction candidate frames only, runtime validation pending",
+  "expectedCount": 112,
+  "count": 112,
+  "failures": [],
+  "frames": [
+    {
+      "species": "dragon",
+      "visibleStage": 2,
+      "costumeId": "ember-monarch",
+      "displayName": "Ember Monarch",
+      "collectionId": "collection-i",
+      "pose": "blink",
+      "path": "sprites/dragon/ember-monarch/stage-2/blink.png",
+      "existingRepoPath": "assets/Costumes/dragon/ember-monarch/stage-2/blink.png",
+      "sourceSheet": "sheets/dragon-stage-2-repair.png",
+      "canvas": [
+        768,
+        768
+      ],
+      "logicalBaseCanvas": [
+        768,
+        768
+      ],
+      "logicalAnchor": [
+        384,
+        728
+      ],
+      "alphaBounds": [
+        57,
+        203,
+        701,
+        727
+      ],
+      "bottomCoreDeltaPx": 0,
+      "lowerCentroidDeltaPx": -0.48,
+      "appliedScale": 1.549,
+      "warnings": [],
+      "sha256": "d47633afe3c57ae595439bfc413b5628dc675ac97268a34a4a076f8154fb4114",
+      "note": "Candidate interaction frame; in-app animation QA pending."
+    },
+    {
+      "species": "dragon",
+      "visibleStage": 2,
+      "costumeId": "ember-monarch",
+      "displayName": "Ember Monarch",
+      "collectionId": "collection-i",
+      "pose": "pet",
+      "path": "sprites/dragon/ember-monarch/stage-2/pet.png",
+      "existingRepoPath": "assets/Costumes/dragon/ember-monarch/stage-2/pet.png",
+      "sourceSheet": "sheets/dragon-stage-2-repair.png",
+      "canvas": [
+        768,
+        768
+      ],
+      "logicalBaseCanvas": [
+        768,
+        768
+      ],
+      "logicalAnchor": [
+        384,
+        728
+      ],
+      "alphaBounds": [
+        66,
+        236,
+        707,
+        727
+      ],
+      "bottomCoreDeltaPx": 0,
+      "lowerCentroidDeltaPx": 0.36,
+      "appliedScale": 1.549,
+      "warnings": [],
+      "sha256": "2dd8fa2a0be6864e93d42cc174e96dbd4858a95701380ad5d32eb4f77e6e3554",
+      "note": "Candidate interaction frame; in-app animation QA pending."
+    },
+    {
+      "species": "dragon",
+      "visibleStage": 2,
+      "costumeId": "ember-monarch",
+      "displayName": "Ember Monarch",
+      "collectionId": "collection-i",
+      "pose": "play",
+      "path": "sprites/dragon/ember-monarch/stage-2/play.png",
+      "existingRepoPath": "assets/Costumes/dragon/ember-monarch/stage-2/play.png",
+      "sourceSheet": "sheets/dragon-stage-2-repair.png",
+      "canvas": [
+        832,
+        768
+      ],
+      "logicalBaseCanvas": [
+        768,
+        768
+      ],
+      "logicalAnchor": [
+        384,
+        728
+      ],
+      "alphaBounds": [
+        46,
+        173,
+        807,
+        727
+      ],
+      "bottomCoreDeltaPx": 0,
+      "lowerCentroidDeltaPx": -0.42,
+      "appliedScale": 1.6789,
+      "warnings": [],
+      "sha256": "da181807ad96ab2d4c752547b74ca7bdeccc73e6dfc1c547544f9abb8c6b15fd",
+      "note": "Extended fire frame. Render at base scale with per-pose logical anchor, never fit-to-box or clip flame."
+    },
+    {
+      "species": "dragon",
+      "visibleStage": 2,
+      "costumeId": "ember-monarch",
+      "displayName": "Ember Monarch",
+      "collectionId": "collection-i",
+      "pose": "feed",
+      "path": "sprites/dragon/ember-monarch/stage-2/feed.png",
+      "existingRepoPath": "assets/Costumes/dragon/ember-monarch/stage-2/feed.png",
+      "sourceSheet": "sheets/dragon-stage-2-repair.png",
+      "canvas": [
+        768,
+        768
+      ],
+      "logicalBaseCanvas": [
+        768,
+        768
+      ],
+      "logicalAnchor": [
+        384,
+        728
+      ],
+      "alphaBounds": [
+        83,
+        248,
+        734,
+        727
+      ],
+      "bottomCoreDeltaPx": 0,
+      "lowerCentroidDeltaPx": -0.18,
+      "appliedScale": 1.549,
+      "warnings": [],
+      "sha256": "d484c374d12709b0f4b3e2a6fc06275a4fdd2bce6280c3339d6e170721c7b16a",
+      "note": "Candidate interaction frame; in-app animation QA pending."
+    },
+    {
+      "species": "dragon",
+      "visibleStage": 2,
+      "costumeId": "runesmith",
+      "displayName": "Runesmith",
+      "collectionId": "collection-ii",
+      "pose": "blink",
+      "path": "sprites/dragon/runesmith/stage-2/blink.png",
+      "existingRepoPath": "assets/Costumes/dragon/runesmith/stage-2/blink.png",
+      "sourceSheet": "sheets/dragon-stage-2-repair.png",
+      "canvas": [
+        768,
+        768
+      ],
+      "logicalBaseCanvas": [
+        768,
+        768
+      ],
+      "logicalAnchor": [
+        384,
+        728
+      ],
+      "alphaBounds": [
+        57,
+        205,
+        703,
+        729
+      ],
+      "bottomCoreDeltaPx": 0,
+      "lowerCentroidDeltaPx": 0.24,
+      "appliedScale": 1.549,
+      "warnings": [],
+      "sha256": "eda128b52a3db008126c548435d8ef9bc90b914ad42d57a6704b96148edfda79",
+      "note": "Candidate interaction frame; in-app animation QA pending."
+    },
+    {
+      "species": "dragon",
+      "visibleStage": 2,
+      "costumeId": "runesmith",
+      "displayName": "Runesmith",
+      "collectionId": "collection-ii",
+      "pose": "pet",
+      "path": "sprites/dragon/runesmith/stage-2/pet.png",
+      "existingRepoPath": "assets/Costumes/dragon/runesmith/stage-2/pet.png",
+      "sourceSheet": "sheets/dragon-stage-2-repair.png",
+      "canvas": [
+        768,
+        768
+      ],
+      "logicalBaseCanvas": [
+        768,
+        768
+      ],
+      "logicalAnchor": [
+        384,
+        728
+      ],
+      "alphaBounds": [
+        65,
+        238,
+        706,
+        729
+      ],
+      "bottomCoreDeltaPx": 0,
+      "lowerCentroidDeltaPx": 0.17,
+      "appliedScale": 1.549,
+      "warnings": [],
+      "sha256": "f88d1db309099cc23fdf771dddb70f8746e1e260c638a6c4ec754ef776e1f9d8",
+      "note": "Candidate interaction frame; in-app animation QA pending."
+    },
+    {
+      "species": "dragon",
+      "visibleStage": 2,
+      "costumeId": "runesmith",
+      "displayName": "Runesmith",
+      "collectionId": "collection-ii",
+      "pose": "play",
+      "path": "sprites/dragon/runesmith/stage-2/play.png",
+      "existingRepoPath": "assets/Costumes/dragon/runesmith/stage-2/play.png",
+      "sourceSheet": "sheets/dragon-stage-2-repair.png",
+      "canvas": [
+        832,
+        768
+      ],
+      "logicalBaseCanvas": [
+        768,
+        768
+      ],
+      "logicalAnchor": [
+        384,
+        728
+      ],
+      "alphaBounds": [
+        47,
+        178,
+        801,
+        729
+      ],
+      "bottomCoreDeltaPx": 0,
+      "lowerCentroidDeltaPx": -0.32,
+      "appliedScale": 1.6684,
+      "warnings": [],
+      "sha256": "fbfce3088cf94145b55c5097140f85b6530934c4c110d0ef30c32c0021496a93",
+      "note": "Extended fire frame. Render at base scale with per-pose logical anchor, never fit-to-box or clip flame."
+    },
+    {
+      "species": "dragon",
+      "visibleStage": 2,
+      "costumeId": "runesmith",
+      "displayName": "Runesmith",
+      "collectionId": "collection-ii",
+      "pose": "feed",
+      "path": "sprites/dragon/runesmith/stage-2/feed.png",
+      "existingRepoPath": "assets/Costumes/dragon/runesmith/stage-2/feed.png",
+      "sourceSheet": "sheets/dragon-stage-2-repair.png",
+      "canvas": [
+        768,
+        768
+      ],
+      "logicalBaseCanvas": [
+        768,
+        768
+      ],
+      "logicalAnchor": [
+        384,
+        728
+      ],
+      "alphaBounds": [
+        82,
+        247,
+        733,
+        729
+      ],
+      "bottomCoreDeltaPx": 0,
+      "lowerCentroidDeltaPx": -0.32,
+      "appliedScale": 1.549,
+      "warnings": [],
+      "sha256": "b30e23f41f731a43d2ba4db936a409f09f540ff0d9b51875fa9f54a5d08580ff",
+      "note": "Candidate interaction frame; in-app animation QA pending."
+    },
+    {
+      "species": "dragon",
+      "visibleStage": 3,
+      "costumeId": "ember-monarch",
+      "displayName": "Ember Monarch",
+      "collectionId": "collection-i",
+      "pose": "blink",
+      "path": "sprites/dragon/ember-monarch/stage-3/blink.png",
+      "existingRepoPath": "assets/Costumes/dragon/ember-monarch/stage-3/blink.png",
+      "sourceSheet": "sheets/dragon-stage-3.png",
+      "canvas": [
+        768,
+        768
+      ],
+      "logicalBaseCanvas": [
+        768,
+        768
+      ],
+      "logicalAnchor": [
+        384,
+        728
+      ],
+      "alphaBounds": [
+        95,
+        226,
+        665,
+        727
+      ],
+      "bottomCoreDeltaPx": 0,
+      "lowerCentroidDeltaPx": 0.34,
+      "appliedScale": 1.5497,
+      "warnings": [],
+      "sha256": "4675b9c89153cd2386e832a3f3342655cb7c8428c3d7158004cc469304c0057a",
+      "note": "Candidate interaction frame; in-app animation QA pending."
+    },
+    {
+      "species": "dragon",
+      "visibleStage": 3,
+      "costumeId": "ember-monarch",
+      "displayName": "Ember Monarch",
+      "collectionId": "collection-i",
+      "pose": "pet",
+      "path": "sprites/dragon/ember-monarch/stage-3/pet.png",
+      "existingRepoPath": "assets/Costumes/dragon/ember-monarch/stage-3/pet.png",
+      "sourceSheet": "sheets/dragon-stage-3.png",
+      "canvas": [
+        768,
+        768
+      ],
+      "logicalBaseCanvas": [
+        768,
+        768
+      ],
+      "logicalAnchor": [
+        384,
+        728
+      ],
+      "alphaBounds": [
+        99,
+        249,
+        689,
+        726
+      ],
+      "bottomCoreDeltaPx": 0,
+      "lowerCentroidDeltaPx": 0.37,
+      "appliedScale": 1.5497,
+      "warnings": [],
+      "sha256": "1438efbe031ec4eb114bd99d1df2bfdb41c8f6a5d4c9d58bb1f262e01b9103b8",
+      "note": "Candidate interaction frame; in-app animation QA pending."
+    },
+    {
+      "species": "dragon",
+      "visibleStage": 3,
+      "costumeId": "ember-monarch",
+      "displayName": "Ember Monarch",
+      "collectionId": "collection-i",
+      "pose": "play",
+      "path": "sprites/dragon/ember-monarch/stage-3/play.png",
+      "existingRepoPath": "assets/Costumes/dragon/ember-monarch/stage-3/play.png",
+      "sourceSheet": "sheets/dragon-stage-3.png",
+      "canvas": [
+        832,
+        768
+      ],
+      "logicalBaseCanvas": [
+        768,
+        768
+      ],
+      "logicalAnchor": [
+        384,
+        728
+      ],
+      "alphaBounds": [
+        71,
+        181,
+        782,
+        726
+      ],
+      "bottomCoreDeltaPx": 0,
+      "lowerCentroidDeltaPx": -0.13,
+      "appliedScale": 1.6524,
+      "warnings": [],
+      "sha256": "cc871345bd4f7fc5e954cb1d3d6febf8e685ab401174b23b0af689bcdbd2b2b7",
+      "note": "Extended fire frame. Render at base scale with per-pose logical anchor, never fit-to-box or clip flame."
+    },
+    {
+      "species": "dragon",
+      "visibleStage": 3,
+      "costumeId": "ember-monarch",
+      "displayName": "Ember Monarch",
+      "collectionId": "collection-i",
+      "pose": "feed",
+      "path": "sprites/dragon/ember-monarch/stage-3/feed.png",
+      "existingRepoPath": "assets/Costumes/dragon/ember-monarch/stage-3/feed.png",
+      "sourceSheet": "sheets/dragon-stage-3.png",
+      "canvas": [
+        768,
+        768
+      ],
+      "logicalBaseCanvas": [
+        768,
+        768
+      ],
+      "logicalAnchor": [
+        384,
+        728
+      ],
+      "alphaBounds": [
+        98,
+        264,
+        699,
+        727
+      ],
+      "bottomCoreDeltaPx": 0,
+      "lowerCentroidDeltaPx": 0.06,
+      "appliedScale": 1.5497,
+      "warnings": [],
+      "sha256": "df4d824953cf994193628c0b27ae3407f9bf32d8a5fef9f31b21078aa6233d1b",
+      "note": "Candidate interaction frame; in-app animation QA pending."
+    },
+    {
+      "species": "dragon",
+      "visibleStage": 3,
+      "costumeId": "runesmith",
+      "displayName": "Runesmith",
+      "collectionId": "collection-ii",
+      "pose": "blink",
+      "path": "sprites/dragon/runesmith/stage-3/blink.png",
+      "existingRepoPath": "assets/Costumes/dragon/runesmith/stage-3/blink.png",
+      "sourceSheet": "sheets/dragon-stage-3.png",
+      "canvas": [
+        768,
+        768
+      ],
+      "logicalBaseCanvas": [
+        768,
+        768
+      ],
+      "logicalAnchor": [
+        384,
+        728
+      ],
+      "alphaBounds": [
+        95,
+        227,
+        665,
+        727
+      ],
+      "bottomCoreDeltaPx": 0,
+      "lowerCentroidDeltaPx": -0.18,
+      "appliedScale": 1.5483,
+      "warnings": [],
+      "sha256": "51625af65dbdeef440251d26f1d0cfcbf22faedf637217989ade457fd580ca88",
+      "note": "Candidate interaction frame; in-app animation QA pending."
+    },
+    {
+      "species": "dragon",
+      "visibleStage": 3,
+      "costumeId": "runesmith",
+      "displayName": "Runesmith",
+      "collectionId": "collection-ii",
+      "pose": "pet",
+      "path": "sprites/dragon/runesmith/stage-3/pet.png",
+      "existingRepoPath": "assets/Costumes/dragon/runesmith/stage-3/pet.png",
+      "sourceSheet": "sheets/dragon-stage-3.png",
+      "canvas": [
+        768,
+        768
+      ],
+      "logicalBaseCanvas": [
+        768,
+        768
+      ],
+      "logicalAnchor": [
+        384,
+        728
+      ],
+      "alphaBounds": [
+        100,
+        250,
+        690,
+        727
+      ],
+      "bottomCoreDeltaPx": 0,
+      "lowerCentroidDeltaPx": 0.31,
+      "appliedScale": 1.5483,
+      "warnings": [],
+      "sha256": "4581f3d6171e9797fe5ab236e42817b9812444f1854eda4607758a294d77f1c0",
+      "note": "Candidate interaction frame; in-app animation QA pending."
+    },
+    {
+      "species": "dragon",
+      "visibleStage": 3,
+      "costumeId": "runesmith",
+      "displayName": "Runesmith",
+      "collectionId": "collection-ii",
+      "pose": "play",
+      "path": "sprites/dragon/runesmith/stage-3/play.png",
+      "existingRepoPath": "assets/Costumes/dragon/runesmith/stage-3/play.png",
+      "sourceSheet": "sheets/dragon-stage-3.png",
+      "canvas": [
+        832,
+        768
+      ],
+      "logicalBaseCanvas": [
+        768,
+        768
+      ],
+      "logicalAnchor": [
+        384,
+        728
+      ],
+      "alphaBounds": [
+        69,
+        178,
+        785,
+        728
+      ],
+      "bottomCoreDeltaPx": 0,
+      "lowerCentroidDeltaPx": -0.01,
+      "appliedScale": 1.6658,
+      "warnings": [],
+      "sha256": "6746085eb301bb912b8a2189d2d35ccd2d4f4826c623da756389cae60fcfbc29",
+      "note": "Extended fire frame. Render at base scale with per-pose logical anchor, never fit-to-box or clip flame."
+    },
+    {
+      "species": "dragon",
+      "visibleStage": 3,
+      "costumeId": "runesmith",
+      "displayName": "Runesmith",
+      "collectionId": "collection-ii",
+      "pose": "feed",
+      "path": "sprites/dragon/runesmith/stage-3/feed.png",
+      "existingRepoPath": "assets/Costumes/dragon/runesmith/stage-3/feed.png",
+      "sourceSheet": "sheets/dragon-stage-3.png",
+      "canvas": [
+        768,
+        768
+      ],
+      "logicalBaseCanvas": [
+        768,
+        768
+      ],
+      "logicalAnchor": [
+        384,
+        728
+      ],
+      "alphaBounds": [
+        98,
+        264,
+        699,
+        727
+      ],
+      "bottomCoreDeltaPx": 0,
+      "lowerCentroidDeltaPx": -0.12,
+      "appliedScale": 1.5483,
+      "warnings": [],
+      "sha256": "006978837958c906575aed157748cb4f1e6d70b0ecda8aa59598b656b9615bf4",
+      "note": "Candidate interaction frame; in-app animation QA pending."
+    },
+    {
+      "species": "dragon",
+      "visibleStage": 4,
+      "costumeId": "ember-monarch",
+      "displayName": "Ember Monarch",
+      "collectionId": "collection-i",
+      "pose": "blink",
+      "path": "sprites/dragon/ember-monarch/stage-4/blink.png",
+      "existingRepoPath": "assets/Costumes/dragon/ember-monarch/stage-4/blink.png",
+      "sourceSheet": "sheets/dragon-stage-4.png",
+      "canvas": [
+        768,
+        768
+      ],
+      "logicalBaseCanvas": [
+        768,
+        768
+      ],
+      "logicalAnchor": [
+        384,
+        728
+      ],
+      "alphaBounds": [
+        38,
+        256,
+        680,
+        728
+      ],
+      "bottomCoreDeltaPx": 0,
+      "lowerCentroidDeltaPx": 0.44,
+      "appliedScale": 1.6172,
+      "warnings": [],
+      "sha256": "86087cb64e354c46ef6eb1506d13343ee6458ff599f2a9a44065f5c2b6829656",
+      "note": "Candidate interaction frame; in-app animation QA pending."
+    },
+    {
+      "species": "dragon",
+      "visibleStage": 4,
+      "costumeId": "ember-monarch",
+      "displayName": "Ember Monarch",
+      "collectionId": "collection-i",
+      "pose": "pet",
+      "path": "sprites/dragon/ember-monarch/stage-4/pet.png",
+      "existingRepoPath": "assets/Costumes/dragon/ember-monarch/stage-4/pet.png",
+      "sourceSheet": "sheets/dragon-stage-4.png",
+      "canvas": [
+        768,
+        768
+      ],
+      "logicalBaseCanvas": [
+        768,
+        768
+      ],
+      "logicalAnchor": [
+        384,
+        728
+      ],
+      "alphaBounds": [
+        48,
+        261,
+        680,
+        727
+      ],
+      "bottomCoreDeltaPx": 0,
+      "lowerCentroidDeltaPx": -0.4,
+      "appliedScale": 1.6172,
+      "warnings": [],
+      "sha256": "1b4b146e15d78d0adcc2e516e9b83381a99f731f75b1259c035607f6cc938fa5",
+      "note": "Candidate interaction frame; in-app animation QA pending."
+    },
+    {
+      "species": "dragon",
+      "visibleStage": 4,
+      "costumeId": "ember-monarch",
+      "displayName": "Ember Monarch",
+      "collectionId": "collection-i",
+      "pose": "play",
+      "path": "sprites/dragon/ember-monarch/stage-4/play.png",
+      "existingRepoPath": "assets/Costumes/dragon/ember-monarch/stage-4/play.png",
+      "sourceSheet": "sheets/dragon-stage-4.png",
+      "canvas": [
+        768,
+        768
+      ],
+      "logicalBaseCanvas": [
+        768,
+        768
+      ],
+      "logicalAnchor": [
+        384,
+        728
+      ],
+      "alphaBounds": [
+        40,
+        160,
+        739,
+        728
+      ],
+      "bottomCoreDeltaPx": 0,
+      "lowerCentroidDeltaPx": 0.25,
+      "appliedScale": 1.5636,
+      "warnings": [],
+      "sha256": "829f3d5c8fc4b0149ce59626e3289c8c184ce5b61b9111c8a606c543453d7554",
+      "note": "Extended fire frame. Render at base scale with per-pose logical anchor, never fit-to-box or clip flame."
+    },
+    {
+      "species": "dragon",
+      "visibleStage": 4,
+      "costumeId": "ember-monarch",
+      "displayName": "Ember Monarch",
+      "collectionId": "collection-i",
+      "pose": "feed",
+      "path": "sprites/dragon/ember-monarch/stage-4/feed.png",
+      "existingRepoPath": "assets/Costumes/dragon/ember-monarch/stage-4/feed.png",
+      "sourceSheet": "sheets/dragon-stage-4.png",
+      "canvas": [
+        768,
+        768
+      ],
+      "logicalBaseCanvas": [
+        768,
+        768
+      ],
+      "logicalAnchor": [
+        384,
+        728
+      ],
+      "alphaBounds": [
+        45,
+        269,
+        698,
+        727
+      ],
+      "bottomCoreDeltaPx": 0,
+      "lowerCentroidDeltaPx": -0.41,
+      "appliedScale": 1.6172,
+      "warnings": [],
+      "sha256": "4d457896294fa7c66496e7a7eb689e748e4f603df4a9ca2cb74f0720aed406ff",
+      "note": "Candidate interaction frame; in-app animation QA pending."
+    },
+    {
+      "species": "dragon",
+      "visibleStage": 4,
+      "costumeId": "runesmith",
+      "displayName": "Runesmith",
+      "collectionId": "collection-ii",
+      "pose": "blink",
+      "path": "sprites/dragon/runesmith/stage-4/blink.png",
+      "existingRepoPath": "assets/Costumes/dragon/runesmith/stage-4/blink.png",
+      "sourceSheet": "sheets/dragon-stage-4.png",
+      "canvas": [
+        768,
+        768
+      ],
+      "logicalBaseCanvas": [
+        768,
+        768
+      ],
+      "logicalAnchor": [
+        384,
+        728
+      ],
+      "alphaBounds": [
+        42,
+        256,
+        677,
+        729
+      ],
+      "bottomCoreDeltaPx": 0,
+      "lowerCentroidDeltaPx": -0.48,
+      "appliedScale": 1.5878,
+      "warnings": [],
+      "sha256": "41fc10892d7a393728cf0d5f599621c8f92b501a8225c2f6deb926363cf642ef",
+      "note": "Candidate interaction frame; in-app animation QA pending."
+    },
+    {
+      "species": "dragon",
+      "visibleStage": 4,
+      "costumeId": "runesmith",
+      "displayName": "Runesmith",
+      "collectionId": "collection-ii",
+      "pose": "pet",
+      "path": "sprites/dragon/runesmith/stage-4/pet.png",
+      "existingRepoPath": "assets/Costumes/dragon/runesmith/stage-4/pet.png",
+      "sourceSheet": "sheets/dragon-stage-4.png",
+      "canvas": [
+        768,
+        768
+      ],
+      "logicalBaseCanvas": [
+        768,
+        768
+      ],
+      "logicalAnchor": [
+        384,
+        728
+      ],
+      "alphaBounds": [
+        55,
+        266,
+        677,
+        728
+      ],
+      "bottomCoreDeltaPx": 0,
+      "lowerCentroidDeltaPx": 0.13,
+      "appliedScale": 1.5878,
+      "warnings": [],
+      "sha256": "8d4c760f3a247d6c684ace6684e19b696ed68190b475f788d8c97ccfe3ff9d44",
+      "note": "Candidate interaction frame; in-app animation QA pending."
+    },
+    {
+      "species": "dragon",
+      "visibleStage": 4,
+      "costumeId": "runesmith",
+      "displayName": "Runesmith",
+      "collectionId": "collection-ii",
+      "pose": "play",
+      "path": "sprites/dragon/runesmith/stage-4/play.png",
+      "existingRepoPath": "assets/Costumes/dragon/runesmith/stage-4/play.png",
+      "sourceSheet": "sheets/dragon-stage-4.png",
+      "canvas": [
+        768,
+        768
+      ],
+      "logicalBaseCanvas": [
+        768,
+        768
+      ],
+      "logicalAnchor": [
+        384,
+        728
+      ],
+      "alphaBounds": [
+        47,
+        165,
+        742,
+        729
+      ],
+      "bottomCoreDeltaPx": 0,
+      "lowerCentroidDeltaPx": -0.3,
+      "appliedScale": 1.5443,
+      "warnings": [],
+      "sha256": "108844b6b493027ff1cbeb26cb9739f689301db4f157440cff73ec2457680227",
+      "note": "Extended fire frame. Render at base scale with per-pose logical anchor, never fit-to-box or clip flame."
+    },
+    {
+      "species": "dragon",
+      "visibleStage": 4,
+      "costumeId": "runesmith",
+      "displayName": "Runesmith",
+      "collectionId": "collection-ii",
+      "pose": "feed",
+      "path": "sprites/dragon/runesmith/stage-4/feed.png",
+      "existingRepoPath": "assets/Costumes/dragon/runesmith/stage-4/feed.png",
+      "sourceSheet": "sheets/dragon-stage-4.png",
+      "canvas": [
+        768,
+        768
+      ],
+      "logicalBaseCanvas": [
+        768,
+        768
+      ],
+      "logicalAnchor": [
+        384,
+        728
+      ],
+      "alphaBounds": [
+        50,
+        276,
+        693,
+        727
+      ],
+      "bottomCoreDeltaPx": 0,
+      "lowerCentroidDeltaPx": 0.07,
+      "appliedScale": 1.5878,
+      "warnings": [],
+      "sha256": "b8df73e2be5ca4f2f40b61ba3ecf7a87dda1432df46d53e1df4caf25458c63f5",
+      "note": "Candidate interaction frame; in-app animation QA pending."
+    },
+    {
+      "species": "phoenix",
+      "visibleStage": 2,
+      "costumeId": "solar-regent",
+      "displayName": "Solar Regent",
+      "collectionId": "collection-i",
+      "pose": "blink",
+      "path": "sprites/phoenix/solar-regent/stage-2/blink.png",
+      "existingRepoPath": "assets/Costumes/phoenix/solar-regent/stage-2/blink.png",
+      "sourceSheet": "sheets/phoenix-stage-2.png",
+      "canvas": [
+        768,
+        768
+      ],
+      "logicalBaseCanvas": [
+        768,
+        768
+      ],
+      "logicalAnchor": [
+        384,
+        728
+      ],
+      "alphaBounds": [
+        57,
+        195,
+        681,
+        729
+      ],
+      "bottomCoreDeltaPx": 0,
+      "lowerCentroidDeltaPx": -0.41,
+      "appliedScale": 1.5337,
+      "warnings": [],
+      "sha256": "0067b3136b28f7469492afc09dd9e190e018ec5a4f949e32b81477af08d8c3e9",
+      "note": "Candidate interaction frame; in-app animation QA pending."
+    },
+    {
+      "species": "phoenix",
+      "visibleStage": 2,
+      "costumeId": "solar-regent",
+      "displayName": "Solar Regent",
+      "collectionId": "collection-i",
+      "pose": "pet",
+      "path": "sprites/phoenix/solar-regent/stage-2/pet.png",
+      "existingRepoPath": "assets/Costumes/phoenix/solar-regent/stage-2/pet.png",
+      "sourceSheet": "sheets/phoenix-stage-2.png",
+      "canvas": [
+        768,
+        768
+      ],
+      "logicalBaseCanvas": [
+        768,
+        768
+      ],
+      "logicalAnchor": [
+        384,
+        728
+      ],
+      "alphaBounds": [
+        60,
+        218,
+        687,
+        729
+      ],
+      "bottomCoreDeltaPx": 0,
+      "lowerCentroidDeltaPx": -0.05,
+      "appliedScale": 1.5337,
+      "warnings": [],
+      "sha256": "251b0b2ce67efbbb615cf993d27c9173126c0294792ae28f254e355bd74ce4d8",
+      "note": "Candidate interaction frame; in-app animation QA pending."
+    },
+    {
+      "species": "phoenix",
+      "visibleStage": 2,
+      "costumeId": "solar-regent",
+      "displayName": "Solar Regent",
+      "collectionId": "collection-i",
+      "pose": "play",
+      "path": "sprites/phoenix/solar-regent/stage-2/play.png",
+      "existingRepoPath": "assets/Costumes/phoenix/solar-regent/stage-2/play.png",
+      "sourceSheet": "sheets/phoenix-stage-2.png",
+      "canvas": [
+        768,
+        768
+      ],
+      "logicalBaseCanvas": [
+        768,
+        768
+      ],
+      "logicalAnchor": [
+        384,
+        728
+      ],
+      "alphaBounds": [
+        56,
+        196,
+        685,
+        728
+      ],
+      "bottomCoreDeltaPx": 0,
+      "lowerCentroidDeltaPx": -0.37,
+      "appliedScale": 1.5337,
+      "warnings": [],
+      "sha256": "089b8e5ad3759a879e9fb6a80af98bce4fd8d97d21ca567ac2923e510f60717c",
+      "note": "Candidate interaction frame; in-app animation QA pending."
+    },
+    {
+      "species": "phoenix",
+      "visibleStage": 2,
+      "costumeId": "solar-regent",
+      "displayName": "Solar Regent",
+      "collectionId": "collection-i",
+      "pose": "feed",
+      "path": "sprites/phoenix/solar-regent/stage-2/feed.png",
+      "existingRepoPath": "assets/Costumes/phoenix/solar-regent/stage-2/feed.png",
+      "sourceSheet": "sheets/phoenix-stage-2.png",
+      "canvas": [
+        768,
+        768
+      ],
+      "logicalBaseCanvas": [
+        768,
+        768
+      ],
+      "logicalAnchor": [
+        384,
+        728
+      ],
+      "alphaBounds": [
+        64,
+        219,
+        690,
+        728
+      ],
+      "bottomCoreDeltaPx": 0,
+      "lowerCentroidDeltaPx": -0.36,
+      "appliedScale": 1.5337,
+      "warnings": [],
+      "sha256": "c1965885a37a0b850fed595cf80c08abe2b589e91892791579426d9e17eb6f8b",
+      "note": "Candidate interaction frame; in-app animation QA pending."
+    },
+    {
+      "species": "phoenix",
+      "visibleStage": 2,
+      "costumeId": "twilight-muse",
+      "displayName": "Twilight Muse",
+      "collectionId": "collection-ii",
+      "pose": "blink",
+      "path": "sprites/phoenix/twilight-muse/stage-2/blink.png",
+      "existingRepoPath": "assets/Costumes/phoenix/twilight-muse/stage-2/blink.png",
+      "sourceSheet": "sheets/phoenix-stage-2.png",
+      "canvas": [
+        768,
+        768
+      ],
+      "logicalBaseCanvas": [
+        768,
+        768
+      ],
+      "logicalAnchor": [
+        384,
+        728
+      ],
+      "alphaBounds": [
+        61,
+        201,
+        677,
+        729
+      ],
+      "bottomCoreDeltaPx": 0,
+      "lowerCentroidDeltaPx": -0.01,
+      "appliedScale": 1.5161,
+      "warnings": [],
+      "sha256": "4b066984b734bef54b99342ee7d1e02d5c88e6a33d40ede5008e86b7acb9eec9",
+      "note": "Candidate interaction frame; in-app animation QA pending."
+    },
+    {
+      "species": "phoenix",
+      "visibleStage": 2,
+      "costumeId": "twilight-muse",
+      "displayName": "Twilight Muse",
+      "collectionId": "collection-ii",
+      "pose": "pet",
+      "path": "sprites/phoenix/twilight-muse/stage-2/pet.png",
+      "existingRepoPath": "assets/Costumes/phoenix/twilight-muse/stage-2/pet.png",
+      "sourceSheet": "sheets/phoenix-stage-2.png",
+      "canvas": [
+        768,
+        768
+      ],
+      "logicalBaseCanvas": [
+        768,
+        768
+      ],
+      "logicalAnchor": [
+        384,
+        728
+      ],
+      "alphaBounds": [
+        65,
+        224,
+        685,
+        729
+      ],
+      "bottomCoreDeltaPx": 0,
+      "lowerCentroidDeltaPx": 0.07,
+      "appliedScale": 1.5161,
+      "warnings": [],
+      "sha256": "496f140b405c29e9f7dd1c8c083601d414d9370d5d9c7e03fdeaccc40ec61932",
+      "note": "Candidate interaction frame; in-app animation QA pending."
+    },
+    {
+      "species": "phoenix",
+      "visibleStage": 2,
+      "costumeId": "twilight-muse",
+      "displayName": "Twilight Muse",
+      "collectionId": "collection-ii",
+      "pose": "play",
+      "path": "sprites/phoenix/twilight-muse/stage-2/play.png",
+      "existingRepoPath": "assets/Costumes/phoenix/twilight-muse/stage-2/play.png",
+      "sourceSheet": "sheets/phoenix-stage-2.png",
+      "canvas": [
+        768,
+        768
+      ],
+      "logicalBaseCanvas": [
+        768,
+        768
+      ],
+      "logicalAnchor": [
+        384,
+        728
+      ],
+      "alphaBounds": [
+        60,
+        200,
+        682,
+        729
+      ],
+      "bottomCoreDeltaPx": 0,
+      "lowerCentroidDeltaPx": -0.18,
+      "appliedScale": 1.5161,
+      "warnings": [],
+      "sha256": "1fbcab3b030213b72feb1c63af3c904a493c10b757a41cc1aa5ac6f7748017f3",
+      "note": "Candidate interaction frame; in-app animation QA pending."
+    },
+    {
+      "species": "phoenix",
+      "visibleStage": 2,
+      "costumeId": "twilight-muse",
+      "displayName": "Twilight Muse",
+      "collectionId": "collection-ii",
+      "pose": "feed",
+      "path": "sprites/phoenix/twilight-muse/stage-2/feed.png",
+      "existingRepoPath": "assets/Costumes/phoenix/twilight-muse/stage-2/feed.png",
+      "sourceSheet": "sheets/phoenix-stage-2.png",
+      "canvas": [
+        768,
+        768
+      ],
+      "logicalBaseCanvas": [
+        768,
+        768
+      ],
+      "logicalAnchor": [
+        384,
+        728
+      ],
+      "alphaBounds": [
+        67,
+        225,
+        687,
+        730
+      ],
+      "bottomCoreDeltaPx": 0,
+      "lowerCentroidDeltaPx": 0.2,
+      "appliedScale": 1.5161,
+      "warnings": [],
+      "sha256": "eeaca11a43311e1a3f1371a946483897757e354a6b51b430c48f84fede777948",
+      "note": "Candidate interaction frame; in-app animation QA pending."
+    },
+    {
+      "species": "phoenix",
+      "visibleStage": 3,
+      "costumeId": "solar-regent",
+      "displayName": "Solar Regent",
+      "collectionId": "collection-i",
+      "pose": "blink",
+      "path": "sprites/phoenix/solar-regent/stage-3/blink.png",
+      "existingRepoPath": "assets/Costumes/phoenix/solar-regent/stage-3/blink.png",
+      "sourceSheet": "sheets/phoenix-stage-3.png",
+      "canvas": [
+        768,
+        768
+      ],
+      "logicalBaseCanvas": [
+        768,
+        768
+      ],
+      "logicalAnchor": [
+        384,
+        728
+      ],
+      "alphaBounds": [
+        62,
+        221,
+        670,
+        729
+      ],
+      "bottomCoreDeltaPx": 0,
+      "lowerCentroidDeltaPx": 0.37,
+      "appliedScale": 1.4237,
+      "warnings": [],
+      "sha256": "3a5ffc621faaeb09fc70227041c1c33a59f930ba972c924b7d59b2d7066b226d",
+      "note": "Candidate interaction frame; in-app animation QA pending."
+    },
+    {
+      "species": "phoenix",
+      "visibleStage": 3,
+      "costumeId": "solar-regent",
+      "displayName": "Solar Regent",
+      "collectionId": "collection-i",
+      "pose": "pet",
+      "path": "sprites/phoenix/solar-regent/stage-3/pet.png",
+      "existingRepoPath": "assets/Costumes/phoenix/solar-regent/stage-3/pet.png",
+      "sourceSheet": "sheets/phoenix-stage-3.png",
+      "canvas": [
+        768,
+        768
+      ],
+      "logicalBaseCanvas": [
+        768,
+        768
+      ],
+      "logicalAnchor": [
+        384,
+        728
+      ],
+      "alphaBounds": [
+        87,
+        244,
+        668,
+        729
+      ],
+      "bottomCoreDeltaPx": 0,
+      "lowerCentroidDeltaPx": 0.0,
+      "appliedScale": 1.4237,
+      "warnings": [],
+      "sha256": "4f0d2a19457f556eef7f23bded941cfb51103c9071949276acd1539468e83436",
+      "note": "Candidate interaction frame; in-app animation QA pending."
+    },
+    {
+      "species": "phoenix",
+      "visibleStage": 3,
+      "costumeId": "solar-regent",
+      "displayName": "Solar Regent",
+      "collectionId": "collection-i",
+      "pose": "play",
+      "path": "sprites/phoenix/solar-regent/stage-3/play.png",
+      "existingRepoPath": "assets/Costumes/phoenix/solar-regent/stage-3/play.png",
+      "sourceSheet": "sheets/phoenix-stage-3.png",
+      "canvas": [
+        768,
+        768
+      ],
+      "logicalBaseCanvas": [
+        768,
+        768
+      ],
+      "logicalAnchor": [
+        384,
+        728
+      ],
+      "alphaBounds": [
+        73,
+        216,
+        672,
+        729
+      ],
+      "bottomCoreDeltaPx": 0,
+      "lowerCentroidDeltaPx": -0.0,
+      "appliedScale": 1.4237,
+      "warnings": [],
+      "sha256": "9d4172ed45287066ee6cdcafc9107cadffefb0df95d4704a9615950ec13f1fe4",
+      "note": "Candidate interaction frame; in-app animation QA pending."
+    },
+    {
+      "species": "phoenix",
+      "visibleStage": 3,
+      "costumeId": "solar-regent",
+      "displayName": "Solar Regent",
+      "collectionId": "collection-i",
+      "pose": "feed",
+      "path": "sprites/phoenix/solar-regent/stage-3/feed.png",
+      "existingRepoPath": "assets/Costumes/phoenix/solar-regent/stage-3/feed.png",
+      "sourceSheet": "sheets/phoenix-stage-3.png",
+      "canvas": [
+        768,
+        768
+      ],
+      "logicalBaseCanvas": [
+        768,
+        768
+      ],
+      "logicalAnchor": [
+        384,
+        728
+      ],
+      "alphaBounds": [
+        80,
+        225,
+        672,
+        729
+      ],
+      "bottomCoreDeltaPx": 0,
+      "lowerCentroidDeltaPx": 0.07,
+      "appliedScale": 1.4237,
+      "warnings": [],
+      "sha256": "a09c89a6c3b3e642194f2970bb76815aef1756feef9d78f2dbc379738c8194d2",
+      "note": "Candidate interaction frame; in-app animation QA pending."
+    },
+    {
+      "species": "phoenix",
+      "visibleStage": 3,
+      "costumeId": "twilight-muse",
+      "displayName": "Twilight Muse",
+      "collectionId": "collection-ii",
+      "pose": "blink",
+      "path": "sprites/phoenix/twilight-muse/stage-3/blink.png",
+      "existingRepoPath": "assets/Costumes/phoenix/twilight-muse/stage-3/blink.png",
+      "sourceSheet": "sheets/phoenix-stage-3.png",
+      "canvas": [
+        768,
+        768
+      ],
+      "logicalBaseCanvas": [
+        768,
+        768
+      ],
+      "logicalAnchor": [
+        384,
+        728
+      ],
+      "alphaBounds": [
+        62,
+        218,
+        677,
+        729
+      ],
+      "bottomCoreDeltaPx": 0,
+      "lowerCentroidDeltaPx": 0.32,
+      "appliedScale": 1.44,
+      "warnings": [],
+      "sha256": "4141dc6da41da6b6363e103f70e8d3f8335576428828c6c37bb420fd1862aec7",
+      "note": "Candidate interaction frame; in-app animation QA pending."
+    },
+    {
+      "species": "phoenix",
+      "visibleStage": 3,
+      "costumeId": "twilight-muse",
+      "displayName": "Twilight Muse",
+      "collectionId": "collection-ii",
+      "pose": "pet",
+      "path": "sprites/phoenix/twilight-muse/stage-3/pet.png",
+      "existingRepoPath": "assets/Costumes/phoenix/twilight-muse/stage-3/pet.png",
+      "sourceSheet": "sheets/phoenix-stage-3.png",
+      "canvas": [
+        768,
+        768
+      ],
+      "logicalBaseCanvas": [
+        768,
+        768
+      ],
+      "logicalAnchor": [
+        384,
+        728
+      ],
+      "alphaBounds": [
+        85,
+        239,
+        673,
+        730
+      ],
+      "bottomCoreDeltaPx": 0,
+      "lowerCentroidDeltaPx": 0.27,
+      "appliedScale": 1.44,
+      "warnings": [],
+      "sha256": "6228ef5e080e2dcf876848031ec696accc6deab8ff89f04b866875381aaa54b1",
+      "note": "Candidate interaction frame; in-app animation QA pending."
+    },
+    {
+      "species": "phoenix",
+      "visibleStage": 3,
+      "costumeId": "twilight-muse",
+      "displayName": "Twilight Muse",
+      "collectionId": "collection-ii",
+      "pose": "play",
+      "path": "sprites/phoenix/twilight-muse/stage-3/play.png",
+      "existingRepoPath": "assets/Costumes/phoenix/twilight-muse/stage-3/play.png",
+      "sourceSheet": "sheets/phoenix-stage-3.png",
+      "canvas": [
+        768,
+        768
+      ],
+      "logicalBaseCanvas": [
+        768,
+        768
+      ],
+      "logicalAnchor": [
+        384,
+        728
+      ],
+      "alphaBounds": [
+        72,
+        209,
+        681,
+        729
+      ],
+      "bottomCoreDeltaPx": 0,
+      "lowerCentroidDeltaPx": 0.39,
+      "appliedScale": 1.44,
+      "warnings": [],
+      "sha256": "f3f89127fdc18a8741e4a93120df64c82984803084cb7f1ff360a650c4290e1b",
+      "note": "Candidate interaction frame; in-app animation QA pending."
+    },
+    {
+      "species": "phoenix",
+      "visibleStage": 3,
+      "costumeId": "twilight-muse",
+      "displayName": "Twilight Muse",
+      "collectionId": "collection-ii",
+      "pose": "feed",
+      "path": "sprites/phoenix/twilight-muse/stage-3/feed.png",
+      "existingRepoPath": "assets/Costumes/phoenix/twilight-muse/stage-3/feed.png",
+      "sourceSheet": "sheets/phoenix-stage-3.png",
+      "canvas": [
+        768,
+        768
+      ],
+      "logicalBaseCanvas": [
+        768,
+        768
+      ],
+      "logicalAnchor": [
+        384,
+        728
+      ],
+      "alphaBounds": [
+        78,
+        220,
+        676,
+        730
+      ],
+      "bottomCoreDeltaPx": 0,
+      "lowerCentroidDeltaPx": 0.47,
+      "appliedScale": 1.44,
+      "warnings": [],
+      "sha256": "815392600dbefc7672ae14dc5c8c69716d399d6387cdbf6bf92ae78cef9a61ea",
+      "note": "Candidate interaction frame; in-app animation QA pending."
+    },
+    {
+      "species": "phoenix",
+      "visibleStage": 4,
+      "costumeId": "solar-regent",
+      "displayName": "Solar Regent",
+      "collectionId": "collection-i",
+      "pose": "blink",
+      "path": "sprites/phoenix/solar-regent/stage-4/blink.png",
+      "existingRepoPath": "assets/Costumes/phoenix/solar-regent/stage-4/blink.png",
+      "sourceSheet": "sheets/phoenix-stage-4.png",
+      "canvas": [
+        768,
+        768
+      ],
+      "logicalBaseCanvas": [
+        768,
+        768
+      ],
+      "logicalAnchor": [
+        384,
+        728
+      ],
+      "alphaBounds": [
+        65,
+        253,
+        631,
+        727
+      ],
+      "bottomCoreDeltaPx": 0,
+      "lowerCentroidDeltaPx": -0.18,
+      "appliedScale": 1.3516,
+      "warnings": [],
+      "sha256": "f937b8ae61945e1f34c605cbcba88ce8d0cb52aacc77e9f2817ba32b23bd4731",
+      "note": "Candidate interaction frame; in-app animation QA pending."
+    },
+    {
+      "species": "phoenix",
+      "visibleStage": 4,
+      "costumeId": "solar-regent",
+      "displayName": "Solar Regent",
+      "collectionId": "collection-i",
+      "pose": "pet",
+      "path": "sprites/phoenix/solar-regent/stage-4/pet.png",
+      "existingRepoPath": "assets/Costumes/phoenix/solar-regent/stage-4/pet.png",
+      "sourceSheet": "sheets/phoenix-stage-4.png",
+      "canvas": [
+        768,
+        768
+      ],
+      "logicalBaseCanvas": [
+        768,
+        768
+      ],
+      "logicalAnchor": [
+        384,
+        728
+      ],
+      "alphaBounds": [
+        66,
+        260,
+        627,
+        726
+      ],
+      "bottomCoreDeltaPx": 0,
+      "lowerCentroidDeltaPx": -0.42,
+      "appliedScale": 1.3516,
+      "warnings": [],
+      "sha256": "b77ee116c92a65b743ec40ccb7503739afb2367337a38d0995f2e5446f9f682d",
+      "note": "Candidate interaction frame; in-app animation QA pending."
+    },
+    {
+      "species": "phoenix",
+      "visibleStage": 4,
+      "costumeId": "solar-regent",
+      "displayName": "Solar Regent",
+      "collectionId": "collection-i",
+      "pose": "play",
+      "path": "sprites/phoenix/solar-regent/stage-4/play.png",
+      "existingRepoPath": "assets/Costumes/phoenix/solar-regent/stage-4/play.png",
+      "sourceSheet": "sheets/phoenix-stage-4.png",
+      "canvas": [
+        768,
+        768
+      ],
+      "logicalBaseCanvas": [
+        768,
+        768
+      ],
+      "logicalAnchor": [
+        384,
+        728
+      ],
+      "alphaBounds": [
+        68,
+        240,
+        646,
+        727
+      ],
+      "bottomCoreDeltaPx": 0,
+      "lowerCentroidDeltaPx": -0.02,
+      "appliedScale": 1.3516,
+      "warnings": [],
+      "sha256": "c5932c49b733d5123e7cc42db27a90c7f8e7507b1b7d87e54253cbd157cec440",
+      "note": "Candidate interaction frame; in-app animation QA pending."
+    },
+    {
+      "species": "phoenix",
+      "visibleStage": 4,
+      "costumeId": "solar-regent",
+      "displayName": "Solar Regent",
+      "collectionId": "collection-i",
+      "pose": "feed",
+      "path": "sprites/phoenix/solar-regent/stage-4/feed.png",
+      "existingRepoPath": "assets/Costumes/phoenix/solar-regent/stage-4/feed.png",
+      "sourceSheet": "sheets/phoenix-stage-4.png",
+      "canvas": [
+        768,
+        768
+      ],
+      "logicalBaseCanvas": [
+        768,
+        768
+      ],
+      "logicalAnchor": [
+        384,
+        728
+      ],
+      "alphaBounds": [
+        66,
+        262,
+        636,
+        727
+      ],
+      "bottomCoreDeltaPx": 0,
+      "lowerCentroidDeltaPx": 0.47,
+      "appliedScale": 1.3516,
+      "warnings": [],
+      "sha256": "97214d4be077fe13da6cb096d0527ea25b667252bfe392099d1cbb66752ffe5b",
+      "note": "Candidate interaction frame; in-app animation QA pending."
+    },
+    {
+      "species": "phoenix",
+      "visibleStage": 4,
+      "costumeId": "twilight-muse",
+      "displayName": "Twilight Muse",
+      "collectionId": "collection-ii",
+      "pose": "blink",
+      "path": "sprites/phoenix/twilight-muse/stage-4/blink.png",
+      "existingRepoPath": "assets/Costumes/phoenix/twilight-muse/stage-4/blink.png",
+      "sourceSheet": "sheets/phoenix-stage-4.png",
+      "canvas": [
+        768,
+        768
+      ],
+      "logicalBaseCanvas": [
+        768,
+        768
+      ],
+      "logicalAnchor": [
+        384,
+        728
+      ],
+      "alphaBounds": [
+        68,
+        254,
+        631,
+        727
+      ],
+      "bottomCoreDeltaPx": 0,
+      "lowerCentroidDeltaPx": 0.15,
+      "appliedScale": 1.3448,
+      "warnings": [],
+      "sha256": "53175255e80eb340f022e7861f4ca08e7ebfc4c5047ff5d73453fa8a3a9ac7e8",
+      "note": "Candidate interaction frame; in-app animation QA pending."
+    },
+    {
+      "species": "phoenix",
+      "visibleStage": 4,
+      "costumeId": "twilight-muse",
+      "displayName": "Twilight Muse",
+      "collectionId": "collection-ii",
+      "pose": "pet",
+      "path": "sprites/phoenix/twilight-muse/stage-4/pet.png",
+      "existingRepoPath": "assets/Costumes/phoenix/twilight-muse/stage-4/pet.png",
+      "sourceSheet": "sheets/phoenix-stage-4.png",
+      "canvas": [
+        768,
+        768
+      ],
+      "logicalBaseCanvas": [
+        768,
+        768
+      ],
+      "logicalAnchor": [
+        384,
+        728
+      ],
+      "alphaBounds": [
+        68,
+        263,
+        626,
+        728
+      ],
+      "bottomCoreDeltaPx": 0,
+      "lowerCentroidDeltaPx": 0.09,
+      "appliedScale": 1.3448,
+      "warnings": [],
+      "sha256": "6427112e173dfa88e80684161ee5afc99c204b3d2236ff5072f26f3ac3ba746a",
+      "note": "Candidate interaction frame; in-app animation QA pending."
+    },
+    {
+      "species": "phoenix",
+      "visibleStage": 4,
+      "costumeId": "twilight-muse",
+      "displayName": "Twilight Muse",
+      "collectionId": "collection-ii",
+      "pose": "play",
+      "path": "sprites/phoenix/twilight-muse/stage-4/play.png",
+      "existingRepoPath": "assets/Costumes/phoenix/twilight-muse/stage-4/play.png",
+      "sourceSheet": "sheets/phoenix-stage-4.png",
+      "canvas": [
+        768,
+        768
+      ],
+      "logicalBaseCanvas": [
+        768,
+        768
+      ],
+      "logicalAnchor": [
+        384,
+        728
+      ],
+      "alphaBounds": [
+        69,
+        242,
+        643,
+        726
+      ],
+      "bottomCoreDeltaPx": 0,
+      "lowerCentroidDeltaPx": -0.36,
+      "appliedScale": 1.3448,
+      "warnings": [],
+      "sha256": "232cddbcc6c20976ad68927c21da1b475b2d9831c0e1513a6a6677b090949b16",
+      "note": "Candidate interaction frame; in-app animation QA pending."
+    },
+    {
+      "species": "phoenix",
+      "visibleStage": 4,
+      "costumeId": "twilight-muse",
+      "displayName": "Twilight Muse",
+      "collectionId": "collection-ii",
+      "pose": "feed",
+      "path": "sprites/phoenix/twilight-muse/stage-4/feed.png",
+      "existingRepoPath": "assets/Costumes/phoenix/twilight-muse/stage-4/feed.png",
+      "sourceSheet": "sheets/phoenix-stage-4.png",
+      "canvas": [
+        768,
+        768
+      ],
+      "logicalBaseCanvas": [
+        768,
+        768
+      ],
+      "logicalAnchor": [
+        384,
+        728
+      ],
+      "alphaBounds": [
+        67,
+        264,
+        635,
+        727
+      ],
+      "bottomCoreDeltaPx": 0,
+      "lowerCentroidDeltaPx": -0.36,
+      "appliedScale": 1.3448,
+      "warnings": [],
+      "sha256": "222afdebdfe355f939b6bf93150ea625d322f30359ad4d2aa727536c0a3a8e04",
+      "note": "Candidate interaction frame; in-app animation QA pending."
+    },
+    {
+      "species": "leviathan",
+      "visibleStage": 2,
+      "costumeId": "abyssal-sovereign",
+      "displayName": "Abyssal Sovereign",
+      "collectionId": "collection-i",
+      "pose": "blink",
+      "path": "sprites/leviathan/abyssal-sovereign/stage-2/blink.png",
+      "existingRepoPath": "assets/Costumes/leviathan/abyssal-sovereign/stage-2/blink.png",
+      "sourceSheet": "sheets/leviathan-stage-2.png",
+      "canvas": [
+        768,
+        768
+      ],
+      "logicalBaseCanvas": [
+        768,
+        768
+      ],
+      "logicalAnchor": [
+        384,
+        728
+      ],
+      "alphaBounds": [
+        68,
+        137,
+        699,
+        726
+      ],
+      "bottomCoreDeltaPx": 0,
+      "lowerCentroidDeltaPx": -0.1,
+      "appliedScale": 1.6005,
+      "warnings": [],
+      "sha256": "746645e2e5875750c5b78cfe5699f0d546db54fddac17f8f54de7760b4cf8c72",
+      "note": "Candidate interaction frame; in-app animation QA pending."
+    },
+    {
+      "species": "leviathan",
+      "visibleStage": 2,
+      "costumeId": "abyssal-sovereign",
+      "displayName": "Abyssal Sovereign",
+      "collectionId": "collection-i",
+      "pose": "pet",
+      "path": "sprites/leviathan/abyssal-sovereign/stage-2/pet.png",
+      "existingRepoPath": "assets/Costumes/leviathan/abyssal-sovereign/stage-2/pet.png",
+      "sourceSheet": "sheets/leviathan-stage-2.png",
+      "canvas": [
+        768,
+        768
+      ],
+      "logicalBaseCanvas": [
+        768,
+        768
+      ],
+      "logicalAnchor": [
+        384,
+        728
+      ],
+      "alphaBounds": [
+        67,
+        139,
+        699,
+        726
+      ],
+      "bottomCoreDeltaPx": 0,
+      "lowerCentroidDeltaPx": -0.31,
+      "appliedScale": 1.6005,
+      "warnings": [],
+      "sha256": "349f8be6516c8a5eefdec415d9ee801d76cdbe70cc5d28891baff98af5fb5a4d",
+      "note": "Candidate interaction frame; in-app animation QA pending."
+    },
+    {
+      "species": "leviathan",
+      "visibleStage": 2,
+      "costumeId": "abyssal-sovereign",
+      "displayName": "Abyssal Sovereign",
+      "collectionId": "collection-i",
+      "pose": "play",
+      "path": "sprites/leviathan/abyssal-sovereign/stage-2/play.png",
+      "existingRepoPath": "assets/Costumes/leviathan/abyssal-sovereign/stage-2/play.png",
+      "sourceSheet": "sheets/leviathan-stage-2.png",
+      "canvas": [
+        768,
+        768
+      ],
+      "logicalBaseCanvas": [
+        768,
+        768
+      ],
+      "logicalAnchor": [
+        384,
+        728
+      ],
+      "alphaBounds": [
+        70,
+        159,
+        701,
+        726
+      ],
+      "bottomCoreDeltaPx": 0,
+      "lowerCentroidDeltaPx": 0.19,
+      "appliedScale": 1.6005,
+      "warnings": [],
+      "sha256": "3b0c435c5eabe4a67e2a8d7d25c254aa644759b94d8415c706d16621b0595afa",
+      "note": "Candidate interaction frame; in-app animation QA pending."
+    },
+    {
+      "species": "leviathan",
+      "visibleStage": 2,
+      "costumeId": "abyssal-sovereign",
+      "displayName": "Abyssal Sovereign",
+      "collectionId": "collection-i",
+      "pose": "feed",
+      "path": "sprites/leviathan/abyssal-sovereign/stage-2/feed.png",
+      "existingRepoPath": "assets/Costumes/leviathan/abyssal-sovereign/stage-2/feed.png",
+      "sourceSheet": "sheets/leviathan-stage-2.png",
+      "canvas": [
+        768,
+        768
+      ],
+      "logicalBaseCanvas": [
+        768,
+        768
+      ],
+      "logicalAnchor": [
+        384,
+        728
+      ],
+      "alphaBounds": [
+        71,
+        156,
+        702,
+        726
+      ],
+      "bottomCoreDeltaPx": 0,
+      "lowerCentroidDeltaPx": 0.01,
+      "appliedScale": 1.6005,
+      "warnings": [],
+      "sha256": "c8e1662225ac967e4d4b96d15b4259fe7781c73333fbbd6114304460b81912ae",
+      "note": "Candidate interaction frame; in-app animation QA pending."
+    },
+    {
+      "species": "leviathan",
+      "visibleStage": 2,
+      "costumeId": "reef-bloom",
+      "displayName": "Reef Bloom",
+      "collectionId": "collection-ii",
+      "pose": "blink",
+      "path": "sprites/leviathan/reef-bloom/stage-2/blink.png",
+      "existingRepoPath": "assets/Costumes/leviathan/reef-bloom/stage-2/blink.png",
+      "sourceSheet": "sheets/leviathan-stage-2.png",
+      "canvas": [
+        768,
+        768
+      ],
+      "logicalBaseCanvas": [
+        768,
+        768
+      ],
+      "logicalAnchor": [
+        384,
+        728
+      ],
+      "alphaBounds": [
+        72,
+        137,
+        698,
+        728
+      ],
+      "bottomCoreDeltaPx": 0,
+      "lowerCentroidDeltaPx": -0.17,
+      "appliedScale": 1.5978,
+      "warnings": [],
+      "sha256": "469626304e10faf4a10acde44108b4715b2a71bb6c1a4eeaa3dfee5e4b0118af",
+      "note": "Candidate interaction frame; in-app animation QA pending."
+    },
+    {
+      "species": "leviathan",
+      "visibleStage": 2,
+      "costumeId": "reef-bloom",
+      "displayName": "Reef Bloom",
+      "collectionId": "collection-ii",
+      "pose": "pet",
+      "path": "sprites/leviathan/reef-bloom/stage-2/pet.png",
+      "existingRepoPath": "assets/Costumes/leviathan/reef-bloom/stage-2/pet.png",
+      "sourceSheet": "sheets/leviathan-stage-2.png",
+      "canvas": [
+        768,
+        768
+      ],
+      "logicalBaseCanvas": [
+        768,
+        768
+      ],
+      "logicalAnchor": [
+        384,
+        728
+      ],
+      "alphaBounds": [
+        68,
+        141,
+        699,
+        726
+      ],
+      "bottomCoreDeltaPx": 0,
+      "lowerCentroidDeltaPx": -0.01,
+      "appliedScale": 1.5978,
+      "warnings": [],
+      "sha256": "e45cb018805584397ff83d386e37df0804298592f01c295084a6f983861d8a57",
+      "note": "Candidate interaction frame; in-app animation QA pending."
+    },
+    {
+      "species": "leviathan",
+      "visibleStage": 2,
+      "costumeId": "reef-bloom",
+      "displayName": "Reef Bloom",
+      "collectionId": "collection-ii",
+      "pose": "play",
+      "path": "sprites/leviathan/reef-bloom/stage-2/play.png",
+      "existingRepoPath": "assets/Costumes/leviathan/reef-bloom/stage-2/play.png",
+      "sourceSheet": "sheets/leviathan-stage-2.png",
+      "canvas": [
+        768,
+        768
+      ],
+      "logicalBaseCanvas": [
+        768,
+        768
+      ],
+      "logicalAnchor": [
+        384,
+        728
+      ],
+      "alphaBounds": [
+        72,
+        161,
+        700,
+        727
+      ],
+      "bottomCoreDeltaPx": 0,
+      "lowerCentroidDeltaPx": 0.17,
+      "appliedScale": 1.5978,
+      "warnings": [],
+      "sha256": "46ec5b736b5786607134182c122b1a1b67eb0710c8fd058f333ad33a853ca48d",
+      "note": "Candidate interaction frame; in-app animation QA pending."
+    },
+    {
+      "species": "leviathan",
+      "visibleStage": 2,
+      "costumeId": "reef-bloom",
+      "displayName": "Reef Bloom",
+      "collectionId": "collection-ii",
+      "pose": "feed",
+      "path": "sprites/leviathan/reef-bloom/stage-2/feed.png",
+      "existingRepoPath": "assets/Costumes/leviathan/reef-bloom/stage-2/feed.png",
+      "sourceSheet": "sheets/leviathan-stage-2.png",
+      "canvas": [
+        768,
+        768
+      ],
+      "logicalBaseCanvas": [
+        768,
+        768
+      ],
+      "logicalAnchor": [
+        384,
+        728
+      ],
+      "alphaBounds": [
+        73,
+        158,
+        701,
+        728
+      ],
+      "bottomCoreDeltaPx": 0,
+      "lowerCentroidDeltaPx": -0.13,
+      "appliedScale": 1.5978,
+      "warnings": [],
+      "sha256": "cfa7d25e35ec09028dc7ae26c93ad949cf65791b6353f5ed9a7f06ec4a192775",
+      "note": "Candidate interaction frame; in-app animation QA pending."
+    },
+    {
+      "species": "leviathan",
+      "visibleStage": 3,
+      "costumeId": "abyssal-sovereign",
+      "displayName": "Abyssal Sovereign",
+      "collectionId": "collection-i",
+      "pose": "blink",
+      "path": "sprites/leviathan/abyssal-sovereign/stage-3/blink.png",
+      "existingRepoPath": "assets/Costumes/leviathan/abyssal-sovereign/stage-3/blink.png",
+      "sourceSheet": "sheets/leviathan-stage-3.png",
+      "canvas": [
+        768,
+        768
+      ],
+      "logicalBaseCanvas": [
+        768,
+        768
+      ],
+      "logicalAnchor": [
+        384,
+        728
+      ],
+      "alphaBounds": [
+        37,
+        57,
+        708,
+        725
+      ],
+      "bottomCoreDeltaPx": 0,
+      "lowerCentroidDeltaPx": -0.08,
+      "appliedScale": 1.7209,
+      "warnings": [],
+      "sha256": "1a3862d6b604946e8997f97c3928314680d26ec8506f71f18bedc0cd080178dd",
+      "note": "Candidate interaction frame; in-app animation QA pending."
+    },
+    {
+      "species": "leviathan",
+      "visibleStage": 3,
+      "costumeId": "abyssal-sovereign",
+      "displayName": "Abyssal Sovereign",
+      "collectionId": "collection-i",
+      "pose": "pet",
+      "path": "sprites/leviathan/abyssal-sovereign/stage-3/pet.png",
+      "existingRepoPath": "assets/Costumes/leviathan/abyssal-sovereign/stage-3/pet.png",
+      "sourceSheet": "sheets/leviathan-stage-3.png",
+      "canvas": [
+        768,
+        768
+      ],
+      "logicalBaseCanvas": [
+        768,
+        768
+      ],
+      "logicalAnchor": [
+        384,
+        728
+      ],
+      "alphaBounds": [
+        41,
+        87,
+        714,
+        725
+      ],
+      "bottomCoreDeltaPx": 0,
+      "lowerCentroidDeltaPx": -0.07,
+      "appliedScale": 1.7209,
+      "warnings": [],
+      "sha256": "c6c4fc16aaffc272d2aad73e9c3095d28b7aafbade20ea36f1b49d164bd0a8cf",
+      "note": "Candidate interaction frame; in-app animation QA pending."
+    },
+    {
+      "species": "leviathan",
+      "visibleStage": 3,
+      "costumeId": "abyssal-sovereign",
+      "displayName": "Abyssal Sovereign",
+      "collectionId": "collection-i",
+      "pose": "play",
+      "path": "sprites/leviathan/abyssal-sovereign/stage-3/play.png",
+      "existingRepoPath": "assets/Costumes/leviathan/abyssal-sovereign/stage-3/play.png",
+      "sourceSheet": "sheets/leviathan-stage-3.png",
+      "canvas": [
+        768,
+        768
+      ],
+      "logicalBaseCanvas": [
+        768,
+        768
+      ],
+      "logicalAnchor": [
+        384,
+        728
+      ],
+      "alphaBounds": [
+        42,
+        59,
+        715,
+        727
+      ],
+      "bottomCoreDeltaPx": 0,
+      "lowerCentroidDeltaPx": 0.15,
+      "appliedScale": 1.7209,
+      "warnings": [],
+      "sha256": "dc013f8e041efd1407e1a2bb89adaa6418aa0d335f3c174178a09a6b42523ade",
+      "note": "Candidate interaction frame; in-app animation QA pending."
+    },
+    {
+      "species": "leviathan",
+      "visibleStage": 3,
+      "costumeId": "abyssal-sovereign",
+      "displayName": "Abyssal Sovereign",
+      "collectionId": "collection-i",
+      "pose": "feed",
+      "path": "sprites/leviathan/abyssal-sovereign/stage-3/feed.png",
+      "existingRepoPath": "assets/Costumes/leviathan/abyssal-sovereign/stage-3/feed.png",
+      "sourceSheet": "sheets/leviathan-stage-3.png",
+      "canvas": [
+        768,
+        768
+      ],
+      "logicalBaseCanvas": [
+        768,
+        768
+      ],
+      "logicalAnchor": [
+        384,
+        728
+      ],
+      "alphaBounds": [
+        41,
+        78,
+        710,
+        725
+      ],
+      "bottomCoreDeltaPx": 0,
+      "lowerCentroidDeltaPx": 0.13,
+      "appliedScale": 1.7209,
+      "warnings": [],
+      "sha256": "e2d19a24226d9190760d312fd7d62855cb1c790d081c03827bcd806a6f34c8bc",
+      "note": "Candidate interaction frame; in-app animation QA pending."
+    },
+    {
+      "species": "leviathan",
+      "visibleStage": 3,
+      "costumeId": "reef-bloom",
+      "displayName": "Reef Bloom",
+      "collectionId": "collection-ii",
+      "pose": "blink",
+      "path": "sprites/leviathan/reef-bloom/stage-3/blink.png",
+      "existingRepoPath": "assets/Costumes/leviathan/reef-bloom/stage-3/blink.png",
+      "sourceSheet": "sheets/leviathan-stage-3.png",
+      "canvas": [
+        768,
+        768
+      ],
+      "logicalBaseCanvas": [
+        768,
+        768
+      ],
+      "logicalAnchor": [
+        384,
+        728
+      ],
+      "alphaBounds": [
+        31,
+        49,
+        715,
+        727
+      ],
+      "bottomCoreDeltaPx": 0,
+      "lowerCentroidDeltaPx": 0.29,
+      "appliedScale": 1.7526,
+      "warnings": [],
+      "sha256": "ff6f3c9e952bcaeb89b233e409cb3e15e83da9efc321fcb3c6e03e2fe88f6e12",
+      "note": "Candidate interaction frame; in-app animation QA pending."
+    },
+    {
+      "species": "leviathan",
+      "visibleStage": 3,
+      "costumeId": "reef-bloom",
+      "displayName": "Reef Bloom",
+      "collectionId": "collection-ii",
+      "pose": "pet",
+      "path": "sprites/leviathan/reef-bloom/stage-3/pet.png",
+      "existingRepoPath": "assets/Costumes/leviathan/reef-bloom/stage-3/pet.png",
+      "sourceSheet": "sheets/leviathan-stage-3.png",
+      "canvas": [
+        768,
+        768
+      ],
+      "logicalBaseCanvas": [
+        768,
+        768
+      ],
+      "logicalAnchor": [
+        384,
+        728
+      ],
+      "alphaBounds": [
+        33,
+        75,
+        720,
+        727
+      ],
+      "bottomCoreDeltaPx": 0,
+      "lowerCentroidDeltaPx": 0.44,
+      "appliedScale": 1.7526,
+      "warnings": [],
+      "sha256": "d2e342b08a155d73bd92ad9f7dae8f50f91501580b68098e7b0cb93e3843fc79",
+      "note": "Candidate interaction frame; in-app animation QA pending."
+    },
+    {
+      "species": "leviathan",
+      "visibleStage": 3,
+      "costumeId": "reef-bloom",
+      "displayName": "Reef Bloom",
+      "collectionId": "collection-ii",
+      "pose": "play",
+      "path": "sprites/leviathan/reef-bloom/stage-3/play.png",
+      "existingRepoPath": "assets/Costumes/leviathan/reef-bloom/stage-3/play.png",
+      "sourceSheet": "sheets/leviathan-stage-3.png",
+      "canvas": [
+        768,
+        768
+      ],
+      "logicalBaseCanvas": [
+        768,
+        768
+      ],
+      "logicalAnchor": [
+        384,
+        728
+      ],
+      "alphaBounds": [
+        33,
+        47,
+        718,
+        727
+      ],
+      "bottomCoreDeltaPx": 0,
+      "lowerCentroidDeltaPx": 0.17,
+      "appliedScale": 1.7526,
+      "warnings": [],
+      "sha256": "c84d9188c39d25c711f7391f83ba223d4c57f6f46c7d0844e3f880eea0f7f0a4",
+      "note": "Candidate interaction frame; in-app animation QA pending."
+    },
+    {
+      "species": "leviathan",
+      "visibleStage": 3,
+      "costumeId": "reef-bloom",
+      "displayName": "Reef Bloom",
+      "collectionId": "collection-ii",
+      "pose": "feed",
+      "path": "sprites/leviathan/reef-bloom/stage-3/feed.png",
+      "existingRepoPath": "assets/Costumes/leviathan/reef-bloom/stage-3/feed.png",
+      "sourceSheet": "sheets/leviathan-stage-3.png",
+      "canvas": [
+        768,
+        768
+      ],
+      "logicalBaseCanvas": [
+        768,
+        768
+      ],
+      "logicalAnchor": [
+        384,
+        728
+      ],
+      "alphaBounds": [
+        36,
+        68,
+        718,
+        727
+      ],
+      "bottomCoreDeltaPx": 0,
+      "lowerCentroidDeltaPx": -0.21,
+      "appliedScale": 1.7526,
+      "warnings": [],
+      "sha256": "6022aa902929d5edf25aaf2bdc5d6806cb22a08dd899506c92178b4a02efcaa8",
+      "note": "Candidate interaction frame; in-app animation QA pending."
+    },
+    {
+      "species": "leviathan",
+      "visibleStage": 4,
+      "costumeId": "abyssal-sovereign",
+      "displayName": "Abyssal Sovereign",
+      "collectionId": "collection-i",
+      "pose": "blink",
+      "path": "sprites/leviathan/abyssal-sovereign/stage-4/blink.png",
+      "existingRepoPath": "assets/Costumes/leviathan/abyssal-sovereign/stage-4/blink.png",
+      "sourceSheet": "sheets/leviathan-stage-4.png",
+      "canvas": [
+        768,
+        768
+      ],
+      "logicalBaseCanvas": [
+        768,
+        768
+      ],
+      "logicalAnchor": [
+        384,
+        728
+      ],
+      "alphaBounds": [
+        45,
+        48,
+        725,
+        728
+      ],
+      "bottomCoreDeltaPx": 0,
+      "lowerCentroidDeltaPx": 0.29,
+      "appliedScale": 1.7931,
+      "warnings": [],
+      "sha256": "c5e2a04661cffd75d78b30c7e87824dcd79fd219a19ee2450e59ff4eb62a0ced",
+      "note": "Candidate interaction frame; in-app animation QA pending."
+    },
+    {
+      "species": "leviathan",
+      "visibleStage": 4,
+      "costumeId": "abyssal-sovereign",
+      "displayName": "Abyssal Sovereign",
+      "collectionId": "collection-i",
+      "pose": "pet",
+      "path": "sprites/leviathan/abyssal-sovereign/stage-4/pet.png",
+      "existingRepoPath": "assets/Costumes/leviathan/abyssal-sovereign/stage-4/pet.png",
+      "sourceSheet": "sheets/leviathan-stage-4.png",
+      "canvas": [
+        768,
+        768
+      ],
+      "logicalBaseCanvas": [
+        768,
+        768
+      ],
+      "logicalAnchor": [
+        384,
+        728
+      ],
+      "alphaBounds": [
+        50,
+        50,
+        715,
+        728
+      ],
+      "bottomCoreDeltaPx": 0,
+      "lowerCentroidDeltaPx": -0.27,
+      "appliedScale": 1.7931,
+      "warnings": [],
+      "sha256": "993b873e66b90484e9ccd98709a6e968219a822512132df8e7ca31b3620a0cfc",
+      "note": "Candidate interaction frame; in-app animation QA pending."
+    },
+    {
+      "species": "leviathan",
+      "visibleStage": 4,
+      "costumeId": "abyssal-sovereign",
+      "displayName": "Abyssal Sovereign",
+      "collectionId": "collection-i",
+      "pose": "play",
+      "path": "sprites/leviathan/abyssal-sovereign/stage-4/play.png",
+      "existingRepoPath": "assets/Costumes/leviathan/abyssal-sovereign/stage-4/play.png",
+      "sourceSheet": "sheets/leviathan-stage-4.png",
+      "canvas": [
+        768,
+        768
+      ],
+      "logicalBaseCanvas": [
+        768,
+        768
+      ],
+      "logicalAnchor": [
+        384,
+        728
+      ],
+      "alphaBounds": [
+        44,
+        51,
+        724,
+        727
+      ],
+      "bottomCoreDeltaPx": 0,
+      "lowerCentroidDeltaPx": -0.13,
+      "appliedScale": 1.7931,
+      "warnings": [],
+      "sha256": "7473b758fedc2defa90869a1ca1cf79fa121fe0727c78221f6bebedabcc54be2",
+      "note": "Candidate interaction frame; in-app animation QA pending."
+    },
+    {
+      "species": "leviathan",
+      "visibleStage": 4,
+      "costumeId": "abyssal-sovereign",
+      "displayName": "Abyssal Sovereign",
+      "collectionId": "collection-i",
+      "pose": "feed",
+      "path": "sprites/leviathan/abyssal-sovereign/stage-4/feed.png",
+      "existingRepoPath": "assets/Costumes/leviathan/abyssal-sovereign/stage-4/feed.png",
+      "sourceSheet": "sheets/leviathan-stage-4.png",
+      "canvas": [
+        768,
+        768
+      ],
+      "logicalBaseCanvas": [
+        768,
+        768
+      ],
+      "logicalAnchor": [
+        384,
+        728
+      ],
+      "alphaBounds": [
+        44,
+        49,
+        720,
+        727
+      ],
+      "bottomCoreDeltaPx": 0,
+      "lowerCentroidDeltaPx": -0.16,
+      "appliedScale": 1.7931,
+      "warnings": [],
+      "sha256": "337acc5f17a47c46ce19747750819db720684b75a534515678ded7856a8c3376",
+      "note": "Candidate interaction frame; in-app animation QA pending."
+    },
+    {
+      "species": "leviathan",
+      "visibleStage": 4,
+      "costumeId": "reef-bloom",
+      "displayName": "Reef Bloom",
+      "collectionId": "collection-ii",
+      "pose": "blink",
+      "path": "sprites/leviathan/reef-bloom/stage-4/blink.png",
+      "existingRepoPath": "assets/Costumes/leviathan/reef-bloom/stage-4/blink.png",
+      "sourceSheet": "sheets/leviathan-stage-4.png",
+      "canvas": [
+        768,
+        768
+      ],
+      "logicalBaseCanvas": [
+        768,
+        768
+      ],
+      "logicalAnchor": [
+        384,
+        728
+      ],
+      "alphaBounds": [
+        48,
+        49,
+        724,
+        727
+      ],
+      "bottomCoreDeltaPx": 0,
+      "lowerCentroidDeltaPx": 0.35,
+      "appliedScale": 1.7836,
+      "warnings": [],
+      "sha256": "7dea297f0bb333f24f1e5b6b7966de618b9bb3ffde2ff8781b04ee05fa4ef6a9",
+      "note": "Candidate interaction frame; in-app animation QA pending."
+    },
+    {
+      "species": "leviathan",
+      "visibleStage": 4,
+      "costumeId": "reef-bloom",
+      "displayName": "Reef Bloom",
+      "collectionId": "collection-ii",
+      "pose": "pet",
+      "path": "sprites/leviathan/reef-bloom/stage-4/pet.png",
+      "existingRepoPath": "assets/Costumes/leviathan/reef-bloom/stage-4/pet.png",
+      "sourceSheet": "sheets/leviathan-stage-4.png",
+      "canvas": [
+        768,
+        768
+      ],
+      "logicalBaseCanvas": [
+        768,
+        768
+      ],
+      "logicalAnchor": [
+        384,
+        728
+      ],
+      "alphaBounds": [
+        55,
+        52,
+        715,
+        728
+      ],
+      "bottomCoreDeltaPx": 0,
+      "lowerCentroidDeltaPx": -0.41,
+      "appliedScale": 1.7836,
+      "warnings": [],
+      "sha256": "cfb3adddacf26ff23799796ed17f1be7108fa0062c2b9d1cea27395fa4eaae2b",
+      "note": "Candidate interaction frame; in-app animation QA pending."
+    },
+    {
+      "species": "leviathan",
+      "visibleStage": 4,
+      "costumeId": "reef-bloom",
+      "displayName": "Reef Bloom",
+      "collectionId": "collection-ii",
+      "pose": "play",
+      "path": "sprites/leviathan/reef-bloom/stage-4/play.png",
+      "existingRepoPath": "assets/Costumes/leviathan/reef-bloom/stage-4/play.png",
+      "sourceSheet": "sheets/leviathan-stage-4.png",
+      "canvas": [
+        768,
+        768
+      ],
+      "logicalBaseCanvas": [
+        768,
+        768
+      ],
+      "logicalAnchor": [
+        384,
+        728
+      ],
+      "alphaBounds": [
+        45,
+        54,
+        723,
+        728
+      ],
+      "bottomCoreDeltaPx": 0,
+      "lowerCentroidDeltaPx": 0.29,
+      "appliedScale": 1.7836,
+      "warnings": [],
+      "sha256": "3a41c8b1b5907140219a60620633bdf1713a9c4ff32d20e6686f7443bad6b444",
+      "note": "Candidate interaction frame; in-app animation QA pending."
+    },
+    {
+      "species": "leviathan",
+      "visibleStage": 4,
+      "costumeId": "reef-bloom",
+      "displayName": "Reef Bloom",
+      "collectionId": "collection-ii",
+      "pose": "feed",
+      "path": "sprites/leviathan/reef-bloom/stage-4/feed.png",
+      "existingRepoPath": "assets/Costumes/leviathan/reef-bloom/stage-4/feed.png",
+      "sourceSheet": "sheets/leviathan-stage-4.png",
+      "canvas": [
+        768,
+        768
+      ],
+      "logicalBaseCanvas": [
+        768,
+        768
+      ],
+      "logicalAnchor": [
+        384,
+        728
+      ],
+      "alphaBounds": [
+        48,
+        52,
+        722,
+        728
+      ],
+      "bottomCoreDeltaPx": 0,
+      "lowerCentroidDeltaPx": 0.38,
+      "appliedScale": 1.7836,
+      "warnings": [],
+      "sha256": "368583856f135927df404975fc17f9af8994d137179e918803524ba49fd15e50",
+      "note": "Candidate interaction frame; in-app animation QA pending."
+    },
+    {
+      "species": "leviathan",
+      "visibleStage": 5,
+      "costumeId": "abyssal-sovereign",
+      "displayName": "Abyssal Sovereign",
+      "collectionId": "collection-i",
+      "pose": "blink",
+      "path": "sprites/leviathan/abyssal-sovereign/stage-5/blink.png",
+      "existingRepoPath": "assets/Costumes/leviathan/abyssal-sovereign/stage-5/blink.png",
+      "sourceSheet": "sheets/leviathan-stage-5-repair.png",
+      "canvas": [
+        768,
+        768
+      ],
+      "logicalBaseCanvas": [
+        768,
+        768
+      ],
+      "logicalAnchor": [
+        384,
+        728
+      ],
+      "alphaBounds": [
+        39,
+        52,
+        716,
+        727
+      ],
+      "bottomCoreDeltaPx": 0,
+      "lowerCentroidDeltaPx": 0.16,
+      "appliedScale": 1.6884,
+      "warnings": [],
+      "sha256": "cf3b69b69435225f13b07ba436c124eb530d6f705d19b72df1d04377d259a4c1",
+      "note": "Candidate interaction frame; in-app animation QA pending."
+    },
+    {
+      "species": "leviathan",
+      "visibleStage": 5,
+      "costumeId": "abyssal-sovereign",
+      "displayName": "Abyssal Sovereign",
+      "collectionId": "collection-i",
+      "pose": "pet",
+      "path": "sprites/leviathan/abyssal-sovereign/stage-5/pet.png",
+      "existingRepoPath": "assets/Costumes/leviathan/abyssal-sovereign/stage-5/pet.png",
+      "sourceSheet": "sheets/leviathan-stage-5-repair.png",
+      "canvas": [
+        768,
+        768
+      ],
+      "logicalBaseCanvas": [
+        768,
+        768
+      ],
+      "logicalAnchor": [
+        384,
+        728
+      ],
+      "alphaBounds": [
+        40,
+        73,
+        712,
+        726
+      ],
+      "bottomCoreDeltaPx": 0,
+      "lowerCentroidDeltaPx": -0.16,
+      "appliedScale": 1.6884,
+      "warnings": [],
+      "sha256": "58d60416acf5ccd60ecaaddb80f1c75b8513d22dd6d3d307d7e86c526c9e3ab7",
+      "note": "Candidate interaction frame; in-app animation QA pending."
+    },
+    {
+      "species": "leviathan",
+      "visibleStage": 5,
+      "costumeId": "abyssal-sovereign",
+      "displayName": "Abyssal Sovereign",
+      "collectionId": "collection-i",
+      "pose": "play",
+      "path": "sprites/leviathan/abyssal-sovereign/stage-5/play.png",
+      "existingRepoPath": "assets/Costumes/leviathan/abyssal-sovereign/stage-5/play.png",
+      "sourceSheet": "sheets/leviathan-stage-5-repair.png",
+      "canvas": [
+        768,
+        768
+      ],
+      "logicalBaseCanvas": [
+        768,
+        768
+      ],
+      "logicalAnchor": [
+        384,
+        728
+      ],
+      "alphaBounds": [
+        36,
+        54,
+        715,
+        728
+      ],
+      "bottomCoreDeltaPx": 0,
+      "lowerCentroidDeltaPx": 0.46,
+      "appliedScale": 1.6884,
+      "warnings": [],
+      "sha256": "366c13615f873a368eeb75bc684a1f67263aa8faadd3100982202649374fb7ef",
+      "note": "Candidate interaction frame; in-app animation QA pending."
+    },
+    {
+      "species": "leviathan",
+      "visibleStage": 5,
+      "costumeId": "abyssal-sovereign",
+      "displayName": "Abyssal Sovereign",
+      "collectionId": "collection-i",
+      "pose": "feed",
+      "path": "sprites/leviathan/abyssal-sovereign/stage-5/feed.png",
+      "existingRepoPath": "assets/Costumes/leviathan/abyssal-sovereign/stage-5/feed.png",
+      "sourceSheet": "sheets/leviathan-stage-5-repair.png",
+      "canvas": [
+        768,
+        768
+      ],
+      "logicalBaseCanvas": [
+        768,
+        768
+      ],
+      "logicalAnchor": [
+        384,
+        728
+      ],
+      "alphaBounds": [
+        34,
+        53,
+        714,
+        728
+      ],
+      "bottomCoreDeltaPx": 0,
+      "lowerCentroidDeltaPx": 0.1,
+      "appliedScale": 1.6884,
+      "warnings": [],
+      "sha256": "f21f553f3c446372a6f0f47f112f7db36c55368490e558d6d4797515d25f9af4",
+      "note": "Candidate interaction frame; in-app animation QA pending."
+    },
+    {
+      "species": "leviathan",
+      "visibleStage": 5,
+      "costumeId": "reef-bloom",
+      "displayName": "Reef Bloom",
+      "collectionId": "collection-ii",
+      "pose": "blink",
+      "path": "sprites/leviathan/reef-bloom/stage-5/blink.png",
+      "existingRepoPath": "assets/Costumes/leviathan/reef-bloom/stage-5/blink.png",
+      "sourceSheet": "sheets/leviathan-stage-5-repair.png",
+      "canvas": [
+        768,
+        768
+      ],
+      "logicalBaseCanvas": [
+        768,
+        768
+      ],
+      "logicalAnchor": [
+        384,
+        728
+      ],
+      "alphaBounds": [
+        42,
+        48,
+        713,
+        727
+      ],
+      "bottomCoreDeltaPx": 0,
+      "lowerCentroidDeltaPx": -0.35,
+      "appliedScale": 1.6774,
+      "warnings": [],
+      "sha256": "210a95ddf6885f8675fdedb0a46be92cd002187b5d3e1bf4c9a9fc73263090fb",
+      "note": "Candidate interaction frame; in-app animation QA pending."
+    },
+    {
+      "species": "leviathan",
+      "visibleStage": 5,
+      "costumeId": "reef-bloom",
+      "displayName": "Reef Bloom",
+      "collectionId": "collection-ii",
+      "pose": "pet",
+      "path": "sprites/leviathan/reef-bloom/stage-5/pet.png",
+      "existingRepoPath": "assets/Costumes/leviathan/reef-bloom/stage-5/pet.png",
+      "sourceSheet": "sheets/leviathan-stage-5-repair.png",
+      "canvas": [
+        768,
+        768
+      ],
+      "logicalBaseCanvas": [
+        768,
+        768
+      ],
+      "logicalAnchor": [
+        384,
+        728
+      ],
+      "alphaBounds": [
+        44,
+        74,
+        710,
+        728
+      ],
+      "bottomCoreDeltaPx": 0,
+      "lowerCentroidDeltaPx": 0.35,
+      "appliedScale": 1.6774,
+      "warnings": [],
+      "sha256": "957d5289583b0e878e9051fcdd1cd2ea3cf2df968125f88085666b3057f9d447",
+      "note": "Candidate interaction frame; in-app animation QA pending."
+    },
+    {
+      "species": "leviathan",
+      "visibleStage": 5,
+      "costumeId": "reef-bloom",
+      "displayName": "Reef Bloom",
+      "collectionId": "collection-ii",
+      "pose": "play",
+      "path": "sprites/leviathan/reef-bloom/stage-5/play.png",
+      "existingRepoPath": "assets/Costumes/leviathan/reef-bloom/stage-5/play.png",
+      "sourceSheet": "sheets/leviathan-stage-5-repair.png",
+      "canvas": [
+        768,
+        768
+      ],
+      "logicalBaseCanvas": [
+        768,
+        768
+      ],
+      "logicalAnchor": [
+        384,
+        728
+      ],
+      "alphaBounds": [
+        38,
+        55,
+        712,
+        728
+      ],
+      "bottomCoreDeltaPx": 0,
+      "lowerCentroidDeltaPx": -0.33,
+      "appliedScale": 1.6774,
+      "warnings": [],
+      "sha256": "5e6f4b8db06a2958e4d52feef20ee5cb488d46ab844494afa163f2bc97675c58",
+      "note": "Candidate interaction frame; in-app animation QA pending."
+    },
+    {
+      "species": "leviathan",
+      "visibleStage": 5,
+      "costumeId": "reef-bloom",
+      "displayName": "Reef Bloom",
+      "collectionId": "collection-ii",
+      "pose": "feed",
+      "path": "sprites/leviathan/reef-bloom/stage-5/feed.png",
+      "existingRepoPath": "assets/Costumes/leviathan/reef-bloom/stage-5/feed.png",
+      "sourceSheet": "sheets/leviathan-stage-5-repair.png",
+      "canvas": [
+        768,
+        768
+      ],
+      "logicalBaseCanvas": [
+        768,
+        768
+      ],
+      "logicalAnchor": [
+        384,
+        728
+      ],
+      "alphaBounds": [
+        36,
+        53,
+        712,
+        727
+      ],
+      "bottomCoreDeltaPx": 0,
+      "lowerCentroidDeltaPx": 0.05,
+      "appliedScale": 1.6774,
+      "warnings": [],
+      "sha256": "d0493e6e86c1708b92b989240c8171b19944d22419dae4215ab25f69275245e7",
+      "note": "Candidate interaction frame; in-app animation QA pending."
+    },
+    {
+      "species": "behemoth",
+      "visibleStage": 2,
+      "costumeId": "gilded-sentinel",
+      "displayName": "Gilded Sentinel",
+      "collectionId": "collection-i",
+      "pose": "blink",
+      "path": "sprites/behemoth/gilded-sentinel/stage-2/blink.png",
+      "existingRepoPath": "assets/Costumes/behemoth/gilded-sentinel/stage-2/blink.png",
+      "sourceSheet": "sheets/behemoth-stage-2.png",
+      "canvas": [
+        768,
+        768
+      ],
+      "logicalBaseCanvas": [
+        768,
+        768
+      ],
+      "logicalAnchor": [
+        384,
+        728
+      ],
+      "alphaBounds": [
+        51,
+        109,
+        705,
+        728
+      ],
+      "bottomCoreDeltaPx": 0,
+      "lowerCentroidDeltaPx": -0.2,
+      "appliedScale": 1.7826,
+      "warnings": [],
+      "sha256": "ecb6be90a7b0d3021455970615b25aee1f0d14c13702e54360d234bb19eb2430",
+      "note": "Candidate interaction frame; in-app animation QA pending."
+    },
+    {
+      "species": "behemoth",
+      "visibleStage": 2,
+      "costumeId": "gilded-sentinel",
+      "displayName": "Gilded Sentinel",
+      "collectionId": "collection-i",
+      "pose": "pet",
+      "path": "sprites/behemoth/gilded-sentinel/stage-2/pet.png",
+      "existingRepoPath": "assets/Costumes/behemoth/gilded-sentinel/stage-2/pet.png",
+      "sourceSheet": "sheets/behemoth-stage-2.png",
+      "canvas": [
+        768,
+        768
+      ],
+      "logicalBaseCanvas": [
+        768,
+        768
+      ],
+      "logicalAnchor": [
+        384,
+        728
+      ],
+      "alphaBounds": [
+        51,
+        102,
+        711,
+        726
+      ],
+      "bottomCoreDeltaPx": 0,
+      "lowerCentroidDeltaPx": 0.15,
+      "appliedScale": 1.7826,
+      "warnings": [],
+      "sha256": "6aec4c23d22eaed94b3f3e78d447732bcbbd8383d770def9ccf664b2132f2324",
+      "note": "Candidate interaction frame; in-app animation QA pending."
+    },
+    {
+      "species": "behemoth",
+      "visibleStage": 2,
+      "costumeId": "gilded-sentinel",
+      "displayName": "Gilded Sentinel",
+      "collectionId": "collection-i",
+      "pose": "play",
+      "path": "sprites/behemoth/gilded-sentinel/stage-2/play.png",
+      "existingRepoPath": "assets/Costumes/behemoth/gilded-sentinel/stage-2/play.png",
+      "sourceSheet": "sheets/behemoth-stage-2.png",
+      "canvas": [
+        768,
+        768
+      ],
+      "logicalBaseCanvas": [
+        768,
+        768
+      ],
+      "logicalAnchor": [
+        384,
+        728
+      ],
+      "alphaBounds": [
+        40,
+        164,
+        710,
+        726
+      ],
+      "bottomCoreDeltaPx": 0,
+      "lowerCentroidDeltaPx": 0.5,
+      "appliedScale": 1.7826,
+      "warnings": [],
+      "sha256": "c26af4713784c106057bc7a9050424cda9d1f281fcdf3aa12fb6b9dc77f29ed5",
+      "note": "Candidate interaction frame; in-app animation QA pending."
+    },
+    {
+      "species": "behemoth",
+      "visibleStage": 2,
+      "costumeId": "gilded-sentinel",
+      "displayName": "Gilded Sentinel",
+      "collectionId": "collection-i",
+      "pose": "feed",
+      "path": "sprites/behemoth/gilded-sentinel/stage-2/feed.png",
+      "existingRepoPath": "assets/Costumes/behemoth/gilded-sentinel/stage-2/feed.png",
+      "sourceSheet": "sheets/behemoth-stage-2.png",
+      "canvas": [
+        768,
+        768
+      ],
+      "logicalBaseCanvas": [
+        768,
+        768
+      ],
+      "logicalAnchor": [
+        384,
+        728
+      ],
+      "alphaBounds": [
+        23,
+        230,
+        736,
+        726
+      ],
+      "bottomCoreDeltaPx": 0,
+      "lowerCentroidDeltaPx": 0.4,
+      "appliedScale": 1.7826,
+      "warnings": [],
+      "sha256": "4f5378b05aecf4c8e5831dc4eb7c3d14e49744ab73166907029d397a2dacf01b",
+      "note": "Candidate interaction frame; in-app animation QA pending."
+    },
+    {
+      "species": "behemoth",
+      "visibleStage": 2,
+      "costumeId": "wildwood-keeper",
+      "displayName": "Wildwood Keeper",
+      "collectionId": "collection-ii",
+      "pose": "blink",
+      "path": "sprites/behemoth/wildwood-keeper/stage-2/blink.png",
+      "existingRepoPath": "assets/Costumes/behemoth/wildwood-keeper/stage-2/blink.png",
+      "sourceSheet": "sheets/behemoth-stage-2.png",
+      "canvas": [
+        768,
+        768
+      ],
+      "logicalBaseCanvas": [
+        768,
+        768
+      ],
+      "logicalAnchor": [
+        384,
+        728
+      ],
+      "alphaBounds": [
+        52,
+        112,
+        704,
+        727
+      ],
+      "bottomCoreDeltaPx": 0,
+      "lowerCentroidDeltaPx": -0.27,
+      "appliedScale": 1.7717,
+      "warnings": [],
+      "sha256": "febac77f868c6127dd19a0a6688d0c0e8f0802267adbce8162f8f486b99907db",
+      "note": "Candidate interaction frame; in-app animation QA pending."
+    },
+    {
+      "species": "behemoth",
+      "visibleStage": 2,
+      "costumeId": "wildwood-keeper",
+      "displayName": "Wildwood Keeper",
+      "collectionId": "collection-ii",
+      "pose": "pet",
+      "path": "sprites/behemoth/wildwood-keeper/stage-2/pet.png",
+      "existingRepoPath": "assets/Costumes/behemoth/wildwood-keeper/stage-2/pet.png",
+      "sourceSheet": "sheets/behemoth-stage-2.png",
+      "canvas": [
+        768,
+        768
+      ],
+      "logicalBaseCanvas": [
+        768,
+        768
+      ],
+      "logicalAnchor": [
+        384,
+        728
+      ],
+      "alphaBounds": [
+        55,
+        106,
+        711,
+        728
+      ],
+      "bottomCoreDeltaPx": 0,
+      "lowerCentroidDeltaPx": 0.38,
+      "appliedScale": 1.7717,
+      "warnings": [],
+      "sha256": "19cc525145e87ed577fa71dc292ede9d1b3b68a2d946b16d61ade7595e50d553",
+      "note": "Candidate interaction frame; in-app animation QA pending."
+    },
+    {
+      "species": "behemoth",
+      "visibleStage": 2,
+      "costumeId": "wildwood-keeper",
+      "displayName": "Wildwood Keeper",
+      "collectionId": "collection-ii",
+      "pose": "play",
+      "path": "sprites/behemoth/wildwood-keeper/stage-2/play.png",
+      "existingRepoPath": "assets/Costumes/behemoth/wildwood-keeper/stage-2/play.png",
+      "sourceSheet": "sheets/behemoth-stage-2.png",
+      "canvas": [
+        768,
+        768
+      ],
+      "logicalBaseCanvas": [
+        768,
+        768
+      ],
+      "logicalAnchor": [
+        384,
+        728
+      ],
+      "alphaBounds": [
+        45,
+        165,
+        711,
+        727
+      ],
+      "bottomCoreDeltaPx": 0,
+      "lowerCentroidDeltaPx": 0.13,
+      "appliedScale": 1.7717,
+      "warnings": [],
+      "sha256": "e90a78173e2897568673ced4ed467b5a6b100c727ed9d585bbbaef66839f8381",
+      "note": "Candidate interaction frame; in-app animation QA pending."
+    },
+    {
+      "species": "behemoth",
+      "visibleStage": 2,
+      "costumeId": "wildwood-keeper",
+      "displayName": "Wildwood Keeper",
+      "collectionId": "collection-ii",
+      "pose": "feed",
+      "path": "sprites/behemoth/wildwood-keeper/stage-2/feed.png",
+      "existingRepoPath": "assets/Costumes/behemoth/wildwood-keeper/stage-2/feed.png",
+      "sourceSheet": "sheets/behemoth-stage-2.png",
+      "canvas": [
+        768,
+        768
+      ],
+      "logicalBaseCanvas": [
+        768,
+        768
+      ],
+      "logicalAnchor": [
+        384,
+        728
+      ],
+      "alphaBounds": [
+        25,
+        233,
+        734,
+        727
+      ],
+      "bottomCoreDeltaPx": 0,
+      "lowerCentroidDeltaPx": -0.01,
+      "appliedScale": 1.7717,
+      "warnings": [],
+      "sha256": "6229e57b318ed9cc2f2be7806897a42ff9463aef37298f242948bf22edc89fc4",
+      "note": "Candidate interaction frame; in-app animation QA pending."
+    },
+    {
+      "species": "behemoth",
+      "visibleStage": 3,
+      "costumeId": "gilded-sentinel",
+      "displayName": "Gilded Sentinel",
+      "collectionId": "collection-i",
+      "pose": "blink",
+      "path": "sprites/behemoth/gilded-sentinel/stage-3/blink.png",
+      "existingRepoPath": "assets/Costumes/behemoth/gilded-sentinel/stage-3/blink.png",
+      "sourceSheet": "sheets/behemoth-stage-3.png",
+      "canvas": [
+        768,
+        768
+      ],
+      "logicalBaseCanvas": [
+        768,
+        768
+      ],
+      "logicalAnchor": [
+        384,
+        728
+      ],
+      "alphaBounds": [
+        78,
+        195,
+        667,
+        729
+      ],
+      "bottomCoreDeltaPx": 0,
+      "lowerCentroidDeltaPx": -0.35,
+      "appliedScale": 1.6042,
+      "warnings": [],
+      "sha256": "0f5e2b0bf4b5d2a35fb7b5190534567f0d6495d2f95485d5a61e13924883c202",
+      "note": "Candidate interaction frame; in-app animation QA pending."
+    },
+    {
+      "species": "behemoth",
+      "visibleStage": 3,
+      "costumeId": "gilded-sentinel",
+      "displayName": "Gilded Sentinel",
+      "collectionId": "collection-i",
+      "pose": "pet",
+      "path": "sprites/behemoth/gilded-sentinel/stage-3/pet.png",
+      "existingRepoPath": "assets/Costumes/behemoth/gilded-sentinel/stage-3/pet.png",
+      "sourceSheet": "sheets/behemoth-stage-3.png",
+      "canvas": [
+        768,
+        768
+      ],
+      "logicalBaseCanvas": [
+        768,
+        768
+      ],
+      "logicalAnchor": [
+        384,
+        728
+      ],
+      "alphaBounds": [
+        73,
+        185,
+        665,
+        727
+      ],
+      "bottomCoreDeltaPx": 0,
+      "lowerCentroidDeltaPx": 0.49,
+      "appliedScale": 1.6042,
+      "warnings": [],
+      "sha256": "3a94f527df6b9a1100597249171a199655841bea0cc3a3c66c028abb9682a4a9",
+      "note": "Candidate interaction frame; in-app animation QA pending."
+    },
+    {
+      "species": "behemoth",
+      "visibleStage": 3,
+      "costumeId": "gilded-sentinel",
+      "displayName": "Gilded Sentinel",
+      "collectionId": "collection-i",
+      "pose": "play",
+      "path": "sprites/behemoth/gilded-sentinel/stage-3/play.png",
+      "existingRepoPath": "assets/Costumes/behemoth/gilded-sentinel/stage-3/play.png",
+      "sourceSheet": "sheets/behemoth-stage-3.png",
+      "canvas": [
+        768,
+        768
+      ],
+      "logicalBaseCanvas": [
+        768,
+        768
+      ],
+      "logicalAnchor": [
+        384,
+        728
+      ],
+      "alphaBounds": [
+        53,
+        238,
+        671,
+        727
+      ],
+      "bottomCoreDeltaPx": 0,
+      "lowerCentroidDeltaPx": 0.4,
+      "appliedScale": 1.6042,
+      "warnings": [],
+      "sha256": "b4d40eacc72f80ce5bfc48f0bd769a9e0eef447715a077bc97f4d13efda6d1b1",
+      "note": "Candidate interaction frame; in-app animation QA pending."
+    },
+    {
+      "species": "behemoth",
+      "visibleStage": 3,
+      "costumeId": "gilded-sentinel",
+      "displayName": "Gilded Sentinel",
+      "collectionId": "collection-i",
+      "pose": "feed",
+      "path": "sprites/behemoth/gilded-sentinel/stage-3/feed.png",
+      "existingRepoPath": "assets/Costumes/behemoth/gilded-sentinel/stage-3/feed.png",
+      "sourceSheet": "sheets/behemoth-stage-3.png",
+      "canvas": [
+        768,
+        768
+      ],
+      "logicalBaseCanvas": [
+        768,
+        768
+      ],
+      "logicalAnchor": [
+        384,
+        728
+      ],
+      "alphaBounds": [
+        46,
+        218,
+        699,
+        728
+      ],
+      "bottomCoreDeltaPx": 0,
+      "lowerCentroidDeltaPx": -0.49,
+      "appliedScale": 1.6042,
+      "warnings": [],
+      "sha256": "56906b0535e9fe28fac8c11b74849e66793c3bd6f2cfe898950a7be1c9bd6442",
+      "note": "Candidate interaction frame; in-app animation QA pending."
+    },
+    {
+      "species": "behemoth",
+      "visibleStage": 3,
+      "costumeId": "wildwood-keeper",
+      "displayName": "Wildwood Keeper",
+      "collectionId": "collection-ii",
+      "pose": "blink",
+      "path": "sprites/behemoth/wildwood-keeper/stage-3/blink.png",
+      "existingRepoPath": "assets/Costumes/behemoth/wildwood-keeper/stage-3/blink.png",
+      "sourceSheet": "sheets/behemoth-stage-3.png",
+      "canvas": [
+        768,
+        768
+      ],
+      "logicalBaseCanvas": [
+        768,
+        768
+      ],
+      "logicalAnchor": [
+        384,
+        728
+      ],
+      "alphaBounds": [
+        85,
+        198,
+        659,
+        727
+      ],
+      "bottomCoreDeltaPx": 0,
+      "lowerCentroidDeltaPx": 0.14,
+      "appliedScale": 1.5731,
+      "warnings": [],
+      "sha256": "283da595697101603fc082d480c8221404b3470c78b667120027f265c18afb6c",
+      "note": "Candidate interaction frame; in-app animation QA pending."
+    },
+    {
+      "species": "behemoth",
+      "visibleStage": 3,
+      "costumeId": "wildwood-keeper",
+      "displayName": "Wildwood Keeper",
+      "collectionId": "collection-ii",
+      "pose": "pet",
+      "path": "sprites/behemoth/wildwood-keeper/stage-3/pet.png",
+      "existingRepoPath": "assets/Costumes/behemoth/wildwood-keeper/stage-3/pet.png",
+      "sourceSheet": "sheets/behemoth-stage-3.png",
+      "canvas": [
+        768,
+        768
+      ],
+      "logicalBaseCanvas": [
+        768,
+        768
+      ],
+      "logicalAnchor": [
+        384,
+        728
+      ],
+      "alphaBounds": [
+        83,
+        194,
+        654,
+        729
+      ],
+      "bottomCoreDeltaPx": 0,
+      "lowerCentroidDeltaPx": 0.04,
+      "appliedScale": 1.5731,
+      "warnings": [],
+      "sha256": "bb26b4a247e2a7a887e3bacf767db4abb9782ba0631fffeb75c5256b48dd0b96",
+      "note": "Candidate interaction frame; in-app animation QA pending."
+    },
+    {
+      "species": "behemoth",
+      "visibleStage": 3,
+      "costumeId": "wildwood-keeper",
+      "displayName": "Wildwood Keeper",
+      "collectionId": "collection-ii",
+      "pose": "play",
+      "path": "sprites/behemoth/wildwood-keeper/stage-3/play.png",
+      "existingRepoPath": "assets/Costumes/behemoth/wildwood-keeper/stage-3/play.png",
+      "sourceSheet": "sheets/behemoth-stage-3.png",
+      "canvas": [
+        768,
+        768
+      ],
+      "logicalBaseCanvas": [
+        768,
+        768
+      ],
+      "logicalAnchor": [
+        384,
+        728
+      ],
+      "alphaBounds": [
+        60,
+        245,
+        666,
+        728
+      ],
+      "bottomCoreDeltaPx": 0,
+      "lowerCentroidDeltaPx": -0.36,
+      "appliedScale": 1.5731,
+      "warnings": [],
+      "sha256": "5c8bbeb6111d1d70a95298132031b09c71680eb18a9ca11bae30d12d3b9e6605",
+      "note": "Candidate interaction frame; in-app animation QA pending."
+    },
+    {
+      "species": "behemoth",
+      "visibleStage": 3,
+      "costumeId": "wildwood-keeper",
+      "displayName": "Wildwood Keeper",
+      "collectionId": "collection-ii",
+      "pose": "feed",
+      "path": "sprites/behemoth/wildwood-keeper/stage-3/feed.png",
+      "existingRepoPath": "assets/Costumes/behemoth/wildwood-keeper/stage-3/feed.png",
+      "sourceSheet": "sheets/behemoth-stage-3.png",
+      "canvas": [
+        768,
+        768
+      ],
+      "logicalBaseCanvas": [
+        768,
+        768
+      ],
+      "logicalAnchor": [
+        384,
+        728
+      ],
+      "alphaBounds": [
+        58,
+        228,
+        694,
+        728
+      ],
+      "bottomCoreDeltaPx": 0,
+      "lowerCentroidDeltaPx": -0.18,
+      "appliedScale": 1.5731,
+      "warnings": [],
+      "sha256": "d1fd4af6847168b39980b5567df7c03f175d2f9c58d81608be3cdb7e6892d983",
+      "note": "Candidate interaction frame; in-app animation QA pending."
+    },
+    {
+      "species": "behemoth",
+      "visibleStage": 4,
+      "costumeId": "gilded-sentinel",
+      "displayName": "Gilded Sentinel",
+      "collectionId": "collection-i",
+      "pose": "blink",
+      "path": "sprites/behemoth/gilded-sentinel/stage-4/blink.png",
+      "existingRepoPath": "assets/Costumes/behemoth/gilded-sentinel/stage-4/blink.png",
+      "sourceSheet": "sheets/behemoth-stage-4.png",
+      "canvas": [
+        768,
+        768
+      ],
+      "logicalBaseCanvas": [
+        768,
+        768
+      ],
+      "logicalAnchor": [
+        384,
+        728
+      ],
+      "alphaBounds": [
+        57,
+        185,
+        669,
+        727
+      ],
+      "bottomCoreDeltaPx": 0,
+      "lowerCentroidDeltaPx": 0.38,
+      "appliedScale": 1.553,
+      "warnings": [],
+      "sha256": "f6786438b1c4079120829d77b190e378ba6bf595aee5c82486a8daf24e85e696",
+      "note": "Candidate interaction frame; in-app animation QA pending."
+    },
+    {
+      "species": "behemoth",
+      "visibleStage": 4,
+      "costumeId": "gilded-sentinel",
+      "displayName": "Gilded Sentinel",
+      "collectionId": "collection-i",
+      "pose": "pet",
+      "path": "sprites/behemoth/gilded-sentinel/stage-4/pet.png",
+      "existingRepoPath": "assets/Costumes/behemoth/gilded-sentinel/stage-4/pet.png",
+      "sourceSheet": "sheets/behemoth-stage-4.png",
+      "canvas": [
+        768,
+        768
+      ],
+      "logicalBaseCanvas": [
+        768,
+        768
+      ],
+      "logicalAnchor": [
+        384,
+        728
+      ],
+      "alphaBounds": [
+        73,
+        194,
+        683,
+        727
+      ],
+      "bottomCoreDeltaPx": 0,
+      "lowerCentroidDeltaPx": -0.33,
+      "appliedScale": 1.553,
+      "warnings": [],
+      "sha256": "93d72d1e6c6caa074cb66e5990ba86de50c2fefc729b16e5b9a5170f53c3da03",
+      "note": "Candidate interaction frame; in-app animation QA pending."
+    },
+    {
+      "species": "behemoth",
+      "visibleStage": 4,
+      "costumeId": "gilded-sentinel",
+      "displayName": "Gilded Sentinel",
+      "collectionId": "collection-i",
+      "pose": "play",
+      "path": "sprites/behemoth/gilded-sentinel/stage-4/play.png",
+      "existingRepoPath": "assets/Costumes/behemoth/gilded-sentinel/stage-4/play.png",
+      "sourceSheet": "sheets/behemoth-stage-4.png",
+      "canvas": [
+        768,
+        768
+      ],
+      "logicalBaseCanvas": [
+        768,
+        768
+      ],
+      "logicalAnchor": [
+        384,
+        728
+      ],
+      "alphaBounds": [
+        63,
+        207,
+        664,
+        729
+      ],
+      "bottomCoreDeltaPx": 0,
+      "lowerCentroidDeltaPx": 0.38,
+      "appliedScale": 1.553,
+      "warnings": [],
+      "sha256": "4ea3d2c19b7b1dad87466b9dd0568d708bde5531eb468c8c95442d7aa8fd45ad",
+      "note": "Candidate interaction frame; in-app animation QA pending."
+    },
+    {
+      "species": "behemoth",
+      "visibleStage": 4,
+      "costumeId": "gilded-sentinel",
+      "displayName": "Gilded Sentinel",
+      "collectionId": "collection-i",
+      "pose": "feed",
+      "path": "sprites/behemoth/gilded-sentinel/stage-4/feed.png",
+      "existingRepoPath": "assets/Costumes/behemoth/gilded-sentinel/stage-4/feed.png",
+      "sourceSheet": "sheets/behemoth-stage-4.png",
+      "canvas": [
+        768,
+        768
+      ],
+      "logicalBaseCanvas": [
+        768,
+        768
+      ],
+      "logicalAnchor": [
+        384,
+        728
+      ],
+      "alphaBounds": [
+        68,
+        215,
+        677,
+        727
+      ],
+      "bottomCoreDeltaPx": 0,
+      "lowerCentroidDeltaPx": -0.33,
+      "appliedScale": 1.553,
+      "warnings": [],
+      "sha256": "99edde375df3af3502892357818a19e05c1383969d03fba115f779da8a0cf887",
+      "note": "Candidate interaction frame; in-app animation QA pending."
+    },
+    {
+      "species": "behemoth",
+      "visibleStage": 4,
+      "costumeId": "wildwood-keeper",
+      "displayName": "Wildwood Keeper",
+      "collectionId": "collection-ii",
+      "pose": "blink",
+      "path": "sprites/behemoth/wildwood-keeper/stage-4/blink.png",
+      "existingRepoPath": "assets/Costumes/behemoth/wildwood-keeper/stage-4/blink.png",
+      "sourceSheet": "sheets/behemoth-stage-4.png",
+      "canvas": [
+        768,
+        768
+      ],
+      "logicalBaseCanvas": [
+        768,
+        768
+      ],
+      "logicalAnchor": [
+        384,
+        728
+      ],
+      "alphaBounds": [
+        57,
+        182,
+        671,
+        728
+      ],
+      "bottomCoreDeltaPx": 0,
+      "lowerCentroidDeltaPx": 0.27,
+      "appliedScale": 1.5632,
+      "warnings": [],
+      "sha256": "70d3d703259cb1d407a7f24b9381cb95ceba99d2dbe4b65313f68a06a8558395",
+      "note": "Candidate interaction frame; in-app animation QA pending."
+    },
+    {
+      "species": "behemoth",
+      "visibleStage": 4,
+      "costumeId": "wildwood-keeper",
+      "displayName": "Wildwood Keeper",
+      "collectionId": "collection-ii",
+      "pose": "pet",
+      "path": "sprites/behemoth/wildwood-keeper/stage-4/pet.png",
+      "existingRepoPath": "assets/Costumes/behemoth/wildwood-keeper/stage-4/pet.png",
+      "sourceSheet": "sheets/behemoth-stage-4.png",
+      "canvas": [
+        768,
+        768
+      ],
+      "logicalBaseCanvas": [
+        768,
+        768
+      ],
+      "logicalAnchor": [
+        384,
+        728
+      ],
+      "alphaBounds": [
+        73,
+        192,
+        687,
+        728
+      ],
+      "bottomCoreDeltaPx": 0,
+      "lowerCentroidDeltaPx": -0.0,
+      "appliedScale": 1.5632,
+      "warnings": [],
+      "sha256": "09bced427dd03ee04acd065745a0336214af1a5c07a8778199a61bad572c80bc",
+      "note": "Candidate interaction frame; in-app animation QA pending."
+    },
+    {
+      "species": "behemoth",
+      "visibleStage": 4,
+      "costumeId": "wildwood-keeper",
+      "displayName": "Wildwood Keeper",
+      "collectionId": "collection-ii",
+      "pose": "play",
+      "path": "sprites/behemoth/wildwood-keeper/stage-4/play.png",
+      "existingRepoPath": "assets/Costumes/behemoth/wildwood-keeper/stage-4/play.png",
+      "sourceSheet": "sheets/behemoth-stage-4.png",
+      "canvas": [
+        768,
+        768
+      ],
+      "logicalBaseCanvas": [
+        768,
+        768
+      ],
+      "logicalAnchor": [
+        384,
+        728
+      ],
+      "alphaBounds": [
+        58,
+        204,
+        665,
+        728
+      ],
+      "bottomCoreDeltaPx": 0,
+      "lowerCentroidDeltaPx": -0.26,
+      "appliedScale": 1.5632,
+      "warnings": [],
+      "sha256": "e0756aee63edf72f742601cbbc6d856bdb13581b295d09c79fbb1980fd47d095",
+      "note": "Candidate interaction frame; in-app animation QA pending."
+    },
+    {
+      "species": "behemoth",
+      "visibleStage": 4,
+      "costumeId": "wildwood-keeper",
+      "displayName": "Wildwood Keeper",
+      "collectionId": "collection-ii",
+      "pose": "feed",
+      "path": "sprites/behemoth/wildwood-keeper/stage-4/feed.png",
+      "existingRepoPath": "assets/Costumes/behemoth/wildwood-keeper/stage-4/feed.png",
+      "sourceSheet": "sheets/behemoth-stage-4.png",
+      "canvas": [
+        768,
+        768
+      ],
+      "logicalBaseCanvas": [
+        768,
+        768
+      ],
+      "logicalAnchor": [
+        384,
+        728
+      ],
+      "alphaBounds": [
+        66,
+        213,
+        680,
+        727
+      ],
+      "bottomCoreDeltaPx": 0,
+      "lowerCentroidDeltaPx": 0.17,
+      "appliedScale": 1.5632,
+      "warnings": [],
+      "sha256": "db5afde97bfffc776b78d6317251679a2326f92ce8e3207bc66206d75c49fd20",
+      "note": "Candidate interaction frame; in-app animation QA pending."
+    },
+    {
+      "species": "behemoth",
+      "visibleStage": 5,
+      "costumeId": "gilded-sentinel",
+      "displayName": "Gilded Sentinel",
+      "collectionId": "collection-i",
+      "pose": "blink",
+      "path": "sprites/behemoth/gilded-sentinel/stage-5/blink.png",
+      "existingRepoPath": "assets/Costumes/behemoth/gilded-sentinel/stage-5/blink.png",
+      "sourceSheet": "sheets/behemoth-stage-5.png",
+      "canvas": [
+        768,
+        768
+      ],
+      "logicalBaseCanvas": [
+        768,
+        768
+      ],
+      "logicalAnchor": [
+        384,
+        728
+      ],
+      "alphaBounds": [
+        90,
+        211,
+        692,
+        728
+      ],
+      "bottomCoreDeltaPx": 0,
+      "lowerCentroidDeltaPx": 0.37,
+      "appliedScale": 1.6144,
+      "warnings": [],
+      "sha256": "61d4f668795df6c47f69e93b72298e6bc03981991b61456e105637f20899c76d",
+      "note": "Candidate interaction frame; in-app animation QA pending."
+    },
+    {
+      "species": "behemoth",
+      "visibleStage": 5,
+      "costumeId": "gilded-sentinel",
+      "displayName": "Gilded Sentinel",
+      "collectionId": "collection-i",
+      "pose": "pet",
+      "path": "sprites/behemoth/gilded-sentinel/stage-5/pet.png",
+      "existingRepoPath": "assets/Costumes/behemoth/gilded-sentinel/stage-5/pet.png",
+      "sourceSheet": "sheets/behemoth-stage-5.png",
+      "canvas": [
+        768,
+        768
+      ],
+      "logicalBaseCanvas": [
+        768,
+        768
+      ],
+      "logicalAnchor": [
+        384,
+        728
+      ],
+      "alphaBounds": [
+        85,
+        223,
+        707,
+        728
+      ],
+      "bottomCoreDeltaPx": 0,
+      "lowerCentroidDeltaPx": -0.43,
+      "appliedScale": 1.6144,
+      "warnings": [],
+      "sha256": "01ff652b64346eac03d214366abb956c4985aaec7113ed5ef3ee18b9256d5bb5",
+      "note": "Candidate interaction frame; in-app animation QA pending."
+    },
+    {
+      "species": "behemoth",
+      "visibleStage": 5,
+      "costumeId": "gilded-sentinel",
+      "displayName": "Gilded Sentinel",
+      "collectionId": "collection-i",
+      "pose": "play",
+      "path": "sprites/behemoth/gilded-sentinel/stage-5/play.png",
+      "existingRepoPath": "assets/Costumes/behemoth/gilded-sentinel/stage-5/play.png",
+      "sourceSheet": "sheets/behemoth-stage-5.png",
+      "canvas": [
+        768,
+        768
+      ],
+      "logicalBaseCanvas": [
+        768,
+        768
+      ],
+      "logicalAnchor": [
+        384,
+        728
+      ],
+      "alphaBounds": [
+        83,
+        213,
+        716,
+        728
+      ],
+      "bottomCoreDeltaPx": 0,
+      "lowerCentroidDeltaPx": 0.4,
+      "appliedScale": 1.6144,
+      "warnings": [],
+      "sha256": "ea3bc475bf45b58f89fcd23337da2fd4e4278c2b04fe447a81860cf943b40245",
+      "note": "Candidate interaction frame; in-app animation QA pending."
+    },
+    {
+      "species": "behemoth",
+      "visibleStage": 5,
+      "costumeId": "gilded-sentinel",
+      "displayName": "Gilded Sentinel",
+      "collectionId": "collection-i",
+      "pose": "feed",
+      "path": "sprites/behemoth/gilded-sentinel/stage-5/feed.png",
+      "existingRepoPath": "assets/Costumes/behemoth/gilded-sentinel/stage-5/feed.png",
+      "sourceSheet": "sheets/behemoth-stage-5.png",
+      "canvas": [
+        768,
+        768
+      ],
+      "logicalBaseCanvas": [
+        768,
+        768
+      ],
+      "logicalAnchor": [
+        384,
+        728
+      ],
+      "alphaBounds": [
+        81,
+        220,
+        733,
+        727
+      ],
+      "bottomCoreDeltaPx": 0,
+      "lowerCentroidDeltaPx": -0.04,
+      "appliedScale": 1.6144,
+      "warnings": [],
+      "sha256": "2972d7a830310702e2012bdf8177896c72a5bf7993c72639db253a1ff45f6637",
+      "note": "Candidate interaction frame; in-app animation QA pending."
+    },
+    {
+      "species": "behemoth",
+      "visibleStage": 5,
+      "costumeId": "wildwood-keeper",
+      "displayName": "Wildwood Keeper",
+      "collectionId": "collection-ii",
+      "pose": "blink",
+      "path": "sprites/behemoth/wildwood-keeper/stage-5/blink.png",
+      "existingRepoPath": "assets/Costumes/behemoth/wildwood-keeper/stage-5/blink.png",
+      "sourceSheet": "sheets/behemoth-stage-5.png",
+      "canvas": [
+        768,
+        768
+      ],
+      "logicalBaseCanvas": [
+        768,
+        768
+      ],
+      "logicalAnchor": [
+        384,
+        728
+      ],
+      "alphaBounds": [
+        89,
+        216,
+        684,
+        727
+      ],
+      "bottomCoreDeltaPx": 0,
+      "lowerCentroidDeltaPx": -0.1,
+      "appliedScale": 1.5956,
+      "warnings": [],
+      "sha256": "61927b1778741ef24b58be148bd936a811f05f27685e437f92903fa717a2a09b",
+      "note": "Candidate interaction frame; in-app animation QA pending."
+    },
+    {
+      "species": "behemoth",
+      "visibleStage": 5,
+      "costumeId": "wildwood-keeper",
+      "displayName": "Wildwood Keeper",
+      "collectionId": "collection-ii",
+      "pose": "pet",
+      "path": "sprites/behemoth/wildwood-keeper/stage-5/pet.png",
+      "existingRepoPath": "assets/Costumes/behemoth/wildwood-keeper/stage-5/pet.png",
+      "sourceSheet": "sheets/behemoth-stage-5.png",
+      "canvas": [
+        768,
+        768
+      ],
+      "logicalBaseCanvas": [
+        768,
+        768
+      ],
+      "logicalAnchor": [
+        384,
+        728
+      ],
+      "alphaBounds": [
+        91,
+        228,
+        705,
+        729
+      ],
+      "bottomCoreDeltaPx": 0,
+      "lowerCentroidDeltaPx": 0.39,
+      "appliedScale": 1.5956,
+      "warnings": [],
+      "sha256": "d290081631f7cda0dc924c38bcb74421fd3a1a5cba28cc93a650f95e6d5656b1",
+      "note": "Candidate interaction frame; in-app animation QA pending."
+    },
+    {
+      "species": "behemoth",
+      "visibleStage": 5,
+      "costumeId": "wildwood-keeper",
+      "displayName": "Wildwood Keeper",
+      "collectionId": "collection-ii",
+      "pose": "play",
+      "path": "sprites/behemoth/wildwood-keeper/stage-5/play.png",
+      "existingRepoPath": "assets/Costumes/behemoth/wildwood-keeper/stage-5/play.png",
+      "sourceSheet": "sheets/behemoth-stage-5.png",
+      "canvas": [
+        768,
+        768
+      ],
+      "logicalBaseCanvas": [
+        768,
+        768
+      ],
+      "logicalAnchor": [
+        384,
+        728
+      ],
+      "alphaBounds": [
+        86,
+        218,
+        710,
+        727
+      ],
+      "bottomCoreDeltaPx": 0,
+      "lowerCentroidDeltaPx": -0.11,
+      "appliedScale": 1.5956,
+      "warnings": [],
+      "sha256": "b3c436f194f08511a0f2282fc6c3ab842c6bec3aa71387fcac13257bedd6d725",
+      "note": "Candidate interaction frame; in-app animation QA pending."
+    },
+    {
+      "species": "behemoth",
+      "visibleStage": 5,
+      "costumeId": "wildwood-keeper",
+      "displayName": "Wildwood Keeper",
+      "collectionId": "collection-ii",
+      "pose": "feed",
+      "path": "sprites/behemoth/wildwood-keeper/stage-5/feed.png",
+      "existingRepoPath": "assets/Costumes/behemoth/wildwood-keeper/stage-5/feed.png",
+      "sourceSheet": "sheets/behemoth-stage-5.png",
+      "canvas": [
+        768,
+        768
+      ],
+      "logicalBaseCanvas": [
+        768,
+        768
+      ],
+      "logicalAnchor": [
+        384,
+        728
+      ],
+      "alphaBounds": [
+        86,
+        224,
+        729,
+        727
+      ],
+      "bottomCoreDeltaPx": 0,
+      "lowerCentroidDeltaPx": -0.18,
+      "appliedScale": 1.5956,
+      "warnings": [],
+      "sha256": "9f1288c77dc449b5b16f7279d739d8b03e2dce7f8e0287329c3f65774a646c27",
+      "note": "Candidate interaction frame; in-app animation QA pending."
+    }
+  ]
+}

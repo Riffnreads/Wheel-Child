@@ -1,0 +1,2126 @@
+{
+  "status": "Stage 2+ idle candidates only - not integrated, other wardrobe poses and entitlement wiring unchanged",
+  "priceTokens": 300,
+  "ownership": "One unlock per species set across all stages; shared purchase grants persistent entitlements to current group members. No new costume IDs.",
+  "canvas": [
+    768,
+    768
+  ],
+  "expectedCount": 44,
+  "count": 44,
+  "failures": [],
+  "costumes": [
+    {
+      "species": "cat",
+      "costumeId": "royal-archivist",
+      "displayName": "Royal Archivist",
+      "collectionId": "collection-i",
+      "visibleStage": 2,
+      "pose": "idle",
+      "priceTokens": 300,
+      "path": "sprites/cat/royal-archivist/stage-2/idle.png",
+      "existingRepoPath": "assets/Costumes/cat/royal-archivist/stage-2/idle.png",
+      "baseMaster": "fantasy-realistic-base/sprites/cat-stage-2.png",
+      "sourceSheet": "sheets/group-01.png",
+      "sourceSize": [
+        1293,
+        1217
+      ],
+      "canvas": [
+        768,
+        768
+      ],
+      "alphaBounds": [
+        77,
+        45,
+        692,
+        727
+      ],
+      "coreBounds": [
+        82,
+        49,
+        687,
+        720
+      ],
+      "baseCoreBounds": [
+        94,
+        52,
+        677,
+        720
+      ],
+      "anchor": [
+        384,
+        728
+      ],
+      "bottomCoreDeltaPx": 0,
+      "lowerCentroidDeltaPx": 0.38,
+      "appliedScale": 1.237,
+      "warnings": [],
+      "sha256": "a20db4fc8288cdf2b8dca492f59835e196823b2da24c204bed83926310142ae9"
+    },
+    {
+      "species": "cat",
+      "costumeId": "starlit-sorcerer",
+      "displayName": "Starlit Sorcerer",
+      "collectionId": "collection-ii",
+      "visibleStage": 2,
+      "pose": "idle",
+      "priceTokens": 300,
+      "path": "sprites/cat/starlit-sorcerer/stage-2/idle.png",
+      "existingRepoPath": "assets/Costumes/cat/starlit-sorcerer/stage-2/idle.png",
+      "baseMaster": "fantasy-realistic-base/sprites/cat-stage-2.png",
+      "sourceSheet": "sheets/group-01.png",
+      "sourceSize": [
+        1293,
+        1217
+      ],
+      "canvas": [
+        768,
+        768
+      ],
+      "alphaBounds": [
+        91,
+        54,
+        670,
+        726
+      ],
+      "coreBounds": [
+        97,
+        55,
+        667,
+        720
+      ],
+      "baseCoreBounds": [
+        94,
+        52,
+        677,
+        720
+      ],
+      "anchor": [
+        384,
+        728
+      ],
+      "bottomCoreDeltaPx": 0,
+      "lowerCentroidDeltaPx": -0.35,
+      "appliedScale": 1.237,
+      "warnings": [],
+      "sha256": "99d35f694170565537b956a44cfec17e5c1bf0b849631a65b80ae4bdc679afdf"
+    },
+    {
+      "species": "cat",
+      "costumeId": "royal-archivist",
+      "displayName": "Royal Archivist",
+      "collectionId": "collection-i",
+      "visibleStage": 3,
+      "pose": "idle",
+      "priceTokens": 300,
+      "path": "sprites/cat/royal-archivist/stage-3/idle.png",
+      "existingRepoPath": "assets/Costumes/cat/royal-archivist/stage-3/idle.png",
+      "baseMaster": "fantasy-realistic-base/sprites/cat-stage-3.png",
+      "sourceSheet": "sheets/repair-final-cat-wolf.png",
+      "sourceSize": [
+        1774,
+        887
+      ],
+      "canvas": [
+        768,
+        768
+      ],
+      "alphaBounds": [
+        65,
+        52,
+        700,
+        726
+      ],
+      "coreBounds": [
+        67,
+        54,
+        676,
+        720
+      ],
+      "baseCoreBounds": [
+        69,
+        54,
+        677,
+        720
+      ],
+      "anchor": [
+        384,
+        728
+      ],
+      "bottomCoreDeltaPx": 0,
+      "lowerCentroidDeltaPx": 0.28,
+      "appliedScale": 0.8463,
+      "warnings": [],
+      "sha256": "74615aab189fae008afe19d206ef17193006aabcaf0af0e0d375f542bfd842d2"
+    },
+    {
+      "species": "cat",
+      "costumeId": "starlit-sorcerer",
+      "displayName": "Starlit Sorcerer",
+      "collectionId": "collection-ii",
+      "visibleStage": 3,
+      "pose": "idle",
+      "priceTokens": 300,
+      "path": "sprites/cat/starlit-sorcerer/stage-3/idle.png",
+      "existingRepoPath": "assets/Costumes/cat/starlit-sorcerer/stage-3/idle.png",
+      "baseMaster": "fantasy-realistic-base/sprites/cat-stage-3.png",
+      "sourceSheet": "sheets/group-01.png",
+      "sourceSize": [
+        1293,
+        1217
+      ],
+      "canvas": [
+        768,
+        768
+      ],
+      "alphaBounds": [
+        83,
+        47,
+        649,
+        724
+      ],
+      "coreBounds": [
+        87,
+        48,
+        649,
+        720
+      ],
+      "baseCoreBounds": [
+        69,
+        54,
+        677,
+        720
+      ],
+      "anchor": [
+        384,
+        728
+      ],
+      "bottomCoreDeltaPx": 0,
+      "lowerCentroidDeltaPx": -0.2,
+      "appliedScale": 1.2,
+      "warnings": [],
+      "sha256": "9d1c11ffb2ba756cb536778b146ecad59d551d2c9eda4fc137d66356c6068adb"
+    },
+    {
+      "species": "otter",
+      "costumeId": "river-court",
+      "displayName": "River Court",
+      "collectionId": "collection-i",
+      "visibleStage": 2,
+      "pose": "idle",
+      "priceTokens": 300,
+      "path": "sprites/otter/river-court/stage-2/idle.png",
+      "existingRepoPath": "assets/Costumes/otter/river-court/stage-2/idle.png",
+      "baseMaster": "fantasy-realistic-base/sprites/otter-stage-2.png",
+      "sourceSheet": "sheets/group-02.png",
+      "sourceSize": [
+        1312,
+        1199
+      ],
+      "canvas": [
+        768,
+        768
+      ],
+      "alphaBounds": [
+        94,
+        43,
+        653,
+        727
+      ],
+      "coreBounds": [
+        97,
+        45,
+        631,
+        726
+      ],
+      "baseCoreBounds": [
+        77,
+        49,
+        676,
+        726
+      ],
+      "anchor": [
+        384,
+        728
+      ],
+      "bottomCoreDeltaPx": 0,
+      "lowerCentroidDeltaPx": 0.29,
+      "appliedScale": 1.3845,
+      "warnings": [],
+      "sha256": "11a729bc95db9188e18c5d510e1636ae6b7305f68894233f5714afa7d74e9f5a"
+    },
+    {
+      "species": "otter",
+      "costumeId": "wayfarers-journal",
+      "displayName": "Wayfarers Journal",
+      "collectionId": "collection-ii",
+      "visibleStage": 2,
+      "pose": "idle",
+      "priceTokens": 300,
+      "path": "sprites/otter/wayfarers-journal/stage-2/idle.png",
+      "existingRepoPath": "assets/Costumes/otter/wayfarers-journal/stage-2/idle.png",
+      "baseMaster": "fantasy-realistic-base/sprites/otter-stage-2.png",
+      "sourceSheet": "sheets/group-02.png",
+      "sourceSize": [
+        1312,
+        1199
+      ],
+      "canvas": [
+        768,
+        768
+      ],
+      "alphaBounds": [
+        89,
+        47,
+        659,
+        727
+      ],
+      "coreBounds": [
+        93,
+        50,
+        641,
+        726
+      ],
+      "baseCoreBounds": [
+        77,
+        49,
+        676,
+        726
+      ],
+      "anchor": [
+        384,
+        728
+      ],
+      "bottomCoreDeltaPx": 0,
+      "lowerCentroidDeltaPx": -0.26,
+      "appliedScale": 1.3845,
+      "warnings": [],
+      "sha256": "c9f69473dddaf6a9756af3e09ab26862de32fc2abd2e745cac5beee0b9c30890"
+    },
+    {
+      "species": "otter",
+      "costumeId": "river-court",
+      "displayName": "River Court",
+      "collectionId": "collection-i",
+      "visibleStage": 3,
+      "pose": "idle",
+      "priceTokens": 300,
+      "path": "sprites/otter/river-court/stage-3/idle.png",
+      "existingRepoPath": "assets/Costumes/otter/river-court/stage-3/idle.png",
+      "baseMaster": "fantasy-realistic-base/sprites/otter-stage-3.png",
+      "sourceSheet": "sheets/group-02.png",
+      "sourceSize": [
+        1312,
+        1199
+      ],
+      "canvas": [
+        768,
+        768
+      ],
+      "alphaBounds": [
+        81,
+        40,
+        684,
+        724
+      ],
+      "coreBounds": [
+        81,
+        43,
+        683,
+        722
+      ],
+      "baseCoreBounds": [
+        56,
+        49,
+        702,
+        722
+      ],
+      "anchor": [
+        384,
+        728
+      ],
+      "bottomCoreDeltaPx": 0,
+      "lowerCentroidDeltaPx": -0.01,
+      "appliedScale": 1.2556,
+      "warnings": [],
+      "sha256": "148720287c80b0de67d4fe98cae90273ae9c5cf32cd60e5acf805e324dc8aec5"
+    },
+    {
+      "species": "otter",
+      "costumeId": "wayfarers-journal",
+      "displayName": "Wayfarers Journal",
+      "collectionId": "collection-ii",
+      "visibleStage": 3,
+      "pose": "idle",
+      "priceTokens": 300,
+      "path": "sprites/otter/wayfarers-journal/stage-3/idle.png",
+      "existingRepoPath": "assets/Costumes/otter/wayfarers-journal/stage-3/idle.png",
+      "baseMaster": "fantasy-realistic-base/sprites/otter-stage-3.png",
+      "sourceSheet": "sheets/group-02.png",
+      "sourceSize": [
+        1312,
+        1199
+      ],
+      "canvas": [
+        768,
+        768
+      ],
+      "alphaBounds": [
+        91,
+        52,
+        680,
+        724
+      ],
+      "coreBounds": [
+        94,
+        54,
+        679,
+        722
+      ],
+      "baseCoreBounds": [
+        56,
+        49,
+        702,
+        722
+      ],
+      "anchor": [
+        384,
+        728
+      ],
+      "bottomCoreDeltaPx": 0,
+      "lowerCentroidDeltaPx": -0.15,
+      "appliedScale": 1.2556,
+      "warnings": [],
+      "sha256": "d931e90aa0f31031ab60f5c97980937f2453c37181991aab2d067c64bbd00a58"
+    },
+    {
+      "species": "wolf",
+      "costumeId": "frostbound-ranger",
+      "displayName": "Frostbound Ranger",
+      "collectionId": "collection-i",
+      "visibleStage": 2,
+      "pose": "idle",
+      "priceTokens": 300,
+      "path": "sprites/wolf/frostbound-ranger/stage-2/idle.png",
+      "existingRepoPath": "assets/Costumes/wolf/frostbound-ranger/stage-2/idle.png",
+      "baseMaster": "fantasy-realistic-base/sprites/wolf-stage-2.png",
+      "sourceSheet": "sheets/group-03.png",
+      "sourceSize": [
+        1312,
+        1199
+      ],
+      "canvas": [
+        768,
+        768
+      ],
+      "alphaBounds": [
+        88,
+        44,
+        676,
+        728
+      ],
+      "coreBounds": [
+        90,
+        45,
+        676,
+        725
+      ],
+      "baseCoreBounds": [
+        97,
+        46,
+        675,
+        725
+      ],
+      "anchor": [
+        384,
+        728
+      ],
+      "bottomCoreDeltaPx": 0,
+      "lowerCentroidDeltaPx": 0.05,
+      "appliedScale": 1.3353,
+      "warnings": [],
+      "sha256": "4945d6c6d3a39d01539d4f42782c690f85700088f4b0dca4d4f379787a4268a9"
+    },
+    {
+      "species": "wolf",
+      "costumeId": "hearthbound-scout",
+      "displayName": "Hearthbound Scout",
+      "collectionId": "collection-ii",
+      "visibleStage": 2,
+      "pose": "idle",
+      "priceTokens": 300,
+      "path": "sprites/wolf/hearthbound-scout/stage-2/idle.png",
+      "existingRepoPath": "assets/Costumes/wolf/hearthbound-scout/stage-2/idle.png",
+      "baseMaster": "fantasy-realistic-base/sprites/wolf-stage-2.png",
+      "sourceSheet": "sheets/group-03.png",
+      "sourceSize": [
+        1312,
+        1199
+      ],
+      "canvas": [
+        768,
+        768
+      ],
+      "alphaBounds": [
+        85,
+        45,
+        679,
+        727
+      ],
+      "coreBounds": [
+        88,
+        47,
+        677,
+        725
+      ],
+      "baseCoreBounds": [
+        97,
+        46,
+        675,
+        725
+      ],
+      "anchor": [
+        384,
+        728
+      ],
+      "bottomCoreDeltaPx": 0,
+      "lowerCentroidDeltaPx": -0.45,
+      "appliedScale": 1.3353,
+      "warnings": [],
+      "sha256": "f47418494b0d8c585b7281aa610a3cc5f0e621fc2ea69059eba886723d3a9cb4"
+    },
+    {
+      "species": "wolf",
+      "costumeId": "frostbound-ranger",
+      "displayName": "Frostbound Ranger",
+      "collectionId": "collection-i",
+      "visibleStage": 3,
+      "pose": "idle",
+      "priceTokens": 300,
+      "path": "sprites/wolf/frostbound-ranger/stage-3/idle.png",
+      "existingRepoPath": "assets/Costumes/wolf/frostbound-ranger/stage-3/idle.png",
+      "baseMaster": "fantasy-realistic-base/sprites/wolf-stage-3.png",
+      "sourceSheet": "sheets/repair-final-cat-wolf.png",
+      "sourceSize": [
+        1774,
+        887
+      ],
+      "canvas": [
+        768,
+        768
+      ],
+      "alphaBounds": [
+        58,
+        135,
+        725,
+        727
+      ],
+      "coreBounds": [
+        59,
+        136,
+        725,
+        726
+      ],
+      "baseCoreBounds": [
+        41,
+        136,
+        729,
+        726
+      ],
+      "anchor": [
+        384,
+        728
+      ],
+      "bottomCoreDeltaPx": 0,
+      "lowerCentroidDeltaPx": -0.02,
+      "appliedScale": 0.8345,
+      "warnings": [],
+      "sha256": "de84789361cb68bc71f260a38ed51fac5cf18ae88de2fa4426089e9327994e44"
+    },
+    {
+      "species": "wolf",
+      "costumeId": "hearthbound-scout",
+      "displayName": "Hearthbound Scout",
+      "collectionId": "collection-ii",
+      "visibleStage": 3,
+      "pose": "idle",
+      "priceTokens": 300,
+      "path": "sprites/wolf/hearthbound-scout/stage-3/idle.png",
+      "existingRepoPath": "assets/Costumes/wolf/hearthbound-scout/stage-3/idle.png",
+      "baseMaster": "fantasy-realistic-base/sprites/wolf-stage-3.png",
+      "sourceSheet": "sheets/group-03.png",
+      "sourceSize": [
+        1312,
+        1199
+      ],
+      "canvas": [
+        768,
+        768
+      ],
+      "alphaBounds": [
+        56,
+        144,
+        708,
+        726
+      ],
+      "coreBounds": [
+        58,
+        144,
+        707,
+        726
+      ],
+      "baseCoreBounds": [
+        41,
+        136,
+        729,
+        726
+      ],
+      "anchor": [
+        384,
+        728
+      ],
+      "bottomCoreDeltaPx": 0,
+      "lowerCentroidDeltaPx": -0.45,
+      "appliedScale": 1.166,
+      "warnings": [],
+      "sha256": "efd2f9ff01c51c00d0d9f875604cb6f4c6ef3fd278db7d49244b61d3dc61cfab"
+    },
+    {
+      "species": "griffin",
+      "costumeId": "storm-herald",
+      "displayName": "Storm Herald",
+      "collectionId": "collection-i",
+      "visibleStage": 2,
+      "pose": "idle",
+      "priceTokens": 300,
+      "path": "sprites/griffin/storm-herald/stage-2/idle.png",
+      "existingRepoPath": "assets/Costumes/griffin/storm-herald/stage-2/idle.png",
+      "baseMaster": "fantasy-realistic-base/sprites/griffin-stage-2.png",
+      "sourceSheet": "sheets/group-04.png",
+      "sourceSize": [
+        1278,
+        1230
+      ],
+      "canvas": [
+        768,
+        768
+      ],
+      "alphaBounds": [
+        47,
+        52,
+        725,
+        728
+      ],
+      "coreBounds": [
+        49,
+        54,
+        724,
+        726
+      ],
+      "baseCoreBounds": [
+        39,
+        55,
+        727,
+        726
+      ],
+      "anchor": [
+        384,
+        728
+      ],
+      "bottomCoreDeltaPx": 0,
+      "lowerCentroidDeltaPx": -0.42,
+      "appliedScale": 1.2891,
+      "warnings": [],
+      "sha256": "f508082f1a9539f4af59529992044d3fcefe8ef8303842f30cba0d05161fa552"
+    },
+    {
+      "species": "griffin",
+      "costumeId": "aether-navigator",
+      "displayName": "Aether Navigator",
+      "collectionId": "collection-ii",
+      "visibleStage": 2,
+      "pose": "idle",
+      "priceTokens": 300,
+      "path": "sprites/griffin/aether-navigator/stage-2/idle.png",
+      "existingRepoPath": "assets/Costumes/griffin/aether-navigator/stage-2/idle.png",
+      "baseMaster": "fantasy-realistic-base/sprites/griffin-stage-2.png",
+      "sourceSheet": "sheets/group-04.png",
+      "sourceSize": [
+        1278,
+        1230
+      ],
+      "canvas": [
+        768,
+        768
+      ],
+      "alphaBounds": [
+        43,
+        55,
+        725,
+        728
+      ],
+      "coreBounds": [
+        43,
+        56,
+        723,
+        726
+      ],
+      "baseCoreBounds": [
+        39,
+        55,
+        727,
+        726
+      ],
+      "anchor": [
+        384,
+        728
+      ],
+      "bottomCoreDeltaPx": 0,
+      "lowerCentroidDeltaPx": -0.22,
+      "appliedScale": 1.2891,
+      "warnings": [],
+      "sha256": "7b1bd76df5f9a458deb14aed966ecd04fd376aaa69b8255755619f58ae23df85"
+    },
+    {
+      "species": "griffin",
+      "costumeId": "storm-herald",
+      "displayName": "Storm Herald",
+      "collectionId": "collection-i",
+      "visibleStage": 3,
+      "pose": "idle",
+      "priceTokens": 300,
+      "path": "sprites/griffin/storm-herald/stage-3/idle.png",
+      "existingRepoPath": "assets/Costumes/griffin/storm-herald/stage-3/idle.png",
+      "baseMaster": "fantasy-realistic-base/sprites/griffin-stage-3.png",
+      "sourceSheet": "sheets/group-04.png",
+      "sourceSize": [
+        1278,
+        1230
+      ],
+      "canvas": [
+        768,
+        768
+      ],
+      "alphaBounds": [
+        60,
+        117,
+        701,
+        727
+      ],
+      "coreBounds": [
+        62,
+        118,
+        700,
+        726
+      ],
+      "baseCoreBounds": [
+        39,
+        119,
+        728,
+        726
+      ],
+      "anchor": [
+        384,
+        728
+      ],
+      "bottomCoreDeltaPx": 0,
+      "lowerCentroidDeltaPx": -0.26,
+      "appliedScale": 1.1378,
+      "warnings": [],
+      "sha256": "3bd1147dc25317aa3ec2e29afbfcc395a8c7a0c3c57c5c9a7c34d26779400312"
+    },
+    {
+      "species": "griffin",
+      "costumeId": "aether-navigator",
+      "displayName": "Aether Navigator",
+      "collectionId": "collection-ii",
+      "visibleStage": 3,
+      "pose": "idle",
+      "priceTokens": 300,
+      "path": "sprites/griffin/aether-navigator/stage-3/idle.png",
+      "existingRepoPath": "assets/Costumes/griffin/aether-navigator/stage-3/idle.png",
+      "baseMaster": "fantasy-realistic-base/sprites/griffin-stage-3.png",
+      "sourceSheet": "sheets/group-04.png",
+      "sourceSize": [
+        1278,
+        1230
+      ],
+      "canvas": [
+        768,
+        768
+      ],
+      "alphaBounds": [
+        48,
+        120,
+        695,
+        728
+      ],
+      "coreBounds": [
+        49,
+        121,
+        694,
+        726
+      ],
+      "baseCoreBounds": [
+        39,
+        119,
+        728,
+        726
+      ],
+      "anchor": [
+        384,
+        728
+      ],
+      "bottomCoreDeltaPx": 0,
+      "lowerCentroidDeltaPx": 0.38,
+      "appliedScale": 1.1378,
+      "warnings": [],
+      "sha256": "0e1ebbb758668665b20a8f29f743a7210d193380d643c379016890e329f3e780"
+    },
+    {
+      "species": "dragon",
+      "costumeId": "ember-monarch",
+      "displayName": "Ember Monarch",
+      "collectionId": "collection-i",
+      "visibleStage": 2,
+      "pose": "idle",
+      "priceTokens": 300,
+      "path": "sprites/dragon/ember-monarch/stage-2/idle.png",
+      "existingRepoPath": "assets/Costumes/dragon/ember-monarch/stage-2/idle.png",
+      "baseMaster": "fantasy-realistic-base/sprites/dragon-stage-2.png",
+      "sourceSheet": "sheets/group-05.png",
+      "sourceSize": [
+        1024,
+        1536
+      ],
+      "canvas": [
+        768,
+        768
+      ],
+      "alphaBounds": [
+        39,
+        203,
+        710,
+        727
+      ],
+      "coreBounds": [
+        40,
+        205,
+        708,
+        727
+      ],
+      "baseCoreBounds": [
+        40,
+        205,
+        728,
+        727
+      ],
+      "anchor": [
+        384,
+        728
+      ],
+      "bottomCoreDeltaPx": 0,
+      "lowerCentroidDeltaPx": 0.03,
+      "appliedScale": 1.5818,
+      "warnings": [],
+      "sha256": "5090fec20b267c1ddade379105af496d2a5681a08d2aa1d04343c156f079de01"
+    },
+    {
+      "species": "dragon",
+      "costumeId": "runesmith",
+      "displayName": "Runesmith",
+      "collectionId": "collection-ii",
+      "visibleStage": 2,
+      "pose": "idle",
+      "priceTokens": 300,
+      "path": "sprites/dragon/runesmith/stage-2/idle.png",
+      "existingRepoPath": "assets/Costumes/dragon/runesmith/stage-2/idle.png",
+      "baseMaster": "fantasy-realistic-base/sprites/dragon-stage-2.png",
+      "sourceSheet": "sheets/group-05.png",
+      "sourceSize": [
+        1024,
+        1536
+      ],
+      "canvas": [
+        768,
+        768
+      ],
+      "alphaBounds": [
+        42,
+        204,
+        717,
+        729
+      ],
+      "coreBounds": [
+        44,
+        205,
+        716,
+        727
+      ],
+      "baseCoreBounds": [
+        40,
+        205,
+        728,
+        727
+      ],
+      "anchor": [
+        384,
+        728
+      ],
+      "bottomCoreDeltaPx": 0,
+      "lowerCentroidDeltaPx": -0.33,
+      "appliedScale": 1.5818,
+      "warnings": [],
+      "sha256": "a59b957ea5b606f7a7f0a416b4673336f0fd8d342f0aa445b1ab1e8d2f6e1f83"
+    },
+    {
+      "species": "dragon",
+      "costumeId": "ember-monarch",
+      "displayName": "Ember Monarch",
+      "collectionId": "collection-i",
+      "visibleStage": 3,
+      "pose": "idle",
+      "priceTokens": 300,
+      "path": "sprites/dragon/ember-monarch/stage-3/idle.png",
+      "existingRepoPath": "assets/Costumes/dragon/ember-monarch/stage-3/idle.png",
+      "baseMaster": "fantasy-realistic-base/sprites/dragon-stage-3.png",
+      "sourceSheet": "sheets/group-05.png",
+      "sourceSize": [
+        1024,
+        1536
+      ],
+      "canvas": [
+        768,
+        768
+      ],
+      "alphaBounds": [
+        68,
+        226,
+        706,
+        727
+      ],
+      "coreBounds": [
+        69,
+        227,
+        705,
+        726
+      ],
+      "baseCoreBounds": [
+        41,
+        228,
+        728,
+        726
+      ],
+      "anchor": [
+        384,
+        728
+      ],
+      "bottomCoreDeltaPx": 0,
+      "lowerCentroidDeltaPx": -0.41,
+      "appliedScale": 1.3833,
+      "warnings": [],
+      "sha256": "d69b8a0155b1f90f7826b198fb8d365bfbab51ebf4abf2a4522d627232906ad6"
+    },
+    {
+      "species": "dragon",
+      "costumeId": "runesmith",
+      "displayName": "Runesmith",
+      "collectionId": "collection-ii",
+      "visibleStage": 3,
+      "pose": "idle",
+      "priceTokens": 300,
+      "path": "sprites/dragon/runesmith/stage-3/idle.png",
+      "existingRepoPath": "assets/Costumes/dragon/runesmith/stage-3/idle.png",
+      "baseMaster": "fantasy-realistic-base/sprites/dragon-stage-3.png",
+      "sourceSheet": "sheets/group-05.png",
+      "sourceSize": [
+        1024,
+        1536
+      ],
+      "canvas": [
+        768,
+        768
+      ],
+      "alphaBounds": [
+        67,
+        229,
+        694,
+        727
+      ],
+      "coreBounds": [
+        69,
+        229,
+        693,
+        726
+      ],
+      "baseCoreBounds": [
+        41,
+        228,
+        728,
+        726
+      ],
+      "anchor": [
+        384,
+        728
+      ],
+      "bottomCoreDeltaPx": 0,
+      "lowerCentroidDeltaPx": -0.1,
+      "appliedScale": 1.3833,
+      "warnings": [],
+      "sha256": "49752d8e782f15347c0622e29675155b606884230462176c1fb4c09bf30cf889"
+    },
+    {
+      "species": "dragon",
+      "costumeId": "ember-monarch",
+      "displayName": "Ember Monarch",
+      "collectionId": "collection-i",
+      "visibleStage": 4,
+      "pose": "idle",
+      "priceTokens": 300,
+      "path": "sprites/dragon/ember-monarch/stage-4/idle.png",
+      "existingRepoPath": "assets/Costumes/dragon/ember-monarch/stage-4/idle.png",
+      "baseMaster": "fantasy-realistic-base/sprites/dragon-stage-4.png",
+      "sourceSheet": "sheets/group-05.png",
+      "sourceSize": [
+        1024,
+        1536
+      ],
+      "canvas": [
+        768,
+        768
+      ],
+      "alphaBounds": [
+        52,
+        258,
+        677,
+        729
+      ],
+      "coreBounds": [
+        53,
+        258,
+        676,
+        727
+      ],
+      "baseCoreBounds": [
+        39,
+        258,
+        728,
+        727
+      ],
+      "anchor": [
+        384,
+        728
+      ],
+      "bottomCoreDeltaPx": 0,
+      "lowerCentroidDeltaPx": 0.24,
+      "appliedScale": 1.2974,
+      "warnings": [],
+      "sha256": "572980d8872370d8cfc2ae8b25e44ed29a16d1efc856eb7bf6402f6afbaa8358"
+    },
+    {
+      "species": "dragon",
+      "costumeId": "runesmith",
+      "displayName": "Runesmith",
+      "collectionId": "collection-ii",
+      "visibleStage": 4,
+      "pose": "idle",
+      "priceTokens": 300,
+      "path": "sprites/dragon/runesmith/stage-4/idle.png",
+      "existingRepoPath": "assets/Costumes/dragon/runesmith/stage-4/idle.png",
+      "baseMaster": "fantasy-realistic-base/sprites/dragon-stage-4.png",
+      "sourceSheet": "sheets/group-05.png",
+      "sourceSize": [
+        1024,
+        1536
+      ],
+      "canvas": [
+        768,
+        768
+      ],
+      "alphaBounds": [
+        57,
+        257,
+        672,
+        727
+      ],
+      "coreBounds": [
+        57,
+        257,
+        671,
+        727
+      ],
+      "baseCoreBounds": [
+        39,
+        258,
+        728,
+        727
+      ],
+      "anchor": [
+        384,
+        728
+      ],
+      "bottomCoreDeltaPx": 0,
+      "lowerCentroidDeltaPx": 0.28,
+      "appliedScale": 1.2974,
+      "warnings": [],
+      "sha256": "e0fb1ada3d08abcdab46dbeef8012eab804f8b324da1a03dc2891155f75eeca3"
+    },
+    {
+      "species": "phoenix",
+      "costumeId": "solar-regent",
+      "displayName": "Solar Regent",
+      "collectionId": "collection-i",
+      "visibleStage": 2,
+      "pose": "idle",
+      "priceTokens": 300,
+      "path": "sprites/phoenix/solar-regent/stage-2/idle.png",
+      "existingRepoPath": "assets/Costumes/phoenix/solar-regent/stage-2/idle.png",
+      "baseMaster": "fantasy-realistic-base/sprites/phoenix-stage-2.png",
+      "sourceSheet": "sheets/group-06.png",
+      "sourceSize": [
+        1024,
+        1536
+      ],
+      "canvas": [
+        768,
+        768
+      ],
+      "alphaBounds": [
+        58,
+        202,
+        699,
+        728
+      ],
+      "coreBounds": [
+        59,
+        203,
+        697,
+        726
+      ],
+      "baseCoreBounds": [
+        41,
+        206,
+        727,
+        726
+      ],
+      "anchor": [
+        384,
+        728
+      ],
+      "bottomCoreDeltaPx": 0,
+      "lowerCentroidDeltaPx": -0.32,
+      "appliedScale": 1.4731,
+      "warnings": [],
+      "sha256": "fb78a87b532626d98a6ca6c205d6d80c66bc79a08be735d7396b7d3bc57761d7"
+    },
+    {
+      "species": "phoenix",
+      "costumeId": "twilight-muse",
+      "displayName": "Twilight Muse",
+      "collectionId": "collection-ii",
+      "visibleStage": 2,
+      "pose": "idle",
+      "priceTokens": 300,
+      "path": "sprites/phoenix/twilight-muse/stage-2/idle.png",
+      "existingRepoPath": "assets/Costumes/phoenix/twilight-muse/stage-2/idle.png",
+      "baseMaster": "fantasy-realistic-base/sprites/phoenix-stage-2.png",
+      "sourceSheet": "sheets/group-06.png",
+      "sourceSize": [
+        1024,
+        1536
+      ],
+      "canvas": [
+        768,
+        768
+      ],
+      "alphaBounds": [
+        69,
+        209,
+        688,
+        728
+      ],
+      "coreBounds": [
+        71,
+        209,
+        687,
+        726
+      ],
+      "baseCoreBounds": [
+        41,
+        206,
+        727,
+        726
+      ],
+      "anchor": [
+        384,
+        728
+      ],
+      "bottomCoreDeltaPx": 0,
+      "lowerCentroidDeltaPx": -0.5,
+      "appliedScale": 1.4731,
+      "warnings": [],
+      "sha256": "bb9b8f140f9636bc91bb0d1e0bd7e0383f1e99cac9de8dd3045d3e7841f0257f"
+    },
+    {
+      "species": "phoenix",
+      "costumeId": "solar-regent",
+      "displayName": "Solar Regent",
+      "collectionId": "collection-i",
+      "visibleStage": 3,
+      "pose": "idle",
+      "priceTokens": 300,
+      "path": "sprites/phoenix/solar-regent/stage-3/idle.png",
+      "existingRepoPath": "assets/Costumes/phoenix/solar-regent/stage-3/idle.png",
+      "baseMaster": "fantasy-realistic-base/sprites/phoenix-stage-3.png",
+      "sourceSheet": "sheets/group-06.png",
+      "sourceSize": [
+        1024,
+        1536
+      ],
+      "canvas": [
+        768,
+        768
+      ],
+      "alphaBounds": [
+        50,
+        221,
+        676,
+        729
+      ],
+      "coreBounds": [
+        50,
+        223,
+        674,
+        727
+      ],
+      "baseCoreBounds": [
+        45,
+        222,
+        727,
+        727
+      ],
+      "anchor": [
+        384,
+        728
+      ],
+      "bottomCoreDeltaPx": 0,
+      "lowerCentroidDeltaPx": 0.05,
+      "appliedScale": 1.397,
+      "warnings": [],
+      "sha256": "8ab3dd5cb3fe9056e10d5524f2086ab578f3bd23c75a584eb4985c2209c407c5"
+    },
+    {
+      "species": "phoenix",
+      "costumeId": "twilight-muse",
+      "displayName": "Twilight Muse",
+      "collectionId": "collection-ii",
+      "visibleStage": 3,
+      "pose": "idle",
+      "priceTokens": 300,
+      "path": "sprites/phoenix/twilight-muse/stage-3/idle.png",
+      "existingRepoPath": "assets/Costumes/phoenix/twilight-muse/stage-3/idle.png",
+      "baseMaster": "fantasy-realistic-base/sprites/phoenix-stage-3.png",
+      "sourceSheet": "sheets/group-06.png",
+      "sourceSize": [
+        1024,
+        1536
+      ],
+      "canvas": [
+        768,
+        768
+      ],
+      "alphaBounds": [
+        76,
+        222,
+        699,
+        729
+      ],
+      "coreBounds": [
+        77,
+        223,
+        698,
+        727
+      ],
+      "baseCoreBounds": [
+        45,
+        222,
+        727,
+        727
+      ],
+      "anchor": [
+        384,
+        728
+      ],
+      "bottomCoreDeltaPx": 0,
+      "lowerCentroidDeltaPx": 0.11,
+      "appliedScale": 1.397,
+      "warnings": [],
+      "sha256": "de99d044c98ed04f5f69f381cf41456659c4f9d8940edcdefb482c40137d7448"
+    },
+    {
+      "species": "phoenix",
+      "costumeId": "solar-regent",
+      "displayName": "Solar Regent",
+      "collectionId": "collection-i",
+      "visibleStage": 4,
+      "pose": "idle",
+      "priceTokens": 300,
+      "path": "sprites/phoenix/solar-regent/stage-4/idle.png",
+      "existingRepoPath": "assets/Costumes/phoenix/solar-regent/stage-4/idle.png",
+      "baseMaster": "fantasy-realistic-base/sprites/phoenix-stage-4.png",
+      "sourceSheet": "sheets/group-06.png",
+      "sourceSize": [
+        1024,
+        1536
+      ],
+      "canvas": [
+        768,
+        768
+      ],
+      "alphaBounds": [
+        55,
+        255,
+        652,
+        726
+      ],
+      "coreBounds": [
+        57,
+        257,
+        650,
+        726
+      ],
+      "baseCoreBounds": [
+        41,
+        258,
+        727,
+        726
+      ],
+      "anchor": [
+        384,
+        728
+      ],
+      "bottomCoreDeltaPx": 0,
+      "lowerCentroidDeltaPx": 0.08,
+      "appliedScale": 1.3073,
+      "warnings": [],
+      "sha256": "7bdb0c97ca81ba998379c8a664f791cd5f3d27f5ca7e140ec74dd8b2780add26"
+    },
+    {
+      "species": "phoenix",
+      "costumeId": "twilight-muse",
+      "displayName": "Twilight Muse",
+      "collectionId": "collection-ii",
+      "visibleStage": 4,
+      "pose": "idle",
+      "priceTokens": 300,
+      "path": "sprites/phoenix/twilight-muse/stage-4/idle.png",
+      "existingRepoPath": "assets/Costumes/phoenix/twilight-muse/stage-4/idle.png",
+      "baseMaster": "fantasy-realistic-base/sprites/phoenix-stage-4.png",
+      "sourceSheet": "sheets/group-06.png",
+      "sourceSize": [
+        1024,
+        1536
+      ],
+      "canvas": [
+        768,
+        768
+      ],
+      "alphaBounds": [
+        66,
+        258,
+        662,
+        726
+      ],
+      "coreBounds": [
+        68,
+        258,
+        660,
+        726
+      ],
+      "baseCoreBounds": [
+        41,
+        258,
+        727,
+        726
+      ],
+      "anchor": [
+        384,
+        728
+      ],
+      "bottomCoreDeltaPx": 0,
+      "lowerCentroidDeltaPx": -0.37,
+      "appliedScale": 1.3073,
+      "warnings": [],
+      "sha256": "02a209e31f5411c4b40ec7a6c1f08fc7b68346f80429bea9dfdb40922d153aad"
+    },
+    {
+      "species": "leviathan",
+      "costumeId": "abyssal-sovereign",
+      "displayName": "Abyssal Sovereign",
+      "collectionId": "collection-i",
+      "visibleStage": 2,
+      "pose": "idle",
+      "priceTokens": 300,
+      "path": "sprites/leviathan/abyssal-sovereign/stage-2/idle.png",
+      "existingRepoPath": "assets/Costumes/leviathan/abyssal-sovereign/stage-2/idle.png",
+      "baseMaster": "fantasy-realistic-base/sprites/leviathan-stage-2.png",
+      "sourceSheet": "sheets/group-07.png",
+      "sourceSize": [
+        1312,
+        1199
+      ],
+      "canvas": [
+        768,
+        768
+      ],
+      "alphaBounds": [
+        63,
+        136,
+        715,
+        727
+      ],
+      "coreBounds": [
+        63,
+        137,
+        715,
+        726
+      ],
+      "baseCoreBounds": [
+        43,
+        138,
+        727,
+        726
+      ],
+      "anchor": [
+        384,
+        728
+      ],
+      "bottomCoreDeltaPx": 0,
+      "lowerCentroidDeltaPx": 0.31,
+      "appliedScale": 1.2471,
+      "warnings": [],
+      "sha256": "85e8532c354de61c745d3eea1b89dbc2863b8b7850d80bc2c9cef62fcf61c3e5"
+    },
+    {
+      "species": "leviathan",
+      "costumeId": "reef-bloom",
+      "displayName": "Reef Bloom",
+      "collectionId": "collection-ii",
+      "visibleStage": 2,
+      "pose": "idle",
+      "priceTokens": 300,
+      "path": "sprites/leviathan/reef-bloom/stage-2/idle.png",
+      "existingRepoPath": "assets/Costumes/leviathan/reef-bloom/stage-2/idle.png",
+      "baseMaster": "fantasy-realistic-base/sprites/leviathan-stage-2.png",
+      "sourceSheet": "sheets/group-07.png",
+      "sourceSize": [
+        1312,
+        1199
+      ],
+      "canvas": [
+        768,
+        768
+      ],
+      "alphaBounds": [
+        65,
+        137,
+        716,
+        727
+      ],
+      "coreBounds": [
+        65,
+        138,
+        715,
+        726
+      ],
+      "baseCoreBounds": [
+        43,
+        138,
+        727,
+        726
+      ],
+      "anchor": [
+        384,
+        728
+      ],
+      "bottomCoreDeltaPx": 0,
+      "lowerCentroidDeltaPx": 0.18,
+      "appliedScale": 1.2471,
+      "warnings": [],
+      "sha256": "ddddf53e73ca52de8f6e580beb6bb2588281e674fcefd75ccc7c218bdf476384"
+    },
+    {
+      "species": "leviathan",
+      "costumeId": "abyssal-sovereign",
+      "displayName": "Abyssal Sovereign",
+      "collectionId": "collection-i",
+      "visibleStage": 3,
+      "pose": "idle",
+      "priceTokens": 300,
+      "path": "sprites/leviathan/abyssal-sovereign/stage-3/idle.png",
+      "existingRepoPath": "assets/Costumes/leviathan/abyssal-sovereign/stage-3/idle.png",
+      "baseMaster": "fantasy-realistic-base/sprites/leviathan-stage-3.png",
+      "sourceSheet": "sheets/group-07.png",
+      "sourceSize": [
+        1312,
+        1199
+      ],
+      "canvas": [
+        768,
+        768
+      ],
+      "alphaBounds": [
+        37,
+        58,
+        713,
+        726
+      ],
+      "coreBounds": [
+        38,
+        59,
+        712,
+        725
+      ],
+      "baseCoreBounds": [
+        41,
+        55,
+        727,
+        725
+      ],
+      "anchor": [
+        384,
+        728
+      ],
+      "bottomCoreDeltaPx": 0,
+      "lowerCentroidDeltaPx": 0.49,
+      "appliedScale": 1.1602,
+      "warnings": [],
+      "sha256": "dbc8719963cda0cc88fa2220d55fa92238d022db0875b5214f0e2b1d039e1588"
+    },
+    {
+      "species": "leviathan",
+      "costumeId": "reef-bloom",
+      "displayName": "Reef Bloom",
+      "collectionId": "collection-ii",
+      "visibleStage": 3,
+      "pose": "idle",
+      "priceTokens": 300,
+      "path": "sprites/leviathan/reef-bloom/stage-3/idle.png",
+      "existingRepoPath": "assets/Costumes/leviathan/reef-bloom/stage-3/idle.png",
+      "baseMaster": "fantasy-realistic-base/sprites/leviathan-stage-3.png",
+      "sourceSheet": "sheets/group-07.png",
+      "sourceSize": [
+        1312,
+        1199
+      ],
+      "canvas": [
+        768,
+        768
+      ],
+      "alphaBounds": [
+        37,
+        51,
+        713,
+        726
+      ],
+      "coreBounds": [
+        38,
+        52,
+        712,
+        725
+      ],
+      "baseCoreBounds": [
+        41,
+        55,
+        727,
+        725
+      ],
+      "anchor": [
+        384,
+        728
+      ],
+      "bottomCoreDeltaPx": 0,
+      "lowerCentroidDeltaPx": 0.34,
+      "appliedScale": 1.1602,
+      "warnings": [],
+      "sha256": "6ae18bf8e7eaefb03b23b21e3a9c6ecc752050208888be92ea66afc2e004f2bb"
+    },
+    {
+      "species": "leviathan",
+      "costumeId": "abyssal-sovereign",
+      "displayName": "Abyssal Sovereign",
+      "collectionId": "collection-i",
+      "visibleStage": 4,
+      "pose": "idle",
+      "priceTokens": 300,
+      "path": "sprites/leviathan/abyssal-sovereign/stage-4/idle.png",
+      "existingRepoPath": "assets/Costumes/leviathan/abyssal-sovereign/stage-4/idle.png",
+      "baseMaster": "fantasy-realistic-base/sprites/leviathan-stage-4.png",
+      "sourceSheet": "sheets/group-08.png",
+      "sourceSize": [
+        1312,
+        1199
+      ],
+      "canvas": [
+        768,
+        768
+      ],
+      "alphaBounds": [
+        34,
+        49,
+        722,
+        727
+      ],
+      "coreBounds": [
+        36,
+        49,
+        722,
+        725
+      ],
+      "baseCoreBounds": [
+        51,
+        49,
+        717,
+        725
+      ],
+      "anchor": [
+        384,
+        728
+      ],
+      "bottomCoreDeltaPx": 0,
+      "lowerCentroidDeltaPx": 0.49,
+      "appliedScale": 1.3113,
+      "warnings": [],
+      "sha256": "fc85eb340d4ff156d8955d0d3ccdd135949475643697d447f67edf01990ae3c2"
+    },
+    {
+      "species": "leviathan",
+      "costumeId": "reef-bloom",
+      "displayName": "Reef Bloom",
+      "collectionId": "collection-ii",
+      "visibleStage": 4,
+      "pose": "idle",
+      "priceTokens": 300,
+      "path": "sprites/leviathan/reef-bloom/stage-4/idle.png",
+      "existingRepoPath": "assets/Costumes/leviathan/reef-bloom/stage-4/idle.png",
+      "baseMaster": "fantasy-realistic-base/sprites/leviathan-stage-4.png",
+      "sourceSheet": "sheets/group-08.png",
+      "sourceSize": [
+        1312,
+        1199
+      ],
+      "canvas": [
+        768,
+        768
+      ],
+      "alphaBounds": [
+        47,
+        49,
+        724,
+        727
+      ],
+      "coreBounds": [
+        47,
+        49,
+        723,
+        725
+      ],
+      "baseCoreBounds": [
+        51,
+        49,
+        717,
+        725
+      ],
+      "anchor": [
+        384,
+        728
+      ],
+      "bottomCoreDeltaPx": 0,
+      "lowerCentroidDeltaPx": -0.22,
+      "appliedScale": 1.3113,
+      "warnings": [],
+      "sha256": "4804b06436efaef298a5b4df9b921d19b5f248f5842fcc86f031b733a4f1b4f4"
+    },
+    {
+      "species": "leviathan",
+      "costumeId": "abyssal-sovereign",
+      "displayName": "Abyssal Sovereign",
+      "collectionId": "collection-i",
+      "visibleStage": 5,
+      "pose": "idle",
+      "priceTokens": 300,
+      "path": "sprites/leviathan/abyssal-sovereign/stage-5/idle.png",
+      "existingRepoPath": "assets/Costumes/leviathan/abyssal-sovereign/stage-5/idle.png",
+      "baseMaster": "fantasy-realistic-base/sprites/leviathan-stage-5.png",
+      "sourceSheet": "sheets/group-08.png",
+      "sourceSize": [
+        1312,
+        1199
+      ],
+      "canvas": [
+        768,
+        768
+      ],
+      "alphaBounds": [
+        21,
+        52,
+        727,
+        726
+      ],
+      "coreBounds": [
+        21,
+        54,
+        726,
+        726
+      ],
+      "baseCoreBounds": [
+        42,
+        52,
+        727,
+        726
+      ],
+      "anchor": [
+        384,
+        728
+      ],
+      "bottomCoreDeltaPx": 0,
+      "lowerCentroidDeltaPx": -0.14,
+      "appliedScale": 1.1993,
+      "warnings": [],
+      "sha256": "c72be350ec8ea5bdf6337a36bd109605061f1e476d200c60506596461a1c5e42"
+    },
+    {
+      "species": "leviathan",
+      "costumeId": "reef-bloom",
+      "displayName": "Reef Bloom",
+      "collectionId": "collection-ii",
+      "visibleStage": 5,
+      "pose": "idle",
+      "priceTokens": 300,
+      "path": "sprites/leviathan/reef-bloom/stage-5/idle.png",
+      "existingRepoPath": "assets/Costumes/leviathan/reef-bloom/stage-5/idle.png",
+      "baseMaster": "fantasy-realistic-base/sprites/leviathan-stage-5.png",
+      "sourceSheet": "sheets/group-08.png",
+      "sourceSize": [
+        1312,
+        1199
+      ],
+      "canvas": [
+        768,
+        768
+      ],
+      "alphaBounds": [
+        37,
+        48,
+        721,
+        726
+      ],
+      "coreBounds": [
+        37,
+        50,
+        721,
+        726
+      ],
+      "baseCoreBounds": [
+        42,
+        52,
+        727,
+        726
+      ],
+      "anchor": [
+        384,
+        728
+      ],
+      "bottomCoreDeltaPx": 0,
+      "lowerCentroidDeltaPx": -0.22,
+      "appliedScale": 1.1993,
+      "warnings": [],
+      "sha256": "0af6540740ff3e0e00c4cb3301974d37a2cf2a8fb64cfc791f0b5f004f8bbdeb"
+    },
+    {
+      "species": "behemoth",
+      "costumeId": "gilded-sentinel",
+      "displayName": "Gilded Sentinel",
+      "collectionId": "collection-i",
+      "visibleStage": 2,
+      "pose": "idle",
+      "priceTokens": 300,
+      "path": "sprites/behemoth/gilded-sentinel/stage-2/idle.png",
+      "existingRepoPath": "assets/Costumes/behemoth/gilded-sentinel/stage-2/idle.png",
+      "baseMaster": "fantasy-realistic-base/sprites/behemoth-stage-2.png",
+      "sourceSheet": "sheets/group-09.png",
+      "sourceSize": [
+        1356,
+        1159
+      ],
+      "canvas": [
+        768,
+        768
+      ],
+      "alphaBounds": [
+        54,
+        111,
+        705,
+        726
+      ],
+      "coreBounds": [
+        55,
+        111,
+        704,
+        726
+      ],
+      "baseCoreBounds": [
+        42,
+        112,
+        727,
+        726
+      ],
+      "anchor": [
+        384,
+        728
+      ],
+      "bottomCoreDeltaPx": 0,
+      "lowerCentroidDeltaPx": -0.3,
+      "appliedScale": 1.2429,
+      "warnings": [],
+      "sha256": "2a7184495abf168d69d8e776d30e2d7c820f390deccc0472b8142f1aa6bd148b"
+    },
+    {
+      "species": "behemoth",
+      "costumeId": "wildwood-keeper",
+      "displayName": "Wildwood Keeper",
+      "collectionId": "collection-ii",
+      "visibleStage": 2,
+      "pose": "idle",
+      "priceTokens": 300,
+      "path": "sprites/behemoth/wildwood-keeper/stage-2/idle.png",
+      "existingRepoPath": "assets/Costumes/behemoth/wildwood-keeper/stage-2/idle.png",
+      "baseMaster": "fantasy-realistic-base/sprites/behemoth-stage-2.png",
+      "sourceSheet": "sheets/group-09.png",
+      "sourceSize": [
+        1356,
+        1159
+      ],
+      "canvas": [
+        768,
+        768
+      ],
+      "alphaBounds": [
+        69,
+        112,
+        707,
+        726
+      ],
+      "coreBounds": [
+        70,
+        113,
+        707,
+        726
+      ],
+      "baseCoreBounds": [
+        42,
+        112,
+        727,
+        726
+      ],
+      "anchor": [
+        384,
+        728
+      ],
+      "bottomCoreDeltaPx": 0,
+      "lowerCentroidDeltaPx": 0.49,
+      "appliedScale": 1.2429,
+      "warnings": [],
+      "sha256": "513464ed82dd7e83a3c3f6aa326c1518f50dd6fd8392c00e07334f8f20477869"
+    },
+    {
+      "species": "behemoth",
+      "costumeId": "gilded-sentinel",
+      "displayName": "Gilded Sentinel",
+      "collectionId": "collection-i",
+      "visibleStage": 3,
+      "pose": "idle",
+      "priceTokens": 300,
+      "path": "sprites/behemoth/gilded-sentinel/stage-3/idle.png",
+      "existingRepoPath": "assets/Costumes/behemoth/gilded-sentinel/stage-3/idle.png",
+      "baseMaster": "fantasy-realistic-base/sprites/behemoth-stage-3.png",
+      "sourceSheet": "sheets/group-09.png",
+      "sourceSize": [
+        1356,
+        1159
+      ],
+      "canvas": [
+        768,
+        768
+      ],
+      "alphaBounds": [
+        65,
+        195,
+        676,
+        727
+      ],
+      "coreBounds": [
+        65,
+        196,
+        676,
+        727
+      ],
+      "baseCoreBounds": [
+        41,
+        198,
+        727,
+        727
+      ],
+      "anchor": [
+        384,
+        728
+      ],
+      "bottomCoreDeltaPx": 0,
+      "lowerCentroidDeltaPx": 0.03,
+      "appliedScale": 0.9944,
+      "warnings": [],
+      "sha256": "6c2098c6eed03f59da95e774d5bb391a7dd738cad6ca3390d6fd54f6787c7448"
+    },
+    {
+      "species": "behemoth",
+      "costumeId": "wildwood-keeper",
+      "displayName": "Wildwood Keeper",
+      "collectionId": "collection-ii",
+      "visibleStage": 3,
+      "pose": "idle",
+      "priceTokens": 300,
+      "path": "sprites/behemoth/wildwood-keeper/stage-3/idle.png",
+      "existingRepoPath": "assets/Costumes/behemoth/wildwood-keeper/stage-3/idle.png",
+      "baseMaster": "fantasy-realistic-base/sprites/behemoth-stage-3.png",
+      "sourceSheet": "sheets/group-09.png",
+      "sourceSize": [
+        1356,
+        1159
+      ],
+      "canvas": [
+        768,
+        768
+      ],
+      "alphaBounds": [
+        73,
+        199,
+        667,
+        728
+      ],
+      "coreBounds": [
+        74,
+        200,
+        666,
+        727
+      ],
+      "baseCoreBounds": [
+        41,
+        198,
+        727,
+        727
+      ],
+      "anchor": [
+        384,
+        728
+      ],
+      "bottomCoreDeltaPx": 0,
+      "lowerCentroidDeltaPx": 0.09,
+      "appliedScale": 0.9944,
+      "warnings": [],
+      "sha256": "25f1f7693cdcddc7d9c8d84982ea7c6f981d8b4b08b43b766372047a4805869e"
+    },
+    {
+      "species": "behemoth",
+      "costumeId": "gilded-sentinel",
+      "displayName": "Gilded Sentinel",
+      "collectionId": "collection-i",
+      "visibleStage": 4,
+      "pose": "idle",
+      "priceTokens": 300,
+      "path": "sprites/behemoth/gilded-sentinel/stage-4/idle.png",
+      "existingRepoPath": "assets/Costumes/behemoth/gilded-sentinel/stage-4/idle.png",
+      "baseMaster": "fantasy-realistic-base/sprites/behemoth-stage-4.png",
+      "sourceSheet": "sheets/group-10.png",
+      "sourceSize": [
+        1312,
+        1199
+      ],
+      "canvas": [
+        768,
+        768
+      ],
+      "alphaBounds": [
+        54,
+        185,
+        677,
+        727
+      ],
+      "coreBounds": [
+        55,
+        185,
+        677,
+        727
+      ],
+      "baseCoreBounds": [
+        41,
+        184,
+        728,
+        727
+      ],
+      "anchor": [
+        384,
+        728
+      ],
+      "bottomCoreDeltaPx": 0,
+      "lowerCentroidDeltaPx": -0.21,
+      "appliedScale": 1.1921,
+      "warnings": [],
+      "sha256": "69eb848987652b6484bb26cd6fbb52fbadbb67bfc288dc98f09c31e5670997b2"
+    },
+    {
+      "species": "behemoth",
+      "costumeId": "wildwood-keeper",
+      "displayName": "Wildwood Keeper",
+      "collectionId": "collection-ii",
+      "visibleStage": 4,
+      "pose": "idle",
+      "priceTokens": 300,
+      "path": "sprites/behemoth/wildwood-keeper/stage-4/idle.png",
+      "existingRepoPath": "assets/Costumes/behemoth/wildwood-keeper/stage-4/idle.png",
+      "baseMaster": "fantasy-realistic-base/sprites/behemoth-stage-4.png",
+      "sourceSheet": "sheets/group-10.png",
+      "sourceSize": [
+        1312,
+        1199
+      ],
+      "canvas": [
+        768,
+        768
+      ],
+      "alphaBounds": [
+        65,
+        182,
+        669,
+        728
+      ],
+      "coreBounds": [
+        66,
+        183,
+        668,
+        727
+      ],
+      "baseCoreBounds": [
+        41,
+        184,
+        728,
+        727
+      ],
+      "anchor": [
+        384,
+        728
+      ],
+      "bottomCoreDeltaPx": 0,
+      "lowerCentroidDeltaPx": -0.34,
+      "appliedScale": 1.1921,
+      "warnings": [],
+      "sha256": "f336c8890ff7633fdabf28743fa9cccff0a2c8758b2414c9224384db9691addb"
+    },
+    {
+      "species": "behemoth",
+      "costumeId": "gilded-sentinel",
+      "displayName": "Gilded Sentinel",
+      "collectionId": "collection-i",
+      "visibleStage": 5,
+      "pose": "idle",
+      "priceTokens": 300,
+      "path": "sprites/behemoth/gilded-sentinel/stage-5/idle.png",
+      "existingRepoPath": "assets/Costumes/behemoth/gilded-sentinel/stage-5/idle.png",
+      "baseMaster": "fantasy-realistic-base/sprites/behemoth-stage-5.png",
+      "sourceSheet": "sheets/group-10.png",
+      "sourceSize": [
+        1312,
+        1199
+      ],
+      "canvas": [
+        768,
+        768
+      ],
+      "alphaBounds": [
+        79,
+        212,
+        697,
+        727
+      ],
+      "coreBounds": [
+        80,
+        212,
+        696,
+        727
+      ],
+      "baseCoreBounds": [
+        45,
+        215,
+        728,
+        727
+      ],
+      "anchor": [
+        384,
+        728
+      ],
+      "bottomCoreDeltaPx": 0,
+      "lowerCentroidDeltaPx": 0.25,
+      "appliedScale": 1.079,
+      "warnings": [],
+      "sha256": "6fd917dbc6100254c2ceb928fe0d672b96c35b81fedaea32da62c3d3faedcef5"
+    },
+    {
+      "species": "behemoth",
+      "costumeId": "wildwood-keeper",
+      "displayName": "Wildwood Keeper",
+      "collectionId": "collection-ii",
+      "visibleStage": 5,
+      "pose": "idle",
+      "priceTokens": 300,
+      "path": "sprites/behemoth/wildwood-keeper/stage-5/idle.png",
+      "existingRepoPath": "assets/Costumes/behemoth/wildwood-keeper/stage-5/idle.png",
+      "baseMaster": "fantasy-realistic-base/sprites/behemoth-stage-5.png",
+      "sourceSheet": "sheets/group-10.png",
+      "sourceSize": [
+        1312,
+        1199
+      ],
+      "canvas": [
+        768,
+        768
+      ],
+      "alphaBounds": [
+        78,
+        218,
+        695,
+        727
+      ],
+      "coreBounds": [
+        79,
+        218,
+        694,
+        727
+      ],
+      "baseCoreBounds": [
+        45,
+        215,
+        728,
+        727
+      ],
+      "anchor": [
+        384,
+        728
+      ],
+      "bottomCoreDeltaPx": 0,
+      "lowerCentroidDeltaPx": -0.45,
+      "appliedScale": 1.079,
+      "warnings": [],
+      "sha256": "d81409be0c1296d190f29a0e0791b7b479a9f9921bb9b08a31055393b59869c2"
+    }
+  ]
+}

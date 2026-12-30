@@ -1,0 +1,224 @@
+{
+  "version": 1,
+  "scope": "10 default habitat-only designs; no character changes, existing renderer remains authoritative",
+  "status": "Prepared locally, awaiting root integration and owner review",
+  "geometry": "Same aspect and pixel dimensions as approved grounded empty sources; confirm actual model anchors and mobile/desktop object-fit crop before deploying.",
+  "assetPlacement": "Layer separate idle/animation sprites over backgrounds; do not replace creature models. Suggested path only, root owns integration.",
+  "assets": [
+    {
+      "id": "cat",
+      "oldAsset": "assets/Backgrounds/Kitten-environment.png",
+      "previousGroundedAsset": "assets/GroundedEnvironments/defaults/cat.webp",
+      "suggestedNewAsset": "assets/NaturalisticEnvironments/defaults/cat.webp",
+      "filename": "final/cat.webp",
+      "generatedDimensions": [
+        1182,
+        1330
+      ],
+      "finalDimensions": [
+        1182,
+        1330
+      ],
+      "aspectDeltaPercent": 0.0,
+      "bytes": 611922,
+      "sha256": "6783f383c28fb95c5e438d56ff7d534c92403817adc377cae0e711cb616024e3",
+      "composition": "Visual review: empty habitat, same location/camera and clear playable foreground; no character pixels or baked model shadow."
+    },
+    {
+      "id": "otter-pup",
+      "oldAsset": "assets/Backgrounds/Otter_Environment.png",
+      "previousGroundedAsset": "assets/GroundedEnvironments/defaults/otter-pup.webp",
+      "suggestedNewAsset": "assets/NaturalisticEnvironments/defaults/otter-pup.webp",
+      "filename": "final/otter-pup.webp",
+      "generatedDimensions": [
+        1232,
+        1277
+      ],
+      "finalDimensions": [
+        1233,
+        1276
+      ],
+      "aspectDeltaPercent": 0.0,
+      "bytes": 514794,
+      "sha256": "693a6e6e1821f9858b1bcd8531032af403e6ac7fb9b248288402ee3fb51a47d0",
+      "composition": "Visual review: empty habitat, same location/camera and clear playable foreground; no character pixels or baked model shadow."
+    },
+    {
+      "id": "tide-otter",
+      "oldAsset": "assets/Backgrounds/Tide_otter_environment.png",
+      "previousGroundedAsset": "assets/GroundedEnvironments/defaults/tide-otter.webp",
+      "suggestedNewAsset": "assets/NaturalisticEnvironments/defaults/tide-otter.webp",
+      "filename": "final/tide-otter.webp",
+      "generatedDimensions": [
+        1672,
+        941
+      ],
+      "finalDimensions": [
+        1672,
+        941
+      ],
+      "aspectDeltaPercent": 0.0,
+      "bytes": 567688,
+      "sha256": "b597e71621f8a9058c6e6486e2e750a3a7295e424c7748acde35fab7559cf32b",
+      "composition": "Visual review: empty habitat, same location/camera and clear playable foreground; no character pixels or baked model shadow."
+    },
+    {
+      "id": "river-guardian",
+      "oldAsset": "assets/Backgrounds/Riverguard_environment.png",
+      "previousGroundedAsset": "assets/GroundedEnvironments/defaults/river-guardian.webp",
+      "suggestedNewAsset": "assets/NaturalisticEnvironments/defaults/river-guardian.webp",
+      "filename": "final/river-guardian.webp",
+      "generatedDimensions": [
+        1254,
+        1254
+      ],
+      "finalDimensions": [
+        1254,
+        1254
+      ],
+      "aspectDeltaPercent": 0.0,
+      "bytes": 645808,
+      "sha256": "1b0c86861e030229d1f334aef91d0c3e393a4c4a4db02b26bb657c7be91542d0",
+      "composition": "Visual review: empty habitat, same location/camera and clear playable foreground; no character pixels or baked model shadow."
+    },
+    {
+      "id": "wolf",
+      "oldAsset": "assets/Backgrounds/Wolf-pup-environment.png",
+      "previousGroundedAsset": "assets/GroundedEnvironments/defaults/wolf.webp",
+      "suggestedNewAsset": "assets/NaturalisticEnvironments/defaults/wolf.webp",
+      "filename": "final/wolf.webp",
+      "generatedDimensions": [
+        1254,
+        1254
+      ],
+      "finalDimensions": [
+        1254,
+        1254
+      ],
+      "aspectDeltaPercent": 0.0,
+      "bytes": 571988,
+      "sha256": "47f04b85e48c6aef8c9996c9cd37b9c4846fb1f5229132ab8d70b105241c966a",
+      "composition": "Visual review: empty habitat, same location/camera and clear playable foreground; no character pixels or baked model shadow.",
+      "placementReference": {
+        "baselineY": 0.91,
+        "maxVisibleHeight": 0.66,
+        "note": "owner said earlier .86 reference slightly high; lower by 5% rendered scene height to seat paws on path, verify at each stage/viewport"
+      }
+    },
+    {
+      "id": "griffin",
+      "oldAsset": "assets/Backgrounds/Griffin-hatchling-environment.png",
+      "previousGroundedAsset": "assets/GroundedEnvironments/defaults/griffin.webp",
+      "suggestedNewAsset": "assets/NaturalisticEnvironments/defaults/griffin.webp",
+      "filename": "final/griffin.webp",
+      "generatedDimensions": [
+        1254,
+        1254
+      ],
+      "finalDimensions": [
+        1254,
+        1254
+      ],
+      "aspectDeltaPercent": 0.0,
+      "bytes": 625624,
+      "sha256": "c763e50a13de1746845b8cbd6ab67dd68ff6bb9ef6a765486cbede443b928cea",
+      "composition": "Visual review: empty habitat, same location/camera and clear playable foreground; no character pixels or baked model shadow."
+    },
+    {
+      "id": "dragon",
+      "oldAsset": "assets/Backgrounds/Dragon-hatchling-background.png",
+      "previousGroundedAsset": "assets/GroundedEnvironments/defaults/dragon.webp",
+      "suggestedNewAsset": "assets/NaturalisticEnvironments/defaults/dragon.webp",
+      "filename": "final/dragon.webp",
+      "generatedDimensions": [
+        1672,
+        941
+      ],
+      "finalDimensions": [
+        1672,
+        941
+      ],
+      "aspectDeltaPercent": 0.0,
+      "bytes": 573634,
+      "sha256": "91e78060c82bbcdc627286f1fba5237dc588ab893e2027298f26db33d9ac400a",
+      "composition": "Visual review: empty habitat, same location/camera and clear playable foreground; no character pixels or baked model shadow.",
+      "placementReference": {
+        "baselineY": 0.74,
+        "maxVisibleHeight": 0.65,
+        "note": "egg grounded on rear solid basalt platform, not front lava fissures"
+      }
+    },
+    {
+      "id": "phoenix",
+      "oldAsset": "assets/Backgrounds/Pheonix-hatchling-environment.png",
+      "previousGroundedAsset": "assets/GroundedEnvironments/defaults/phoenix.webp",
+      "suggestedNewAsset": "assets/NaturalisticEnvironments/defaults/phoenix.webp",
+      "filename": "final/phoenix.webp",
+      "generatedDimensions": [
+        1672,
+        941
+      ],
+      "finalDimensions": [
+        1672,
+        941
+      ],
+      "aspectDeltaPercent": 0.0,
+      "bytes": 636728,
+      "sha256": "753ad906369e25628a0c294b436e176f173c64ce94ef68f29220b282177e488b",
+      "composition": "Visual review: empty habitat, same location/camera and clear playable foreground; no character pixels or baked model shadow.",
+      "placementReference": {
+        "baselineY": 0.73,
+        "maxVisibleHeight": 0.66,
+        "note": "keep tall spread wings inside frame and hovering above platform where appropriate; tail tips not a foot anchor"
+      }
+    },
+    {
+      "id": "leviathan",
+      "oldAsset": "assets/Backgrounds/Leviathan-hatchling-environment.png",
+      "previousGroundedAsset": "assets/GroundedEnvironments/defaults/leviathan.webp",
+      "suggestedNewAsset": "assets/NaturalisticEnvironments/defaults/leviathan.webp",
+      "filename": "final/leviathan.webp",
+      "generatedDimensions": [
+        1672,
+        941
+      ],
+      "finalDimensions": [
+        1670,
+        941
+      ],
+      "aspectDeltaPercent": 0.0,
+      "bytes": 490410,
+      "sha256": "a74f4f406844dc913973a3ee440b0cff1d74ba391ef8c10006fce22f9dc1bd4d",
+      "composition": "Visual review: empty habitat, same location/camera and clear playable foreground; no character pixels or baked model shadow.",
+      "placementReference": {
+        "baselineY": 0.75,
+        "maxVisibleHeight": 0.68,
+        "note": "coil or body base centered on underwater stone platform"
+      }
+    },
+    {
+      "id": "behemoth",
+      "oldAsset": "assets/Backgrounds/Behemoth-calf-environment.png",
+      "previousGroundedAsset": "assets/GroundedEnvironments/defaults/behemoth.webp",
+      "suggestedNewAsset": "assets/NaturalisticEnvironments/defaults/behemoth.webp",
+      "filename": "final/behemoth.webp",
+      "generatedDimensions": [
+        1672,
+        941
+      ],
+      "finalDimensions": [
+        1670,
+        941
+      ],
+      "aspectDeltaPercent": 0.0,
+      "bytes": 607572,
+      "sha256": "114ec37d731b85f16619269c6f73a4d3ca47f266010a22d3b244156d4f1f369e",
+      "composition": "Visual review: empty habitat, same location/camera and clear playable foreground; no character pixels or baked model shadow.",
+      "placementReference": {
+        "baselineY": 0.74,
+        "maxVisibleHeight": 0.64,
+        "note": "all feet on platform, respect bigger-stage scale and headroom"
+      }
+    }
+  ]
+}

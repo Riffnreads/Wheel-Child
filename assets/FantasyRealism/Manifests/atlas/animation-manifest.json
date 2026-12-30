@@ -1,0 +1,220 @@
+{
+  "version": 1,
+  "character": "Atlas",
+  "direction": "rear only",
+  "canvas": [
+    512,
+    512
+  ],
+  "spriteSheet": "atlas-run-jump-sheet.png",
+  "grid": [
+    4,
+    2
+  ],
+  "anchor": [
+    256,
+    436
+  ],
+  "headTop": 60,
+  "headCenterX": 256,
+  "runOrder": [
+    "run-01",
+    "run-02",
+    "run-03",
+    "run-04",
+    "run-05",
+    "run-06"
+  ],
+  "jumpPhases": [
+    "jump-ascent",
+    "jump-descent"
+  ],
+  "frameDurationSuggestionMs": 95,
+  "renderNote": "Same 512\u00d7512 and physics anchor as previous. Rear-only; steady hood, physical alternating running legs and jump poses. Front sequence uses separately mapped new artwork.",
+  "frames": [
+    {
+      "name": "run-01",
+      "image": "frames/dash-rear/run-01.png",
+      "sourceCell": 1,
+      "sha256": "c9cf15e892d11b838d023bf43e9e12b072fdaa68a581a2b273571ac8f40eec21",
+      "size": [
+        512,
+        512
+      ],
+      "visibleBounds": [
+        139,
+        57,
+        357,
+        435
+      ],
+      "headTop": 60,
+      "headCenterX": 256,
+      "anchor": [
+        256,
+        436
+      ],
+      "bytes": 123428
+    },
+    {
+      "name": "run-02",
+      "image": "frames/dash-rear/run-02.png",
+      "sourceCell": 2,
+      "sha256": "ad85dc373035af68f4d7ee55c2026e622895a15aa4f1ab2fc180daa195ad6615",
+      "size": [
+        512,
+        512
+      ],
+      "visibleBounds": [
+        140,
+        58,
+        352,
+        424
+      ],
+      "headTop": 60,
+      "headCenterX": 256,
+      "anchor": [
+        256,
+        436
+      ],
+      "bytes": 117856
+    },
+    {
+      "name": "run-03",
+      "image": "frames/dash-rear/run-03.png",
+      "sourceCell": 3,
+      "sha256": "caab62ac03d680e708efc53b8e3f4c2b57054b31a0281a413d0c5df3f53af30c",
+      "size": [
+        512,
+        512
+      ],
+      "visibleBounds": [
+        141,
+        57,
+        355,
+        424
+      ],
+      "headTop": 60,
+      "headCenterX": 256,
+      "anchor": [
+        256,
+        436
+      ],
+      "bytes": 116332
+    },
+    {
+      "name": "run-04",
+      "image": "frames/dash-rear/run-04.png",
+      "sourceCell": 4,
+      "sha256": "6d8eb668cc853a726f623a830fe4465df719f84e0d1d4b55171693cf9e1577bf",
+      "size": [
+        512,
+        512
+      ],
+      "visibleBounds": [
+        144,
+        58,
+        353,
+        432
+      ],
+      "headTop": 60,
+      "headCenterX": 256,
+      "anchor": [
+        256,
+        436
+      ],
+      "bytes": 121512
+    },
+    {
+      "name": "run-05",
+      "image": "frames/dash-rear/run-05.png",
+      "sourceCell": 5,
+      "sha256": "f3f200352d79a3a688d001dc6faf86b6661bb232b075abe46817719ba219c0d6",
+      "size": [
+        512,
+        512
+      ],
+      "visibleBounds": [
+        144,
+        57,
+        353,
+        418
+      ],
+      "headTop": 60,
+      "headCenterX": 256,
+      "anchor": [
+        256,
+        436
+      ],
+      "bytes": 115711
+    },
+    {
+      "name": "run-06",
+      "image": "frames/dash-rear/run-06.png",
+      "sourceCell": 6,
+      "sha256": "c9a837f16b201e4545b2a759e3891b8022949375caffe9a34580e0ab1c97d927",
+      "size": [
+        512,
+        512
+      ],
+      "visibleBounds": [
+        142,
+        57,
+        351,
+        425
+      ],
+      "headTop": 60,
+      "headCenterX": 256,
+      "anchor": [
+        256,
+        436
+      ],
+      "bytes": 119204
+    },
+    {
+      "name": "jump-ascent",
+      "image": "frames/dash-rear/jump-ascent.png",
+      "sourceCell": 7,
+      "sha256": "c96be6a4de9c199a12ba6a9678f077f4d1d71f4b77f2ca163cea236c5952ec00",
+      "size": [
+        512,
+        512
+      ],
+      "visibleBounds": [
+        132,
+        57,
+        368,
+        361
+      ],
+      "headTop": 60,
+      "headCenterX": 256,
+      "anchor": [
+        256,
+        436
+      ],
+      "bytes": 110204
+    },
+    {
+      "name": "jump-descent",
+      "image": "frames/dash-rear/jump-descent.png",
+      "sourceCell": 8,
+      "sha256": "cdf10341e5fe5448c36f6f2d519a5046faebc48fa76207603d339a93478993c7",
+      "size": [
+        512,
+        512
+      ],
+      "visibleBounds": [
+        137,
+        57,
+        367,
+        410
+      ],
+      "headTop": 60,
+      "headCenterX": 256,
+      "anchor": [
+        256,
+        436
+      ],
+      "bytes": 123935
+    }
+  ]
+}

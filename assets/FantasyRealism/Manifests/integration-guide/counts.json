@@ -1,0 +1,19 @@
+{
+  "status": "asset candidates staged; no integration/deployment",
+  "total_new_art_positions": 559,
+  "counts": {
+    "base_forms": 30,
+    "base_poses": 120,
+    "costume_idles_stage1": 16,
+    "costume_idles_advanced": 44,
+    "costume_poses_stage1": 64,
+    "costume_poses_casual_standard_advanced": 64,
+    "costume_poses_battle_mythic_advanced": 112,
+    "default_habitats": 10,
+    "reward_backdrops_refreshed": 11,
+    "discovery_icons": 8,
+    "paid_emblems": 32,
+    "atlas_active_frame_positions": 48
+  },
+  "retained_reward_backdrops": 5
+}

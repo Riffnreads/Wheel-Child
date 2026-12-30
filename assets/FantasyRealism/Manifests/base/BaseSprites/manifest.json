@@ -1,0 +1,1057 @@
+{
+  "status": "candidate sprite masters, not integrated",
+  "speciesCount": 8,
+  "formCount": 30,
+  "sprites": [
+    {
+      "species": "cat",
+      "visibleStage": 1,
+      "path": "sprites/cat-stage-1.png",
+      "originalSourceSize": [
+        1536,
+        1024
+      ],
+      "extractedBounds": [
+        92,
+        15,
+        431,
+        476
+      ],
+      "extractedResolution": [
+        339,
+        461
+      ],
+      "canvas": [
+        768,
+        768
+      ],
+      "visibleBounds": [
+        133,
+        46,
+        635,
+        728
+      ],
+      "anchor": [
+        384,
+        728
+      ],
+      "sha256": "963ede6b689c97e42235ea92550f5dc4eedf74c295acc558f3c7810e211370f7",
+      "note": "Candidate base master; final application placement, costume/pose and runtime asset dimensions must be validated before swapping."
+    },
+    {
+      "species": "cat",
+      "visibleStage": 2,
+      "path": "sprites/cat-stage-2.png",
+      "originalSourceSize": [
+        1536,
+        1024
+      ],
+      "extractedBounds": [
+        545,
+        16,
+        953,
+        478
+      ],
+      "extractedResolution": [
+        408,
+        462
+      ],
+      "canvas": [
+        768,
+        768
+      ],
+      "visibleBounds": [
+        83,
+        46,
+        685,
+        728
+      ],
+      "anchor": [
+        384,
+        728
+      ],
+      "sha256": "fc533e89d3ed9591e247cd2960e2daaea27d3212ccfd3cdb2db896358adcb837",
+      "note": "Candidate base master; final application placement, costume/pose and runtime asset dimensions must be validated before swapping."
+    },
+    {
+      "species": "cat",
+      "visibleStage": 3,
+      "path": "sprites/cat-stage-3.png",
+      "originalSourceSize": [
+        1536,
+        1024
+      ],
+      "extractedBounds": [
+        1035,
+        10,
+        1486,
+        488
+      ],
+      "extractedResolution": [
+        451,
+        478
+      ],
+      "canvas": [
+        768,
+        768
+      ],
+      "visibleBounds": [
+        62,
+        46,
+        705,
+        728
+      ],
+      "anchor": [
+        384,
+        728
+      ],
+      "sha256": "388e7e402578205b7b458a3d00c8d7e60e9512a8fbdb37bcc5556c7d6820bedc",
+      "note": "Candidate base master; final application placement, costume/pose and runtime asset dimensions must be validated before swapping."
+    },
+    {
+      "species": "otter",
+      "visibleStage": 1,
+      "path": "sprites/otter-stage-1.png",
+      "originalSourceSize": [
+        1536,
+        1024
+      ],
+      "extractedBounds": [
+        69,
+        545,
+        450,
+        979
+      ],
+      "extractedResolution": [
+        381,
+        434
+      ],
+      "canvas": [
+        768,
+        768
+      ],
+      "visibleBounds": [
+        84,
+        46,
+        683,
+        728
+      ],
+      "anchor": [
+        384,
+        728
+      ],
+      "sha256": "5ac802810b3be5703a338fdcd8be6a86fa91640934a82ddf0b432c21b7ddc67e",
+      "note": "Candidate base master; final application placement, costume/pose and runtime asset dimensions must be validated before swapping."
+    },
+    {
+      "species": "otter",
+      "visibleStage": 2,
+      "path": "sprites/otter-stage-2.png",
+      "originalSourceSize": [
+        1536,
+        1024
+      ],
+      "extractedBounds": [
+        538,
+        526,
+        957,
+        984
+      ],
+      "extractedResolution": [
+        419,
+        458
+      ],
+      "canvas": [
+        768,
+        768
+      ],
+      "visibleBounds": [
+        72,
+        46,
+        696,
+        728
+      ],
+      "anchor": [
+        384,
+        728
+      ],
+      "sha256": "f248928efa5934dd4a7b266b4ec657ba4944f819f9972ff7b00fd33488f09b6e",
+      "note": "Candidate base master; final application placement, costume/pose and runtime asset dimensions must be validated before swapping."
+    },
+    {
+      "species": "otter",
+      "visibleStage": 3,
+      "path": "sprites/otter-stage-3.png",
+      "originalSourceSize": [
+        1536,
+        1024
+      ],
+      "extractedBounds": [
+        1028,
+        515,
+        1499,
+        1002
+      ],
+      "extractedResolution": [
+        471,
+        487
+      ],
+      "canvas": [
+        768,
+        768
+      ],
+      "visibleBounds": [
+        54,
+        46,
+        714,
+        728
+      ],
+      "anchor": [
+        384,
+        728
+      ],
+      "sha256": "cfffc281f1ab72a1fecf477a8116e183f5a2fa40c30e3bf4469a1ade738a701d",
+      "note": "Candidate base master; final application placement, costume/pose and runtime asset dimensions must be validated before swapping."
+    },
+    {
+      "species": "wolf",
+      "visibleStage": 1,
+      "path": "sprites/wolf-stage-1.png",
+      "originalSourceSize": [
+        1536,
+        1024
+      ],
+      "extractedBounds": [
+        75,
+        36,
+        402,
+        458
+      ],
+      "extractedResolution": [
+        327,
+        422
+      ],
+      "canvas": [
+        768,
+        768
+      ],
+      "visibleBounds": [
+        120,
+        46,
+        648,
+        728
+      ],
+      "anchor": [
+        384,
+        728
+      ],
+      "sha256": "bc1c6b7e6d4e54e566950fce3a06886ddb4a36ab58993c63eec420c106f96032",
+      "note": "Candidate base master; final application placement, costume/pose and runtime asset dimensions must be validated before swapping."
+    },
+    {
+      "species": "wolf",
+      "visibleStage": 2,
+      "path": "sprites/wolf-stage-2.png",
+      "originalSourceSize": [
+        1536,
+        1024
+      ],
+      "extractedBounds": [
+        527,
+        35,
+        904,
+        477
+      ],
+      "extractedResolution": [
+        377,
+        442
+      ],
+      "canvas": [
+        768,
+        768
+      ],
+      "visibleBounds": [
+        93,
+        46,
+        675,
+        728
+      ],
+      "anchor": [
+        384,
+        728
+      ],
+      "sha256": "9f59d6be42facb16e070f73ea22af8bafd80045d199ab3cff90afe50d2535ee0",
+      "note": "Candidate base master; final application placement, costume/pose and runtime asset dimensions must be validated before swapping."
+    },
+    {
+      "species": "wolf",
+      "visibleStage": 3,
+      "path": "sprites/wolf-stage-3.png",
+      "originalSourceSize": [
+        1536,
+        1024
+      ],
+      "extractedBounds": [
+        1001,
+        34,
+        1506,
+        468
+      ],
+      "extractedResolution": [
+        505,
+        434
+      ],
+      "canvas": [
+        768,
+        768
+      ],
+      "visibleBounds": [
+        39,
+        135,
+        729,
+        728
+      ],
+      "anchor": [
+        384,
+        728
+      ],
+      "sha256": "c0f9091eeaafa78c1aa28aab2599757fffa667d1c6fec719457eeb99ddbfe1cb",
+      "note": "Candidate base master; final application placement, costume/pose and runtime asset dimensions must be validated before swapping."
+    },
+    {
+      "species": "griffin",
+      "visibleStage": 1,
+      "path": "sprites/griffin-stage-1.png",
+      "originalSourceSize": [
+        1536,
+        1024
+      ],
+      "extractedBounds": [
+        29,
+        551,
+        402,
+        978
+      ],
+      "extractedResolution": [
+        373,
+        427
+      ],
+      "canvas": [
+        768,
+        768
+      ],
+      "visibleBounds": [
+        86,
+        46,
+        682,
+        728
+      ],
+      "anchor": [
+        384,
+        728
+      ],
+      "sha256": "b1ea902ea06c08d2e7a637e94b3a7e4a83265befeaf6547e2e269df8c0ae2f0c",
+      "note": "Candidate base master; final application placement, costume/pose and runtime asset dimensions must be validated before swapping."
+    },
+    {
+      "species": "griffin",
+      "visibleStage": 2,
+      "path": "sprites/griffin-stage-2.png",
+      "originalSourceSize": [
+        1536,
+        1024
+      ],
+      "extractedBounds": [
+        476,
+        538,
+        933,
+        984
+      ],
+      "extractedResolution": [
+        457,
+        446
+      ],
+      "canvas": [
+        768,
+        768
+      ],
+      "visibleBounds": [
+        39,
+        55,
+        729,
+        728
+      ],
+      "anchor": [
+        384,
+        728
+      ],
+      "sha256": "4a07e494170da624b6701f40f17f72aec1621a51d980e002ef220b7c7946cb56",
+      "note": "Candidate base master; final application placement, costume/pose and runtime asset dimensions must be validated before swapping."
+    },
+    {
+      "species": "griffin",
+      "visibleStage": 3,
+      "path": "sprites/griffin-stage-3.png",
+      "originalSourceSize": [
+        1536,
+        1024
+      ],
+      "extractedBounds": [
+        978,
+        517,
+        1520,
+        996
+      ],
+      "extractedResolution": [
+        542,
+        479
+      ],
+      "canvas": [
+        768,
+        768
+      ],
+      "visibleBounds": [
+        39,
+        118,
+        729,
+        728
+      ],
+      "anchor": [
+        384,
+        728
+      ],
+      "sha256": "c88f0bd370ca9891e6678c1e8875f65994870b16ebffe86ef8d9750fb40598e6",
+      "note": "Candidate base master; final application placement, costume/pose and runtime asset dimensions must be validated before swapping."
+    },
+    {
+      "species": "phoenix",
+      "visibleStage": 1,
+      "path": "sprites/phoenix-stage-1.png",
+      "originalSourceSize": [
+        1536,
+        1024
+      ],
+      "extractedBounds": [
+        248,
+        18,
+        567,
+        463
+      ],
+      "extractedResolution": [
+        319,
+        445
+      ],
+      "canvas": [
+        768,
+        768
+      ],
+      "visibleBounds": [
+        139,
+        46,
+        628,
+        728
+      ],
+      "anchor": [
+        384,
+        728
+      ],
+      "sha256": "02d0d1fd17d3d5b33f03b971b07a757e288677b64c19e69fbb2de5e2c6e238f4",
+      "note": "Candidate base master; final application placement, costume/pose and runtime asset dimensions must be validated before swapping."
+    },
+    {
+      "species": "phoenix",
+      "visibleStage": 2,
+      "path": "sprites/phoenix-stage-2.png",
+      "originalSourceSize": [
+        1536,
+        1024
+      ],
+      "extractedBounds": [
+        851,
+        43,
+        1387,
+        450
+      ],
+      "extractedResolution": [
+        536,
+        407
+      ],
+      "canvas": [
+        768,
+        768
+      ],
+      "visibleBounds": [
+        39,
+        204,
+        729,
+        728
+      ],
+      "anchor": [
+        384,
+        728
+      ],
+      "sha256": "4036f3a58d79683c795cba03a50dbd1f526ddd268bbeee7a8a66e65a0a2f2054",
+      "note": "Candidate base master; final application placement, costume/pose and runtime asset dimensions must be validated before swapping."
+    },
+    {
+      "species": "phoenix",
+      "visibleStage": 3,
+      "path": "sprites/phoenix-stage-3.png",
+      "originalSourceSize": [
+        1536,
+        1024
+      ],
+      "extractedBounds": [
+        43,
+        498,
+        704,
+        985
+      ],
+      "extractedResolution": [
+        661,
+        487
+      ],
+      "canvas": [
+        768,
+        768
+      ],
+      "visibleBounds": [
+        39,
+        220,
+        729,
+        728
+      ],
+      "anchor": [
+        384,
+        728
+      ],
+      "sha256": "346790473bc3a4ccfb54f7e164cf3ec5c19505509ec501acb1ad8a73186b62a1",
+      "note": "Candidate base master; final application placement, costume/pose and runtime asset dimensions must be validated before swapping."
+    },
+    {
+      "species": "phoenix",
+      "visibleStage": 4,
+      "path": "sprites/phoenix-stage-4.png",
+      "originalSourceSize": [
+        1536,
+        1024
+      ],
+      "extractedBounds": [
+        774,
+        480,
+        1523,
+        997
+      ],
+      "extractedResolution": [
+        749,
+        517
+      ],
+      "canvas": [
+        768,
+        768
+      ],
+      "visibleBounds": [
+        39,
+        252,
+        729,
+        728
+      ],
+      "anchor": [
+        384,
+        728
+      ],
+      "sha256": "cc8dae441b25da0f9028faeb2a27c39beac392c15c1d01c42c101ac3febc3e2f",
+      "note": "Candidate base master; final application placement, costume/pose and runtime asset dimensions must be validated before swapping."
+    },
+    {
+      "species": "leviathan",
+      "visibleStage": 1,
+      "path": "sprites/leviathan-stage-1.png",
+      "originalSourceSize": [
+        1536,
+        1024
+      ],
+      "extractedBounds": [
+        85,
+        77,
+        435,
+        453
+      ],
+      "extractedResolution": [
+        350,
+        376
+      ],
+      "canvas": [
+        768,
+        768
+      ],
+      "visibleBounds": [
+        66,
+        46,
+        701,
+        728
+      ],
+      "anchor": [
+        384,
+        728
+      ],
+      "sha256": "286f8b8070baec2950066a7f2b4758e755bd29eede06047d4cda59407b709f67",
+      "note": "Candidate base master; final application placement, costume/pose and runtime asset dimensions must be validated before swapping."
+    },
+    {
+      "species": "leviathan",
+      "visibleStage": 2,
+      "path": "sprites/leviathan-stage-2.png",
+      "originalSourceSize": [
+        1536,
+        1024
+      ],
+      "extractedBounds": [
+        550,
+        100,
+        937,
+        432
+      ],
+      "extractedResolution": [
+        387,
+        332
+      ],
+      "canvas": [
+        768,
+        768
+      ],
+      "visibleBounds": [
+        39,
+        136,
+        729,
+        728
+      ],
+      "anchor": [
+        384,
+        728
+      ],
+      "sha256": "c09f60b354ab92c5b0084f9240b9e26e6c3ba7a327866416d3bbb6f58f29ff19",
+      "note": "Candidate base master; final application placement, costume/pose and runtime asset dimensions must be validated before swapping."
+    },
+    {
+      "species": "leviathan",
+      "visibleStage": 3,
+      "path": "sprites/leviathan-stage-3.png",
+      "originalSourceSize": [
+        1536,
+        1024
+      ],
+      "extractedBounds": [
+        1039,
+        15,
+        1507,
+        473
+      ],
+      "extractedResolution": [
+        468,
+        458
+      ],
+      "canvas": [
+        768,
+        768
+      ],
+      "visibleBounds": [
+        39,
+        53,
+        729,
+        728
+      ],
+      "anchor": [
+        384,
+        728
+      ],
+      "sha256": "9532b7ed621fcab667e3aeab970200db6d8bfc7c59c454e95419f41e3702293b",
+      "note": "Candidate base master; final application placement, costume/pose and runtime asset dimensions must be validated before swapping."
+    },
+    {
+      "species": "leviathan",
+      "visibleStage": 4,
+      "path": "sprites/leviathan-stage-4.png",
+      "originalSourceSize": [
+        1536,
+        1024
+      ],
+      "extractedBounds": [
+        20,
+        516,
+        507,
+        1011
+      ],
+      "extractedResolution": [
+        487,
+        495
+      ],
+      "canvas": [
+        768,
+        768
+      ],
+      "visibleBounds": [
+        48,
+        46,
+        719,
+        728
+      ],
+      "anchor": [
+        384,
+        728
+      ],
+      "sha256": "e79691f1d1f0019264be8ba260a1650005387d613a1a5e9fc673661e587fb9ab",
+      "note": "Candidate base master; final application placement, costume/pose and runtime asset dimensions must be validated before swapping."
+    },
+    {
+      "species": "leviathan",
+      "visibleStage": 5,
+      "path": "sprites/leviathan-stage-5.png",
+      "originalSourceSize": [
+        1536,
+        1024
+      ],
+      "extractedBounds": [
+        517,
+        511,
+        1031,
+        1016
+      ],
+      "extractedResolution": [
+        514,
+        505
+      ],
+      "canvas": [
+        768,
+        768
+      ],
+      "visibleBounds": [
+        39,
+        50,
+        729,
+        728
+      ],
+      "anchor": [
+        384,
+        728
+      ],
+      "sha256": "b7c3415698ba204d68c0cb7112dd3061dd594c69fdbb6db9c55055553024c6b1",
+      "note": "Candidate base master; final application placement, costume/pose and runtime asset dimensions must be validated before swapping."
+    },
+    {
+      "species": "behemoth",
+      "visibleStage": 1,
+      "path": "sprites/behemoth-stage-1.png",
+      "originalSourceSize": [
+        1536,
+        1024
+      ],
+      "extractedBounds": [
+        88,
+        112,
+        405,
+        432
+      ],
+      "extractedResolution": [
+        317,
+        320
+      ],
+      "canvas": [
+        768,
+        768
+      ],
+      "visibleBounds": [
+        46,
+        46,
+        722,
+        728
+      ],
+      "anchor": [
+        384,
+        728
+      ],
+      "sha256": "507ac9d86d1f0d8e81394185ebe0366981997c02ba88fb739e28ced602d15bd1",
+      "note": "Candidate base master; final application placement, costume/pose and runtime asset dimensions must be validated before swapping."
+    },
+    {
+      "species": "behemoth",
+      "visibleStage": 2,
+      "path": "sprites/behemoth-stage-2.png",
+      "originalSourceSize": [
+        1536,
+        1024
+      ],
+      "extractedBounds": [
+        564,
+        101,
+        930,
+        429
+      ],
+      "extractedResolution": [
+        366,
+        328
+      ],
+      "canvas": [
+        768,
+        768
+      ],
+      "visibleBounds": [
+        39,
+        110,
+        729,
+        728
+      ],
+      "anchor": [
+        384,
+        728
+      ],
+      "sha256": "cff15ba46e107852cbfdb51d939e1ba2ec0c4fc8bf630b4a834a51e574fa4876",
+      "note": "Candidate base master; final application placement, costume/pose and runtime asset dimensions must be validated before swapping."
+    },
+    {
+      "species": "behemoth",
+      "visibleStage": 3,
+      "path": "sprites/behemoth-stage-3.png",
+      "originalSourceSize": [
+        1536,
+        1024
+      ],
+      "extractedBounds": [
+        1053,
+        86,
+        1498,
+        429
+      ],
+      "extractedResolution": [
+        445,
+        343
+      ],
+      "canvas": [
+        768,
+        768
+      ],
+      "visibleBounds": [
+        39,
+        196,
+        729,
+        728
+      ],
+      "anchor": [
+        384,
+        728
+      ],
+      "sha256": "b219af291119b40399ad5b6d066ebf5b0d198b128f01de87f1139c701bd00cdf",
+      "note": "Candidate base master; final application placement, costume/pose and runtime asset dimensions must be validated before swapping."
+    },
+    {
+      "species": "behemoth",
+      "visibleStage": 4,
+      "path": "sprites/behemoth-stage-4.png",
+      "originalSourceSize": [
+        1536,
+        1024
+      ],
+      "extractedBounds": [
+        28,
+        568,
+        507,
+        946
+      ],
+      "extractedResolution": [
+        479,
+        378
+      ],
+      "canvas": [
+        768,
+        768
+      ],
+      "visibleBounds": [
+        39,
+        183,
+        729,
+        728
+      ],
+      "anchor": [
+        384,
+        728
+      ],
+      "sha256": "724eb51773e7da7251a1bf67317012902b5f8c518daf557a63cbbe1494826653",
+      "note": "Candidate base master; final application placement, costume/pose and runtime asset dimensions must be validated before swapping."
+    },
+    {
+      "species": "behemoth",
+      "visibleStage": 5,
+      "path": "sprites/behemoth-stage-5.png",
+      "originalSourceSize": [
+        1536,
+        1024
+      ],
+      "extractedBounds": [
+        515,
+        526,
+        1087,
+        952
+      ],
+      "extractedResolution": [
+        572,
+        426
+      ],
+      "canvas": [
+        768,
+        768
+      ],
+      "visibleBounds": [
+        39,
+        214,
+        729,
+        728
+      ],
+      "anchor": [
+        384,
+        728
+      ],
+      "sha256": "39847f6051f5658402552f740479e3e38948dc81aadf0175eb766ea6ff93dddd",
+      "note": "Candidate base master; final application placement, costume/pose and runtime asset dimensions must be validated before swapping."
+    },
+    {
+      "species": "dragon",
+      "visibleStage": 1,
+      "path": "sprites/dragon-stage-1.png",
+      "originalSourceSize": [
+        1536,
+        1024
+      ],
+      "extractedBounds": [
+        224,
+        48,
+        592,
+        438
+      ],
+      "extractedResolution": [
+        368,
+        390
+      ],
+      "canvas": [
+        768,
+        768
+      ],
+      "visibleBounds": [
+        62,
+        46,
+        706,
+        728
+      ],
+      "anchor": [
+        384,
+        728
+      ],
+      "sha256": "dc6c89f382e43ee2af266f9380652158410879ffdd4881decfc4b223bab75f17",
+      "note": "Candidate base master; final application placement, costume/pose and runtime asset dimensions must be validated before swapping."
+    },
+    {
+      "species": "dragon",
+      "visibleStage": 2,
+      "path": "sprites/dragon-stage-2.png",
+      "originalSourceSize": [
+        1536,
+        1024
+      ],
+      "extractedBounds": [
+        885,
+        70,
+        1348,
+        423
+      ],
+      "extractedResolution": [
+        463,
+        353
+      ],
+      "canvas": [
+        768,
+        768
+      ],
+      "visibleBounds": [
+        39,
+        202,
+        729,
+        728
+      ],
+      "anchor": [
+        384,
+        728
+      ],
+      "sha256": "372d8c889b004d2ee9c7918b66a4844baae427a7b03ce9de47ebb78916ef6a46",
+      "note": "Candidate base master; final application placement, costume/pose and runtime asset dimensions must be validated before swapping."
+    },
+    {
+      "species": "dragon",
+      "visibleStage": 3,
+      "path": "sprites/dragon-stage-3.png",
+      "originalSourceSize": [
+        1536,
+        1024
+      ],
+      "extractedBounds": [
+        94,
+        534,
+        671,
+        954
+      ],
+      "extractedResolution": [
+        577,
+        420
+      ],
+      "canvas": [
+        768,
+        768
+      ],
+      "visibleBounds": [
+        39,
+        226,
+        729,
+        728
+      ],
+      "anchor": [
+        384,
+        728
+      ],
+      "sha256": "d9e7cb259adb8efbc76e076ad73638f63b02dec4d580a6663b1c7b2c28de9a6f",
+      "note": "Candidate base master; final application placement, costume/pose and runtime asset dimensions must be validated before swapping."
+    },
+    {
+      "species": "dragon",
+      "visibleStage": 4,
+      "path": "sprites/dragon-stage-4.png",
+      "originalSourceSize": [
+        1536,
+        1024
+      ],
+      "extractedBounds": [
+        794,
+        512,
+        1467,
+        971
+      ],
+      "extractedResolution": [
+        673,
+        459
+      ],
+      "canvas": [
+        768,
+        768
+      ],
+      "visibleBounds": [
+        39,
+        257,
+        729,
+        728
+      ],
+      "anchor": [
+        384,
+        728
+      ],
+      "sha256": "0dd9f2d5abe9662d402ffa18d2856f239d3157d95bb5fc7b2aef8338eef88474",
+      "note": "Candidate base master; final application placement, costume/pose and runtime asset dimensions must be validated before swapping."
+    }
+  ]
+}

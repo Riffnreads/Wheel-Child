@@ -1,0 +1,221 @@
+{
+  "status": "visual assets only, not integrated",
+  "icons": [
+    {
+      "id": "cat",
+      "label": "Kitten",
+      "path": "icons/cat.png",
+      "sourceSprite": "fantasy-realistic-base/sprites/cat-stage-1.png",
+      "sourceSpriteSHA256": "963ede6b689c97e42235ea92550f5dc4eedf74c295acc558f3c7810e211370f7",
+      "sourceHabitat": "fantasy-realistic-habitats/final/cat.webp",
+      "sourceHabitatSHA256": "6783f383c28fb95c5e438d56ff7d534c92403817adc377cae0e711cb616024e3",
+      "priorIcon": "overnight-wheel-child/icon-previews/cat.png",
+      "priorIconSHA256": "8b3b844cef5e07c5b997d0492bb9fd92723cf9595a1264bc018737a5b9531410",
+      "sha256": "efbb3711cad5f75b7583dab0a51bf3ef8ebe22824a05ac11c03483cfb1080185",
+      "dimension": [
+        512,
+        512
+      ],
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "cornerAlpha": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "unlock": "preserve existing discovery logic"
+    },
+    {
+      "id": "otter-pup",
+      "label": "Otter",
+      "path": "icons/otter-pup.png",
+      "sourceSprite": "fantasy-realistic-base/sprites/otter-stage-1.png",
+      "sourceSpriteSHA256": "5ac802810b3be5703a338fdcd8be6a86fa91640934a82ddf0b432c21b7ddc67e",
+      "sourceHabitat": "fantasy-realistic-habitats/final/otter-pup.webp",
+      "sourceHabitatSHA256": "693a6e6e1821f9858b1bcd8531032af403e6ac7fb9b248288402ee3fb51a47d0",
+      "priorIcon": "overnight-wheel-child/icon-previews/otter-pup.png",
+      "priorIconSHA256": "6ac23ced6d673b349533365da8e3749991b753c3bcffa195381012cf775612d3",
+      "sha256": "e597fb6a5b5660b2f5c2df34c353fce34ce74c5adc9c781973c4ad31c39fc547",
+      "dimension": [
+        512,
+        512
+      ],
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "cornerAlpha": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "unlock": "preserve existing discovery logic"
+    },
+    {
+      "id": "wolf",
+      "label": "Wolf",
+      "path": "icons/wolf.png",
+      "sourceSprite": "fantasy-realistic-base/sprites/wolf-stage-1.png",
+      "sourceSpriteSHA256": "bc1c6b7e6d4e54e566950fce3a06886ddb4a36ab58993c63eec420c106f96032",
+      "sourceHabitat": "fantasy-realistic-habitats/final/wolf.webp",
+      "sourceHabitatSHA256": "47f04b85e48c6aef8c9996c9cd37b9c4846fb1f5229132ab8d70b105241c966a",
+      "priorIcon": "overnight-wheel-child/icon-previews/wolf.png",
+      "priorIconSHA256": "358b08d87e8f72680298500b8c8defa4ed3f304852cac7f5e41650f8f9207158",
+      "sha256": "1077bf1da8b623bf3e58957203558a905864b3df46e881de40f02e3294209989",
+      "dimension": [
+        512,
+        512
+      ],
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "cornerAlpha": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "unlock": "preserve existing discovery logic"
+    },
+    {
+      "id": "griffin",
+      "label": "Griffin",
+      "path": "icons/griffin.png",
+      "sourceSprite": "fantasy-realistic-base/sprites/griffin-stage-1.png",
+      "sourceSpriteSHA256": "b1ea902ea06c08d2e7a637e94b3a7e4a83265befeaf6547e2e269df8c0ae2f0c",
+      "sourceHabitat": "fantasy-realistic-habitats/final/griffin.webp",
+      "sourceHabitatSHA256": "c763e50a13de1746845b8cbd6ab67dd68ff6bb9ef6a765486cbede443b928cea",
+      "priorIcon": "overnight-wheel-child/icon-previews/griffin.png",
+      "priorIconSHA256": "6d5b09cf894791a1531fd87437c3368ac06af1d0294118ed4d5f182de24d4177",
+      "sha256": "62cd94553a126c86d049017df22cd85a0a391a84dcd186438f716125fa1c4f14",
+      "dimension": [
+        512,
+        512
+      ],
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "cornerAlpha": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "unlock": "preserve existing discovery logic"
+    },
+    {
+      "id": "dragon",
+      "label": "Dragon",
+      "path": "icons/dragon.png",
+      "sourceSprite": "fantasy-realistic-base/sprites/dragon-stage-1.png",
+      "sourceSpriteSHA256": "dc6c89f382e43ee2af266f9380652158410879ffdd4881decfc4b223bab75f17",
+      "sourceHabitat": "fantasy-realistic-habitats/final/dragon.webp",
+      "sourceHabitatSHA256": "91e78060c82bbcdc627286f1fba5237dc588ab893e2027298f26db33d9ac400a",
+      "priorIcon": "overnight-wheel-child/icon-previews/dragon.png",
+      "priorIconSHA256": "39307911d1b76b8b9617472cae2e17036247e3e865752b2784440f7cadfba5e3",
+      "sha256": "ba1112893e1b252745576f2d61f98d1287e7ce5abba070046ce70f165e616361",
+      "dimension": [
+        512,
+        512
+      ],
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "cornerAlpha": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "unlock": "preserve existing discovery logic"
+    },
+    {
+      "id": "phoenix",
+      "label": "Phoenix",
+      "path": "icons/phoenix.png",
+      "sourceSprite": "fantasy-realistic-base/sprites/phoenix-stage-1.png",
+      "sourceSpriteSHA256": "02d0d1fd17d3d5b33f03b971b07a757e288677b64c19e69fbb2de5e2c6e238f4",
+      "sourceHabitat": "fantasy-realistic-habitats/final/phoenix.webp",
+      "sourceHabitatSHA256": "753ad906369e25628a0c294b436e176f173c64ce94ef68f29220b282177e488b",
+      "priorIcon": "overnight-wheel-child/icon-previews/phoenix.png",
+      "priorIconSHA256": "726ce032e6ddd8a6959b5d78bf3612ce3c1ca5916853fe3e1b4b7974eb6b77aa",
+      "sha256": "d1f89f40883575be4f546d964f162d8303ad1b9c7269f525577d11eb38658f1d",
+      "dimension": [
+        512,
+        512
+      ],
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "cornerAlpha": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "unlock": "preserve existing discovery logic"
+    },
+    {
+      "id": "leviathan",
+      "label": "Leviathan",
+      "path": "icons/leviathan.png",
+      "sourceSprite": "fantasy-realistic-base/sprites/leviathan-stage-1.png",
+      "sourceSpriteSHA256": "286f8b8070baec2950066a7f2b4758e755bd29eede06047d4cda59407b709f67",
+      "sourceHabitat": "fantasy-realistic-habitats/final/leviathan.webp",
+      "sourceHabitatSHA256": "a74f4f406844dc913973a3ee440b0cff1d74ba391ef8c10006fce22f9dc1bd4d",
+      "priorIcon": "overnight-wheel-child/icon-previews/leviathan.png",
+      "priorIconSHA256": "e0a0d92877d1e8cc9910695a83454881ae0aeb7fb818bf4f02ca5031c31b54e4",
+      "sha256": "8d849590e6dd3e2b5629bf8a961cc67c0f5ff88fd3c472e5be3d5f580e40f79f",
+      "dimension": [
+        512,
+        512
+      ],
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "cornerAlpha": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "unlock": "preserve existing discovery logic"
+    },
+    {
+      "id": "behemoth",
+      "label": "Stoneborn Calf",
+      "path": "icons/behemoth.png",
+      "sourceSprite": "fantasy-realistic-base/sprites/behemoth-stage-1.png",
+      "sourceSpriteSHA256": "507ac9d86d1f0d8e81394185ebe0366981997c02ba88fb739e28ced602d15bd1",
+      "sourceHabitat": "fantasy-realistic-habitats/final/behemoth.webp",
+      "sourceHabitatSHA256": "114ec37d731b85f16619269c6f73a4d3ca47f266010a22d3b244156d4f1f369e",
+      "priorIcon": "overnight-wheel-child/icon-previews/behemoth.png",
+      "priorIconSHA256": "b0389b2bb12457bb91b905e03cbabb14dd28a29a1f4dfbb92b9676ef6c2f8845",
+      "sha256": "8b861908d35f1cb613ec82467d06450db8a6617b0505950b3a441136c2051129",
+      "dimension": [
+        512,
+        512
+      ],
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "cornerAlpha": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "unlock": "existing legitimate discovery only; no changed behavior or grant"
+    }
+  ]
+}

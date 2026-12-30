@@ -1,0 +1,2570 @@
+{
+  "status": "Candidate Stage2\u20133 Casual and Standard costume poses, no integration; keep current IDs prices ownership and discovery logic",
+  "count": 64,
+  "poseCountPerCostume": 4,
+  "costumes": 16,
+  "priceTokens": 300,
+  "ownership": "One unlock per species set across all stages; shared purchase grants persistent entitlements to current group members. No new costume IDs.",
+  "poses": [
+    {
+      "species": "cat",
+      "costumeId": "royal-archivist",
+      "collectionId": "collection-i",
+      "visibleStage": 2,
+      "pose": "blink",
+      "path": "sprites/cat/royal-archivist/stage-2/blink.png",
+      "existingRepoPath": "assets/Costumes/cat/royal-archivist/stage-2/blink.png",
+      "sourceSheet": "sheets/cat-2.png",
+      "sourceImageId": "0775c8f4-346d-4b6a-838b-dd75a589f511",
+      "authorizedIdle": "sprites/cat/royal-archivist/stage-2/idle.png",
+      "idleSha256": "a20db4fc8288cdf2b8dca492f59835e196823b2da24c204bed83926310142ae9",
+      "canvas": [
+        768,
+        768
+      ],
+      "logicalBaseCanvas": [
+        768,
+        768
+      ],
+      "logicalAnchor": [
+        384,
+        728
+      ],
+      "alphaBounds": [
+        71,
+        21,
+        682,
+        725
+      ],
+      "coreBottomDeltaPx": 0,
+      "lowerCentroidDeltaPx": -0.393,
+      "scaleApplied": 1.86301,
+      "sha256": "f2d00387314972b207fa3dad3706f51e941b4c3c0f32d5ecab81333401b2b645",
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "note": "Preserve exact logical anchor at base scale; do not normalize to image bounds. Candidate artwork, runtime validation needed."
+    },
+    {
+      "species": "cat",
+      "costumeId": "royal-archivist",
+      "collectionId": "collection-i",
+      "visibleStage": 2,
+      "pose": "pet",
+      "path": "sprites/cat/royal-archivist/stage-2/pet.png",
+      "existingRepoPath": "assets/Costumes/cat/royal-archivist/stage-2/pet.png",
+      "sourceSheet": "sheets/cat-2.png",
+      "sourceImageId": "0775c8f4-346d-4b6a-838b-dd75a589f511",
+      "authorizedIdle": "sprites/cat/royal-archivist/stage-2/idle.png",
+      "idleSha256": "a20db4fc8288cdf2b8dca492f59835e196823b2da24c204bed83926310142ae9",
+      "canvas": [
+        768,
+        768
+      ],
+      "logicalBaseCanvas": [
+        768,
+        768
+      ],
+      "logicalAnchor": [
+        384,
+        728
+      ],
+      "alphaBounds": [
+        69,
+        23,
+        688,
+        727
+      ],
+      "coreBottomDeltaPx": 0,
+      "lowerCentroidDeltaPx": 0.21,
+      "scaleApplied": 1.86301,
+      "sha256": "56c4a1c6655c26574a8fbf86f06c70b1a6cdfcf6242c941cd74722cd7fc71f98",
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "note": "Preserve exact logical anchor at base scale; do not normalize to image bounds. Candidate artwork, runtime validation needed."
+    },
+    {
+      "species": "cat",
+      "costumeId": "royal-archivist",
+      "collectionId": "collection-i",
+      "visibleStage": 2,
+      "pose": "play",
+      "path": "sprites/cat/royal-archivist/stage-2/play.png",
+      "existingRepoPath": "assets/Costumes/cat/royal-archivist/stage-2/play.png",
+      "sourceSheet": "sheets/cat-2.png",
+      "sourceImageId": "0775c8f4-346d-4b6a-838b-dd75a589f511",
+      "authorizedIdle": "sprites/cat/royal-archivist/stage-2/idle.png",
+      "idleSha256": "a20db4fc8288cdf2b8dca492f59835e196823b2da24c204bed83926310142ae9",
+      "canvas": [
+        768,
+        768
+      ],
+      "logicalBaseCanvas": [
+        768,
+        768
+      ],
+      "logicalAnchor": [
+        384,
+        728
+      ],
+      "alphaBounds": [
+        42,
+        61,
+        707,
+        724
+      ],
+      "coreBottomDeltaPx": 0,
+      "lowerCentroidDeltaPx": -0.328,
+      "scaleApplied": 1.86301,
+      "sha256": "f4127ab4465d716d709d22c988d286135a400ac74e5615324081747af4d8e154",
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "note": "Preserve exact logical anchor at base scale; do not normalize to image bounds. Candidate artwork, runtime validation needed."
+    },
+    {
+      "species": "cat",
+      "costumeId": "royal-archivist",
+      "collectionId": "collection-i",
+      "visibleStage": 2,
+      "pose": "feed",
+      "path": "sprites/cat/royal-archivist/stage-2/feed.png",
+      "existingRepoPath": "assets/Costumes/cat/royal-archivist/stage-2/feed.png",
+      "sourceSheet": "sheets/cat-2.png",
+      "sourceImageId": "0775c8f4-346d-4b6a-838b-dd75a589f511",
+      "authorizedIdle": "sprites/cat/royal-archivist/stage-2/idle.png",
+      "idleSha256": "a20db4fc8288cdf2b8dca492f59835e196823b2da24c204bed83926310142ae9",
+      "canvas": [
+        768,
+        768
+      ],
+      "logicalBaseCanvas": [
+        768,
+        768
+      ],
+      "logicalAnchor": [
+        384,
+        728
+      ],
+      "alphaBounds": [
+        47,
+        195,
+        729,
+        726
+      ],
+      "coreBottomDeltaPx": 0,
+      "lowerCentroidDeltaPx": -0.469,
+      "scaleApplied": 1.86301,
+      "sha256": "f67c776f8fde72707fb86c3acc1e4f14985e8d4b7e46e553578f0b316faedcce",
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "note": "Preserve exact logical anchor at base scale; do not normalize to image bounds. Candidate artwork, runtime validation needed."
+    },
+    {
+      "species": "cat",
+      "costumeId": "starlit-sorcerer",
+      "collectionId": "collection-ii",
+      "visibleStage": 2,
+      "pose": "blink",
+      "path": "sprites/cat/starlit-sorcerer/stage-2/blink.png",
+      "existingRepoPath": "assets/Costumes/cat/starlit-sorcerer/stage-2/blink.png",
+      "sourceSheet": "sheets/cat-2.png",
+      "sourceImageId": "0775c8f4-346d-4b6a-838b-dd75a589f511",
+      "authorizedIdle": "sprites/cat/starlit-sorcerer/stage-2/idle.png",
+      "idleSha256": "99d35f694170565537b956a44cfec17e5c1bf0b849631a65b80ae4bdc679afdf",
+      "canvas": [
+        768,
+        768
+      ],
+      "logicalBaseCanvas": [
+        768,
+        768
+      ],
+      "logicalAnchor": [
+        384,
+        728
+      ],
+      "alphaBounds": [
+        96,
+        78,
+        629,
+        724
+      ],
+      "coreBottomDeltaPx": 0,
+      "lowerCentroidDeltaPx": 0.382,
+      "scaleApplied": 1.61059,
+      "sha256": "3ce188e3244316448006e2a269a628e7d0e531dbe4561dd3cc9595f24413a61e",
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "note": "Preserve exact logical anchor at base scale; do not normalize to image bounds. Candidate artwork, runtime validation needed."
+    },
+    {
+      "species": "cat",
+      "costumeId": "starlit-sorcerer",
+      "collectionId": "collection-ii",
+      "visibleStage": 2,
+      "pose": "pet",
+      "path": "sprites/cat/starlit-sorcerer/stage-2/pet.png",
+      "existingRepoPath": "assets/Costumes/cat/starlit-sorcerer/stage-2/pet.png",
+      "sourceSheet": "sheets/cat-2.png",
+      "sourceImageId": "0775c8f4-346d-4b6a-838b-dd75a589f511",
+      "authorizedIdle": "sprites/cat/starlit-sorcerer/stage-2/idle.png",
+      "idleSha256": "99d35f694170565537b956a44cfec17e5c1bf0b849631a65b80ae4bdc679afdf",
+      "canvas": [
+        768,
+        768
+      ],
+      "logicalBaseCanvas": [
+        768,
+        768
+      ],
+      "logicalAnchor": [
+        384,
+        728
+      ],
+      "alphaBounds": [
+        99,
+        80,
+        637,
+        724
+      ],
+      "coreBottomDeltaPx": 0,
+      "lowerCentroidDeltaPx": 0.194,
+      "scaleApplied": 1.61059,
+      "sha256": "c5ae50b4033b966f12a87f27bee3195073d019e853d046a8489700d72ff9072f",
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "note": "Preserve exact logical anchor at base scale; do not normalize to image bounds. Candidate artwork, runtime validation needed."
+    },
+    {
+      "species": "cat",
+      "costumeId": "starlit-sorcerer",
+      "collectionId": "collection-ii",
+      "visibleStage": 2,
+      "pose": "play",
+      "path": "sprites/cat/starlit-sorcerer/stage-2/play.png",
+      "existingRepoPath": "assets/Costumes/cat/starlit-sorcerer/stage-2/play.png",
+      "sourceSheet": "sheets/cat-2.png",
+      "sourceImageId": "0775c8f4-346d-4b6a-838b-dd75a589f511",
+      "authorizedIdle": "sprites/cat/starlit-sorcerer/stage-2/idle.png",
+      "idleSha256": "99d35f694170565537b956a44cfec17e5c1bf0b849631a65b80ae4bdc679afdf",
+      "canvas": [
+        768,
+        768
+      ],
+      "logicalBaseCanvas": [
+        768,
+        768
+      ],
+      "logicalAnchor": [
+        384,
+        728
+      ],
+      "alphaBounds": [
+        77,
+        99,
+        654,
+        724
+      ],
+      "coreBottomDeltaPx": 0,
+      "lowerCentroidDeltaPx": -0.357,
+      "scaleApplied": 1.61059,
+      "sha256": "2c64d8b8b6eafa743f9774e0b75f60dffdb8339a65c991819a5581e823e3e069",
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "note": "Preserve exact logical anchor at base scale; do not normalize to image bounds. Candidate artwork, runtime validation needed."
+    },
+    {
+      "species": "cat",
+      "costumeId": "starlit-sorcerer",
+      "collectionId": "collection-ii",
+      "visibleStage": 2,
+      "pose": "feed",
+      "path": "sprites/cat/starlit-sorcerer/stage-2/feed.png",
+      "existingRepoPath": "assets/Costumes/cat/starlit-sorcerer/stage-2/feed.png",
+      "sourceSheet": "sheets/cat-2.png",
+      "sourceImageId": "0775c8f4-346d-4b6a-838b-dd75a589f511",
+      "authorizedIdle": "sprites/cat/starlit-sorcerer/stage-2/idle.png",
+      "idleSha256": "99d35f694170565537b956a44cfec17e5c1bf0b849631a65b80ae4bdc679afdf",
+      "canvas": [
+        768,
+        768
+      ],
+      "logicalBaseCanvas": [
+        768,
+        768
+      ],
+      "logicalAnchor": [
+        384,
+        728
+      ],
+      "alphaBounds": [
+        81,
+        192,
+        672,
+        725
+      ],
+      "coreBottomDeltaPx": 0,
+      "lowerCentroidDeltaPx": -0.099,
+      "scaleApplied": 1.61059,
+      "sha256": "c54170684258988f86534eec44f8d3315021b162610596fc9ceb973de9e33ae9",
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "note": "Preserve exact logical anchor at base scale; do not normalize to image bounds. Candidate artwork, runtime validation needed."
+    },
+    {
+      "species": "cat",
+      "costumeId": "royal-archivist",
+      "collectionId": "collection-i",
+      "visibleStage": 3,
+      "pose": "blink",
+      "path": "sprites/cat/royal-archivist/stage-3/blink.png",
+      "existingRepoPath": "assets/Costumes/cat/royal-archivist/stage-3/blink.png",
+      "sourceSheet": "sheets/cat-3.png",
+      "sourceImageId": "18aae6c8-d503-4ef0-9ce9-ddf3d31ae288",
+      "authorizedIdle": "sprites/cat/royal-archivist/stage-3/idle.png",
+      "idleSha256": "74615aab189fae008afe19d206ef17193006aabcaf0af0e0d375f542bfd842d2",
+      "canvas": [
+        768,
+        768
+      ],
+      "logicalBaseCanvas": [
+        768,
+        768
+      ],
+      "logicalAnchor": [
+        384,
+        728
+      ],
+      "alphaBounds": [
+        72,
+        71,
+        683,
+        725
+      ],
+      "coreBottomDeltaPx": 0,
+      "lowerCentroidDeltaPx": -0.349,
+      "scaleApplied": 1.61972,
+      "sha256": "73d08f5e1c1ecc10c8b630b77d0597260d994c6046e3341056ff58bf2d5dc5f8",
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "note": "Preserve exact logical anchor at base scale; do not normalize to image bounds. Candidate artwork, runtime validation needed."
+    },
+    {
+      "species": "cat",
+      "costumeId": "royal-archivist",
+      "collectionId": "collection-i",
+      "visibleStage": 3,
+      "pose": "pet",
+      "path": "sprites/cat/royal-archivist/stage-3/pet.png",
+      "existingRepoPath": "assets/Costumes/cat/royal-archivist/stage-3/pet.png",
+      "sourceSheet": "sheets/cat-3.png",
+      "sourceImageId": "18aae6c8-d503-4ef0-9ce9-ddf3d31ae288",
+      "authorizedIdle": "sprites/cat/royal-archivist/stage-3/idle.png",
+      "idleSha256": "74615aab189fae008afe19d206ef17193006aabcaf0af0e0d375f542bfd842d2",
+      "canvas": [
+        768,
+        768
+      ],
+      "logicalBaseCanvas": [
+        768,
+        768
+      ],
+      "logicalAnchor": [
+        384,
+        728
+      ],
+      "alphaBounds": [
+        69,
+        59,
+        696,
+        725
+      ],
+      "coreBottomDeltaPx": 0,
+      "lowerCentroidDeltaPx": 0.135,
+      "scaleApplied": 1.61972,
+      "sha256": "5ad22c552305b573685179137d14052b102d27513cffde4b12818a83d144f4a5",
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "note": "Preserve exact logical anchor at base scale; do not normalize to image bounds. Candidate artwork, runtime validation needed."
+    },
+    {
+      "species": "cat",
+      "costumeId": "royal-archivist",
+      "collectionId": "collection-i",
+      "visibleStage": 3,
+      "pose": "play",
+      "path": "sprites/cat/royal-archivist/stage-3/play.png",
+      "existingRepoPath": "assets/Costumes/cat/royal-archivist/stage-3/play.png",
+      "sourceSheet": "sheets/cat-3.png",
+      "sourceImageId": "18aae6c8-d503-4ef0-9ce9-ddf3d31ae288",
+      "authorizedIdle": "sprites/cat/royal-archivist/stage-3/idle.png",
+      "idleSha256": "74615aab189fae008afe19d206ef17193006aabcaf0af0e0d375f542bfd842d2",
+      "canvas": [
+        768,
+        768
+      ],
+      "logicalBaseCanvas": [
+        768,
+        768
+      ],
+      "logicalAnchor": [
+        384,
+        728
+      ],
+      "alphaBounds": [
+        73,
+        101,
+        701,
+        721
+      ],
+      "coreBottomDeltaPx": 0,
+      "lowerCentroidDeltaPx": -0.466,
+      "scaleApplied": 1.61972,
+      "sha256": "8668e198829a9b9a6c72a81463fc231747d7449119807db9bac22fc5d8a5e023",
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "note": "Preserve exact logical anchor at base scale; do not normalize to image bounds. Candidate artwork, runtime validation needed."
+    },
+    {
+      "species": "cat",
+      "costumeId": "royal-archivist",
+      "collectionId": "collection-i",
+      "visibleStage": 3,
+      "pose": "feed",
+      "path": "sprites/cat/royal-archivist/stage-3/feed.png",
+      "existingRepoPath": "assets/Costumes/cat/royal-archivist/stage-3/feed.png",
+      "sourceSheet": "sheets/cat-3.png",
+      "sourceImageId": "18aae6c8-d503-4ef0-9ce9-ddf3d31ae288",
+      "authorizedIdle": "sprites/cat/royal-archivist/stage-3/idle.png",
+      "idleSha256": "74615aab189fae008afe19d206ef17193006aabcaf0af0e0d375f542bfd842d2",
+      "canvas": [
+        768,
+        768
+      ],
+      "logicalBaseCanvas": [
+        768,
+        768
+      ],
+      "logicalAnchor": [
+        384,
+        728
+      ],
+      "alphaBounds": [
+        78,
+        128,
+        749,
+        724
+      ],
+      "coreBottomDeltaPx": 0,
+      "lowerCentroidDeltaPx": -0.239,
+      "scaleApplied": 1.61972,
+      "sha256": "10935c5bb53b4128e22a2dba2c2c9d002920816187929176abf294d8bad7f4c3",
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "note": "Preserve exact logical anchor at base scale; do not normalize to image bounds. Candidate artwork, runtime validation needed."
+    },
+    {
+      "species": "cat",
+      "costumeId": "starlit-sorcerer",
+      "collectionId": "collection-ii",
+      "visibleStage": 3,
+      "pose": "blink",
+      "path": "sprites/cat/starlit-sorcerer/stage-3/blink.png",
+      "existingRepoPath": "assets/Costumes/cat/starlit-sorcerer/stage-3/blink.png",
+      "sourceSheet": "sheets/cat-3.png",
+      "sourceImageId": "18aae6c8-d503-4ef0-9ce9-ddf3d31ae288",
+      "authorizedIdle": "sprites/cat/starlit-sorcerer/stage-3/idle.png",
+      "idleSha256": "9d1c11ffb2ba756cb536778b146ecad59d551d2c9eda4fc137d66356c6068adb",
+      "canvas": [
+        768,
+        768
+      ],
+      "logicalBaseCanvas": [
+        768,
+        768
+      ],
+      "logicalAnchor": [
+        384,
+        728
+      ],
+      "alphaBounds": [
+        73,
+        101,
+        651,
+        722
+      ],
+      "coreBottomDeltaPx": 0,
+      "lowerCentroidDeltaPx": -0.295,
+      "scaleApplied": 1.50423,
+      "sha256": "4f47af605cf8cccd30d9ea4d21109d6e780cc1889a0476782cdf93cd74312216",
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "note": "Preserve exact logical anchor at base scale; do not normalize to image bounds. Candidate artwork, runtime validation needed."
+    },
+    {
+      "species": "cat",
+      "costumeId": "starlit-sorcerer",
+      "collectionId": "collection-ii",
+      "visibleStage": 3,
+      "pose": "pet",
+      "path": "sprites/cat/starlit-sorcerer/stage-3/pet.png",
+      "existingRepoPath": "assets/Costumes/cat/starlit-sorcerer/stage-3/pet.png",
+      "sourceSheet": "sheets/cat-3.png",
+      "sourceImageId": "18aae6c8-d503-4ef0-9ce9-ddf3d31ae288",
+      "authorizedIdle": "sprites/cat/starlit-sorcerer/stage-3/idle.png",
+      "idleSha256": "9d1c11ffb2ba756cb536778b146ecad59d551d2c9eda4fc137d66356c6068adb",
+      "canvas": [
+        768,
+        768
+      ],
+      "logicalBaseCanvas": [
+        768,
+        768
+      ],
+      "logicalAnchor": [
+        384,
+        728
+      ],
+      "alphaBounds": [
+        78,
+        106,
+        654,
+        724
+      ],
+      "coreBottomDeltaPx": 0,
+      "lowerCentroidDeltaPx": -0.021,
+      "scaleApplied": 1.50423,
+      "sha256": "186b9cd78b5ebb192b46e877ed0c0a78a3c63124577add769b83169e43360478",
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "note": "Preserve exact logical anchor at base scale; do not normalize to image bounds. Candidate artwork, runtime validation needed."
+    },
+    {
+      "species": "cat",
+      "costumeId": "starlit-sorcerer",
+      "collectionId": "collection-ii",
+      "visibleStage": 3,
+      "pose": "play",
+      "path": "sprites/cat/starlit-sorcerer/stage-3/play.png",
+      "existingRepoPath": "assets/Costumes/cat/starlit-sorcerer/stage-3/play.png",
+      "sourceSheet": "sheets/cat-3.png",
+      "sourceImageId": "18aae6c8-d503-4ef0-9ce9-ddf3d31ae288",
+      "authorizedIdle": "sprites/cat/starlit-sorcerer/stage-3/idle.png",
+      "idleSha256": "9d1c11ffb2ba756cb536778b146ecad59d551d2c9eda4fc137d66356c6068adb",
+      "canvas": [
+        768,
+        768
+      ],
+      "logicalBaseCanvas": [
+        768,
+        768
+      ],
+      "logicalAnchor": [
+        384,
+        728
+      ],
+      "alphaBounds": [
+        92,
+        101,
+        680,
+        721
+      ],
+      "coreBottomDeltaPx": 0,
+      "lowerCentroidDeltaPx": -0.366,
+      "scaleApplied": 1.50423,
+      "sha256": "f8351f880501ef2acb4f802c7cb001fe3c8ffb52e0ebf2f903072fae2abf2304",
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "note": "Preserve exact logical anchor at base scale; do not normalize to image bounds. Candidate artwork, runtime validation needed."
+    },
+    {
+      "species": "cat",
+      "costumeId": "starlit-sorcerer",
+      "collectionId": "collection-ii",
+      "visibleStage": 3,
+      "pose": "feed",
+      "path": "sprites/cat/starlit-sorcerer/stage-3/feed.png",
+      "existingRepoPath": "assets/Costumes/cat/starlit-sorcerer/stage-3/feed.png",
+      "sourceSheet": "sheets/cat-3.png",
+      "sourceImageId": "18aae6c8-d503-4ef0-9ce9-ddf3d31ae288",
+      "authorizedIdle": "sprites/cat/starlit-sorcerer/stage-3/idle.png",
+      "idleSha256": "9d1c11ffb2ba756cb536778b146ecad59d551d2c9eda4fc137d66356c6068adb",
+      "canvas": [
+        768,
+        768
+      ],
+      "logicalBaseCanvas": [
+        768,
+        768
+      ],
+      "logicalAnchor": [
+        384,
+        728
+      ],
+      "alphaBounds": [
+        89,
+        174,
+        724,
+        725
+      ],
+      "coreBottomDeltaPx": 0,
+      "lowerCentroidDeltaPx": -0.487,
+      "scaleApplied": 1.50423,
+      "sha256": "11abf2b9e9444e4e365e502defdbe27d67ccc25d35ef8501b69c401f0c7b5fdc",
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "note": "Preserve exact logical anchor at base scale; do not normalize to image bounds. Candidate artwork, runtime validation needed."
+    },
+    {
+      "species": "otter",
+      "costumeId": "river-court",
+      "collectionId": "collection-i",
+      "visibleStage": 2,
+      "pose": "blink",
+      "path": "sprites/otter/river-court/stage-2/blink.png",
+      "existingRepoPath": "assets/Costumes/otter/river-court/stage-2/blink.png",
+      "sourceSheet": "sheets/otter-2.png",
+      "sourceImageId": "db94712e-1b6a-4449-8adf-55268aa8eb83",
+      "authorizedIdle": "sprites/otter/river-court/stage-2/idle.png",
+      "idleSha256": "11a729bc95db9188e18c5d510e1636ae6b7305f68894233f5714afa7d74e9f5a",
+      "canvas": [
+        768,
+        768
+      ],
+      "logicalBaseCanvas": [
+        768,
+        768
+      ],
+      "logicalAnchor": [
+        384,
+        728
+      ],
+      "alphaBounds": [
+        97,
+        60,
+        634,
+        728
+      ],
+      "coreBottomDeltaPx": 0,
+      "lowerCentroidDeltaPx": 0.359,
+      "scaleApplied": 1.70513,
+      "sha256": "88102014bc5302da9cd62d86663bbec544715797e60aab32a446f87b2af145b0",
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "note": "Preserve exact logical anchor at base scale; do not normalize to image bounds. Candidate artwork, runtime validation needed."
+    },
+    {
+      "species": "otter",
+      "costumeId": "river-court",
+      "collectionId": "collection-i",
+      "visibleStage": 2,
+      "pose": "pet",
+      "path": "sprites/otter/river-court/stage-2/pet.png",
+      "existingRepoPath": "assets/Costumes/otter/river-court/stage-2/pet.png",
+      "sourceSheet": "sheets/otter-2.png",
+      "sourceImageId": "db94712e-1b6a-4449-8adf-55268aa8eb83",
+      "authorizedIdle": "sprites/otter/river-court/stage-2/idle.png",
+      "idleSha256": "11a729bc95db9188e18c5d510e1636ae6b7305f68894233f5714afa7d74e9f5a",
+      "canvas": [
+        768,
+        768
+      ],
+      "logicalBaseCanvas": [
+        768,
+        768
+      ],
+      "logicalAnchor": [
+        384,
+        728
+      ],
+      "alphaBounds": [
+        94,
+        58,
+        633,
+        728
+      ],
+      "coreBottomDeltaPx": 0,
+      "lowerCentroidDeltaPx": -0.054,
+      "scaleApplied": 1.70513,
+      "sha256": "9c2aa578c5bde62659e75c02efbc1c1179eca4d62d269fff6b5f33d4cbb4e41b",
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "note": "Preserve exact logical anchor at base scale; do not normalize to image bounds. Candidate artwork, runtime validation needed."
+    },
+    {
+      "species": "otter",
+      "costumeId": "river-court",
+      "collectionId": "collection-i",
+      "visibleStage": 2,
+      "pose": "play",
+      "path": "sprites/otter/river-court/stage-2/play.png",
+      "existingRepoPath": "assets/Costumes/otter/river-court/stage-2/play.png",
+      "sourceSheet": "sheets/otter-2.png",
+      "sourceImageId": "db94712e-1b6a-4449-8adf-55268aa8eb83",
+      "authorizedIdle": "sprites/otter/river-court/stage-2/idle.png",
+      "idleSha256": "11a729bc95db9188e18c5d510e1636ae6b7305f68894233f5714afa7d74e9f5a",
+      "canvas": [
+        768,
+        768
+      ],
+      "logicalBaseCanvas": [
+        768,
+        768
+      ],
+      "logicalAnchor": [
+        384,
+        728
+      ],
+      "alphaBounds": [
+        93,
+        68,
+        637,
+        728
+      ],
+      "coreBottomDeltaPx": 0,
+      "lowerCentroidDeltaPx": 0.203,
+      "scaleApplied": 1.70513,
+      "sha256": "725dbd87276218b94b00bfb5698dc8dd11e1bf9870de0baffcc6da2754344a86",
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "note": "Preserve exact logical anchor at base scale; do not normalize to image bounds. Candidate artwork, runtime validation needed."
+    },
+    {
+      "species": "otter",
+      "costumeId": "river-court",
+      "collectionId": "collection-i",
+      "visibleStage": 2,
+      "pose": "feed",
+      "path": "sprites/otter/river-court/stage-2/feed.png",
+      "existingRepoPath": "assets/Costumes/otter/river-court/stage-2/feed.png",
+      "sourceSheet": "sheets/otter-2.png",
+      "sourceImageId": "db94712e-1b6a-4449-8adf-55268aa8eb83",
+      "authorizedIdle": "sprites/otter/river-court/stage-2/idle.png",
+      "idleSha256": "11a729bc95db9188e18c5d510e1636ae6b7305f68894233f5714afa7d74e9f5a",
+      "canvas": [
+        768,
+        768
+      ],
+      "logicalBaseCanvas": [
+        768,
+        768
+      ],
+      "logicalAnchor": [
+        384,
+        728
+      ],
+      "alphaBounds": [
+        100,
+        68,
+        641,
+        728
+      ],
+      "coreBottomDeltaPx": 0,
+      "lowerCentroidDeltaPx": -0.351,
+      "scaleApplied": 1.70513,
+      "sha256": "042b97206341fef2859ff8f2ac09023831ae872bc86c0bd3090230fee2f1b992",
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "note": "Preserve exact logical anchor at base scale; do not normalize to image bounds. Candidate artwork, runtime validation needed."
+    },
+    {
+      "species": "otter",
+      "costumeId": "wayfarers-journal",
+      "collectionId": "collection-ii",
+      "visibleStage": 2,
+      "pose": "blink",
+      "path": "sprites/otter/wayfarers-journal/stage-2/blink.png",
+      "existingRepoPath": "assets/Costumes/otter/wayfarers-journal/stage-2/blink.png",
+      "sourceSheet": "sheets/otter-2.png",
+      "sourceImageId": "db94712e-1b6a-4449-8adf-55268aa8eb83",
+      "authorizedIdle": "sprites/otter/wayfarers-journal/stage-2/idle.png",
+      "idleSha256": "c9f69473dddaf6a9756af3e09ab26862de32fc2abd2e745cac5beee0b9c30890",
+      "canvas": [
+        768,
+        768
+      ],
+      "logicalBaseCanvas": [
+        768,
+        768
+      ],
+      "logicalAnchor": [
+        384,
+        728
+      ],
+      "alphaBounds": [
+        93,
+        52,
+        633,
+        728
+      ],
+      "coreBottomDeltaPx": 0,
+      "lowerCentroidDeltaPx": 0.143,
+      "scaleApplied": 1.71474,
+      "sha256": "99b11fc090a7ea2f28f9e9daeece46a9937238c7db7d8f1143694b64787a658f",
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "note": "Preserve exact logical anchor at base scale; do not normalize to image bounds. Candidate artwork, runtime validation needed."
+    },
+    {
+      "species": "otter",
+      "costumeId": "wayfarers-journal",
+      "collectionId": "collection-ii",
+      "visibleStage": 2,
+      "pose": "pet",
+      "path": "sprites/otter/wayfarers-journal/stage-2/pet.png",
+      "existingRepoPath": "assets/Costumes/otter/wayfarers-journal/stage-2/pet.png",
+      "sourceSheet": "sheets/otter-2.png",
+      "sourceImageId": "db94712e-1b6a-4449-8adf-55268aa8eb83",
+      "authorizedIdle": "sprites/otter/wayfarers-journal/stage-2/idle.png",
+      "idleSha256": "c9f69473dddaf6a9756af3e09ab26862de32fc2abd2e745cac5beee0b9c30890",
+      "canvas": [
+        768,
+        768
+      ],
+      "logicalBaseCanvas": [
+        768,
+        768
+      ],
+      "logicalAnchor": [
+        384,
+        728
+      ],
+      "alphaBounds": [
+        90,
+        51,
+        632,
+        728
+      ],
+      "coreBottomDeltaPx": 0,
+      "lowerCentroidDeltaPx": 0.319,
+      "scaleApplied": 1.71474,
+      "sha256": "16b5303b1d368994941dcf0eafa1faacbe5b69ed0730e84f670fec7130ef562a",
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "note": "Preserve exact logical anchor at base scale; do not normalize to image bounds. Candidate artwork, runtime validation needed."
+    },
+    {
+      "species": "otter",
+      "costumeId": "wayfarers-journal",
+      "collectionId": "collection-ii",
+      "visibleStage": 2,
+      "pose": "play",
+      "path": "sprites/otter/wayfarers-journal/stage-2/play.png",
+      "existingRepoPath": "assets/Costumes/otter/wayfarers-journal/stage-2/play.png",
+      "sourceSheet": "sheets/otter-2.png",
+      "sourceImageId": "db94712e-1b6a-4449-8adf-55268aa8eb83",
+      "authorizedIdle": "sprites/otter/wayfarers-journal/stage-2/idle.png",
+      "idleSha256": "c9f69473dddaf6a9756af3e09ab26862de32fc2abd2e745cac5beee0b9c30890",
+      "canvas": [
+        768,
+        768
+      ],
+      "logicalBaseCanvas": [
+        768,
+        768
+      ],
+      "logicalAnchor": [
+        384,
+        728
+      ],
+      "alphaBounds": [
+        88,
+        59,
+        635,
+        728
+      ],
+      "coreBottomDeltaPx": 0,
+      "lowerCentroidDeltaPx": -0.031,
+      "scaleApplied": 1.71474,
+      "sha256": "a8b359e9b3341a30f4abcce47edba02753a94ab1b4d35f5986437e1f9d4dda45",
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "note": "Preserve exact logical anchor at base scale; do not normalize to image bounds. Candidate artwork, runtime validation needed."
+    },
+    {
+      "species": "otter",
+      "costumeId": "wayfarers-journal",
+      "collectionId": "collection-ii",
+      "visibleStage": 2,
+      "pose": "feed",
+      "path": "sprites/otter/wayfarers-journal/stage-2/feed.png",
+      "existingRepoPath": "assets/Costumes/otter/wayfarers-journal/stage-2/feed.png",
+      "sourceSheet": "sheets/otter-2.png",
+      "sourceImageId": "db94712e-1b6a-4449-8adf-55268aa8eb83",
+      "authorizedIdle": "sprites/otter/wayfarers-journal/stage-2/idle.png",
+      "idleSha256": "c9f69473dddaf6a9756af3e09ab26862de32fc2abd2e745cac5beee0b9c30890",
+      "canvas": [
+        768,
+        768
+      ],
+      "logicalBaseCanvas": [
+        768,
+        768
+      ],
+      "logicalAnchor": [
+        384,
+        728
+      ],
+      "alphaBounds": [
+        93,
+        61,
+        633,
+        728
+      ],
+      "coreBottomDeltaPx": 0,
+      "lowerCentroidDeltaPx": -0.197,
+      "scaleApplied": 1.71474,
+      "sha256": "85bf5d4b9ee573399ddc7abd86216237ed482c0e27e43fb50a784f34d0eb864e",
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "note": "Preserve exact logical anchor at base scale; do not normalize to image bounds. Candidate artwork, runtime validation needed."
+    },
+    {
+      "species": "otter",
+      "costumeId": "river-court",
+      "collectionId": "collection-i",
+      "visibleStage": 3,
+      "pose": "blink",
+      "path": "sprites/otter/river-court/stage-3/blink.png",
+      "existingRepoPath": "assets/Costumes/otter/river-court/stage-3/blink.png",
+      "sourceSheet": "sheets/otter-3-river-court-repair.png",
+      "sourceImageId": "70d75658-92c2-4e28-b87c-1cefb2b95a57",
+      "authorizedIdle": "sprites/otter/river-court/stage-3/idle.png",
+      "idleSha256": "148720287c80b0de67d4fe98cae90273ae9c5cf32cd60e5acf805e324dc8aec5",
+      "canvas": [
+        768,
+        768
+      ],
+      "logicalBaseCanvas": [
+        768,
+        768
+      ],
+      "logicalAnchor": [
+        384,
+        728
+      ],
+      "alphaBounds": [
+        84,
+        37,
+        686,
+        722
+      ],
+      "coreBottomDeltaPx": 0,
+      "lowerCentroidDeltaPx": -0.368,
+      "scaleApplied": 1.30303,
+      "sha256": "350b706166f978685c9ef46644ed1436e12dcb90558b76b5612a6f430ef59078",
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "note": "Preserve exact logical anchor at base scale; do not normalize to image bounds. Candidate artwork, runtime validation needed."
+    },
+    {
+      "species": "otter",
+      "costumeId": "river-court",
+      "collectionId": "collection-i",
+      "visibleStage": 3,
+      "pose": "pet",
+      "path": "sprites/otter/river-court/stage-3/pet.png",
+      "existingRepoPath": "assets/Costumes/otter/river-court/stage-3/pet.png",
+      "sourceSheet": "sheets/otter-3-river-court-repair.png",
+      "sourceImageId": "70d75658-92c2-4e28-b87c-1cefb2b95a57",
+      "authorizedIdle": "sprites/otter/river-court/stage-3/idle.png",
+      "idleSha256": "148720287c80b0de67d4fe98cae90273ae9c5cf32cd60e5acf805e324dc8aec5",
+      "canvas": [
+        768,
+        768
+      ],
+      "logicalBaseCanvas": [
+        768,
+        768
+      ],
+      "logicalAnchor": [
+        384,
+        728
+      ],
+      "alphaBounds": [
+        88,
+        30,
+        689,
+        722
+      ],
+      "coreBottomDeltaPx": 0,
+      "lowerCentroidDeltaPx": 0.332,
+      "scaleApplied": 1.30303,
+      "sha256": "b8d2ce69fbdad690c25f09912db96e036e3fae5f893a7aa0ffe130d6cd879d47",
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "note": "Preserve exact logical anchor at base scale; do not normalize to image bounds. Candidate artwork, runtime validation needed."
+    },
+    {
+      "species": "otter",
+      "costumeId": "river-court",
+      "collectionId": "collection-i",
+      "visibleStage": 3,
+      "pose": "play",
+      "path": "sprites/otter/river-court/stage-3/play.png",
+      "existingRepoPath": "assets/Costumes/otter/river-court/stage-3/play.png",
+      "sourceSheet": "sheets/otter-3-river-court-repair.png",
+      "sourceImageId": "70d75658-92c2-4e28-b87c-1cefb2b95a57",
+      "authorizedIdle": "sprites/otter/river-court/stage-3/idle.png",
+      "idleSha256": "148720287c80b0de67d4fe98cae90273ae9c5cf32cd60e5acf805e324dc8aec5",
+      "canvas": [
+        768,
+        768
+      ],
+      "logicalBaseCanvas": [
+        768,
+        768
+      ],
+      "logicalAnchor": [
+        384,
+        728
+      ],
+      "alphaBounds": [
+        99,
+        22,
+        680,
+        722
+      ],
+      "coreBottomDeltaPx": 0,
+      "lowerCentroidDeltaPx": -0.058,
+      "scaleApplied": 1.30303,
+      "sha256": "96c56187e05399a89015cef96d90c08472f9d5ad1c160dc57f7ce00ee74978b5",
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "note": "Preserve exact logical anchor at base scale; do not normalize to image bounds. Candidate artwork, runtime validation needed."
+    },
+    {
+      "species": "otter",
+      "costumeId": "river-court",
+      "collectionId": "collection-i",
+      "visibleStage": 3,
+      "pose": "feed",
+      "path": "sprites/otter/river-court/stage-3/feed.png",
+      "existingRepoPath": "assets/Costumes/otter/river-court/stage-3/feed.png",
+      "sourceSheet": "sheets/otter-3-river-court-repair.png",
+      "sourceImageId": "70d75658-92c2-4e28-b87c-1cefb2b95a57",
+      "authorizedIdle": "sprites/otter/river-court/stage-3/idle.png",
+      "idleSha256": "148720287c80b0de67d4fe98cae90273ae9c5cf32cd60e5acf805e324dc8aec5",
+      "canvas": [
+        768,
+        768
+      ],
+      "logicalBaseCanvas": [
+        768,
+        768
+      ],
+      "logicalAnchor": [
+        384,
+        728
+      ],
+      "alphaBounds": [
+        95,
+        20,
+        685,
+        722
+      ],
+      "coreBottomDeltaPx": 0,
+      "lowerCentroidDeltaPx": -0.346,
+      "scaleApplied": 1.30303,
+      "sha256": "fe90cd7e56b5e34b92694db20ad29ee6de7f02a62a4acd26690a2d853564b1e8",
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "note": "Preserve exact logical anchor at base scale; do not normalize to image bounds. Candidate artwork, runtime validation needed."
+    },
+    {
+      "species": "otter",
+      "costumeId": "wayfarers-journal",
+      "collectionId": "collection-ii",
+      "visibleStage": 3,
+      "pose": "blink",
+      "path": "sprites/otter/wayfarers-journal/stage-3/blink.png",
+      "existingRepoPath": "assets/Costumes/otter/wayfarers-journal/stage-3/blink.png",
+      "sourceSheet": "sheets/otter-3.png",
+      "sourceImageId": "06c5a3f8-1024-4772-b3ce-f1fcaeb5608c",
+      "authorizedIdle": "sprites/otter/wayfarers-journal/stage-3/idle.png",
+      "idleSha256": "d931e90aa0f31031ab60f5c97980937f2453c37181991aab2d067c64bbd00a58",
+      "canvas": [
+        768,
+        768
+      ],
+      "logicalBaseCanvas": [
+        768,
+        768
+      ],
+      "logicalAnchor": [
+        384,
+        728
+      ],
+      "alphaBounds": [
+        93,
+        32,
+        683,
+        725
+      ],
+      "coreBottomDeltaPx": 0,
+      "lowerCentroidDeltaPx": 0.22,
+      "scaleApplied": 1.77812,
+      "sha256": "2421cd27020df3f9bd3fa68e402b8b31b5bbcb32239f97c1d96859e198f60a4f",
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "note": "Preserve exact logical anchor at base scale; do not normalize to image bounds. Candidate artwork, runtime validation needed."
+    },
+    {
+      "species": "otter",
+      "costumeId": "wayfarers-journal",
+      "collectionId": "collection-ii",
+      "visibleStage": 3,
+      "pose": "pet",
+      "path": "sprites/otter/wayfarers-journal/stage-3/pet.png",
+      "existingRepoPath": "assets/Costumes/otter/wayfarers-journal/stage-3/pet.png",
+      "sourceSheet": "sheets/otter-3.png",
+      "sourceImageId": "06c5a3f8-1024-4772-b3ce-f1fcaeb5608c",
+      "authorizedIdle": "sprites/otter/wayfarers-journal/stage-3/idle.png",
+      "idleSha256": "d931e90aa0f31031ab60f5c97980937f2453c37181991aab2d067c64bbd00a58",
+      "canvas": [
+        768,
+        768
+      ],
+      "logicalBaseCanvas": [
+        768,
+        768
+      ],
+      "logicalAnchor": [
+        384,
+        728
+      ],
+      "alphaBounds": [
+        89,
+        31,
+        694,
+        724
+      ],
+      "coreBottomDeltaPx": 0,
+      "lowerCentroidDeltaPx": 0.47,
+      "scaleApplied": 1.77812,
+      "sha256": "4a8f1b7d72b3d8faba4191b5154c26d3238b087d3025223be68c1eae6dff3cd3",
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "note": "Preserve exact logical anchor at base scale; do not normalize to image bounds. Candidate artwork, runtime validation needed."
+    },
+    {
+      "species": "otter",
+      "costumeId": "wayfarers-journal",
+      "collectionId": "collection-ii",
+      "visibleStage": 3,
+      "pose": "play",
+      "path": "sprites/otter/wayfarers-journal/stage-3/play.png",
+      "existingRepoPath": "assets/Costumes/otter/wayfarers-journal/stage-3/play.png",
+      "sourceSheet": "sheets/otter-3.png",
+      "sourceImageId": "06c5a3f8-1024-4772-b3ce-f1fcaeb5608c",
+      "authorizedIdle": "sprites/otter/wayfarers-journal/stage-3/idle.png",
+      "idleSha256": "d931e90aa0f31031ab60f5c97980937f2453c37181991aab2d067c64bbd00a58",
+      "canvas": [
+        768,
+        768
+      ],
+      "logicalBaseCanvas": [
+        768,
+        768
+      ],
+      "logicalAnchor": [
+        384,
+        728
+      ],
+      "alphaBounds": [
+        100,
+        34,
+        689,
+        724
+      ],
+      "coreBottomDeltaPx": 0,
+      "lowerCentroidDeltaPx": -0.362,
+      "scaleApplied": 1.77812,
+      "sha256": "3b539d265939a35c055b1204524b86a1e41f45e4c97cbe0480a1868e661a9cfc",
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "note": "Preserve exact logical anchor at base scale; do not normalize to image bounds. Candidate artwork, runtime validation needed."
+    },
+    {
+      "species": "otter",
+      "costumeId": "wayfarers-journal",
+      "collectionId": "collection-ii",
+      "visibleStage": 3,
+      "pose": "feed",
+      "path": "sprites/otter/wayfarers-journal/stage-3/feed.png",
+      "existingRepoPath": "assets/Costumes/otter/wayfarers-journal/stage-3/feed.png",
+      "sourceSheet": "sheets/otter-3.png",
+      "sourceImageId": "06c5a3f8-1024-4772-b3ce-f1fcaeb5608c",
+      "authorizedIdle": "sprites/otter/wayfarers-journal/stage-3/idle.png",
+      "idleSha256": "d931e90aa0f31031ab60f5c97980937f2453c37181991aab2d067c64bbd00a58",
+      "canvas": [
+        768,
+        768
+      ],
+      "logicalBaseCanvas": [
+        768,
+        768
+      ],
+      "logicalAnchor": [
+        384,
+        728
+      ],
+      "alphaBounds": [
+        102,
+        38,
+        682,
+        724
+      ],
+      "coreBottomDeltaPx": 0,
+      "lowerCentroidDeltaPx": 0.155,
+      "scaleApplied": 1.77812,
+      "sha256": "78f6cbd3357262017bf4fcf2c6f9a0c2e58a8b28c7b67e11e43bf4285014d565",
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "note": "Preserve exact logical anchor at base scale; do not normalize to image bounds. Candidate artwork, runtime validation needed."
+    },
+    {
+      "species": "wolf",
+      "costumeId": "frostbound-ranger",
+      "collectionId": "collection-i",
+      "visibleStage": 2,
+      "pose": "blink",
+      "path": "sprites/wolf/frostbound-ranger/stage-2/blink.png",
+      "existingRepoPath": "assets/Costumes/wolf/frostbound-ranger/stage-2/blink.png",
+      "sourceSheet": "sheets/wolf-2.png",
+      "sourceImageId": "16a825d5-6f8c-4811-931e-82ac5213f016",
+      "authorizedIdle": "sprites/wolf/frostbound-ranger/stage-2/idle.png",
+      "idleSha256": "4945d6c6d3a39d01539d4f42782c690f85700088f4b0dca4d4f379787a4268a9",
+      "canvas": [
+        768,
+        768
+      ],
+      "logicalBaseCanvas": [
+        768,
+        768
+      ],
+      "logicalAnchor": [
+        384,
+        728
+      ],
+      "alphaBounds": [
+        87,
+        19,
+        679,
+        728
+      ],
+      "coreBottomDeltaPx": 0,
+      "lowerCentroidDeltaPx": -0.074,
+      "scaleApplied": 1.77273,
+      "sha256": "3492e875dda3c299d94a220720c4f49e9c5957b306a80d0cd4b9bd5d4b3e539a",
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "note": "Preserve exact logical anchor at base scale; do not normalize to image bounds. Candidate artwork, runtime validation needed."
+    },
+    {
+      "species": "wolf",
+      "costumeId": "frostbound-ranger",
+      "collectionId": "collection-i",
+      "visibleStage": 2,
+      "pose": "pet",
+      "path": "sprites/wolf/frostbound-ranger/stage-2/pet.png",
+      "existingRepoPath": "assets/Costumes/wolf/frostbound-ranger/stage-2/pet.png",
+      "sourceSheet": "sheets/wolf-2.png",
+      "sourceImageId": "16a825d5-6f8c-4811-931e-82ac5213f016",
+      "authorizedIdle": "sprites/wolf/frostbound-ranger/stage-2/idle.png",
+      "idleSha256": "4945d6c6d3a39d01539d4f42782c690f85700088f4b0dca4d4f379787a4268a9",
+      "canvas": [
+        768,
+        832
+      ],
+      "logicalBaseCanvas": [
+        768,
+        768
+      ],
+      "logicalAnchor": [
+        384,
+        732
+      ],
+      "alphaBounds": [
+        87,
+        8,
+        679,
+        731
+      ],
+      "coreBottomDeltaPx": 0,
+      "lowerCentroidDeltaPx": 0.385,
+      "scaleApplied": 1.77273,
+      "sha256": "bc2bfc9c48a27d46a812a6deeff46ada4bc418ca706cd360c56b54428195388f",
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "note": "Preserve exact logical anchor at base scale; do not normalize to image bounds. Candidate artwork, runtime validation needed."
+    },
+    {
+      "species": "wolf",
+      "costumeId": "frostbound-ranger",
+      "collectionId": "collection-i",
+      "visibleStage": 2,
+      "pose": "play",
+      "path": "sprites/wolf/frostbound-ranger/stage-2/play.png",
+      "existingRepoPath": "assets/Costumes/wolf/frostbound-ranger/stage-2/play.png",
+      "sourceSheet": "sheets/wolf-2.png",
+      "sourceImageId": "16a825d5-6f8c-4811-931e-82ac5213f016",
+      "authorizedIdle": "sprites/wolf/frostbound-ranger/stage-2/idle.png",
+      "idleSha256": "4945d6c6d3a39d01539d4f42782c690f85700088f4b0dca4d4f379787a4268a9",
+      "canvas": [
+        768,
+        768
+      ],
+      "logicalBaseCanvas": [
+        768,
+        768
+      ],
+      "logicalAnchor": [
+        384,
+        728
+      ],
+      "alphaBounds": [
+        87,
+        20,
+        702,
+        727
+      ],
+      "coreBottomDeltaPx": 0,
+      "lowerCentroidDeltaPx": 0.278,
+      "scaleApplied": 1.77273,
+      "sha256": "22083074d98e178f7eea5fe7fe029700ce64c9f0564f11c7321d02776825ea32",
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "note": "Preserve exact logical anchor at base scale; do not normalize to image bounds. Candidate artwork, runtime validation needed."
+    },
+    {
+      "species": "wolf",
+      "costumeId": "frostbound-ranger",
+      "collectionId": "collection-i",
+      "visibleStage": 2,
+      "pose": "feed",
+      "path": "sprites/wolf/frostbound-ranger/stage-2/feed.png",
+      "existingRepoPath": "assets/Costumes/wolf/frostbound-ranger/stage-2/feed.png",
+      "sourceSheet": "sheets/wolf-2.png",
+      "sourceImageId": "16a825d5-6f8c-4811-931e-82ac5213f016",
+      "authorizedIdle": "sprites/wolf/frostbound-ranger/stage-2/idle.png",
+      "idleSha256": "4945d6c6d3a39d01539d4f42782c690f85700088f4b0dca4d4f379787a4268a9",
+      "canvas": [
+        768,
+        768
+      ],
+      "logicalBaseCanvas": [
+        768,
+        768
+      ],
+      "logicalAnchor": [
+        384,
+        728
+      ],
+      "alphaBounds": [
+        98,
+        64,
+        740,
+        727
+      ],
+      "coreBottomDeltaPx": 0,
+      "lowerCentroidDeltaPx": -0.326,
+      "scaleApplied": 1.77273,
+      "sha256": "ccc714e0720fb1229723d2fa511c45ada0d460b8875c0bebf2229edfa1aff177",
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "note": "Preserve exact logical anchor at base scale; do not normalize to image bounds. Candidate artwork, runtime validation needed."
+    },
+    {
+      "species": "wolf",
+      "costumeId": "hearthbound-scout",
+      "collectionId": "collection-ii",
+      "visibleStage": 2,
+      "pose": "blink",
+      "path": "sprites/wolf/hearthbound-scout/stage-2/blink.png",
+      "existingRepoPath": "assets/Costumes/wolf/hearthbound-scout/stage-2/blink.png",
+      "sourceSheet": "sheets/wolf-2.png",
+      "sourceImageId": "16a825d5-6f8c-4811-931e-82ac5213f016",
+      "authorizedIdle": "sprites/wolf/hearthbound-scout/stage-2/idle.png",
+      "idleSha256": "f47418494b0d8c585b7281aa610a3cc5f0e621fc2ea69059eba886723d3a9cb4",
+      "canvas": [
+        768,
+        768
+      ],
+      "logicalBaseCanvas": [
+        768,
+        768
+      ],
+      "logicalAnchor": [
+        384,
+        728
+      ],
+      "alphaBounds": [
+        84,
+        15,
+        680,
+        727
+      ],
+      "coreBottomDeltaPx": 0,
+      "lowerCentroidDeltaPx": 0.417,
+      "scaleApplied": 1.78485,
+      "sha256": "86cbb9f6bf51b4edc3aba3f4af99eef4452526f24605722dc62882a9b96ef097",
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "note": "Preserve exact logical anchor at base scale; do not normalize to image bounds. Candidate artwork, runtime validation needed."
+    },
+    {
+      "species": "wolf",
+      "costumeId": "hearthbound-scout",
+      "collectionId": "collection-ii",
+      "visibleStage": 2,
+      "pose": "pet",
+      "path": "sprites/wolf/hearthbound-scout/stage-2/pet.png",
+      "existingRepoPath": "assets/Costumes/wolf/hearthbound-scout/stage-2/pet.png",
+      "sourceSheet": "sheets/wolf-2.png",
+      "sourceImageId": "16a825d5-6f8c-4811-931e-82ac5213f016",
+      "authorizedIdle": "sprites/wolf/hearthbound-scout/stage-2/idle.png",
+      "idleSha256": "f47418494b0d8c585b7281aa610a3cc5f0e621fc2ea69059eba886723d3a9cb4",
+      "canvas": [
+        768,
+        832
+      ],
+      "logicalBaseCanvas": [
+        768,
+        768
+      ],
+      "logicalAnchor": [
+        384,
+        735
+      ],
+      "alphaBounds": [
+        86,
+        8,
+        680,
+        734
+      ],
+      "coreBottomDeltaPx": 0,
+      "lowerCentroidDeltaPx": 0.183,
+      "scaleApplied": 1.78485,
+      "sha256": "99bb60bb008a6f24af022fc6a34f6de8e1c25499aeefe917caa700caca349b34",
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "note": "Preserve exact logical anchor at base scale; do not normalize to image bounds. Candidate artwork, runtime validation needed."
+    },
+    {
+      "species": "wolf",
+      "costumeId": "hearthbound-scout",
+      "collectionId": "collection-ii",
+      "visibleStage": 2,
+      "pose": "play",
+      "path": "sprites/wolf/hearthbound-scout/stage-2/play.png",
+      "existingRepoPath": "assets/Costumes/wolf/hearthbound-scout/stage-2/play.png",
+      "sourceSheet": "sheets/wolf-2.png",
+      "sourceImageId": "16a825d5-6f8c-4811-931e-82ac5213f016",
+      "authorizedIdle": "sprites/wolf/hearthbound-scout/stage-2/idle.png",
+      "idleSha256": "f47418494b0d8c585b7281aa610a3cc5f0e621fc2ea69059eba886723d3a9cb4",
+      "canvas": [
+        768,
+        768
+      ],
+      "logicalBaseCanvas": [
+        768,
+        768
+      ],
+      "logicalAnchor": [
+        384,
+        728
+      ],
+      "alphaBounds": [
+        83,
+        17,
+        702,
+        727
+      ],
+      "coreBottomDeltaPx": 0,
+      "lowerCentroidDeltaPx": 0.091,
+      "scaleApplied": 1.78485,
+      "sha256": "002e827f30684c3b43041177bcc1afe10d3c998654c0853952da1cf73df5ef98",
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "note": "Preserve exact logical anchor at base scale; do not normalize to image bounds. Candidate artwork, runtime validation needed."
+    },
+    {
+      "species": "wolf",
+      "costumeId": "hearthbound-scout",
+      "collectionId": "collection-ii",
+      "visibleStage": 2,
+      "pose": "feed",
+      "path": "sprites/wolf/hearthbound-scout/stage-2/feed.png",
+      "existingRepoPath": "assets/Costumes/wolf/hearthbound-scout/stage-2/feed.png",
+      "sourceSheet": "sheets/wolf-2.png",
+      "sourceImageId": "16a825d5-6f8c-4811-931e-82ac5213f016",
+      "authorizedIdle": "sprites/wolf/hearthbound-scout/stage-2/idle.png",
+      "idleSha256": "f47418494b0d8c585b7281aa610a3cc5f0e621fc2ea69059eba886723d3a9cb4",
+      "canvas": [
+        768,
+        768
+      ],
+      "logicalBaseCanvas": [
+        768,
+        768
+      ],
+      "logicalAnchor": [
+        384,
+        728
+      ],
+      "alphaBounds": [
+        95,
+        63,
+        741,
+        727
+      ],
+      "coreBottomDeltaPx": 0,
+      "lowerCentroidDeltaPx": -0.011,
+      "scaleApplied": 1.78485,
+      "sha256": "4e724de1edc4e0e66a15e532267ab6b76f91aa415971126e29094dd97d04dc39",
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "note": "Preserve exact logical anchor at base scale; do not normalize to image bounds. Candidate artwork, runtime validation needed."
+    },
+    {
+      "species": "wolf",
+      "costumeId": "frostbound-ranger",
+      "collectionId": "collection-i",
+      "visibleStage": 3,
+      "pose": "blink",
+      "path": "sprites/wolf/frostbound-ranger/stage-3/blink.png",
+      "existingRepoPath": "assets/Costumes/wolf/frostbound-ranger/stage-3/blink.png",
+      "sourceSheet": "sheets/wolf-3.png",
+      "sourceImageId": "c9478d91-d171-4d26-873b-6f101ddd3746",
+      "authorizedIdle": "sprites/wolf/frostbound-ranger/stage-3/idle.png",
+      "idleSha256": "de84789361cb68bc71f260a38ed51fac5cf18ae88de2fa4426089e9327994e44",
+      "canvas": [
+        768,
+        768
+      ],
+      "logicalBaseCanvas": [
+        768,
+        768
+      ],
+      "logicalAnchor": [
+        384,
+        728
+      ],
+      "alphaBounds": [
+        68,
+        148,
+        711,
+        728
+      ],
+      "coreBottomDeltaPx": 0,
+      "lowerCentroidDeltaPx": 0.49,
+      "scaleApplied": 1.64835,
+      "sha256": "0f38aa2bcb63c8ada90906d0b7b9e009f3b3d379acbea5c616e5abe076a60b33",
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "note": "Preserve exact logical anchor at base scale; do not normalize to image bounds. Candidate artwork, runtime validation needed."
+    },
+    {
+      "species": "wolf",
+      "costumeId": "frostbound-ranger",
+      "collectionId": "collection-i",
+      "visibleStage": 3,
+      "pose": "pet",
+      "path": "sprites/wolf/frostbound-ranger/stage-3/pet.png",
+      "existingRepoPath": "assets/Costumes/wolf/frostbound-ranger/stage-3/pet.png",
+      "sourceSheet": "sheets/wolf-3.png",
+      "sourceImageId": "c9478d91-d171-4d26-873b-6f101ddd3746",
+      "authorizedIdle": "sprites/wolf/frostbound-ranger/stage-3/idle.png",
+      "idleSha256": "de84789361cb68bc71f260a38ed51fac5cf18ae88de2fa4426089e9327994e44",
+      "canvas": [
+        768,
+        768
+      ],
+      "logicalBaseCanvas": [
+        768,
+        768
+      ],
+      "logicalAnchor": [
+        384,
+        728
+      ],
+      "alphaBounds": [
+        71,
+        145,
+        712,
+        727
+      ],
+      "coreBottomDeltaPx": 0,
+      "lowerCentroidDeltaPx": -0.275,
+      "scaleApplied": 1.64835,
+      "sha256": "efa80abe8b15728d44c8c9c753c3c1e14cf7927e0ef5cb7122bf8360f27cdb08",
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "note": "Preserve exact logical anchor at base scale; do not normalize to image bounds. Candidate artwork, runtime validation needed."
+    },
+    {
+      "species": "wolf",
+      "costumeId": "frostbound-ranger",
+      "collectionId": "collection-i",
+      "visibleStage": 3,
+      "pose": "play",
+      "path": "sprites/wolf/frostbound-ranger/stage-3/play.png",
+      "existingRepoPath": "assets/Costumes/wolf/frostbound-ranger/stage-3/play.png",
+      "sourceSheet": "sheets/wolf-3.png",
+      "sourceImageId": "c9478d91-d171-4d26-873b-6f101ddd3746",
+      "authorizedIdle": "sprites/wolf/frostbound-ranger/stage-3/idle.png",
+      "idleSha256": "de84789361cb68bc71f260a38ed51fac5cf18ae88de2fa4426089e9327994e44",
+      "canvas": [
+        768,
+        768
+      ],
+      "logicalBaseCanvas": [
+        768,
+        768
+      ],
+      "logicalAnchor": [
+        384,
+        728
+      ],
+      "alphaBounds": [
+        69,
+        151,
+        760,
+        728
+      ],
+      "coreBottomDeltaPx": 0,
+      "lowerCentroidDeltaPx": 0.215,
+      "scaleApplied": 1.64835,
+      "sha256": "3e4f6ba3fa89d04fbcf693762fdd965e01b8bc494df0114408b677f230979b03",
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "note": "Preserve exact logical anchor at base scale; do not normalize to image bounds. Candidate artwork, runtime validation needed."
+    },
+    {
+      "species": "wolf",
+      "costumeId": "frostbound-ranger",
+      "collectionId": "collection-i",
+      "visibleStage": 3,
+      "pose": "feed",
+      "path": "sprites/wolf/frostbound-ranger/stage-3/feed.png",
+      "existingRepoPath": "assets/Costumes/wolf/frostbound-ranger/stage-3/feed.png",
+      "sourceSheet": "sheets/wolf-3.png",
+      "sourceImageId": "c9478d91-d171-4d26-873b-6f101ddd3746",
+      "authorizedIdle": "sprites/wolf/frostbound-ranger/stage-3/idle.png",
+      "idleSha256": "de84789361cb68bc71f260a38ed51fac5cf18ae88de2fa4426089e9327994e44",
+      "canvas": [
+        768,
+        768
+      ],
+      "logicalBaseCanvas": [
+        768,
+        768
+      ],
+      "logicalAnchor": [
+        384,
+        728
+      ],
+      "alphaBounds": [
+        64,
+        203,
+        725,
+        727
+      ],
+      "coreBottomDeltaPx": 0,
+      "lowerCentroidDeltaPx": 0.376,
+      "scaleApplied": 1.64835,
+      "sha256": "4ec7f1d7c40af67970fd3bc5e8b5b2cc59c08c594749e85b6a0f3465f1255508",
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "note": "Preserve exact logical anchor at base scale; do not normalize to image bounds. Candidate artwork, runtime validation needed."
+    },
+    {
+      "species": "wolf",
+      "costumeId": "hearthbound-scout",
+      "collectionId": "collection-ii",
+      "visibleStage": 3,
+      "pose": "blink",
+      "path": "sprites/wolf/hearthbound-scout/stage-3/blink.png",
+      "existingRepoPath": "assets/Costumes/wolf/hearthbound-scout/stage-3/blink.png",
+      "sourceSheet": "sheets/wolf-3.png",
+      "sourceImageId": "c9478d91-d171-4d26-873b-6f101ddd3746",
+      "authorizedIdle": "sprites/wolf/hearthbound-scout/stage-3/idle.png",
+      "idleSha256": "efd2f9ff01c51c00d0d9f875604cb6f4c6ef3fd278db7d49244b61d3dc61cfab",
+      "canvas": [
+        768,
+        768
+      ],
+      "logicalBaseCanvas": [
+        768,
+        768
+      ],
+      "logicalAnchor": [
+        384,
+        728
+      ],
+      "alphaBounds": [
+        71,
+        150,
+        708,
+        728
+      ],
+      "coreBottomDeltaPx": 0,
+      "lowerCentroidDeltaPx": 0.093,
+      "scaleApplied": 1.63271,
+      "sha256": "77b41b408edae32d1e08652c441f452d143576d2248a1015ff1db5850867ef72",
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "note": "Preserve exact logical anchor at base scale; do not normalize to image bounds. Candidate artwork, runtime validation needed."
+    },
+    {
+      "species": "wolf",
+      "costumeId": "hearthbound-scout",
+      "collectionId": "collection-ii",
+      "visibleStage": 3,
+      "pose": "pet",
+      "path": "sprites/wolf/hearthbound-scout/stage-3/pet.png",
+      "existingRepoPath": "assets/Costumes/wolf/hearthbound-scout/stage-3/pet.png",
+      "sourceSheet": "sheets/wolf-3.png",
+      "sourceImageId": "c9478d91-d171-4d26-873b-6f101ddd3746",
+      "authorizedIdle": "sprites/wolf/hearthbound-scout/stage-3/idle.png",
+      "idleSha256": "efd2f9ff01c51c00d0d9f875604cb6f4c6ef3fd278db7d49244b61d3dc61cfab",
+      "canvas": [
+        768,
+        768
+      ],
+      "logicalBaseCanvas": [
+        768,
+        768
+      ],
+      "logicalAnchor": [
+        384,
+        728
+      ],
+      "alphaBounds": [
+        72,
+        148,
+        707,
+        728
+      ],
+      "coreBottomDeltaPx": 0,
+      "lowerCentroidDeltaPx": 0.336,
+      "scaleApplied": 1.63271,
+      "sha256": "ed76a4fa9922906dbf880b60ba24e54e100543df50c8c0917b0fc2366ff815d9",
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "note": "Preserve exact logical anchor at base scale; do not normalize to image bounds. Candidate artwork, runtime validation needed."
+    },
+    {
+      "species": "wolf",
+      "costumeId": "hearthbound-scout",
+      "collectionId": "collection-ii",
+      "visibleStage": 3,
+      "pose": "play",
+      "path": "sprites/wolf/hearthbound-scout/stage-3/play.png",
+      "existingRepoPath": "assets/Costumes/wolf/hearthbound-scout/stage-3/play.png",
+      "sourceSheet": "sheets/wolf-3.png",
+      "sourceImageId": "c9478d91-d171-4d26-873b-6f101ddd3746",
+      "authorizedIdle": "sprites/wolf/hearthbound-scout/stage-3/idle.png",
+      "idleSha256": "efd2f9ff01c51c00d0d9f875604cb6f4c6ef3fd278db7d49244b61d3dc61cfab",
+      "canvas": [
+        768,
+        768
+      ],
+      "logicalBaseCanvas": [
+        768,
+        768
+      ],
+      "logicalAnchor": [
+        384,
+        728
+      ],
+      "alphaBounds": [
+        72,
+        155,
+        756,
+        728
+      ],
+      "coreBottomDeltaPx": 0,
+      "lowerCentroidDeltaPx": 0.392,
+      "scaleApplied": 1.63271,
+      "sha256": "7d8d09a6d081c24ec625e5da1728a2559601f0da35f6e822d5bde24c209a0b4d",
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "note": "Preserve exact logical anchor at base scale; do not normalize to image bounds. Candidate artwork, runtime validation needed."
+    },
+    {
+      "species": "wolf",
+      "costumeId": "hearthbound-scout",
+      "collectionId": "collection-ii",
+      "visibleStage": 3,
+      "pose": "feed",
+      "path": "sprites/wolf/hearthbound-scout/stage-3/feed.png",
+      "existingRepoPath": "assets/Costumes/wolf/hearthbound-scout/stage-3/feed.png",
+      "sourceSheet": "sheets/wolf-3.png",
+      "sourceImageId": "c9478d91-d171-4d26-873b-6f101ddd3746",
+      "authorizedIdle": "sprites/wolf/hearthbound-scout/stage-3/idle.png",
+      "idleSha256": "efd2f9ff01c51c00d0d9f875604cb6f4c6ef3fd278db7d49244b61d3dc61cfab",
+      "canvas": [
+        768,
+        768
+      ],
+      "logicalBaseCanvas": [
+        768,
+        768
+      ],
+      "logicalAnchor": [
+        384,
+        728
+      ],
+      "alphaBounds": [
+        71,
+        206,
+        724,
+        728
+      ],
+      "coreBottomDeltaPx": 0,
+      "lowerCentroidDeltaPx": -0.115,
+      "scaleApplied": 1.63271,
+      "sha256": "a522831db8fa771f3ec4af483795d3fb7e187840639adf56428f2314c332ee04",
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "note": "Preserve exact logical anchor at base scale; do not normalize to image bounds. Candidate artwork, runtime validation needed."
+    },
+    {
+      "species": "griffin",
+      "costumeId": "storm-herald",
+      "collectionId": "collection-i",
+      "visibleStage": 2,
+      "pose": "blink",
+      "path": "sprites/griffin/storm-herald/stage-2/blink.png",
+      "existingRepoPath": "assets/Costumes/griffin/storm-herald/stage-2/blink.png",
+      "sourceSheet": "sheets/griffin-2.png",
+      "sourceImageId": "938b7539-ec7c-4305-ad14-a7984709b193",
+      "authorizedIdle": "sprites/griffin/storm-herald/stage-2/idle.png",
+      "idleSha256": "f508082f1a9539f4af59529992044d3fcefe8ef8303842f30cba0d05161fa552",
+      "canvas": [
+        768,
+        768
+      ],
+      "logicalBaseCanvas": [
+        768,
+        768
+      ],
+      "logicalAnchor": [
+        384,
+        728
+      ],
+      "alphaBounds": [
+        53,
+        70,
+        719,
+        728
+      ],
+      "coreBottomDeltaPx": 0,
+      "lowerCentroidDeltaPx": 0.416,
+      "scaleApplied": 1.67424,
+      "sha256": "ac2f0503fd6107c5919ae919a084423302705f45ce6d6be67b9153c0f06ac695",
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "note": "Preserve exact logical anchor at base scale; do not normalize to image bounds. Candidate artwork, runtime validation needed."
+    },
+    {
+      "species": "griffin",
+      "costumeId": "storm-herald",
+      "collectionId": "collection-i",
+      "visibleStage": 2,
+      "pose": "pet",
+      "path": "sprites/griffin/storm-herald/stage-2/pet.png",
+      "existingRepoPath": "assets/Costumes/griffin/storm-herald/stage-2/pet.png",
+      "sourceSheet": "sheets/griffin-2.png",
+      "sourceImageId": "938b7539-ec7c-4305-ad14-a7984709b193",
+      "authorizedIdle": "sprites/griffin/storm-herald/stage-2/idle.png",
+      "idleSha256": "f508082f1a9539f4af59529992044d3fcefe8ef8303842f30cba0d05161fa552",
+      "canvas": [
+        768,
+        768
+      ],
+      "logicalBaseCanvas": [
+        768,
+        768
+      ],
+      "logicalAnchor": [
+        384,
+        728
+      ],
+      "alphaBounds": [
+        56,
+        77,
+        721,
+        728
+      ],
+      "coreBottomDeltaPx": 0,
+      "lowerCentroidDeltaPx": 0.411,
+      "scaleApplied": 1.67424,
+      "sha256": "16d32e8044e4e60361477fd435de66ced7f7d1e01f332fc6ad5fb3bbd192ba93",
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "note": "Preserve exact logical anchor at base scale; do not normalize to image bounds. Candidate artwork, runtime validation needed."
+    },
+    {
+      "species": "griffin",
+      "costumeId": "storm-herald",
+      "collectionId": "collection-i",
+      "visibleStage": 2,
+      "pose": "play",
+      "path": "sprites/griffin/storm-herald/stage-2/play.png",
+      "existingRepoPath": "assets/Costumes/griffin/storm-herald/stage-2/play.png",
+      "sourceSheet": "sheets/griffin-2.png",
+      "sourceImageId": "938b7539-ec7c-4305-ad14-a7984709b193",
+      "authorizedIdle": "sprites/griffin/storm-herald/stage-2/idle.png",
+      "idleSha256": "f508082f1a9539f4af59529992044d3fcefe8ef8303842f30cba0d05161fa552",
+      "canvas": [
+        832,
+        768
+      ],
+      "logicalBaseCanvas": [
+        768,
+        768
+      ],
+      "logicalAnchor": [
+        384,
+        728
+      ],
+      "alphaBounds": [
+        57,
+        71,
+        775,
+        729
+      ],
+      "coreBottomDeltaPx": 0,
+      "lowerCentroidDeltaPx": 0.247,
+      "scaleApplied": 1.67424,
+      "sha256": "e9efcf2e46f566b216f84a82d283ec1977b6258edbb005b683a280b4497d98ab",
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "note": "Preserve exact logical anchor at base scale; do not normalize to image bounds. Candidate artwork, runtime validation needed."
+    },
+    {
+      "species": "griffin",
+      "costumeId": "storm-herald",
+      "collectionId": "collection-i",
+      "visibleStage": 2,
+      "pose": "feed",
+      "path": "sprites/griffin/storm-herald/stage-2/feed.png",
+      "existingRepoPath": "assets/Costumes/griffin/storm-herald/stage-2/feed.png",
+      "sourceSheet": "sheets/griffin-2.png",
+      "sourceImageId": "938b7539-ec7c-4305-ad14-a7984709b193",
+      "authorizedIdle": "sprites/griffin/storm-herald/stage-2/idle.png",
+      "idleSha256": "f508082f1a9539f4af59529992044d3fcefe8ef8303842f30cba0d05161fa552",
+      "canvas": [
+        768,
+        768
+      ],
+      "logicalBaseCanvas": [
+        768,
+        768
+      ],
+      "logicalAnchor": [
+        384,
+        728
+      ],
+      "alphaBounds": [
+        53,
+        73,
+        756,
+        729
+      ],
+      "coreBottomDeltaPx": 0,
+      "lowerCentroidDeltaPx": 0.019,
+      "scaleApplied": 1.67424,
+      "sha256": "e8ccbe12f2459e4712497cc13ed6680334a3037bc53b26650f3ff457c8483368",
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "note": "Preserve exact logical anchor at base scale; do not normalize to image bounds. Candidate artwork, runtime validation needed."
+    },
+    {
+      "species": "griffin",
+      "costumeId": "aether-navigator",
+      "collectionId": "collection-ii",
+      "visibleStage": 2,
+      "pose": "blink",
+      "path": "sprites/griffin/aether-navigator/stage-2/blink.png",
+      "existingRepoPath": "assets/Costumes/griffin/aether-navigator/stage-2/blink.png",
+      "sourceSheet": "sheets/griffin-2.png",
+      "sourceImageId": "938b7539-ec7c-4305-ad14-a7984709b193",
+      "authorizedIdle": "sprites/griffin/aether-navigator/stage-2/idle.png",
+      "idleSha256": "7b1bd76df5f9a458deb14aed966ecd04fd376aaa69b8255755619f58ae23df85",
+      "canvas": [
+        768,
+        768
+      ],
+      "logicalBaseCanvas": [
+        768,
+        768
+      ],
+      "logicalAnchor": [
+        384,
+        728
+      ],
+      "alphaBounds": [
+        49,
+        59,
+        723,
+        728
+      ],
+      "coreBottomDeltaPx": 0,
+      "lowerCentroidDeltaPx": 0.357,
+      "scaleApplied": 1.68939,
+      "sha256": "a511569cbc04ceecfec61613a167d73fb3f16976352fe6ada4d986a930653d41",
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "note": "Preserve exact logical anchor at base scale; do not normalize to image bounds. Candidate artwork, runtime validation needed."
+    },
+    {
+      "species": "griffin",
+      "costumeId": "aether-navigator",
+      "collectionId": "collection-ii",
+      "visibleStage": 2,
+      "pose": "pet",
+      "path": "sprites/griffin/aether-navigator/stage-2/pet.png",
+      "existingRepoPath": "assets/Costumes/griffin/aether-navigator/stage-2/pet.png",
+      "sourceSheet": "sheets/griffin-2.png",
+      "sourceImageId": "938b7539-ec7c-4305-ad14-a7984709b193",
+      "authorizedIdle": "sprites/griffin/aether-navigator/stage-2/idle.png",
+      "idleSha256": "7b1bd76df5f9a458deb14aed966ecd04fd376aaa69b8255755619f58ae23df85",
+      "canvas": [
+        768,
+        768
+      ],
+      "logicalBaseCanvas": [
+        768,
+        768
+      ],
+      "logicalAnchor": [
+        384,
+        728
+      ],
+      "alphaBounds": [
+        52,
+        70,
+        723,
+        729
+      ],
+      "coreBottomDeltaPx": 0,
+      "lowerCentroidDeltaPx": 0.239,
+      "scaleApplied": 1.68939,
+      "sha256": "5e59f4bf8c3023d7348c994f39925781969a5ce61d71a59f949909a5351ef8c3",
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "note": "Preserve exact logical anchor at base scale; do not normalize to image bounds. Candidate artwork, runtime validation needed."
+    },
+    {
+      "species": "griffin",
+      "costumeId": "aether-navigator",
+      "collectionId": "collection-ii",
+      "visibleStage": 2,
+      "pose": "play",
+      "path": "sprites/griffin/aether-navigator/stage-2/play.png",
+      "existingRepoPath": "assets/Costumes/griffin/aether-navigator/stage-2/play.png",
+      "sourceSheet": "sheets/griffin-2.png",
+      "sourceImageId": "938b7539-ec7c-4305-ad14-a7984709b193",
+      "authorizedIdle": "sprites/griffin/aether-navigator/stage-2/idle.png",
+      "idleSha256": "7b1bd76df5f9a458deb14aed966ecd04fd376aaa69b8255755619f58ae23df85",
+      "canvas": [
+        832,
+        768
+      ],
+      "logicalBaseCanvas": [
+        768,
+        768
+      ],
+      "logicalAnchor": [
+        384,
+        728
+      ],
+      "alphaBounds": [
+        54,
+        64,
+        779,
+        728
+      ],
+      "coreBottomDeltaPx": 0,
+      "lowerCentroidDeltaPx": -0.311,
+      "scaleApplied": 1.68939,
+      "sha256": "f3a26150cc7366eaa65e9257a6cd4aa6795e7128a5a453785ad001ffe089f974",
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "note": "Preserve exact logical anchor at base scale; do not normalize to image bounds. Candidate artwork, runtime validation needed."
+    },
+    {
+      "species": "griffin",
+      "costumeId": "aether-navigator",
+      "collectionId": "collection-ii",
+      "visibleStage": 2,
+      "pose": "feed",
+      "path": "sprites/griffin/aether-navigator/stage-2/feed.png",
+      "existingRepoPath": "assets/Costumes/griffin/aether-navigator/stage-2/feed.png",
+      "sourceSheet": "sheets/griffin-2.png",
+      "sourceImageId": "938b7539-ec7c-4305-ad14-a7984709b193",
+      "authorizedIdle": "sprites/griffin/aether-navigator/stage-2/idle.png",
+      "idleSha256": "7b1bd76df5f9a458deb14aed966ecd04fd376aaa69b8255755619f58ae23df85",
+      "canvas": [
+        832,
+        768
+      ],
+      "logicalBaseCanvas": [
+        768,
+        768
+      ],
+      "logicalAnchor": [
+        384,
+        728
+      ],
+      "alphaBounds": [
+        51,
+        66,
+        761,
+        727
+      ],
+      "coreBottomDeltaPx": 0,
+      "lowerCentroidDeltaPx": 0.48,
+      "scaleApplied": 1.68939,
+      "sha256": "7f38e1805d0cba1e456f53489d92e2dd80a8218bc3b9432d58d31a73fd6983a9",
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "note": "Preserve exact logical anchor at base scale; do not normalize to image bounds. Candidate artwork, runtime validation needed."
+    },
+    {
+      "species": "griffin",
+      "costumeId": "storm-herald",
+      "collectionId": "collection-i",
+      "visibleStage": 3,
+      "pose": "blink",
+      "path": "sprites/griffin/storm-herald/stage-3/blink.png",
+      "existingRepoPath": "assets/Costumes/griffin/storm-herald/stage-3/blink.png",
+      "sourceSheet": "sheets/griffin-3.png",
+      "sourceImageId": "cc7c2cbc-ac12-4629-9671-3a7152848ba2",
+      "authorizedIdle": "sprites/griffin/storm-herald/stage-3/idle.png",
+      "idleSha256": "3bd1147dc25317aa3ec2e29afbfcc395a8c7a0c3c57c5c9a7c34d26779400312",
+      "canvas": [
+        768,
+        768
+      ],
+      "logicalBaseCanvas": [
+        768,
+        768
+      ],
+      "logicalAnchor": [
+        384,
+        728
+      ],
+      "alphaBounds": [
+        68,
+        124,
+        699,
+        727
+      ],
+      "coreBottomDeltaPx": 0,
+      "lowerCentroidDeltaPx": 0.454,
+      "scaleApplied": 1.58228,
+      "sha256": "d71c5a5a3fda9a2bf3b1e2f35a6880e6a55b33698e9820868aa740012caae3e2",
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "note": "Preserve exact logical anchor at base scale; do not normalize to image bounds. Candidate artwork, runtime validation needed."
+    },
+    {
+      "species": "griffin",
+      "costumeId": "storm-herald",
+      "collectionId": "collection-i",
+      "visibleStage": 3,
+      "pose": "pet",
+      "path": "sprites/griffin/storm-herald/stage-3/pet.png",
+      "existingRepoPath": "assets/Costumes/griffin/storm-herald/stage-3/pet.png",
+      "sourceSheet": "sheets/griffin-3.png",
+      "sourceImageId": "cc7c2cbc-ac12-4629-9671-3a7152848ba2",
+      "authorizedIdle": "sprites/griffin/storm-herald/stage-3/idle.png",
+      "idleSha256": "3bd1147dc25317aa3ec2e29afbfcc395a8c7a0c3c57c5c9a7c34d26779400312",
+      "canvas": [
+        768,
+        768
+      ],
+      "logicalBaseCanvas": [
+        768,
+        768
+      ],
+      "logicalAnchor": [
+        384,
+        728
+      ],
+      "alphaBounds": [
+        61,
+        126,
+        695,
+        727
+      ],
+      "coreBottomDeltaPx": 0,
+      "lowerCentroidDeltaPx": -0.348,
+      "scaleApplied": 1.58228,
+      "sha256": "1eab8db877400de0d9a3aaf4595ae5a3deccb2fb1c73f83fbdfe899a88afb1e2",
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "note": "Preserve exact logical anchor at base scale; do not normalize to image bounds. Candidate artwork, runtime validation needed."
+    },
+    {
+      "species": "griffin",
+      "costumeId": "storm-herald",
+      "collectionId": "collection-i",
+      "visibleStage": 3,
+      "pose": "play",
+      "path": "sprites/griffin/storm-herald/stage-3/play.png",
+      "existingRepoPath": "assets/Costumes/griffin/storm-herald/stage-3/play.png",
+      "sourceSheet": "sheets/griffin-3.png",
+      "sourceImageId": "cc7c2cbc-ac12-4629-9671-3a7152848ba2",
+      "authorizedIdle": "sprites/griffin/storm-herald/stage-3/idle.png",
+      "idleSha256": "3bd1147dc25317aa3ec2e29afbfcc395a8c7a0c3c57c5c9a7c34d26779400312",
+      "canvas": [
+        768,
+        768
+      ],
+      "logicalBaseCanvas": [
+        768,
+        768
+      ],
+      "logicalAnchor": [
+        384,
+        728
+      ],
+      "alphaBounds": [
+        79,
+        134,
+        729,
+        727
+      ],
+      "coreBottomDeltaPx": 0,
+      "lowerCentroidDeltaPx": 0.471,
+      "scaleApplied": 1.58228,
+      "sha256": "143a961a6d28ae5ee0bef5671e8cf6639306233fbc9374c8f51deac8f1ea465d",
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "note": "Preserve exact logical anchor at base scale; do not normalize to image bounds. Candidate artwork, runtime validation needed."
+    },
+    {
+      "species": "griffin",
+      "costumeId": "storm-herald",
+      "collectionId": "collection-i",
+      "visibleStage": 3,
+      "pose": "feed",
+      "path": "sprites/griffin/storm-herald/stage-3/feed.png",
+      "existingRepoPath": "assets/Costumes/griffin/storm-herald/stage-3/feed.png",
+      "sourceSheet": "sheets/griffin-3.png",
+      "sourceImageId": "cc7c2cbc-ac12-4629-9671-3a7152848ba2",
+      "authorizedIdle": "sprites/griffin/storm-herald/stage-3/idle.png",
+      "idleSha256": "3bd1147dc25317aa3ec2e29afbfcc395a8c7a0c3c57c5c9a7c34d26779400312",
+      "canvas": [
+        768,
+        768
+      ],
+      "logicalBaseCanvas": [
+        768,
+        768
+      ],
+      "logicalAnchor": [
+        384,
+        728
+      ],
+      "alphaBounds": [
+        73,
+        135,
+        717,
+        727
+      ],
+      "coreBottomDeltaPx": 0,
+      "lowerCentroidDeltaPx": -0.115,
+      "scaleApplied": 1.58228,
+      "sha256": "b0db4c48e5405e7b6e03368f86c671c5ee3021dcd42f294cfcb37c6bbafe2f7d",
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "note": "Preserve exact logical anchor at base scale; do not normalize to image bounds. Candidate artwork, runtime validation needed."
+    },
+    {
+      "species": "griffin",
+      "costumeId": "aether-navigator",
+      "collectionId": "collection-ii",
+      "visibleStage": 3,
+      "pose": "blink",
+      "path": "sprites/griffin/aether-navigator/stage-3/blink.png",
+      "existingRepoPath": "assets/Costumes/griffin/aether-navigator/stage-3/blink.png",
+      "sourceSheet": "sheets/griffin-3.png",
+      "sourceImageId": "cc7c2cbc-ac12-4629-9671-3a7152848ba2",
+      "authorizedIdle": "sprites/griffin/aether-navigator/stage-3/idle.png",
+      "idleSha256": "0e1ebbb758668665b20a8f29f743a7210d193380d643c379016890e329f3e780",
+      "canvas": [
+        768,
+        768
+      ],
+      "logicalBaseCanvas": [
+        768,
+        768
+      ],
+      "logicalAnchor": [
+        384,
+        728
+      ],
+      "alphaBounds": [
+        62,
+        114,
+        703,
+        728
+      ],
+      "coreBottomDeltaPx": 0,
+      "lowerCentroidDeltaPx": -0.46,
+      "scaleApplied": 1.61929,
+      "sha256": "2129c0351c2358911bd85039b3f1a4ef449842f351de3465c8493d34c9fd8058",
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "note": "Preserve exact logical anchor at base scale; do not normalize to image bounds. Candidate artwork, runtime validation needed."
+    },
+    {
+      "species": "griffin",
+      "costumeId": "aether-navigator",
+      "collectionId": "collection-ii",
+      "visibleStage": 3,
+      "pose": "pet",
+      "path": "sprites/griffin/aether-navigator/stage-3/pet.png",
+      "existingRepoPath": "assets/Costumes/griffin/aether-navigator/stage-3/pet.png",
+      "sourceSheet": "sheets/griffin-3.png",
+      "sourceImageId": "cc7c2cbc-ac12-4629-9671-3a7152848ba2",
+      "authorizedIdle": "sprites/griffin/aether-navigator/stage-3/idle.png",
+      "idleSha256": "0e1ebbb758668665b20a8f29f743a7210d193380d643c379016890e329f3e780",
+      "canvas": [
+        768,
+        768
+      ],
+      "logicalBaseCanvas": [
+        768,
+        768
+      ],
+      "logicalAnchor": [
+        384,
+        728
+      ],
+      "alphaBounds": [
+        52,
+        113,
+        701,
+        728
+      ],
+      "coreBottomDeltaPx": 0,
+      "lowerCentroidDeltaPx": -0.144,
+      "scaleApplied": 1.61929,
+      "sha256": "ab6233c179123a61e27ba58839be42c4b1f1566a05f216769dc4ced037ffbc4a",
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "note": "Preserve exact logical anchor at base scale; do not normalize to image bounds. Candidate artwork, runtime validation needed."
+    },
+    {
+      "species": "griffin",
+      "costumeId": "aether-navigator",
+      "collectionId": "collection-ii",
+      "visibleStage": 3,
+      "pose": "play",
+      "path": "sprites/griffin/aether-navigator/stage-3/play.png",
+      "existingRepoPath": "assets/Costumes/griffin/aether-navigator/stage-3/play.png",
+      "sourceSheet": "sheets/griffin-3.png",
+      "sourceImageId": "cc7c2cbc-ac12-4629-9671-3a7152848ba2",
+      "authorizedIdle": "sprites/griffin/aether-navigator/stage-3/idle.png",
+      "idleSha256": "0e1ebbb758668665b20a8f29f743a7210d193380d643c379016890e329f3e780",
+      "canvas": [
+        768,
+        768
+      ],
+      "logicalBaseCanvas": [
+        768,
+        768
+      ],
+      "logicalAnchor": [
+        384,
+        728
+      ],
+      "alphaBounds": [
+        70,
+        122,
+        736,
+        728
+      ],
+      "coreBottomDeltaPx": 0,
+      "lowerCentroidDeltaPx": 0.079,
+      "scaleApplied": 1.61929,
+      "sha256": "3838132b02c8e7ed0631dc19f0afd27244425719d8e1b8f4812d3da63c83938e",
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "note": "Preserve exact logical anchor at base scale; do not normalize to image bounds. Candidate artwork, runtime validation needed."
+    },
+    {
+      "species": "griffin",
+      "costumeId": "aether-navigator",
+      "collectionId": "collection-ii",
+      "visibleStage": 3,
+      "pose": "feed",
+      "path": "sprites/griffin/aether-navigator/stage-3/feed.png",
+      "existingRepoPath": "assets/Costumes/griffin/aether-navigator/stage-3/feed.png",
+      "sourceSheet": "sheets/griffin-3.png",
+      "sourceImageId": "cc7c2cbc-ac12-4629-9671-3a7152848ba2",
+      "authorizedIdle": "sprites/griffin/aether-navigator/stage-3/idle.png",
+      "idleSha256": "0e1ebbb758668665b20a8f29f743a7210d193380d643c379016890e329f3e780",
+      "canvas": [
+        768,
+        768
+      ],
+      "logicalBaseCanvas": [
+        768,
+        768
+      ],
+      "logicalAnchor": [
+        384,
+        728
+      ],
+      "alphaBounds": [
+        66,
+        125,
+        723,
+        727
+      ],
+      "coreBottomDeltaPx": 0,
+      "lowerCentroidDeltaPx": 0.111,
+      "scaleApplied": 1.61929,
+      "sha256": "43d4862cad8b83a8fac63d2d89888b037b964b1f186ad9717d3d963e3c84685f",
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "note": "Preserve exact logical anchor at base scale; do not normalize to image bounds. Candidate artwork, runtime validation needed."
+    }
+  ]
+}

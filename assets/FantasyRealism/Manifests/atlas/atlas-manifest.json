@@ -1,0 +1,1230 @@
+{
+  "version": 1,
+  "scope": "Wheel Child tutorial and Library Dash only; selected Storybook Realism mascot. No ChatGPT Pet profile changes.",
+  "sourceCommit": "48c52d254553fba72ecce364515a61bfddefe35f",
+  "tutorial": {
+    "legacyAsset": "assets/Tutorial/Atlas/Atlas.png",
+    "legacyReplacement": "Atlas.png",
+    "legacySheetSize": [
+      1536,
+      2288
+    ],
+    "legacyCell": [
+      192,
+      208
+    ],
+    "legacyAnchor": [
+      96,
+      202
+    ],
+    "individualCell": [
+      384,
+      416
+    ],
+    "activeFrames": 40,
+    "distinctFrames": 39,
+    "unreferencedCells": "48 positions retained exactly from previous sheet",
+    "poseDirections": "5 directional glances plus safe screen-left fallback for upper-left index 15; both side turns correct.",
+    "frames": [
+      {
+        "name": "blink-1",
+        "image": "frames/tutorial/blink-1.png",
+        "sourceSheet": "a",
+        "sourceCell": 1,
+        "role": "tutorial",
+        "anchor": [
+          192,
+          404
+        ],
+        "size": [
+          384,
+          416
+        ],
+        "visibleBounds": [
+          93,
+          25,
+          290,
+          407
+        ],
+        "sha256": "90cd7b54ea341577300bed4ec85b80292cfdf142fcbfbf0618f0749dcee2bb77",
+        "bytes": 128569,
+        "legacyRow": 0,
+        "legacyColumn": 0
+      },
+      {
+        "name": "blink-2",
+        "image": "frames/tutorial/blink-2.png",
+        "sourceSheet": "a",
+        "sourceCell": 2,
+        "role": "tutorial",
+        "anchor": [
+          192,
+          404
+        ],
+        "size": [
+          384,
+          416
+        ],
+        "visibleBounds": [
+          92,
+          25,
+          289,
+          407
+        ],
+        "sha256": "fa6daee91d340e100235c537b920063ea63f8c0ba8db54fd8967c1736cde21de",
+        "bytes": 127442,
+        "legacyRow": 0,
+        "legacyColumn": 1
+      },
+      {
+        "name": "blink-3",
+        "image": "frames/tutorial/blink-3.png",
+        "sourceSheet": "a",
+        "sourceCell": 3,
+        "role": "tutorial",
+        "anchor": [
+          192,
+          404
+        ],
+        "size": [
+          384,
+          416
+        ],
+        "visibleBounds": [
+          93,
+          25,
+          290,
+          407
+        ],
+        "sha256": "0eae74072741c8f3482c52e7ce88a8e9f4b28f2901c527fb43bfa04990aa38cb",
+        "bytes": 126946,
+        "legacyRow": 0,
+        "legacyColumn": 2
+      },
+      {
+        "name": "blink-4",
+        "image": "frames/tutorial/blink-4.png",
+        "sourceSheet": "a",
+        "sourceCell": 4,
+        "role": "tutorial",
+        "anchor": [
+          192,
+          404
+        ],
+        "size": [
+          384,
+          416
+        ],
+        "visibleBounds": [
+          93,
+          25,
+          291,
+          407
+        ],
+        "sha256": "8138744d4e86f8b5add949c23cad8d7bf3e235ceb0270dbaa51db051fc28b40d",
+        "bytes": 127433,
+        "legacyRow": 0,
+        "legacyColumn": 3
+      },
+      {
+        "name": "blink-5",
+        "image": "frames/tutorial/blink-5.png",
+        "sourceSheet": "a",
+        "sourceCell": 5,
+        "role": "tutorial",
+        "anchor": [
+          192,
+          404
+        ],
+        "size": [
+          384,
+          416
+        ],
+        "visibleBounds": [
+          92,
+          25,
+          290,
+          407
+        ],
+        "sha256": "1d892a14a49f8d6118a343ad58564bccde8f72143219d145c76c666eb1b8acc8",
+        "bytes": 127404,
+        "legacyRow": 0,
+        "legacyColumn": 4
+      },
+      {
+        "name": "wave-1",
+        "image": "frames/tutorial/wave-1.png",
+        "sourceSheet": "a",
+        "sourceCell": 6,
+        "role": "tutorial",
+        "anchor": [
+          192,
+          404
+        ],
+        "size": [
+          384,
+          416
+        ],
+        "visibleBounds": [
+          92,
+          25,
+          289,
+          406
+        ],
+        "sha256": "08399c8608db20e51c10a1e12521068d5db0517f764c6495e8aafed7635446c5",
+        "bytes": 126431,
+        "legacyRow": 3,
+        "legacyColumn": 0
+      },
+      {
+        "name": "wave-2",
+        "image": "frames/tutorial/wave-2.png",
+        "sourceSheet": "a",
+        "sourceCell": 7,
+        "role": "tutorial",
+        "anchor": [
+          192,
+          404
+        ],
+        "size": [
+          384,
+          416
+        ],
+        "visibleBounds": [
+          84,
+          25,
+          290,
+          406
+        ],
+        "sha256": "5617b2afc66d2c6f2d87b9b1f32ba2ec6c8fb7e1af40d8e57995c5f927e6f9b6",
+        "bytes": 130654,
+        "legacyRow": 3,
+        "legacyColumn": 1
+      },
+      {
+        "name": "wave-3",
+        "image": "frames/tutorial/wave-3.png",
+        "sourceSheet": "a",
+        "sourceCell": 8,
+        "role": "tutorial",
+        "anchor": [
+          192,
+          404
+        ],
+        "size": [
+          384,
+          416
+        ],
+        "visibleBounds": [
+          82,
+          25,
+          291,
+          406
+        ],
+        "sha256": "2dfc932a0b6791644f3b9929ec2a998cfa950b5a4efbc52fa5c7c38309b61482",
+        "bytes": 132451,
+        "legacyRow": 3,
+        "legacyColumn": 2
+      },
+      {
+        "name": "wave-4",
+        "image": "frames/tutorial/wave-4.png",
+        "sourceSheet": "b",
+        "sourceCell": 1,
+        "role": "tutorial",
+        "anchor": [
+          192,
+          404
+        ],
+        "size": [
+          384,
+          416
+        ],
+        "visibleBounds": [
+          84,
+          25,
+          293,
+          407
+        ],
+        "sha256": "36884fc05729e68b4b0ba7c8aaab92ae08d36039a730b9d767c4b1a896a60573",
+        "bytes": 138375,
+        "legacyRow": 3,
+        "legacyColumn": 3
+      },
+      {
+        "name": "jump-1",
+        "image": "frames/tutorial/jump-1.png",
+        "sourceSheet": "b",
+        "sourceCell": 2,
+        "role": "tutorial",
+        "anchor": [
+          192,
+          404
+        ],
+        "size": [
+          384,
+          416
+        ],
+        "visibleBounds": [
+          76,
+          50,
+          309,
+          405
+        ],
+        "sha256": "b3a37104ad8841db6e2315f3be0aa5c32074e4eb0531e8fb1ee667cb6dac1756",
+        "bytes": 132388,
+        "legacyRow": 4,
+        "legacyColumn": 0
+      },
+      {
+        "name": "jump-2",
+        "image": "frames/tutorial/jump-2.png",
+        "sourceSheet": "b",
+        "sourceCell": 3,
+        "role": "tutorial",
+        "anchor": [
+          192,
+          404
+        ],
+        "size": [
+          384,
+          416
+        ],
+        "visibleBounds": [
+          76,
+          19,
+          305,
+          371
+        ],
+        "sha256": "9e57e7a296ca5e8a40ed9655cdcfa1dc4a195fd2943f4b5b588b82d44be3199e",
+        "bytes": 127059,
+        "legacyRow": 4,
+        "legacyColumn": 1
+      },
+      {
+        "name": "jump-3",
+        "image": "frames/tutorial/jump-3.png",
+        "sourceSheet": "b",
+        "sourceCell": 4,
+        "role": "tutorial",
+        "anchor": [
+          192,
+          404
+        ],
+        "size": [
+          384,
+          416
+        ],
+        "visibleBounds": [
+          58,
+          13,
+          328,
+          345
+        ],
+        "sha256": "94cb32a092152fd4488fdc29560d8aab6a6ca0a209ff38eb27ce6d409f7e42ba",
+        "bytes": 137291,
+        "legacyRow": 4,
+        "legacyColumn": 2
+      },
+      {
+        "name": "jump-4",
+        "image": "frames/tutorial/jump-4.png",
+        "sourceSheet": "b",
+        "sourceCell": 5,
+        "role": "tutorial",
+        "anchor": [
+          192,
+          404
+        ],
+        "size": [
+          384,
+          416
+        ],
+        "visibleBounds": [
+          70,
+          19,
+          314,
+          390
+        ],
+        "sha256": "3ee573b8d3e09ed1f97b216d77d313db01893f3efcf6fba771b5e3fcac74f9d0",
+        "bytes": 138177,
+        "legacyRow": 4,
+        "legacyColumn": 3
+      },
+      {
+        "name": "jump-5",
+        "image": "frames/tutorial/jump-5.png",
+        "sourceSheet": "b",
+        "sourceCell": 6,
+        "role": "tutorial",
+        "anchor": [
+          192,
+          404
+        ],
+        "size": [
+          384,
+          416
+        ],
+        "visibleBounds": [
+          87,
+          22,
+          298,
+          407
+        ],
+        "sha256": "545ae1e43466ec6ede08bfe7ef36c0b4fe9c6b9435cf671c00d94ce4ac34ed00",
+        "bytes": 135163,
+        "legacyRow": 4,
+        "legacyColumn": 4
+      },
+      {
+        "name": "gesture-1",
+        "image": "frames/tutorial/gesture-1.png",
+        "sourceSheet": "b",
+        "sourceCell": 7,
+        "role": "tutorial",
+        "anchor": [
+          192,
+          404
+        ],
+        "size": [
+          384,
+          416
+        ],
+        "visibleBounds": [
+          83,
+          21,
+          297,
+          407
+        ],
+        "sha256": "d2c04ec67d50f102b942b810ed5480226186c3008388367e37c4c7bd684579aa",
+        "bytes": 138205,
+        "legacyRow": 6,
+        "legacyColumn": 0
+      },
+      {
+        "name": "gesture-2",
+        "image": "frames/tutorial/gesture-2.png",
+        "sourceSheet": "b",
+        "sourceCell": 8,
+        "role": "tutorial",
+        "anchor": [
+          192,
+          404
+        ],
+        "size": [
+          384,
+          416
+        ],
+        "visibleBounds": [
+          76,
+          23,
+          308,
+          407
+        ],
+        "sha256": "90862ea8ad3c81b58b559148f8a24a14f11a122a93d4ce2e64afac961d7dda75",
+        "bytes": 145563,
+        "legacyRow": 6,
+        "legacyColumn": 1
+      },
+      {
+        "name": "gesture-3",
+        "image": "frames/tutorial/gesture-3.png",
+        "sourceSheet": "c",
+        "sourceCell": 1,
+        "role": "tutorial",
+        "anchor": [
+          192,
+          404
+        ],
+        "size": [
+          384,
+          416
+        ],
+        "visibleBounds": [
+          83,
+          20,
+          322,
+          406
+        ],
+        "sha256": "040fd2facd55b159b45f6a862ee89c0fb09faff82e937141f82f5fb62bb313de",
+        "bytes": 150687,
+        "legacyRow": 6,
+        "legacyColumn": 2
+      },
+      {
+        "name": "gesture-4",
+        "image": "frames/tutorial/gesture-4.png",
+        "sourceSheet": "c",
+        "sourceCell": 2,
+        "role": "tutorial",
+        "anchor": [
+          192,
+          404
+        ],
+        "size": [
+          384,
+          416
+        ],
+        "visibleBounds": [
+          83,
+          20,
+          312,
+          407
+        ],
+        "sha256": "28d446dbc8f98b2faaa4e4b616dd0368c473cb886ff0c31527bf614305ddcc91",
+        "bytes": 150062,
+        "legacyRow": 6,
+        "legacyColumn": 3
+      },
+      {
+        "name": "gesture-5",
+        "image": "frames/tutorial/gesture-5.png",
+        "sourceSheet": "c",
+        "sourceCell": 3,
+        "role": "tutorial",
+        "anchor": [
+          192,
+          404
+        ],
+        "size": [
+          384,
+          416
+        ],
+        "visibleBounds": [
+          78,
+          16,
+          302,
+          406
+        ],
+        "sha256": "0b8971bf7a1258e490e7b1632e6eb4b377faaf0f75f190fa575d5e8cd7d60caa",
+        "bytes": 146076,
+        "legacyRow": 6,
+        "legacyColumn": 4
+      },
+      {
+        "name": "gesture-6",
+        "image": "frames/tutorial/gesture-6.png",
+        "sourceSheet": "c",
+        "sourceCell": 4,
+        "role": "tutorial",
+        "anchor": [
+          192,
+          404
+        ],
+        "size": [
+          384,
+          416
+        ],
+        "visibleBounds": [
+          85,
+          16,
+          298,
+          406
+        ],
+        "sha256": "67ae861cc809947a48c974ca46344a317305230ee70536128fa12730792fc878",
+        "bytes": 142737,
+        "legacyRow": 6,
+        "legacyColumn": 5
+      },
+      {
+        "name": "think-1",
+        "image": "frames/tutorial/think-1.png",
+        "sourceSheet": "c",
+        "sourceCell": 5,
+        "role": "tutorial",
+        "anchor": [
+          192,
+          404
+        ],
+        "size": [
+          384,
+          416
+        ],
+        "visibleBounds": [
+          84,
+          17,
+          303,
+          406
+        ],
+        "sha256": "55168734ae0a84b69f5590697ea54f4f7f3f647de1a2c55d83eb825b4f46a071",
+        "bytes": 141502,
+        "legacyRow": 7,
+        "legacyColumn": 0
+      },
+      {
+        "name": "think-2",
+        "image": "frames/tutorial/think-2.png",
+        "sourceSheet": "c",
+        "sourceCell": 6,
+        "role": "tutorial",
+        "anchor": [
+          192,
+          404
+        ],
+        "size": [
+          384,
+          416
+        ],
+        "visibleBounds": [
+          84,
+          17,
+          304,
+          406
+        ],
+        "sha256": "7d6ade80600c1eaf1ad3d837112cc084414938df6397435d0f13d863840fe553",
+        "bytes": 142130,
+        "legacyRow": 7,
+        "legacyColumn": 1
+      },
+      {
+        "name": "think-3",
+        "image": "frames/tutorial/think-3.png",
+        "sourceSheet": "c",
+        "sourceCell": 7,
+        "role": "tutorial",
+        "anchor": [
+          192,
+          404
+        ],
+        "size": [
+          384,
+          416
+        ],
+        "visibleBounds": [
+          84,
+          16,
+          303,
+          406
+        ],
+        "sha256": "038dc2503fad70a74740c4fba90dede805811e7edd463cb9cb9f9545a5fd7ae0",
+        "bytes": 142785,
+        "legacyRow": 7,
+        "legacyColumn": 2
+      },
+      {
+        "name": "think-4",
+        "image": "frames/tutorial/think-4.png",
+        "sourceSheet": "c",
+        "sourceCell": 8,
+        "role": "tutorial",
+        "anchor": [
+          192,
+          404
+        ],
+        "size": [
+          384,
+          416
+        ],
+        "visibleBounds": [
+          85,
+          19,
+          305,
+          407
+        ],
+        "sha256": "1dde362e0bf959bd7cd10a9f49aeea5a9c0365b35378454c4fea6af99ba40165",
+        "bytes": 142673,
+        "legacyRow": 7,
+        "legacyColumn": 3
+      },
+      {
+        "name": "think-5",
+        "image": "frames/tutorial/think-5.png",
+        "sourceSheet": "d",
+        "sourceCell": 1,
+        "role": "tutorial",
+        "anchor": [
+          192,
+          404
+        ],
+        "size": [
+          384,
+          416
+        ],
+        "visibleBounds": [
+          86,
+          16,
+          294,
+          406
+        ],
+        "sha256": "aeac54e1eb35b2e5ed269c4f6648ac49a6d42bc2cc72557e487732b2dc48f25d",
+        "bytes": 135302,
+        "legacyRow": 7,
+        "legacyColumn": 4
+      },
+      {
+        "name": "think-6",
+        "image": "frames/tutorial/think-6.png",
+        "sourceSheet": "d",
+        "sourceCell": 2,
+        "role": "tutorial",
+        "anchor": [
+          192,
+          404
+        ],
+        "size": [
+          384,
+          416
+        ],
+        "visibleBounds": [
+          87,
+          17,
+          294,
+          406
+        ],
+        "sha256": "377062301189be0eb8fc1ebade9f15d726ef19cefe0c9c27339342531c6e605b",
+        "bytes": 132818,
+        "legacyRow": 7,
+        "legacyColumn": 5
+      },
+      {
+        "name": "read-1",
+        "image": "frames/tutorial/read-1.png",
+        "sourceSheet": "d",
+        "sourceCell": 3,
+        "role": "tutorial",
+        "anchor": [
+          192,
+          404
+        ],
+        "size": [
+          384,
+          416
+        ],
+        "visibleBounds": [
+          89,
+          17,
+          295,
+          406
+        ],
+        "sha256": "0fa73c7ebc5655f965da6122540509941a3cdbb7744de094f64198f1d1ea6808",
+        "bytes": 130639,
+        "legacyRow": 8,
+        "legacyColumn": 0
+      },
+      {
+        "name": "read-2",
+        "image": "frames/tutorial/read-2.png",
+        "sourceSheet": "d",
+        "sourceCell": 4,
+        "role": "tutorial",
+        "anchor": [
+          192,
+          404
+        ],
+        "size": [
+          384,
+          416
+        ],
+        "visibleBounds": [
+          87,
+          17,
+          294,
+          406
+        ],
+        "sha256": "1bebd22c4a901ab05b09dd50b712fb93737f22b4e131b7af73946f5e02049865",
+        "bytes": 130342,
+        "legacyRow": 8,
+        "legacyColumn": 1
+      },
+      {
+        "name": "read-3",
+        "image": "frames/tutorial/read-3.png",
+        "sourceSheet": "d",
+        "sourceCell": 5,
+        "role": "tutorial",
+        "anchor": [
+          192,
+          404
+        ],
+        "size": [
+          384,
+          416
+        ],
+        "visibleBounds": [
+          87,
+          18,
+          294,
+          407
+        ],
+        "sha256": "c107732811b54f1d219fe587e13a73086a0a76003e7d9d7589ec7997fd867165",
+        "bytes": 129776,
+        "legacyRow": 8,
+        "legacyColumn": 2
+      },
+      {
+        "name": "read-4",
+        "image": "frames/tutorial/read-4.png",
+        "sourceSheet": "d",
+        "sourceCell": 6,
+        "role": "tutorial",
+        "anchor": [
+          192,
+          404
+        ],
+        "size": [
+          384,
+          416
+        ],
+        "visibleBounds": [
+          87,
+          18,
+          294,
+          407
+        ],
+        "sha256": "1ad1690052e8ca8b25efa72a532557e91ce3ce96b2f88172db9791ad91c5acdc",
+        "bytes": 130201,
+        "legacyRow": 8,
+        "legacyColumn": 3
+      },
+      {
+        "name": "read-5",
+        "image": "frames/tutorial/read-5.png",
+        "sourceSheet": "d",
+        "sourceCell": 7,
+        "role": "tutorial",
+        "anchor": [
+          192,
+          404
+        ],
+        "size": [
+          384,
+          416
+        ],
+        "visibleBounds": [
+          88,
+          18,
+          295,
+          406
+        ],
+        "sha256": "00c0e8a0b3833ced2bd3bbe62a3c3f5c7beb8a0e1b074b33c9de5b401402defb",
+        "bytes": 129489,
+        "legacyRow": 8,
+        "legacyColumn": 4
+      },
+      {
+        "name": "read-6",
+        "image": "frames/tutorial/read-6.png",
+        "sourceSheet": "d",
+        "sourceCell": 8,
+        "role": "tutorial",
+        "anchor": [
+          192,
+          404
+        ],
+        "size": [
+          384,
+          416
+        ],
+        "visibleBounds": [
+          87,
+          18,
+          294,
+          407
+        ],
+        "sha256": "8ef624d169a5381b95676e6fa79e2f9ff7f91d4fa26a0a7c4f429558894948df",
+        "bytes": 130452,
+        "legacyRow": 8,
+        "legacyColumn": 5
+      },
+      {
+        "name": "glance-1",
+        "image": "frames/tutorial/glance-1.png",
+        "sourceSheet": "e",
+        "sourceCell": 1,
+        "role": "tutorial",
+        "anchor": [
+          192,
+          404
+        ],
+        "size": [
+          384,
+          416
+        ],
+        "visibleBounds": [
+          88,
+          22,
+          295,
+          407
+        ],
+        "sha256": "d9e18fa9d1798632dfe0d92bb66fb6fe84bd627e4566e8ef8a04f3b8983df6b5",
+        "bytes": 138820,
+        "legacyRow": 9,
+        "legacyColumn": 1
+      },
+      {
+        "name": "glance-2",
+        "image": "frames/tutorial/glance-2.png",
+        "sourceSheet": "e",
+        "sourceCell": 2,
+        "role": "tutorial",
+        "anchor": [
+          192,
+          404
+        ],
+        "size": [
+          384,
+          416
+        ],
+        "visibleBounds": [
+          88,
+          23,
+          295,
+          407
+        ],
+        "sha256": "7c6612a9d388755ce26154919a04baf8446a7e47afcd23858585f30383bf4570",
+        "bytes": 138448,
+        "legacyRow": 9,
+        "legacyColumn": 2
+      },
+      {
+        "name": "glance-3",
+        "image": "frames/tutorial/glance-3.png",
+        "sourceSheet": "e",
+        "sourceCell": 3,
+        "role": "tutorial",
+        "anchor": [
+          192,
+          404
+        ],
+        "size": [
+          384,
+          416
+        ],
+        "visibleBounds": [
+          90,
+          23,
+          297,
+          407
+        ],
+        "sha256": "13ab967fdd0e461f47291f405c40eae0f3876888921a8d2d4184783bd4d8f45c",
+        "bytes": 138219,
+        "legacyRow": 9,
+        "legacyColumn": 3
+      },
+      {
+        "name": "glance-13",
+        "image": "frames/tutorial/glance-13.png",
+        "sourceSheet": "e",
+        "sourceCell": 4,
+        "role": "tutorial",
+        "anchor": [
+          192,
+          404
+        ],
+        "size": [
+          384,
+          416
+        ],
+        "visibleBounds": [
+          89,
+          22,
+          296,
+          407
+        ],
+        "sha256": "a4f6c9681b2761edc57242b57bb445e2ae32b1817c1ba1feb9ba6dc4426de547",
+        "bytes": 139108,
+        "legacyRow": 10,
+        "legacyColumn": 5
+      },
+      {
+        "name": "glance-14",
+        "image": "frames/tutorial/glance-14.png",
+        "sourceSheet": "e",
+        "sourceCell": 5,
+        "role": "tutorial",
+        "anchor": [
+          192,
+          404
+        ],
+        "size": [
+          384,
+          416
+        ],
+        "visibleBounds": [
+          89,
+          23,
+          295,
+          407
+        ],
+        "sha256": "c34dad37e633ab6ee04e0ec3ab568d116f6f87b412af01307e7516aa0b53038c",
+        "bytes": 138075,
+        "legacyRow": 10,
+        "legacyColumn": 6
+      },
+      {
+        "name": "glance-15",
+        "image": "frames/tutorial/glance-15.png",
+        "sourceSheet": "e",
+        "sourceCell": 5,
+        "role": "tutorial",
+        "anchor": [
+          192,
+          404
+        ],
+        "size": [
+          384,
+          416
+        ],
+        "visibleBounds": [
+          89,
+          23,
+          295,
+          407
+        ],
+        "sha256": "c34dad37e633ab6ee04e0ec3ab568d116f6f87b412af01307e7516aa0b53038c",
+        "bytes": 138075,
+        "legacyRow": 10,
+        "legacyColumn": 7,
+        "note": "Safe left-facing fallback, identical to glance-14. Requested up-left art looked up-right twice; do not use incorrect right-facing frame. Refine only this pose later if desired."
+      },
+      {
+        "name": "turn-right",
+        "image": "frames/tutorial/turn-right.png",
+        "sourceSheet": "e",
+        "sourceCell": 7,
+        "role": "tutorial",
+        "anchor": [
+          192,
+          404
+        ],
+        "size": [
+          384,
+          416
+        ],
+        "visibleBounds": [
+          63,
+          25,
+          321,
+          405
+        ],
+        "sha256": "3c4f373b482b5e41e5ab3a4236ba086eba0db8e028f17c43145fb459c327ccd1",
+        "bytes": 148269,
+        "legacyRow": 1,
+        "legacyColumn": 0
+      },
+      {
+        "name": "turn-left",
+        "image": "frames/tutorial/turn-left.png",
+        "sourceSheet": "e",
+        "sourceCell": 8,
+        "role": "tutorial",
+        "anchor": [
+          192,
+          404
+        ],
+        "size": [
+          384,
+          416
+        ],
+        "visibleBounds": [
+          60,
+          26,
+          323,
+          405
+        ],
+        "sha256": "b473118ae323c71cb99b96d5b73abc1fb42391e39fea1f39fc3ce36242d38517",
+        "bytes": 148228,
+        "legacyRow": 2,
+        "legacyColumn": 0
+      }
+    ]
+  },
+  "dash": {
+    "rearFrames": 8,
+    "frontSequenceCells": 12,
+    "rearManifest": "animation-manifest.json",
+    "frontManifest": "front-sequence-manifest.json",
+    "frames": [
+      {
+        "name": "run-01",
+        "image": "frames/dash-rear/run-01.png",
+        "sourceSheet": "rear",
+        "sourceCell": 1,
+        "role": "dash-rear",
+        "anchor": [
+          256,
+          436
+        ],
+        "size": [
+          512,
+          512
+        ],
+        "visibleBounds": [
+          139,
+          57,
+          357,
+          435
+        ],
+        "sha256": "c9cf15e892d11b838d023bf43e9e12b072fdaa68a581a2b273571ac8f40eec21",
+        "bytes": 123428
+      },
+      {
+        "name": "run-02",
+        "image": "frames/dash-rear/run-02.png",
+        "sourceSheet": "rear",
+        "sourceCell": 2,
+        "role": "dash-rear",
+        "anchor": [
+          256,
+          436
+        ],
+        "size": [
+          512,
+          512
+        ],
+        "visibleBounds": [
+          140,
+          58,
+          352,
+          424
+        ],
+        "sha256": "ad85dc373035af68f4d7ee55c2026e622895a15aa4f1ab2fc180daa195ad6615",
+        "bytes": 117856
+      },
+      {
+        "name": "run-03",
+        "image": "frames/dash-rear/run-03.png",
+        "sourceSheet": "rear",
+        "sourceCell": 3,
+        "role": "dash-rear",
+        "anchor": [
+          256,
+          436
+        ],
+        "size": [
+          512,
+          512
+        ],
+        "visibleBounds": [
+          141,
+          57,
+          355,
+          424
+        ],
+        "sha256": "caab62ac03d680e708efc53b8e3f4c2b57054b31a0281a413d0c5df3f53af30c",
+        "bytes": 116332
+      },
+      {
+        "name": "run-04",
+        "image": "frames/dash-rear/run-04.png",
+        "sourceSheet": "rear",
+        "sourceCell": 4,
+        "role": "dash-rear",
+        "anchor": [
+          256,
+          436
+        ],
+        "size": [
+          512,
+          512
+        ],
+        "visibleBounds": [
+          144,
+          58,
+          353,
+          432
+        ],
+        "sha256": "6d8eb668cc853a726f623a830fe4465df719f84e0d1d4b55171693cf9e1577bf",
+        "bytes": 121512
+      },
+      {
+        "name": "run-05",
+        "image": "frames/dash-rear/run-05.png",
+        "sourceSheet": "rear",
+        "sourceCell": 5,
+        "role": "dash-rear",
+        "anchor": [
+          256,
+          436
+        ],
+        "size": [
+          512,
+          512
+        ],
+        "visibleBounds": [
+          144,
+          57,
+          353,
+          418
+        ],
+        "sha256": "f3f200352d79a3a688d001dc6faf86b6661bb232b075abe46817719ba219c0d6",
+        "bytes": 115711
+      },
+      {
+        "name": "run-06",
+        "image": "frames/dash-rear/run-06.png",
+        "sourceSheet": "rear",
+        "sourceCell": 6,
+        "role": "dash-rear",
+        "anchor": [
+          256,
+          436
+        ],
+        "size": [
+          512,
+          512
+        ],
+        "visibleBounds": [
+          142,
+          57,
+          351,
+          425
+        ],
+        "sha256": "c9a837f16b201e4545b2a759e3891b8022949375caffe9a34580e0ab1c97d927",
+        "bytes": 119204
+      },
+      {
+        "name": "jump-ascent",
+        "image": "frames/dash-rear/jump-ascent.png",
+        "sourceSheet": "rear",
+        "sourceCell": 7,
+        "role": "dash-rear",
+        "anchor": [
+          256,
+          436
+        ],
+        "size": [
+          512,
+          512
+        ],
+        "visibleBounds": [
+          132,
+          57,
+          368,
+          361
+        ],
+        "sha256": "c96be6a4de9c199a12ba6a9678f077f4d1d71f4b77f2ca163cea236c5952ec00",
+        "bytes": 110204
+      },
+      {
+        "name": "jump-descent",
+        "image": "frames/dash-rear/jump-descent.png",
+        "sourceSheet": "rear",
+        "sourceCell": 8,
+        "role": "dash-rear",
+        "anchor": [
+          256,
+          436
+        ],
+        "size": [
+          512,
+          512
+        ],
+        "visibleBounds": [
+          137,
+          57,
+          367,
+          410
+        ],
+        "sha256": "cdf10341e5fe5448c36f6f2d519a5046faebc48fa76207603d339a93478993c7",
+        "bytes": 123935
+      }
+    ]
+  },
+  "qaNotes": [
+    "New sheet extracted with real alpha; no solid clipping. Common normalized scale, planted boot line and consistent identity.",
+    "In tutorial glance-15, use same valid left-facing frame as glance-14; image generation returned wrong direction after focused correction.",
+    "Original legacy sprite dimensions and row / column map preserved; unchanged original artwork retained only for unused positions.",
+    "Verify actual runtime animation movement, hover/turn, mobile, reduced-motion, no image-source changes mid-cue."
+  ]
+}

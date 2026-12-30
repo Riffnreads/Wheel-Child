@@ -1,0 +1,1 @@
+120 independent candidate interaction sprites. Standard frames 768x768; dragon fire play uses explicit extended logical canvas/anchor to avoid shrinking or clipping. Preserve existing runtime semantics, cooldowns and XP. Integrate with new base masters, test responsive placement plus all animation transitions. Do not overwrite old sprite registry before QA.

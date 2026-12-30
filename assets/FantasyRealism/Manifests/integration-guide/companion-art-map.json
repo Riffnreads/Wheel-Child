@@ -1,0 +1,2504 @@
+{
+  "status": "staged candidate, not activated",
+  "logicalBaseCanvas": [
+    768,
+    768
+  ],
+  "disallowLegacyDecodeOnNewFrames": true,
+  "forms": [
+    {
+      "species": "cat",
+      "visibleStage": 1,
+      "existingIdle": "assets/Creature_models/cat/Kitten-Idle.png",
+      "oldPlacement": null,
+      "oldIdleSize": null,
+      "newIdle": {
+        "packagePath": "sprites/cat-stage-1.png",
+        "suggestedRepoPath": "assets/RealisticFantasy/base/cat-stage-1.png",
+        "canvas": [
+          768,
+          768
+        ],
+        "anchor": [
+          384,
+          728
+        ],
+        "sha256": "963ede6b689c97e42235ea92550f5dc4eedf74c295acc558f3c7810e211370f7"
+      },
+      "poses": {
+        "blink": {
+          "existingPath": "assets/Creature_models/cat/Kitten-Blink.png",
+          "packagePath": "sprites/cat-stage-1-blink.png",
+          "suggestedRepoPath": "assets/RealisticFantasy/poses/cat-stage-1-blink.png",
+          "canvas": [
+            768,
+            768
+          ],
+          "anchor": [
+            384,
+            728
+          ],
+          "sha256": "d85be724f5d3bc5ae016be9aa47615d6872bf035b89de9cf6085436dac1eaa98"
+        },
+        "pet": {
+          "existingPath": "assets/Creature_models/cat/Kitten-Pet.png",
+          "packagePath": "sprites/cat-stage-1-pet.png",
+          "suggestedRepoPath": "assets/RealisticFantasy/poses/cat-stage-1-pet.png",
+          "canvas": [
+            768,
+            768
+          ],
+          "anchor": [
+            384,
+            728
+          ],
+          "sha256": "2048208f720cfebb834bdb0808608e66032262222a5cfd691ef93f1a04be51c2"
+        },
+        "play": {
+          "existingPath": "assets/Creature_models/cat/Kitten-Play.png",
+          "packagePath": "sprites/cat-stage-1-play.png",
+          "suggestedRepoPath": "assets/RealisticFantasy/poses/cat-stage-1-play.png",
+          "canvas": [
+            768,
+            768
+          ],
+          "anchor": [
+            384,
+            728
+          ],
+          "sha256": "f3220900411273ec6f4d66cd7f0a6e1de3de11d18ff1edccaa1e49c1713cc0b2"
+        },
+        "feed": {
+          "existingPath": "assets/Creature_models/cat/Kitten-Feed.png",
+          "packagePath": "sprites/cat-stage-1-feed.png",
+          "suggestedRepoPath": "assets/RealisticFantasy/poses/cat-stage-1-feed.png",
+          "canvas": [
+            768,
+            768
+          ],
+          "anchor": [
+            384,
+            728
+          ],
+          "sha256": "2615039bc238021e1c0b5f214e24a0b2991935bdb2435ee1e8e3ef88156d3251"
+        }
+      }
+    },
+    {
+      "species": "otter",
+      "visibleStage": 1,
+      "existingIdle": "assets/Creature_models/Baby_otter_idle.png",
+      "oldPlacement": null,
+      "oldIdleSize": null,
+      "newIdle": {
+        "packagePath": "sprites/otter-stage-1.png",
+        "suggestedRepoPath": "assets/RealisticFantasy/base/otter-stage-1.png",
+        "canvas": [
+          768,
+          768
+        ],
+        "anchor": [
+          384,
+          728
+        ],
+        "sha256": "5ac802810b3be5703a338fdcd8be6a86fa91640934a82ddf0b432c21b7ddc67e"
+      },
+      "poses": {
+        "blink": {
+          "existingPath": "assets/Creature_models/Baby_otter_blink.png",
+          "packagePath": "sprites/otter-stage-1-blink.png",
+          "suggestedRepoPath": "assets/RealisticFantasy/poses/otter-stage-1-blink.png",
+          "canvas": [
+            768,
+            768
+          ],
+          "anchor": [
+            384,
+            728
+          ],
+          "sha256": "427fa27cd285b77a6d31a52ebed820190a86fd92a89115fb499a2b35cf724908"
+        },
+        "pet": {
+          "existingPath": "assets/Creature_models/Baby_otter_pet.png",
+          "packagePath": "sprites/otter-stage-1-pet.png",
+          "suggestedRepoPath": "assets/RealisticFantasy/poses/otter-stage-1-pet.png",
+          "canvas": [
+            768,
+            768
+          ],
+          "anchor": [
+            384,
+            728
+          ],
+          "sha256": "826184c418785387e1c1eb8ab302d10a4eb9591331df614ece47380da5977166"
+        },
+        "play": {
+          "existingPath": "assets/Creature_models/Baby_otter_wag.png",
+          "packagePath": "sprites/otter-stage-1-play.png",
+          "suggestedRepoPath": "assets/RealisticFantasy/poses/otter-stage-1-play.png",
+          "canvas": [
+            768,
+            768
+          ],
+          "anchor": [
+            384,
+            728
+          ],
+          "sha256": "fbb5418e7107b904cc2c611d6405fa8a25cec10d18f914661bc502d54ce91b86"
+        },
+        "feed": {
+          "existingPath": "assets/Creature_models/Baby_otter_feed.png",
+          "packagePath": "sprites/otter-stage-1-feed.png",
+          "suggestedRepoPath": "assets/RealisticFantasy/poses/otter-stage-1-feed.png",
+          "canvas": [
+            768,
+            768
+          ],
+          "anchor": [
+            384,
+            728
+          ],
+          "sha256": "141b5a1a0090aae8bdf231a25b53fbc5db67d6833050584fab42eb157bfcfcf7"
+        }
+      }
+    },
+    {
+      "species": "wolf",
+      "visibleStage": 1,
+      "existingIdle": "assets/Creature_models/Wolf/wolf-pup-idle.png",
+      "oldPlacement": null,
+      "oldIdleSize": null,
+      "newIdle": {
+        "packagePath": "sprites/wolf-stage-1.png",
+        "suggestedRepoPath": "assets/RealisticFantasy/base/wolf-stage-1.png",
+        "canvas": [
+          768,
+          768
+        ],
+        "anchor": [
+          384,
+          728
+        ],
+        "sha256": "bc1c6b7e6d4e54e566950fce3a06886ddb4a36ab58993c63eec420c106f96032"
+      },
+      "poses": {
+        "blink": {
+          "existingPath": "assets/Creature_models/Wolf/Wolf-pup-blink.png",
+          "packagePath": "sprites/wolf-stage-1-blink.png",
+          "suggestedRepoPath": "assets/RealisticFantasy/poses/wolf-stage-1-blink.png",
+          "canvas": [
+            768,
+            768
+          ],
+          "anchor": [
+            384,
+            728
+          ],
+          "sha256": "587ae54fceb8ea8f07c7364bdce9d8758ff0e831ce2441e3c94a5ee7ed1eb3fc"
+        },
+        "pet": {
+          "existingPath": "assets/Creature_models/Wolf/Wolf-pup-pet.png",
+          "packagePath": "sprites/wolf-stage-1-pet.png",
+          "suggestedRepoPath": "assets/RealisticFantasy/poses/wolf-stage-1-pet.png",
+          "canvas": [
+            768,
+            768
+          ],
+          "anchor": [
+            384,
+            728
+          ],
+          "sha256": "6893632ad346ad3f9cf83ce71635c45d1a5932441961b23dec6ce4d5d0d1892a"
+        },
+        "play": {
+          "existingPath": "assets/Creature_models/Wolf/Wolf-pup-play.png",
+          "packagePath": "sprites/wolf-stage-1-play.png",
+          "suggestedRepoPath": "assets/RealisticFantasy/poses/wolf-stage-1-play.png",
+          "canvas": [
+            768,
+            768
+          ],
+          "anchor": [
+            384,
+            728
+          ],
+          "sha256": "508600fc0d940c802e5bed8c6d29fbeea91c09474f5d31a08b1039f4535756b9"
+        },
+        "feed": {
+          "existingPath": "assets/Creature_models/Wolf/Wolf-pup-feed.png",
+          "packagePath": "sprites/wolf-stage-1-feed.png",
+          "suggestedRepoPath": "assets/RealisticFantasy/poses/wolf-stage-1-feed.png",
+          "canvas": [
+            768,
+            768
+          ],
+          "anchor": [
+            384,
+            728
+          ],
+          "sha256": "84306e719b4e7d304fb8471a325bf7dc3739523885946e60871a760f3a11a16d"
+        }
+      }
+    },
+    {
+      "species": "griffin",
+      "visibleStage": 1,
+      "existingIdle": "assets/Creature_models/griffin/Griffin-hatchling.png",
+      "oldPlacement": null,
+      "oldIdleSize": null,
+      "newIdle": {
+        "packagePath": "sprites/griffin-stage-1.png",
+        "suggestedRepoPath": "assets/RealisticFantasy/base/griffin-stage-1.png",
+        "canvas": [
+          768,
+          768
+        ],
+        "anchor": [
+          384,
+          728
+        ],
+        "sha256": "b1ea902ea06c08d2e7a637e94b3a7e4a83265befeaf6547e2e269df8c0ae2f0c"
+      },
+      "poses": {
+        "blink": {
+          "existingPath": "assets/Creature_models/griffin/Griffin-hatchling-blink.png",
+          "packagePath": "sprites/griffin-stage-1-blink.png",
+          "suggestedRepoPath": "assets/RealisticFantasy/poses/griffin-stage-1-blink.png",
+          "canvas": [
+            768,
+            768
+          ],
+          "anchor": [
+            384,
+            728
+          ],
+          "sha256": "36f5a39e842b09a2e5be5840004ecdaba3f15c2d82901dc8225a55235f4d1513"
+        },
+        "pet": {
+          "existingPath": "assets/Creature_models/griffin/Griffin-hatchling-pet.png",
+          "packagePath": "sprites/griffin-stage-1-pet.png",
+          "suggestedRepoPath": "assets/RealisticFantasy/poses/griffin-stage-1-pet.png",
+          "canvas": [
+            768,
+            768
+          ],
+          "anchor": [
+            384,
+            728
+          ],
+          "sha256": "529448595c801c5b7d1f1d9c97b0299e4b8facb973a3e8faef731625ce73734e"
+        },
+        "play": {
+          "existingPath": "assets/Creature_models/griffin/Griffin-hatchling-play.png",
+          "packagePath": "sprites/griffin-stage-1-play.png",
+          "suggestedRepoPath": "assets/RealisticFantasy/poses/griffin-stage-1-play.png",
+          "canvas": [
+            768,
+            768
+          ],
+          "anchor": [
+            384,
+            728
+          ],
+          "sha256": "224e5319ef3038e00806e121adc461eeeedd8c6169e61bead88ae817536fa063"
+        },
+        "feed": {
+          "existingPath": "assets/Creature_models/griffin/Griffin-hatchling-feed.png",
+          "packagePath": "sprites/griffin-stage-1-feed.png",
+          "suggestedRepoPath": "assets/RealisticFantasy/poses/griffin-stage-1-feed.png",
+          "canvas": [
+            768,
+            768
+          ],
+          "anchor": [
+            384,
+            728
+          ],
+          "sha256": "b7c904f5ca351176e1ac32d059eb95a91ac555718b56d588881693a02c8f73b8"
+        }
+      }
+    },
+    {
+      "species": "dragon",
+      "visibleStage": 1,
+      "existingIdle": "assets/Creature_models/dragon/Crimson-hatchling-idle.png",
+      "oldPlacement": null,
+      "oldIdleSize": null,
+      "newIdle": {
+        "packagePath": "sprites/dragon-stage-1.png",
+        "suggestedRepoPath": "assets/RealisticFantasy/base/dragon-stage-1.png",
+        "canvas": [
+          768,
+          768
+        ],
+        "anchor": [
+          384,
+          728
+        ],
+        "sha256": "dc6c89f382e43ee2af266f9380652158410879ffdd4881decfc4b223bab75f17"
+      },
+      "poses": {
+        "blink": {
+          "existingPath": "assets/Creature_models/dragon/Crimson-hatchling-blink.png",
+          "packagePath": "sprites/dragon-stage-1-blink.png",
+          "suggestedRepoPath": "assets/RealisticFantasy/poses/dragon-stage-1-blink.png",
+          "canvas": [
+            768,
+            768
+          ],
+          "anchor": [
+            384,
+            728
+          ],
+          "sha256": "4313c35b2c4c50c1296f111d073bc1af3f75f1e38c2608a4e538bbf9a6930178"
+        },
+        "pet": {
+          "existingPath": "assets/Creature_models/dragon/Crimson-hatchling-pet.png",
+          "packagePath": "sprites/dragon-stage-1-pet.png",
+          "suggestedRepoPath": "assets/RealisticFantasy/poses/dragon-stage-1-pet.png",
+          "canvas": [
+            768,
+            768
+          ],
+          "anchor": [
+            384,
+            728
+          ],
+          "sha256": "4d1a8fcca040c43b53fff0dcbc258631ed6c195563b8861a63c3bb823d0282a1"
+        },
+        "play": {
+          "existingPath": "assets/Creature_models/dragon/Crimson-hatchling-play.png",
+          "packagePath": "sprites/dragon-stage-1-play.png",
+          "suggestedRepoPath": "assets/RealisticFantasy/poses/dragon-stage-1-play.png",
+          "canvas": [
+            768,
+            832
+          ],
+          "anchor": [
+            384,
+            731
+          ],
+          "sha256": "af9024dd0c79c9cc7d4369b97c6e0042a8b6c6a64add9d21a5596471c82e539e"
+        },
+        "feed": {
+          "existingPath": "assets/Creature_models/dragon/Crimson-hatchling-feed.png",
+          "packagePath": "sprites/dragon-stage-1-feed.png",
+          "suggestedRepoPath": "assets/RealisticFantasy/poses/dragon-stage-1-feed.png",
+          "canvas": [
+            768,
+            768
+          ],
+          "anchor": [
+            384,
+            728
+          ],
+          "sha256": "40d1280754d947a0369f1b954f07ee817383ff328af475f9370655ba14211422"
+        }
+      }
+    },
+    {
+      "species": "phoenix",
+      "visibleStage": 1,
+      "existingIdle": "assets/Creature_models/Pheonix/Crimson-hatchling-pheonix-idle.png",
+      "oldPlacement": null,
+      "oldIdleSize": null,
+      "newIdle": {
+        "packagePath": "sprites/phoenix-stage-1.png",
+        "suggestedRepoPath": "assets/RealisticFantasy/base/phoenix-stage-1.png",
+        "canvas": [
+          768,
+          768
+        ],
+        "anchor": [
+          384,
+          728
+        ],
+        "sha256": "02d0d1fd17d3d5b33f03b971b07a757e288677b64c19e69fbb2de5e2c6e238f4"
+      },
+      "poses": {
+        "blink": {
+          "existingPath": "assets/Creature_models/Pheonix/Crimson-hatchling-pheonix-blink.png",
+          "packagePath": "sprites/phoenix-stage-1-blink.png",
+          "suggestedRepoPath": "assets/RealisticFantasy/poses/phoenix-stage-1-blink.png",
+          "canvas": [
+            768,
+            768
+          ],
+          "anchor": [
+            384,
+            728
+          ],
+          "sha256": "45d5a2d3eb1deb0d66b0a9b57105a03cde5a5ee60244a2c667d24877f855d3e7"
+        },
+        "pet": {
+          "existingPath": "assets/Creature_models/Pheonix/Crimson-hatchling-pheonix-pet.png",
+          "packagePath": "sprites/phoenix-stage-1-pet.png",
+          "suggestedRepoPath": "assets/RealisticFantasy/poses/phoenix-stage-1-pet.png",
+          "canvas": [
+            768,
+            768
+          ],
+          "anchor": [
+            384,
+            728
+          ],
+          "sha256": "29078ce8f2b8eb8054620e46740bde5a1208b15fd1c89568c5b268b0d11e83b8"
+        },
+        "play": {
+          "existingPath": "assets/Creature_models/Pheonix/Crimson-hatchling-pheonix-play.png",
+          "packagePath": "sprites/phoenix-stage-1-play.png",
+          "suggestedRepoPath": "assets/RealisticFantasy/poses/phoenix-stage-1-play.png",
+          "canvas": [
+            768,
+            768
+          ],
+          "anchor": [
+            384,
+            728
+          ],
+          "sha256": "bc0ecfb0b468321a771e57a6eccf4c1bd4445b482b293787886c143941bc83ab"
+        },
+        "feed": {
+          "existingPath": "assets/Creature_models/Pheonix/Crimson-hatchling-pheonix-feed.png",
+          "packagePath": "sprites/phoenix-stage-1-feed.png",
+          "suggestedRepoPath": "assets/RealisticFantasy/poses/phoenix-stage-1-feed.png",
+          "canvas": [
+            768,
+            768
+          ],
+          "anchor": [
+            384,
+            728
+          ],
+          "sha256": "628b5533dc9869cb8700344a2f1f1d8dace6d6faa2637a37478888efb4ed5673"
+        }
+      }
+    },
+    {
+      "species": "leviathan",
+      "visibleStage": 1,
+      "existingIdle": "assets/Creature_models/Leviathan/Leviathan-hatchling-idle.png",
+      "oldPlacement": null,
+      "oldIdleSize": null,
+      "newIdle": {
+        "packagePath": "sprites/leviathan-stage-1.png",
+        "suggestedRepoPath": "assets/RealisticFantasy/base/leviathan-stage-1.png",
+        "canvas": [
+          768,
+          768
+        ],
+        "anchor": [
+          384,
+          728
+        ],
+        "sha256": "286f8b8070baec2950066a7f2b4758e755bd29eede06047d4cda59407b709f67"
+      },
+      "poses": {
+        "blink": {
+          "existingPath": "assets/Creature_models/Leviathan/Leviathan-hatchling-blink.png",
+          "packagePath": "sprites/leviathan-stage-1-blink.png",
+          "suggestedRepoPath": "assets/RealisticFantasy/poses/leviathan-stage-1-blink.png",
+          "canvas": [
+            768,
+            768
+          ],
+          "anchor": [
+            384,
+            728
+          ],
+          "sha256": "383d4c83f1741f2c52e69a48a48e81a98aa47e740d50af90a297f5aa7c7a8ae3"
+        },
+        "pet": {
+          "existingPath": "assets/Creature_models/Leviathan/Leviathan-hatchling-pet.png",
+          "packagePath": "sprites/leviathan-stage-1-pet.png",
+          "suggestedRepoPath": "assets/RealisticFantasy/poses/leviathan-stage-1-pet.png",
+          "canvas": [
+            768,
+            768
+          ],
+          "anchor": [
+            384,
+            728
+          ],
+          "sha256": "baa87c36dfdfb03689e0adff7478522d6d90ebed516b29c747b1eb7ce82028ed"
+        },
+        "play": {
+          "existingPath": "assets/Creature_models/Leviathan/Leviathan-hatchling-play.png",
+          "packagePath": "sprites/leviathan-stage-1-play.png",
+          "suggestedRepoPath": "assets/RealisticFantasy/poses/leviathan-stage-1-play.png",
+          "canvas": [
+            768,
+            768
+          ],
+          "anchor": [
+            384,
+            728
+          ],
+          "sha256": "9dd8fbe59dd053c5fb828b4995986305d22dfb61a70b95843b0541db91df3f74"
+        },
+        "feed": {
+          "existingPath": "assets/Creature_models/Leviathan/Leviathan-hatchling-feeding.png",
+          "packagePath": "sprites/leviathan-stage-1-feed.png",
+          "suggestedRepoPath": "assets/RealisticFantasy/poses/leviathan-stage-1-feed.png",
+          "canvas": [
+            768,
+            768
+          ],
+          "anchor": [
+            384,
+            728
+          ],
+          "sha256": "22ee70b7034251f1a1aac76d71c0710637fb069fe34cbd787b897e2ed13c171b"
+        }
+      }
+    },
+    {
+      "species": "behemoth",
+      "visibleStage": 1,
+      "existingIdle": "assets/Creature_models/Behemoth/Stoneborn-calf-behemoth-idle.png",
+      "oldPlacement": null,
+      "oldIdleSize": null,
+      "newIdle": {
+        "packagePath": "sprites/behemoth-stage-1.png",
+        "suggestedRepoPath": "assets/RealisticFantasy/base/behemoth-stage-1.png",
+        "canvas": [
+          768,
+          768
+        ],
+        "anchor": [
+          384,
+          728
+        ],
+        "sha256": "507ac9d86d1f0d8e81394185ebe0366981997c02ba88fb739e28ced602d15bd1"
+      },
+      "poses": {
+        "blink": {
+          "existingPath": "assets/Creature_models/Behemoth/Stoneborn-calf-behemoth-blink.png",
+          "packagePath": "sprites/behemoth-stage-1-blink.png",
+          "suggestedRepoPath": "assets/RealisticFantasy/poses/behemoth-stage-1-blink.png",
+          "canvas": [
+            768,
+            768
+          ],
+          "anchor": [
+            384,
+            728
+          ],
+          "sha256": "6d1fda3a8b0e6adee867e43809440de6352e1ff28590259d398c700c201b23a3"
+        },
+        "pet": {
+          "existingPath": "assets/Creature_models/Behemoth/Stoneborn-calf-behemoth-pet.png",
+          "packagePath": "sprites/behemoth-stage-1-pet.png",
+          "suggestedRepoPath": "assets/RealisticFantasy/poses/behemoth-stage-1-pet.png",
+          "canvas": [
+            768,
+            768
+          ],
+          "anchor": [
+            384,
+            728
+          ],
+          "sha256": "29fd94c0087d78b2292c20387a092f4ec0616af5ccaf4f4fb2c29351683f1399"
+        },
+        "play": {
+          "existingPath": "assets/Creature_models/Behemoth/Stoneborn-calf-behemoth-play.png",
+          "packagePath": "sprites/behemoth-stage-1-play.png",
+          "suggestedRepoPath": "assets/RealisticFantasy/poses/behemoth-stage-1-play.png",
+          "canvas": [
+            768,
+            768
+          ],
+          "anchor": [
+            384,
+            728
+          ],
+          "sha256": "7bb28a5cc544c63d11652b440ccc76e620f5fc2ea252a475a632c82249d41690"
+        },
+        "feed": {
+          "existingPath": "assets/Creature_models/Behemoth/Stoneborn-calf-behemoth-feed.png",
+          "packagePath": "sprites/behemoth-stage-1-feed.png",
+          "suggestedRepoPath": "assets/RealisticFantasy/poses/behemoth-stage-1-feed.png",
+          "canvas": [
+            768,
+            768
+          ],
+          "anchor": [
+            384,
+            728
+          ],
+          "sha256": "19bda84be0884ed4f7f7ddb4acf37792e951183cabf37a9d245ac3443b117afa"
+        }
+      }
+    },
+    {
+      "species": "dragon",
+      "visibleStage": 2,
+      "existingIdle": "assets/Creature_models/dragon/Crimson-Drake-idle.png",
+      "oldPlacement": [
+        -50.247,
+        -305.815,
+        3.19427
+      ],
+      "oldIdleSize": [
+        1536,
+        1024
+      ],
+      "newIdle": {
+        "packagePath": "sprites/dragon-stage-2.png",
+        "suggestedRepoPath": "assets/RealisticFantasy/base/dragon-stage-2.png",
+        "canvas": [
+          768,
+          768
+        ],
+        "anchor": [
+          384,
+          728
+        ],
+        "sha256": "372d8c889b004d2ee9c7918b66a4844baae427a7b03ce9de47ebb78916ef6a46"
+      },
+      "poses": {
+        "blink": {
+          "existingPath": "assets/Creature_models/dragon/stage-2/Crimson-Drake-blink.png",
+          "packagePath": "sprites/dragon-stage-2-blink.png",
+          "suggestedRepoPath": "assets/RealisticFantasy/poses/dragon-stage-2-blink.png",
+          "canvas": [
+            768,
+            768
+          ],
+          "anchor": [
+            384,
+            728
+          ],
+          "sha256": "015ebfeea23b0ee5678660a8cf82d5eb0f20695adbf0bb1b4d9d8ec4b268a6cc"
+        },
+        "pet": {
+          "existingPath": "assets/Creature_models/dragon/stage-2/Crimson-Drake-pet.png",
+          "packagePath": "sprites/dragon-stage-2-pet.png",
+          "suggestedRepoPath": "assets/RealisticFantasy/poses/dragon-stage-2-pet.png",
+          "canvas": [
+            768,
+            768
+          ],
+          "anchor": [
+            384,
+            728
+          ],
+          "sha256": "86b8f1f7e99a2a271906607416867f8283103152a8684469374af0ea0fc07931"
+        },
+        "play": {
+          "existingPath": "assets/Creature_models/dragon/stage-2/Crimson-Drake-play.png",
+          "packagePath": "sprites/dragon-stage-2-play.png",
+          "suggestedRepoPath": "assets/RealisticFantasy/poses/dragon-stage-2-play.png",
+          "canvas": [
+            896,
+            768
+          ],
+          "anchor": [
+            384,
+            728
+          ],
+          "sha256": "ab3362487af78f6a29d96dfe4cc7ded822f11a8496486b962043e28c0bbf4fa2"
+        },
+        "feed": {
+          "existingPath": "assets/Creature_models/dragon/stage-2/Crimson-Drake-feed.png",
+          "packagePath": "sprites/dragon-stage-2-feed.png",
+          "suggestedRepoPath": "assets/RealisticFantasy/poses/dragon-stage-2-feed.png",
+          "canvas": [
+            768,
+            768
+          ],
+          "anchor": [
+            384,
+            728
+          ],
+          "sha256": "67d8eb69aa3511273ba4ebddfe5e9a54c004c8c41a4866c2ddc11a7f78f2e6e9"
+        }
+      }
+    },
+    {
+      "species": "dragon",
+      "visibleStage": 3,
+      "existingIdle": "assets/Creature_models/dragon/Crimson-wyvern-idle.png",
+      "oldPlacement": [
+        -80.423,
+        -314.329,
+        3.2569
+      ],
+      "oldIdleSize": [
+        1536,
+        1024
+      ],
+      "newIdle": {
+        "packagePath": "sprites/dragon-stage-3.png",
+        "suggestedRepoPath": "assets/RealisticFantasy/base/dragon-stage-3.png",
+        "canvas": [
+          768,
+          768
+        ],
+        "anchor": [
+          384,
+          728
+        ],
+        "sha256": "d9e7cb259adb8efbc76e076ad73638f63b02dec4d580a6663b1c7b2c28de9a6f"
+      },
+      "poses": {
+        "blink": {
+          "existingPath": "assets/Creature_models/dragon/stage-3/Crimson-wyvern-blink.png",
+          "packagePath": "sprites/dragon-stage-3-blink.png",
+          "suggestedRepoPath": "assets/RealisticFantasy/poses/dragon-stage-3-blink.png",
+          "canvas": [
+            768,
+            768
+          ],
+          "anchor": [
+            384,
+            728
+          ],
+          "sha256": "3231874e32c597c3dd435d2ac1216c282b5296c65e179e4029e483102c421d2e"
+        },
+        "pet": {
+          "existingPath": "assets/Creature_models/dragon/stage-3/Crimson-wyvern-pet.png",
+          "packagePath": "sprites/dragon-stage-3-pet.png",
+          "suggestedRepoPath": "assets/RealisticFantasy/poses/dragon-stage-3-pet.png",
+          "canvas": [
+            768,
+            768
+          ],
+          "anchor": [
+            384,
+            728
+          ],
+          "sha256": "8f6e8382a3e1459c7346c40813ab15f125adeded6665feb5203e8d3670a0f303"
+        },
+        "play": {
+          "existingPath": "assets/Creature_models/dragon/stage-3/Crimson-wyvern-play.png",
+          "packagePath": "sprites/dragon-stage-3-play.png",
+          "suggestedRepoPath": "assets/RealisticFantasy/poses/dragon-stage-3-play.png",
+          "canvas": [
+            896,
+            768
+          ],
+          "anchor": [
+            384,
+            728
+          ],
+          "sha256": "46e3513c0187ecb527d85018e0b95cbaf14c531d68c29bb3d75a39ce2d28fda9"
+        },
+        "feed": {
+          "existingPath": "assets/Creature_models/dragon/stage-3/Crimson-wyvern-feed.png",
+          "packagePath": "sprites/dragon-stage-3-feed.png",
+          "suggestedRepoPath": "assets/RealisticFantasy/poses/dragon-stage-3-feed.png",
+          "canvas": [
+            768,
+            768
+          ],
+          "anchor": [
+            384,
+            728
+          ],
+          "sha256": "b14c037004f9c8d5f46a8d514fec3d6bd6965a27a560c59d8b22560f94ac3110"
+        }
+      }
+    },
+    {
+      "species": "dragon",
+      "visibleStage": 4,
+      "existingIdle": "assets/Creature_models/dragon/Crimson-elder-idle.png",
+      "oldPlacement": [
+        -67.385,
+        -322.252,
+        3.26518
+      ],
+      "oldIdleSize": [
+        1536,
+        1024
+      ],
+      "newIdle": {
+        "packagePath": "sprites/dragon-stage-4.png",
+        "suggestedRepoPath": "assets/RealisticFantasy/base/dragon-stage-4.png",
+        "canvas": [
+          768,
+          768
+        ],
+        "anchor": [
+          384,
+          728
+        ],
+        "sha256": "0dd9f2d5abe9662d402ffa18d2856f239d3157d95bb5fc7b2aef8338eef88474"
+      },
+      "poses": {
+        "blink": {
+          "existingPath": "assets/Creature_models/dragon/stage-4/Crimson-elder-blink.png",
+          "packagePath": "sprites/dragon-stage-4-blink.png",
+          "suggestedRepoPath": "assets/RealisticFantasy/poses/dragon-stage-4-blink.png",
+          "canvas": [
+            768,
+            768
+          ],
+          "anchor": [
+            384,
+            728
+          ],
+          "sha256": "94b627280e09f4039cd5eb233b1b3e4c88259ed9e588ba8effb0d9ae31bae9ed"
+        },
+        "pet": {
+          "existingPath": "assets/Creature_models/dragon/stage-4/Crimson-elder-pet.png",
+          "packagePath": "sprites/dragon-stage-4-pet.png",
+          "suggestedRepoPath": "assets/RealisticFantasy/poses/dragon-stage-4-pet.png",
+          "canvas": [
+            768,
+            768
+          ],
+          "anchor": [
+            384,
+            728
+          ],
+          "sha256": "47bed294cfdb7ac0ca319170467bee30daae5b73ef1aa3921f05d6bf2c08267c"
+        },
+        "play": {
+          "existingPath": "assets/Creature_models/dragon/stage-4/Crimson-elder-play.png",
+          "packagePath": "sprites/dragon-stage-4-play.png",
+          "suggestedRepoPath": "assets/RealisticFantasy/poses/dragon-stage-4-play.png",
+          "canvas": [
+            896,
+            768
+          ],
+          "anchor": [
+            384,
+            728
+          ],
+          "sha256": "bdba63bdc4c74ed30ee22c3c223f2d9442ddfeed1c33239d689f19159adab1c1"
+        },
+        "feed": {
+          "existingPath": "assets/Creature_models/dragon/stage-4/Crimson-elder-feed.png",
+          "packagePath": "sprites/dragon-stage-4-feed.png",
+          "suggestedRepoPath": "assets/RealisticFantasy/poses/dragon-stage-4-feed.png",
+          "canvas": [
+            768,
+            768
+          ],
+          "anchor": [
+            384,
+            728
+          ],
+          "sha256": "636827b9692018d4b8c86063a15bb380ce08ef87d1fb62d6bc8a0ca288741245"
+        }
+      }
+    },
+    {
+      "species": "phoenix",
+      "visibleStage": 2,
+      "existingIdle": "assets/Creature_models/Pheonix/Crimson-Ember-pheonix-idle.png",
+      "oldPlacement": [
+        -6.464,
+        -225.775,
+        3.02367
+      ],
+      "oldIdleSize": [
+        1536,
+        1024
+      ],
+      "newIdle": {
+        "packagePath": "sprites/phoenix-stage-2.png",
+        "suggestedRepoPath": "assets/RealisticFantasy/base/phoenix-stage-2.png",
+        "canvas": [
+          768,
+          768
+        ],
+        "anchor": [
+          384,
+          728
+        ],
+        "sha256": "4036f3a58d79683c795cba03a50dbd1f526ddd268bbeee7a8a66e65a0a2f2054"
+      },
+      "poses": {
+        "blink": {
+          "existingPath": "assets/Creature_models/Pheonix/stage-2/Crimson-Ember-pheonix-blink.png",
+          "packagePath": "sprites/phoenix-stage-2-blink.png",
+          "suggestedRepoPath": "assets/RealisticFantasy/poses/phoenix-stage-2-blink.png",
+          "canvas": [
+            768,
+            768
+          ],
+          "anchor": [
+            384,
+            728
+          ],
+          "sha256": "f1ca86164d52763af4daad1a06653133ca60f876fbd85a6597a720c22a57bf7e"
+        },
+        "pet": {
+          "existingPath": "assets/Creature_models/Pheonix/stage-2/Crimson-Ember-pheonix-pet.png",
+          "packagePath": "sprites/phoenix-stage-2-pet.png",
+          "suggestedRepoPath": "assets/RealisticFantasy/poses/phoenix-stage-2-pet.png",
+          "canvas": [
+            768,
+            768
+          ],
+          "anchor": [
+            384,
+            728
+          ],
+          "sha256": "a3878081560102d384129880d59a21bf845a33e583c14018d48b17e2ecfe34dd"
+        },
+        "play": {
+          "existingPath": "assets/Creature_models/Pheonix/stage-2/Crimson-Ember-pheonix-play.png",
+          "packagePath": "sprites/phoenix-stage-2-play.png",
+          "suggestedRepoPath": "assets/RealisticFantasy/poses/phoenix-stage-2-play.png",
+          "canvas": [
+            768,
+            768
+          ],
+          "anchor": [
+            384,
+            728
+          ],
+          "sha256": "19b3bd0fae69f7f8e33a5d42132cb1ba8d06e95ea107c1d04cad1cd14ecdbff1"
+        },
+        "feed": {
+          "existingPath": "assets/Creature_models/Pheonix/stage-2/Crimson-Ember-pheonix-feed.png",
+          "packagePath": "sprites/phoenix-stage-2-feed.png",
+          "suggestedRepoPath": "assets/RealisticFantasy/poses/phoenix-stage-2-feed.png",
+          "canvas": [
+            768,
+            768
+          ],
+          "anchor": [
+            384,
+            728
+          ],
+          "sha256": "367f58d36282f3fdcb5561c23d1653015bd13b8b3db2bb2afbb46e9a098d69e6"
+        }
+      }
+    },
+    {
+      "species": "phoenix",
+      "visibleStage": 3,
+      "existingIdle": "assets/Creature_models/Pheonix/Crimson-Inferno-pheonix-idle.png",
+      "oldPlacement": [
+        -61.332,
+        -306.247,
+        3.23418
+      ],
+      "oldIdleSize": [
+        1536,
+        1024
+      ],
+      "newIdle": {
+        "packagePath": "sprites/phoenix-stage-3.png",
+        "suggestedRepoPath": "assets/RealisticFantasy/base/phoenix-stage-3.png",
+        "canvas": [
+          768,
+          768
+        ],
+        "anchor": [
+          384,
+          728
+        ],
+        "sha256": "346790473bc3a4ccfb54f7e164cf3ec5c19505509ec501acb1ad8a73186b62a1"
+      },
+      "poses": {
+        "blink": {
+          "existingPath": "assets/Creature_models/Pheonix/stage-3/Crimson-Inferno-pheonix-blink.png",
+          "packagePath": "sprites/phoenix-stage-3-blink.png",
+          "suggestedRepoPath": "assets/RealisticFantasy/poses/phoenix-stage-3-blink.png",
+          "canvas": [
+            768,
+            768
+          ],
+          "anchor": [
+            384,
+            728
+          ],
+          "sha256": "b093e18ca3f2410096ea6241a925c0eb63d0bbcc6ee451d06060fb2bd52e67f9"
+        },
+        "pet": {
+          "existingPath": "assets/Creature_models/Pheonix/stage-3/Crimson-Inferno-pheonix-pet.png",
+          "packagePath": "sprites/phoenix-stage-3-pet.png",
+          "suggestedRepoPath": "assets/RealisticFantasy/poses/phoenix-stage-3-pet.png",
+          "canvas": [
+            768,
+            768
+          ],
+          "anchor": [
+            384,
+            728
+          ],
+          "sha256": "8c64f7bda20553a9596f00d70b2e64dc8d970459deb6a065ce5b350ba34ad044"
+        },
+        "play": {
+          "existingPath": "assets/Creature_models/Pheonix/stage-3/Crimson-Inferno-pheonix-play.png",
+          "packagePath": "sprites/phoenix-stage-3-play.png",
+          "suggestedRepoPath": "assets/RealisticFantasy/poses/phoenix-stage-3-play.png",
+          "canvas": [
+            768,
+            768
+          ],
+          "anchor": [
+            384,
+            728
+          ],
+          "sha256": "8c9bf0ea962b87d19cddfd05d7c71501d36324761925d957419733d576db0daf"
+        },
+        "feed": {
+          "existingPath": "assets/Creature_models/Pheonix/stage-3/Crimson-Inferno-pheonix-feed.png",
+          "packagePath": "sprites/phoenix-stage-3-feed.png",
+          "suggestedRepoPath": "assets/RealisticFantasy/poses/phoenix-stage-3-feed.png",
+          "canvas": [
+            768,
+            768
+          ],
+          "anchor": [
+            384,
+            728
+          ],
+          "sha256": "f02088e3f1c401369d672e3500c011ef4c715869ab5ffb37079b7e8dc298dc6c"
+        }
+      }
+    },
+    {
+      "species": "phoenix",
+      "visibleStage": 4,
+      "existingIdle": "assets/Creature_models/Pheonix/Crimson-eternal-pheonix-idle.png",
+      "oldPlacement": [
+        -69.147,
+        -322.431,
+        3.27489
+      ],
+      "oldIdleSize": [
+        1536,
+        1024
+      ],
+      "newIdle": {
+        "packagePath": "sprites/phoenix-stage-4.png",
+        "suggestedRepoPath": "assets/RealisticFantasy/base/phoenix-stage-4.png",
+        "canvas": [
+          768,
+          768
+        ],
+        "anchor": [
+          384,
+          728
+        ],
+        "sha256": "cc8dae441b25da0f9028faeb2a27c39beac392c15c1d01c42c101ac3febc3e2f"
+      },
+      "poses": {
+        "blink": {
+          "existingPath": "assets/Creature_models/Pheonix/stage-4/Crimson-eternal-pheonix-blink.png",
+          "packagePath": "sprites/phoenix-stage-4-blink.png",
+          "suggestedRepoPath": "assets/RealisticFantasy/poses/phoenix-stage-4-blink.png",
+          "canvas": [
+            768,
+            768
+          ],
+          "anchor": [
+            384,
+            728
+          ],
+          "sha256": "63cee75b1b46c6bf3aabac47787efe097590e466ed167cfb29e7038af06eab11"
+        },
+        "pet": {
+          "existingPath": "assets/Creature_models/Pheonix/stage-4/Crimson-eternal-pheonix-pet.png",
+          "packagePath": "sprites/phoenix-stage-4-pet.png",
+          "suggestedRepoPath": "assets/RealisticFantasy/poses/phoenix-stage-4-pet.png",
+          "canvas": [
+            768,
+            768
+          ],
+          "anchor": [
+            384,
+            728
+          ],
+          "sha256": "fe6af7ea39de773c5fe570f716ea267962abdf7017490c70c2aee6d632a85666"
+        },
+        "play": {
+          "existingPath": "assets/Creature_models/Pheonix/stage-4/Crimson-eternal-pheonix-play.png",
+          "packagePath": "sprites/phoenix-stage-4-play.png",
+          "suggestedRepoPath": "assets/RealisticFantasy/poses/phoenix-stage-4-play.png",
+          "canvas": [
+            768,
+            768
+          ],
+          "anchor": [
+            384,
+            728
+          ],
+          "sha256": "1c382e8633c7a9caa3b5aeabc71e0c13ca69de66d3e319d9db28b06d3c5da810"
+        },
+        "feed": {
+          "existingPath": "assets/Creature_models/Pheonix/stage-4/Crimson-eternal-pheonix-feed.png",
+          "packagePath": "sprites/phoenix-stage-4-feed.png",
+          "suggestedRepoPath": "assets/RealisticFantasy/poses/phoenix-stage-4-feed.png",
+          "canvas": [
+            768,
+            768
+          ],
+          "anchor": [
+            384,
+            728
+          ],
+          "sha256": "6b3885cb16603b60c8bf0891627208929db749f484b10e6b141f48d90badc641"
+        }
+      }
+    },
+    {
+      "species": "leviathan",
+      "visibleStage": 2,
+      "existingIdle": "assets/Creature_models/Leviathan/Leviathan-seaserpent-idle.png",
+      "oldPlacement": [
+        -51.02,
+        -305.947,
+        3.19737
+      ],
+      "oldIdleSize": [
+        1536,
+        1024
+      ],
+      "newIdle": {
+        "packagePath": "sprites/leviathan-stage-2.png",
+        "suggestedRepoPath": "assets/RealisticFantasy/base/leviathan-stage-2.png",
+        "canvas": [
+          768,
+          768
+        ],
+        "anchor": [
+          384,
+          728
+        ],
+        "sha256": "c09f60b354ab92c5b0084f9240b9e26e6c3ba7a327866416d3bbb6f58f29ff19"
+      },
+      "poses": {
+        "blink": {
+          "existingPath": "assets/Creature_models/Leviathan/stage-2/Leviathan-seaserpent-blink.png",
+          "packagePath": "sprites/leviathan-stage-2-blink.png",
+          "suggestedRepoPath": "assets/RealisticFantasy/poses/leviathan-stage-2-blink.png",
+          "canvas": [
+            768,
+            768
+          ],
+          "anchor": [
+            384,
+            728
+          ],
+          "sha256": "c9d358573bf11fbe16afe37c7804c8037140ca9fa0de5652487bffc8a272ea89"
+        },
+        "pet": {
+          "existingPath": "assets/Creature_models/Leviathan/stage-2/Leviathan-seaserpent-pet.png",
+          "packagePath": "sprites/leviathan-stage-2-pet.png",
+          "suggestedRepoPath": "assets/RealisticFantasy/poses/leviathan-stage-2-pet.png",
+          "canvas": [
+            768,
+            768
+          ],
+          "anchor": [
+            384,
+            728
+          ],
+          "sha256": "c35d3c550a14a8ea37b208512068c890b44d2d5702adb8180263d4c0b1571f80"
+        },
+        "play": {
+          "existingPath": "assets/Creature_models/Leviathan/stage-2/Leviathan-seaserpent-play.png",
+          "packagePath": "sprites/leviathan-stage-2-play.png",
+          "suggestedRepoPath": "assets/RealisticFantasy/poses/leviathan-stage-2-play.png",
+          "canvas": [
+            768,
+            768
+          ],
+          "anchor": [
+            384,
+            728
+          ],
+          "sha256": "577054364122b26ee88478ad81975bdc5128f03d553087f313942f43e3cb5892"
+        },
+        "feed": {
+          "existingPath": "assets/Creature_models/Leviathan/stage-2/Leviathan-seaserpent-feed.png",
+          "packagePath": "sprites/leviathan-stage-2-feed.png",
+          "suggestedRepoPath": "assets/RealisticFantasy/poses/leviathan-stage-2-feed.png",
+          "canvas": [
+            768,
+            768
+          ],
+          "anchor": [
+            384,
+            728
+          ],
+          "sha256": "31dc46d486d945cdc3317a53ccb26d2425ca32819864483dc1de5c8a0993e2ed"
+        }
+      }
+    },
+    {
+      "species": "leviathan",
+      "visibleStage": 3,
+      "existingIdle": "assets/Creature_models/Leviathan/Leviathan-tideserpent-idle.png",
+      "oldPlacement": [
+        -40.161,
+        -39.161,
+        2.60805
+      ],
+      "oldIdleSize": [
+        1254,
+        1254
+      ],
+      "newIdle": {
+        "packagePath": "sprites/leviathan-stage-3.png",
+        "suggestedRepoPath": "assets/RealisticFantasy/base/leviathan-stage-3.png",
+        "canvas": [
+          768,
+          768
+        ],
+        "anchor": [
+          384,
+          728
+        ],
+        "sha256": "9532b7ed621fcab667e3aeab970200db6d8bfc7c59c454e95419f41e3702293b"
+      },
+      "poses": {
+        "blink": {
+          "existingPath": "assets/Creature_models/Leviathan/stage-3/Leviathan-tideserpent-blink.png",
+          "packagePath": "sprites/leviathan-stage-3-blink.png",
+          "suggestedRepoPath": "assets/RealisticFantasy/poses/leviathan-stage-3-blink.png",
+          "canvas": [
+            768,
+            768
+          ],
+          "anchor": [
+            384,
+            728
+          ],
+          "sha256": "a83479ec65cb03c6034e04e81f774789f311bd27f99e5f662872a2c91fb290e8"
+        },
+        "pet": {
+          "existingPath": "assets/Creature_models/Leviathan/stage-3/Leviathan-tideserpent-pet.png",
+          "packagePath": "sprites/leviathan-stage-3-pet.png",
+          "suggestedRepoPath": "assets/RealisticFantasy/poses/leviathan-stage-3-pet.png",
+          "canvas": [
+            768,
+            768
+          ],
+          "anchor": [
+            384,
+            728
+          ],
+          "sha256": "40a5ac2b90e1694402b28001b0a3d525ed42548e2ca74bcf10bd593792a122f4"
+        },
+        "play": {
+          "existingPath": "assets/Creature_models/Leviathan/stage-3/Leviathan-tideserpent-play.png",
+          "packagePath": "sprites/leviathan-stage-3-play.png",
+          "suggestedRepoPath": "assets/RealisticFantasy/poses/leviathan-stage-3-play.png",
+          "canvas": [
+            768,
+            768
+          ],
+          "anchor": [
+            384,
+            728
+          ],
+          "sha256": "378f9a706f666c9b6f42c3cfbca790d21b257a5641effb23ddd9197d839e4014"
+        },
+        "feed": {
+          "existingPath": "assets/Creature_models/Leviathan/stage-3/Leviathan-tideserpent-feed.png",
+          "packagePath": "sprites/leviathan-stage-3-feed.png",
+          "suggestedRepoPath": "assets/RealisticFantasy/poses/leviathan-stage-3-feed.png",
+          "canvas": [
+            768,
+            768
+          ],
+          "anchor": [
+            384,
+            728
+          ],
+          "sha256": "8f3c5480b9988c5fb1a7ef4ecb1e05ed5c64434ff019ac217e31fbe958843e56"
+        }
+      }
+    },
+    {
+      "species": "leviathan",
+      "visibleStage": 4,
+      "existingIdle": "assets/Creature_models/Leviathan/Leviathan-abyssal-idle.png",
+      "oldPlacement": [
+        -17.105,
+        -17.138,
+        1.06695
+      ],
+      "oldIdleSize": [
+        512,
+        512
+      ],
+      "newIdle": {
+        "packagePath": "sprites/leviathan-stage-4.png",
+        "suggestedRepoPath": "assets/RealisticFantasy/base/leviathan-stage-4.png",
+        "canvas": [
+          768,
+          768
+        ],
+        "anchor": [
+          384,
+          728
+        ],
+        "sha256": "e79691f1d1f0019264be8ba260a1650005387d613a1a5e9fc673661e587fb9ab"
+      },
+      "poses": {
+        "blink": {
+          "existingPath": "assets/Creature_models/Leviathan/stage-4/Leviathan-abyssal-blink.png",
+          "packagePath": "sprites/leviathan-stage-4-blink.png",
+          "suggestedRepoPath": "assets/RealisticFantasy/poses/leviathan-stage-4-blink.png",
+          "canvas": [
+            768,
+            768
+          ],
+          "anchor": [
+            384,
+            728
+          ],
+          "sha256": "06ff0c230164172dd47626b609fc1b994b14b8779123565c3c18f5558ab302f7"
+        },
+        "pet": {
+          "existingPath": "assets/Creature_models/Leviathan/stage-4/Leviathan-abyssal-pet.png",
+          "packagePath": "sprites/leviathan-stage-4-pet.png",
+          "suggestedRepoPath": "assets/RealisticFantasy/poses/leviathan-stage-4-pet.png",
+          "canvas": [
+            768,
+            768
+          ],
+          "anchor": [
+            384,
+            728
+          ],
+          "sha256": "6806cceed9dc51c56236b19d596b35035a389536586081998827a5ea1e09585b"
+        },
+        "play": {
+          "existingPath": "assets/Creature_models/Leviathan/stage-4/Leviathan-abyssal-play.png",
+          "packagePath": "sprites/leviathan-stage-4-play.png",
+          "suggestedRepoPath": "assets/RealisticFantasy/poses/leviathan-stage-4-play.png",
+          "canvas": [
+            768,
+            768
+          ],
+          "anchor": [
+            384,
+            728
+          ],
+          "sha256": "13111ac15cec8ac38efd718a67f83bd93fceb4bd9767a74bf486850a82383b3a"
+        },
+        "feed": {
+          "existingPath": "assets/Creature_models/Leviathan/stage-4/Leviathan-abyssal-feed.png",
+          "packagePath": "sprites/leviathan-stage-4-feed.png",
+          "suggestedRepoPath": "assets/RealisticFantasy/poses/leviathan-stage-4-feed.png",
+          "canvas": [
+            768,
+            768
+          ],
+          "anchor": [
+            384,
+            728
+          ],
+          "sha256": "4b97422c5b6f20460c4c24dbb71f2b748debbd983f3c1462fe74f442ff272960"
+        }
+      }
+    },
+    {
+      "species": "leviathan",
+      "visibleStage": 5,
+      "existingIdle": "assets/Creature_models/Leviathan/leviathan-primordial-idle.png",
+      "oldPlacement": [
+        -15.374,
+        -15.965,
+        1.06029
+      ],
+      "oldIdleSize": [
+        512,
+        512
+      ],
+      "newIdle": {
+        "packagePath": "sprites/leviathan-stage-5.png",
+        "suggestedRepoPath": "assets/RealisticFantasy/base/leviathan-stage-5.png",
+        "canvas": [
+          768,
+          768
+        ],
+        "anchor": [
+          384,
+          728
+        ],
+        "sha256": "b7c3415698ba204d68c0cb7112dd3061dd594c69fdbb6db9c55055553024c6b1"
+      },
+      "poses": {
+        "blink": {
+          "existingPath": "assets/Creature_models/Leviathan/stage-5/leviathan-primordial-blink.png",
+          "packagePath": "sprites/leviathan-stage-5-blink.png",
+          "suggestedRepoPath": "assets/RealisticFantasy/poses/leviathan-stage-5-blink.png",
+          "canvas": [
+            768,
+            768
+          ],
+          "anchor": [
+            384,
+            728
+          ],
+          "sha256": "b0b119407cf900626d871ca2e1b54546c62935ae3694c67e25f3942c8533ee7c"
+        },
+        "pet": {
+          "existingPath": "assets/Creature_models/Leviathan/stage-5/leviathan-primordial-pet.png",
+          "packagePath": "sprites/leviathan-stage-5-pet.png",
+          "suggestedRepoPath": "assets/RealisticFantasy/poses/leviathan-stage-5-pet.png",
+          "canvas": [
+            768,
+            768
+          ],
+          "anchor": [
+            384,
+            728
+          ],
+          "sha256": "af720ca4104e024fbea61acea3f1fe52cd2a3c520d59ac8359a31a1bd26369d6"
+        },
+        "play": {
+          "existingPath": "assets/Creature_models/Leviathan/stage-5/leviathan-primordial-play.png",
+          "packagePath": "sprites/leviathan-stage-5-play.png",
+          "suggestedRepoPath": "assets/RealisticFantasy/poses/leviathan-stage-5-play.png",
+          "canvas": [
+            768,
+            768
+          ],
+          "anchor": [
+            384,
+            728
+          ],
+          "sha256": "ea8eb1ea37049a51c1876751af8aa1cf72a64794beef883257427fdc15849d9b"
+        },
+        "feed": {
+          "existingPath": "assets/Creature_models/Leviathan/stage-5/leviathan-primordial-feed.png",
+          "packagePath": "sprites/leviathan-stage-5-feed.png",
+          "suggestedRepoPath": "assets/RealisticFantasy/poses/leviathan-stage-5-feed.png",
+          "canvas": [
+            768,
+            768
+          ],
+          "anchor": [
+            384,
+            728
+          ],
+          "sha256": "72e073b79aceef00cc0ba47005a65636bddb521dd5dc38195f0968f30fbd0299"
+        }
+      }
+    },
+    {
+      "species": "otter",
+      "visibleStage": 2,
+      "existingIdle": "assets/Creature_models/Otter/Tide_otter_idle.png",
+      "oldPlacement": [
+        0,
+        0,
+        1
+      ],
+      "oldIdleSize": [
+        512,
+        512
+      ],
+      "newIdle": {
+        "packagePath": "sprites/otter-stage-2.png",
+        "suggestedRepoPath": "assets/RealisticFantasy/base/otter-stage-2.png",
+        "canvas": [
+          768,
+          768
+        ],
+        "anchor": [
+          384,
+          728
+        ],
+        "sha256": "f248928efa5934dd4a7b266b4ec657ba4944f819f9972ff7b00fd33488f09b6e"
+      },
+      "poses": {
+        "blink": {
+          "existingPath": "assets/Creature_models/Otter/stage-2/Tide_otter_blink.png",
+          "packagePath": "sprites/otter-stage-2-blink.png",
+          "suggestedRepoPath": "assets/RealisticFantasy/poses/otter-stage-2-blink.png",
+          "canvas": [
+            768,
+            768
+          ],
+          "anchor": [
+            384,
+            728
+          ],
+          "sha256": "3dced78af694b91e0816aa426efcd93746e6926acde45327fbbca88bd2b45915"
+        },
+        "pet": {
+          "existingPath": "assets/Creature_models/Otter/stage-2/Tide_otter_pet.png",
+          "packagePath": "sprites/otter-stage-2-pet.png",
+          "suggestedRepoPath": "assets/RealisticFantasy/poses/otter-stage-2-pet.png",
+          "canvas": [
+            768,
+            768
+          ],
+          "anchor": [
+            384,
+            728
+          ],
+          "sha256": "82773704a44f6d5e54eb4cd150beccdd40ac1119b318f818cca97431f1d265af"
+        },
+        "play": {
+          "existingPath": "assets/Creature_models/Otter/stage-2/Tide_otter_play.png",
+          "packagePath": "sprites/otter-stage-2-play.png",
+          "suggestedRepoPath": "assets/RealisticFantasy/poses/otter-stage-2-play.png",
+          "canvas": [
+            768,
+            768
+          ],
+          "anchor": [
+            384,
+            728
+          ],
+          "sha256": "9038cabcc8bdc1b148deb3efbd9b0e08ee1aed3dedad6ed93df3a0f022a46a76"
+        },
+        "feed": {
+          "existingPath": "assets/Creature_models/Otter/stage-2/Tide_otter_feed.png",
+          "packagePath": "sprites/otter-stage-2-feed.png",
+          "suggestedRepoPath": "assets/RealisticFantasy/poses/otter-stage-2-feed.png",
+          "canvas": [
+            768,
+            768
+          ],
+          "anchor": [
+            384,
+            728
+          ],
+          "sha256": "ed388f0c47ca6ea0e5415283eec222ed51ff5ac021bce9b9155bbe0eefda2a51"
+        }
+      }
+    },
+    {
+      "species": "otter",
+      "visibleStage": 3,
+      "existingIdle": "assets/Creature_models/Otter/Riverguard_otter_idle.png",
+      "oldPlacement": [
+        -29.784,
+        -28.902,
+        2.56863
+      ],
+      "oldIdleSize": [
+        1254,
+        1254
+      ],
+      "newIdle": {
+        "packagePath": "sprites/otter-stage-3.png",
+        "suggestedRepoPath": "assets/RealisticFantasy/base/otter-stage-3.png",
+        "canvas": [
+          768,
+          768
+        ],
+        "anchor": [
+          384,
+          728
+        ],
+        "sha256": "cfffc281f1ab72a1fecf477a8116e183f5a2fa40c30e3bf4469a1ade738a701d"
+      },
+      "poses": {
+        "blink": {
+          "existingPath": "assets/Creature_models/Otter/stage-3/Riverguard_otter_blink.png",
+          "packagePath": "sprites/otter-stage-3-blink.png",
+          "suggestedRepoPath": "assets/RealisticFantasy/poses/otter-stage-3-blink.png",
+          "canvas": [
+            768,
+            768
+          ],
+          "anchor": [
+            384,
+            728
+          ],
+          "sha256": "b8c62a1950e34977cd07682b4ab15b054f5fa6723724fad7a2b327ac93eedc51"
+        },
+        "pet": {
+          "existingPath": "assets/Creature_models/Otter/stage-3/Riverguard_otter_pet.png",
+          "packagePath": "sprites/otter-stage-3-pet.png",
+          "suggestedRepoPath": "assets/RealisticFantasy/poses/otter-stage-3-pet.png",
+          "canvas": [
+            768,
+            768
+          ],
+          "anchor": [
+            384,
+            728
+          ],
+          "sha256": "1688b6bc7bc018018227700f00ddbd9818450ee5f5884c1e38c676aea81666ea"
+        },
+        "play": {
+          "existingPath": "assets/Creature_models/Otter/stage-3/Riverguard_otter_play.png",
+          "packagePath": "sprites/otter-stage-3-play.png",
+          "suggestedRepoPath": "assets/RealisticFantasy/poses/otter-stage-3-play.png",
+          "canvas": [
+            768,
+            768
+          ],
+          "anchor": [
+            384,
+            728
+          ],
+          "sha256": "a063b69f3f2bdf3afff4036ed60b45b010fc09f40cb1d9cf4515e686068d7578"
+        },
+        "feed": {
+          "existingPath": "assets/Creature_models/Otter/stage-3/Riverguard_otter_feed.png",
+          "packagePath": "sprites/otter-stage-3-feed.png",
+          "suggestedRepoPath": "assets/RealisticFantasy/poses/otter-stage-3-feed.png",
+          "canvas": [
+            768,
+            768
+          ],
+          "anchor": [
+            384,
+            728
+          ],
+          "sha256": "b5fb1cc25db901f25414a9d737a29538bd5ae238da3f75d10789640913deef73"
+        }
+      }
+    },
+    {
+      "species": "wolf",
+      "visibleStage": 2,
+      "existingIdle": "assets/Creature_models/Wolf/Wolf-lunawolf-idle.png",
+      "oldPlacement": [
+        -21.026,
+        -20.419,
+        2.5299
+      ],
+      "oldIdleSize": [
+        1254,
+        1254
+      ],
+      "newIdle": {
+        "packagePath": "sprites/wolf-stage-2.png",
+        "suggestedRepoPath": "assets/RealisticFantasy/base/wolf-stage-2.png",
+        "canvas": [
+          768,
+          768
+        ],
+        "anchor": [
+          384,
+          728
+        ],
+        "sha256": "9f59d6be42facb16e070f73ea22af8bafd80045d199ab3cff90afe50d2535ee0"
+      },
+      "poses": {
+        "blink": {
+          "existingPath": "assets/Creature_models/Wolf/stage-2/Wolf-lunawolf-blink.png",
+          "packagePath": "sprites/wolf-stage-2-blink.png",
+          "suggestedRepoPath": "assets/RealisticFantasy/poses/wolf-stage-2-blink.png",
+          "canvas": [
+            768,
+            768
+          ],
+          "anchor": [
+            384,
+            728
+          ],
+          "sha256": "7bee70257b18cdc8ab9ad033c6ce2c30e04a5a641276023cb964cae88fe32982"
+        },
+        "pet": {
+          "existingPath": "assets/Creature_models/Wolf/stage-2/Wolf-lunawolf-pet.png",
+          "packagePath": "sprites/wolf-stage-2-pet.png",
+          "suggestedRepoPath": "assets/RealisticFantasy/poses/wolf-stage-2-pet.png",
+          "canvas": [
+            768,
+            768
+          ],
+          "anchor": [
+            384,
+            728
+          ],
+          "sha256": "9598605d12724d8c87a87447c21e85a0bc815fcd73350b58d3478b7b0029edce"
+        },
+        "play": {
+          "existingPath": "assets/Creature_models/Wolf/stage-2/Wolf-lunawolf-play.png",
+          "packagePath": "sprites/wolf-stage-2-play.png",
+          "suggestedRepoPath": "assets/RealisticFantasy/poses/wolf-stage-2-play.png",
+          "canvas": [
+            768,
+            768
+          ],
+          "anchor": [
+            384,
+            728
+          ],
+          "sha256": "efc6a650574cbe35ab00179b784f55e05308baad52bbafd69439f502bd47fa10"
+        },
+        "feed": {
+          "existingPath": "assets/Creature_models/Wolf/stage-2/Wolf-lunawolf-feed.png",
+          "packagePath": "sprites/wolf-stage-2-feed.png",
+          "suggestedRepoPath": "assets/RealisticFantasy/poses/wolf-stage-2-feed.png",
+          "canvas": [
+            768,
+            768
+          ],
+          "anchor": [
+            384,
+            728
+          ],
+          "sha256": "e14bbc559e3defbf43ac03099633d44d7e3e8b92cf90ed97862c8112c4369f52"
+        }
+      }
+    },
+    {
+      "species": "wolf",
+      "visibleStage": 3,
+      "existingIdle": "assets/Creature_models/Wolf/Wolf-moonwolf-idle.png",
+      "oldPlacement": [
+        -53.26,
+        -303.209,
+        3.20147
+      ],
+      "oldIdleSize": [
+        1536,
+        1024
+      ],
+      "newIdle": {
+        "packagePath": "sprites/wolf-stage-3.png",
+        "suggestedRepoPath": "assets/RealisticFantasy/base/wolf-stage-3.png",
+        "canvas": [
+          768,
+          768
+        ],
+        "anchor": [
+          384,
+          728
+        ],
+        "sha256": "c0f9091eeaafa78c1aa28aab2599757fffa667d1c6fec719457eeb99ddbfe1cb"
+      },
+      "poses": {
+        "blink": {
+          "existingPath": "assets/Creature_models/Wolf/stage-3/Wolf-moonwolf-blink.png",
+          "packagePath": "sprites/wolf-stage-3-blink.png",
+          "suggestedRepoPath": "assets/RealisticFantasy/poses/wolf-stage-3-blink.png",
+          "canvas": [
+            768,
+            768
+          ],
+          "anchor": [
+            384,
+            728
+          ],
+          "sha256": "bebe6b7e9fedb4e4d16066f258f9be843eefb13209d4190d1369f7a96d297340"
+        },
+        "pet": {
+          "existingPath": "assets/Creature_models/Wolf/stage-3/Wolf-moonwolf-pet.png",
+          "packagePath": "sprites/wolf-stage-3-pet.png",
+          "suggestedRepoPath": "assets/RealisticFantasy/poses/wolf-stage-3-pet.png",
+          "canvas": [
+            768,
+            768
+          ],
+          "anchor": [
+            384,
+            728
+          ],
+          "sha256": "2697d5eca07d6e785e04cf822fa73cc79a3cbbfc9085661b157191e68813e314"
+        },
+        "play": {
+          "existingPath": "assets/Creature_models/Wolf/stage-3/Wolf-moonwolf-play.png",
+          "packagePath": "sprites/wolf-stage-3-play.png",
+          "suggestedRepoPath": "assets/RealisticFantasy/poses/wolf-stage-3-play.png",
+          "canvas": [
+            768,
+            768
+          ],
+          "anchor": [
+            384,
+            728
+          ],
+          "sha256": "7f53ae61756ba1d9e0a8cf3bc92bb8406b06298c2f39de783a653dc46a95acc2"
+        },
+        "feed": {
+          "existingPath": "assets/Creature_models/Wolf/stage-3/Wolf-moonwolf-feed.png",
+          "packagePath": "sprites/wolf-stage-3-feed.png",
+          "suggestedRepoPath": "assets/RealisticFantasy/poses/wolf-stage-3-feed.png",
+          "canvas": [
+            768,
+            768
+          ],
+          "anchor": [
+            384,
+            728
+          ],
+          "sha256": "83eaf4860089c0760efb710413105d90799622fc537f27c3c9ee484d6fe9ff31"
+        }
+      }
+    },
+    {
+      "species": "griffin",
+      "visibleStage": 2,
+      "existingIdle": "assets/Creature_models/griffin/Storm-griffin.png",
+      "oldPlacement": [
+        0.506,
+        -0.947,
+        2.45212
+      ],
+      "oldIdleSize": [
+        1254,
+        1254
+      ],
+      "newIdle": {
+        "packagePath": "sprites/griffin-stage-2.png",
+        "suggestedRepoPath": "assets/RealisticFantasy/base/griffin-stage-2.png",
+        "canvas": [
+          768,
+          768
+        ],
+        "anchor": [
+          384,
+          728
+        ],
+        "sha256": "4a07e494170da624b6701f40f17f72aec1621a51d980e002ef220b7c7946cb56"
+      },
+      "poses": {
+        "blink": {
+          "existingPath": "assets/Creature_models/griffin/stage-2/Storm-griffin-blink.png",
+          "packagePath": "sprites/griffin-stage-2-blink.png",
+          "suggestedRepoPath": "assets/RealisticFantasy/poses/griffin-stage-2-blink.png",
+          "canvas": [
+            768,
+            768
+          ],
+          "anchor": [
+            384,
+            728
+          ],
+          "sha256": "2f5491b26d24e427df87c058e3f16ab120d48bf835e3add1bdc6d25522a682d8"
+        },
+        "pet": {
+          "existingPath": "assets/Creature_models/griffin/stage-2/Storm-griffin-pet.png",
+          "packagePath": "sprites/griffin-stage-2-pet.png",
+          "suggestedRepoPath": "assets/RealisticFantasy/poses/griffin-stage-2-pet.png",
+          "canvas": [
+            768,
+            768
+          ],
+          "anchor": [
+            384,
+            728
+          ],
+          "sha256": "285745b643d319cfabc4556c7b6f322da096b820316f52a6812b7bed31dbae38"
+        },
+        "play": {
+          "existingPath": "assets/Creature_models/griffin/stage-2/Storm-griffin-play.png",
+          "packagePath": "sprites/griffin-stage-2-play.png",
+          "suggestedRepoPath": "assets/RealisticFantasy/poses/griffin-stage-2-play.png",
+          "canvas": [
+            768,
+            768
+          ],
+          "anchor": [
+            384,
+            728
+          ],
+          "sha256": "3fb8aeec1cf1d691ddddb3e070ec654658893e69ef881a6d4e5a457690f579ef"
+        },
+        "feed": {
+          "existingPath": "assets/Creature_models/griffin/stage-2/Storm-griffin-feed.png",
+          "packagePath": "sprites/griffin-stage-2-feed.png",
+          "suggestedRepoPath": "assets/RealisticFantasy/poses/griffin-stage-2-feed.png",
+          "canvas": [
+            768,
+            768
+          ],
+          "anchor": [
+            384,
+            728
+          ],
+          "sha256": "480ca3e43c0e38c74a8157271f11067b1e0b82f6997be8b173ffa7e0b3a67f43"
+        }
+      }
+    },
+    {
+      "species": "griffin",
+      "visibleStage": 3,
+      "existingIdle": "assets/Creature_models/griffin/Tempest-griffin.png",
+      "oldPlacement": [
+        -43.066,
+        -28.671,
+        2.59213
+      ],
+      "oldIdleSize": [
+        1254,
+        1254
+      ],
+      "newIdle": {
+        "packagePath": "sprites/griffin-stage-3.png",
+        "suggestedRepoPath": "assets/RealisticFantasy/base/griffin-stage-3.png",
+        "canvas": [
+          768,
+          768
+        ],
+        "anchor": [
+          384,
+          728
+        ],
+        "sha256": "c88f0bd370ca9891e6678c1e8875f65994870b16ebffe86ef8d9750fb40598e6"
+      },
+      "poses": {
+        "blink": {
+          "existingPath": "assets/Creature_models/griffin/stage-3/Tempest-griffin-blink.png",
+          "packagePath": "sprites/griffin-stage-3-blink.png",
+          "suggestedRepoPath": "assets/RealisticFantasy/poses/griffin-stage-3-blink.png",
+          "canvas": [
+            768,
+            768
+          ],
+          "anchor": [
+            384,
+            728
+          ],
+          "sha256": "baabafbf9f4d913bee9bb80e492dab2d11d2b7c462485f57122ce66513aed4ea"
+        },
+        "pet": {
+          "existingPath": "assets/Creature_models/griffin/stage-3/Tempest-griffin-pet.png",
+          "packagePath": "sprites/griffin-stage-3-pet.png",
+          "suggestedRepoPath": "assets/RealisticFantasy/poses/griffin-stage-3-pet.png",
+          "canvas": [
+            768,
+            768
+          ],
+          "anchor": [
+            384,
+            728
+          ],
+          "sha256": "762ab2e103a12cab4a484f1ad1cf3e5e0721d4825b8a48298d96775d3ed10f8c"
+        },
+        "play": {
+          "existingPath": "assets/Creature_models/griffin/stage-3/Tempest-griffin-play.png",
+          "packagePath": "sprites/griffin-stage-3-play.png",
+          "suggestedRepoPath": "assets/RealisticFantasy/poses/griffin-stage-3-play.png",
+          "canvas": [
+            768,
+            768
+          ],
+          "anchor": [
+            384,
+            728
+          ],
+          "sha256": "f4bf9c35754bf9f673daf2b3af456c8407199ccaf0bab4d4e2a7add3cc9c2221"
+        },
+        "feed": {
+          "existingPath": "assets/Creature_models/griffin/stage-3/Tempest-griffin-feed.png",
+          "packagePath": "sprites/griffin-stage-3-feed.png",
+          "suggestedRepoPath": "assets/RealisticFantasy/poses/griffin-stage-3-feed.png",
+          "canvas": [
+            768,
+            768
+          ],
+          "anchor": [
+            384,
+            728
+          ],
+          "sha256": "6ca3cfcd67bfa0def402c6f0966216c14dc1d14e5d6ec7f6ba8abdae4f2367fc"
+        }
+      }
+    },
+    {
+      "species": "behemoth",
+      "visibleStage": 2,
+      "existingIdle": "assets/Creature_models/Behemoth/Behemoth-stonehide-idle.png",
+      "oldPlacement": [
+        -50.358,
+        -306.299,
+        3.19543
+      ],
+      "oldIdleSize": [
+        1536,
+        1024
+      ],
+      "newIdle": {
+        "packagePath": "sprites/behemoth-stage-2.png",
+        "suggestedRepoPath": "assets/RealisticFantasy/base/behemoth-stage-2.png",
+        "canvas": [
+          768,
+          768
+        ],
+        "anchor": [
+          384,
+          728
+        ],
+        "sha256": "cff15ba46e107852cbfdb51d939e1ba2ec0c4fc8bf630b4a834a51e574fa4876"
+      },
+      "poses": {
+        "blink": {
+          "existingPath": "assets/Creature_models/Behemoth/stage-2/Behemoth-stonehide-blink.png",
+          "packagePath": "sprites/behemoth-stage-2-blink.png",
+          "suggestedRepoPath": "assets/RealisticFantasy/poses/behemoth-stage-2-blink.png",
+          "canvas": [
+            768,
+            768
+          ],
+          "anchor": [
+            384,
+            728
+          ],
+          "sha256": "4f6d4f3005ff11b9d84f268ab5f8a90add4d062b37f958a4ce73b08e0aeab987"
+        },
+        "pet": {
+          "existingPath": "assets/Creature_models/Behemoth/stage-2/Behemoth-stonehide-pet.png",
+          "packagePath": "sprites/behemoth-stage-2-pet.png",
+          "suggestedRepoPath": "assets/RealisticFantasy/poses/behemoth-stage-2-pet.png",
+          "canvas": [
+            768,
+            768
+          ],
+          "anchor": [
+            384,
+            728
+          ],
+          "sha256": "cb20cf97e882b5574ed928430e2967aa7fc31949f1ab726bfa07ee6fc722ad7d"
+        },
+        "play": {
+          "existingPath": "assets/Creature_models/Behemoth/stage-2/Behemoth-stonehide-play.png",
+          "packagePath": "sprites/behemoth-stage-2-play.png",
+          "suggestedRepoPath": "assets/RealisticFantasy/poses/behemoth-stage-2-play.png",
+          "canvas": [
+            768,
+            768
+          ],
+          "anchor": [
+            384,
+            728
+          ],
+          "sha256": "59d3c4fbe1f04a119b2f2953b3b6bf2fb721fd0897aa86c447daa7a846674bfc"
+        },
+        "feed": {
+          "existingPath": "assets/Creature_models/Behemoth/stage-2/Behemoth-stonehide-feed.png",
+          "packagePath": "sprites/behemoth-stage-2-feed.png",
+          "suggestedRepoPath": "assets/RealisticFantasy/poses/behemoth-stage-2-feed.png",
+          "canvas": [
+            768,
+            768
+          ],
+          "anchor": [
+            384,
+            728
+          ],
+          "sha256": "07eabad32e5bd2da69beeb16eaefae750a37b7a223e65aba42028165eb130ebf"
+        }
+      }
+    },
+    {
+      "species": "behemoth",
+      "visibleStage": 3,
+      "existingIdle": "assets/Creature_models/Behemoth/Behemoth-earthshaker-idle.png",
+      "oldPlacement": [
+        -47.277,
+        -288.726,
+        3.1838
+      ],
+      "oldIdleSize": [
+        1536,
+        1024
+      ],
+      "newIdle": {
+        "packagePath": "sprites/behemoth-stage-3.png",
+        "suggestedRepoPath": "assets/RealisticFantasy/base/behemoth-stage-3.png",
+        "canvas": [
+          768,
+          768
+        ],
+        "anchor": [
+          384,
+          728
+        ],
+        "sha256": "b219af291119b40399ad5b6d066ebf5b0d198b128f01de87f1139c701bd00cdf"
+      },
+      "poses": {
+        "blink": {
+          "existingPath": "assets/Creature_models/Behemoth/stage-3/Behemoth-earthshaker-blink.png",
+          "packagePath": "sprites/behemoth-stage-3-blink.png",
+          "suggestedRepoPath": "assets/RealisticFantasy/poses/behemoth-stage-3-blink.png",
+          "canvas": [
+            768,
+            768
+          ],
+          "anchor": [
+            384,
+            728
+          ],
+          "sha256": "990dd3fc8a9169b36ddbaf2accf1ca866c5e9ce5dab8b1696b40e8c061ea92ed"
+        },
+        "pet": {
+          "existingPath": "assets/Creature_models/Behemoth/stage-3/Behemoth-earthshaker-pet.png",
+          "packagePath": "sprites/behemoth-stage-3-pet.png",
+          "suggestedRepoPath": "assets/RealisticFantasy/poses/behemoth-stage-3-pet.png",
+          "canvas": [
+            768,
+            768
+          ],
+          "anchor": [
+            384,
+            728
+          ],
+          "sha256": "52112353fae054530afd7e83a1975a120fbcb1435a5739853dd480a534a6e073"
+        },
+        "play": {
+          "existingPath": "assets/Creature_models/Behemoth/stage-3/Behemoth-earthshaker-play.png",
+          "packagePath": "sprites/behemoth-stage-3-play.png",
+          "suggestedRepoPath": "assets/RealisticFantasy/poses/behemoth-stage-3-play.png",
+          "canvas": [
+            768,
+            768
+          ],
+          "anchor": [
+            384,
+            728
+          ],
+          "sha256": "94ada0aded971819d3e92c5d9c64e4ad075371feb5faab3a319cf658f7dda933"
+        },
+        "feed": {
+          "existingPath": "assets/Creature_models/Behemoth/stage-3/Behemoth-earthshaker-feed.png",
+          "packagePath": "sprites/behemoth-stage-3-feed.png",
+          "suggestedRepoPath": "assets/RealisticFantasy/poses/behemoth-stage-3-feed.png",
+          "canvas": [
+            768,
+            768
+          ],
+          "anchor": [
+            384,
+            728
+          ],
+          "sha256": "0c5ab194f7c7ba7c701bfcbb135b556ebe3a2eb7681e288e79e34dc8deb2ce9a"
+        }
+      }
+    },
+    {
+      "species": "behemoth",
+      "visibleStage": 4,
+      "existingIdle": "assets/Creature_models/Behemoth/Behemoth-worldbreaker-idle.png",
+      "oldPlacement": [
+        -79.907,
+        -300.641,
+        3.23629
+      ],
+      "oldIdleSize": [
+        1536,
+        1024
+      ],
+      "newIdle": {
+        "packagePath": "sprites/behemoth-stage-4.png",
+        "suggestedRepoPath": "assets/RealisticFantasy/base/behemoth-stage-4.png",
+        "canvas": [
+          768,
+          768
+        ],
+        "anchor": [
+          384,
+          728
+        ],
+        "sha256": "724eb51773e7da7251a1bf67317012902b5f8c518daf557a63cbbe1494826653"
+      },
+      "poses": {
+        "blink": {
+          "existingPath": "assets/Creature_models/Behemoth/stage-4/Behemoth-worldbreaker-blink.png",
+          "packagePath": "sprites/behemoth-stage-4-blink.png",
+          "suggestedRepoPath": "assets/RealisticFantasy/poses/behemoth-stage-4-blink.png",
+          "canvas": [
+            768,
+            768
+          ],
+          "anchor": [
+            384,
+            728
+          ],
+          "sha256": "724d4da7adf635f93548efdf2e8c1d2d23defad36cae04c3450c1dc064aa20a1"
+        },
+        "pet": {
+          "existingPath": "assets/Creature_models/Behemoth/stage-4/Behemoth-worldbreaker-pet.png",
+          "packagePath": "sprites/behemoth-stage-4-pet.png",
+          "suggestedRepoPath": "assets/RealisticFantasy/poses/behemoth-stage-4-pet.png",
+          "canvas": [
+            768,
+            768
+          ],
+          "anchor": [
+            384,
+            728
+          ],
+          "sha256": "b1ea2e149a4d68daa8cf32b885e734afd3e9b8a78af1d1c7074713b017018422"
+        },
+        "play": {
+          "existingPath": "assets/Creature_models/Behemoth/stage-4/Behemoth-worldbreaker-play.png",
+          "packagePath": "sprites/behemoth-stage-4-play.png",
+          "suggestedRepoPath": "assets/RealisticFantasy/poses/behemoth-stage-4-play.png",
+          "canvas": [
+            768,
+            768
+          ],
+          "anchor": [
+            384,
+            728
+          ],
+          "sha256": "a7a5b4df9bce6a01e3a06839a530c7d7dfcf61fabe512f5385c58108dffc97a2"
+        },
+        "feed": {
+          "existingPath": "assets/Creature_models/Behemoth/stage-4/Behemoth-worldbreaker-feed.png",
+          "packagePath": "sprites/behemoth-stage-4-feed.png",
+          "suggestedRepoPath": "assets/RealisticFantasy/poses/behemoth-stage-4-feed.png",
+          "canvas": [
+            768,
+            768
+          ],
+          "anchor": [
+            384,
+            728
+          ],
+          "sha256": "c97a8a29ebe780afd2676dc7d1bd5b67be32fe907fb648c9d13afd09c292e8af"
+        }
+      }
+    },
+    {
+      "species": "behemoth",
+      "visibleStage": 5,
+      "existingIdle": "assets/Creature_models/Behemoth/Behemoth-worldtitan-idle.png",
+      "oldPlacement": [
+        -87.88,
+        -321.614,
+        3.29185
+      ],
+      "oldIdleSize": [
+        1536,
+        1024
+      ],
+      "newIdle": {
+        "packagePath": "sprites/behemoth-stage-5.png",
+        "suggestedRepoPath": "assets/RealisticFantasy/base/behemoth-stage-5.png",
+        "canvas": [
+          768,
+          768
+        ],
+        "anchor": [
+          384,
+          728
+        ],
+        "sha256": "39847f6051f5658402552f740479e3e38948dc81aadf0175eb766ea6ff93dddd"
+      },
+      "poses": {
+        "blink": {
+          "existingPath": "assets/Creature_models/Behemoth/stage-5/Behemoth-worldtitan-blink.png",
+          "packagePath": "sprites/behemoth-stage-5-blink.png",
+          "suggestedRepoPath": "assets/RealisticFantasy/poses/behemoth-stage-5-blink.png",
+          "canvas": [
+            768,
+            768
+          ],
+          "anchor": [
+            384,
+            728
+          ],
+          "sha256": "fbb5ce7c3c3432b212bd4e1014a61d9850c57a5da06f0232e62c5f3b006df4b2"
+        },
+        "pet": {
+          "existingPath": "assets/Creature_models/Behemoth/stage-5/Behemoth-worldtitan-pet.png",
+          "packagePath": "sprites/behemoth-stage-5-pet.png",
+          "suggestedRepoPath": "assets/RealisticFantasy/poses/behemoth-stage-5-pet.png",
+          "canvas": [
+            768,
+            768
+          ],
+          "anchor": [
+            384,
+            728
+          ],
+          "sha256": "692be640fa5f255b60c18b99964828a25a6a24d21bc916e817b1b281c3f633a9"
+        },
+        "play": {
+          "existingPath": "assets/Creature_models/Behemoth/stage-5/Behemoth-worldtitan-play.png",
+          "packagePath": "sprites/behemoth-stage-5-play.png",
+          "suggestedRepoPath": "assets/RealisticFantasy/poses/behemoth-stage-5-play.png",
+          "canvas": [
+            768,
+            768
+          ],
+          "anchor": [
+            384,
+            728
+          ],
+          "sha256": "268ac90eac617eb9a83b9f8443f3ada97144e5fc7195f58246a381cbad0d3d73"
+        },
+        "feed": {
+          "existingPath": "assets/Creature_models/Behemoth/stage-5/Behemoth-worldtitan-feed.png",
+          "packagePath": "sprites/behemoth-stage-5-feed.png",
+          "suggestedRepoPath": "assets/RealisticFantasy/poses/behemoth-stage-5-feed.png",
+          "canvas": [
+            768,
+            768
+          ],
+          "anchor": [
+            384,
+            728
+          ],
+          "sha256": "694c52b86b371c9bd0d49446a9ba6f3fb1d6f2962772f4c9db2c11a669159d08"
+        }
+      }
+    },
+    {
+      "species": "cat",
+      "visibleStage": 2,
+      "existingIdle": "assets/Creature_models/cat/Mysticcat-idle.png",
+      "oldPlacement": [
+        -7.373,
+        -7.255,
+        1.02828
+      ],
+      "oldIdleSize": [
+        512,
+        512
+      ],
+      "newIdle": {
+        "packagePath": "sprites/cat-stage-2.png",
+        "suggestedRepoPath": "assets/RealisticFantasy/base/cat-stage-2.png",
+        "canvas": [
+          768,
+          768
+        ],
+        "anchor": [
+          384,
+          728
+        ],
+        "sha256": "fc533e89d3ed9591e247cd2960e2daaea27d3212ccfd3cdb2db896358adcb837"
+      },
+      "poses": {
+        "blink": {
+          "existingPath": "assets/Creature_models/cat/stage-2/Mysticcat-blink.png",
+          "packagePath": "sprites/cat-stage-2-blink.png",
+          "suggestedRepoPath": "assets/RealisticFantasy/poses/cat-stage-2-blink.png",
+          "canvas": [
+            768,
+            768
+          ],
+          "anchor": [
+            384,
+            728
+          ],
+          "sha256": "cf040414e9da295a9cde67b75e2a62260e3dbe3e60e9a2f58ea76cfa41b9b078"
+        },
+        "pet": {
+          "existingPath": "assets/Creature_models/cat/stage-2/Mysticcat-pet.png",
+          "packagePath": "sprites/cat-stage-2-pet.png",
+          "suggestedRepoPath": "assets/RealisticFantasy/poses/cat-stage-2-pet.png",
+          "canvas": [
+            768,
+            768
+          ],
+          "anchor": [
+            384,
+            728
+          ],
+          "sha256": "d5188dda4d175774ef195d2eb493005408179a6d9dbbae540104dbe86c0edffe"
+        },
+        "play": {
+          "existingPath": "assets/Creature_models/cat/stage-2/Mysticcat-play.png",
+          "packagePath": "sprites/cat-stage-2-play.png",
+          "suggestedRepoPath": "assets/RealisticFantasy/poses/cat-stage-2-play.png",
+          "canvas": [
+            768,
+            768
+          ],
+          "anchor": [
+            384,
+            728
+          ],
+          "sha256": "09e105aeb55e4c401fc2ee95d040929c55173309edbf64ad860b809b9514e390"
+        },
+        "feed": {
+          "existingPath": "assets/Creature_models/cat/stage-2/Mysticcat-feed.png",
+          "packagePath": "sprites/cat-stage-2-feed.png",
+          "suggestedRepoPath": "assets/RealisticFantasy/poses/cat-stage-2-feed.png",
+          "canvas": [
+            768,
+            768
+          ],
+          "anchor": [
+            384,
+            728
+          ],
+          "sha256": "075baae30409dbe962c0c3d4c29e3c8997058e655d65d8a8f546b7b55d16d12c"
+        }
+      }
+    },
+    {
+      "species": "cat",
+      "visibleStage": 3,
+      "existingIdle": "assets/Creature_models/cat/Nekomata-idle.png",
+      "oldPlacement": [
+        -11.143,
+        -12.693,
+        1.04948
+      ],
+      "oldIdleSize": [
+        512,
+        512
+      ],
+      "newIdle": {
+        "packagePath": "sprites/cat-stage-3.png",
+        "suggestedRepoPath": "assets/RealisticFantasy/base/cat-stage-3.png",
+        "canvas": [
+          768,
+          768
+        ],
+        "anchor": [
+          384,
+          728
+        ],
+        "sha256": "388e7e402578205b7b458a3d00c8d7e60e9512a8fbdb37bcc5556c7d6820bedc"
+      },
+      "poses": {
+        "blink": {
+          "existingPath": "assets/Creature_models/cat/stage-3/Nekomata-blink.png",
+          "packagePath": "sprites/cat-stage-3-blink.png",
+          "suggestedRepoPath": "assets/RealisticFantasy/poses/cat-stage-3-blink.png",
+          "canvas": [
+            768,
+            768
+          ],
+          "anchor": [
+            384,
+            728
+          ],
+          "sha256": "45348ca3499c42527709d978e0539793f79f297dbc6715412979cdf8ec82fee8"
+        },
+        "pet": {
+          "existingPath": "assets/Creature_models/cat/stage-3/Nekomata-pet.png",
+          "packagePath": "sprites/cat-stage-3-pet.png",
+          "suggestedRepoPath": "assets/RealisticFantasy/poses/cat-stage-3-pet.png",
+          "canvas": [
+            768,
+            768
+          ],
+          "anchor": [
+            384,
+            728
+          ],
+          "sha256": "0a2696fa8dbef8ff1d6eb8a0c296d7e0e5f1805bfe3582a08d97eee32fee13c3"
+        },
+        "play": {
+          "existingPath": "assets/Creature_models/cat/stage-3/Nekomata-play.png",
+          "packagePath": "sprites/cat-stage-3-play.png",
+          "suggestedRepoPath": "assets/RealisticFantasy/poses/cat-stage-3-play.png",
+          "canvas": [
+            768,
+            768
+          ],
+          "anchor": [
+            384,
+            728
+          ],
+          "sha256": "f4c3ff0dadc3caa100691e1af4b0560c00d3029fd1b7494716351c058cae2b6a"
+        },
+        "feed": {
+          "existingPath": "assets/Creature_models/cat/stage-3/Nekomata-feed.png",
+          "packagePath": "sprites/cat-stage-3-feed.png",
+          "suggestedRepoPath": "assets/RealisticFantasy/poses/cat-stage-3-feed.png",
+          "canvas": [
+            768,
+            768
+          ],
+          "anchor": [
+            384,
+            728
+          ],
+          "sha256": "a29fd12d563cf9d9c968d1aef7c375a56b825d364761fa00adda92e711c6ea38"
+        }
+      }
+    }
+  ]
+}

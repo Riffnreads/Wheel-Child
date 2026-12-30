@@ -1,0 +1,415 @@
+{
+  "schema": 1,
+  "scope": "approved Fantasy only; no application runtime changes",
+  "packages": [
+    {
+      "key": "base",
+      "archive": "Wheel Child - Realistic Fantasy Base Artwork.zip",
+      "bytes": 31306535,
+      "sha256": "5d026bb3991fddd9c9a4460fd1fb4699fff7202fcb5e013e403fab8f51d5f535",
+      "parts": [
+        {
+          "path": "Packages/base/part-000.bin",
+          "bytes": 6000000,
+          "sha256": "c3528cca39ac0aeab22149b4ba9c93597783aa6cf2bfd5d6fb07c6f4a3319e80"
+        },
+        {
+          "path": "Packages/base/part-001.bin",
+          "bytes": 6000000,
+          "sha256": "efc1f2cce6da51bf9828205660fd61c866fd621bcd04ca665ff3f70e1424a5db"
+        },
+        {
+          "path": "Packages/base/part-002.bin",
+          "bytes": 6000000,
+          "sha256": "53090a3221e0ede6abb282c99a3653be0788444f1c964d17c5b40ff7da3b4b1f"
+        },
+        {
+          "path": "Packages/base/part-003.bin",
+          "bytes": 6000000,
+          "sha256": "a26f7902ce0a2791bfcc04df56a0006dff323f37a6333766226a0436c432b949"
+        },
+        {
+          "path": "Packages/base/part-004.bin",
+          "bytes": 6000000,
+          "sha256": "9c86053eddbaa34e5fc4d910122538063ef521be1440236d4645727bad380ee7"
+        },
+        {
+          "path": "Packages/base/part-005.bin",
+          "bytes": 1306535,
+          "sha256": "d03131205e8e8a8182056a4a2e2a71bed83166c4d50ee8fc2be6d9b71eab28fe"
+        }
+      ],
+      "archiveEntries": 56
+    },
+    {
+      "key": "base-actions",
+      "archive": "Wheel Child - Realistic Base Interaction Poses.zip",
+      "bytes": 75257495,
+      "sha256": "55c47c513af1cd5b7470f3bf0ebfa8eed74c05b9237f5ec2b2a055b94b1df168",
+      "parts": [
+        {
+          "path": "Packages/base-actions/part-000.bin",
+          "bytes": 6000000,
+          "sha256": "c6b2df6ea5079bbd12b686c88a75b8c0814b33b920ad0678213cf3b44edd322d"
+        },
+        {
+          "path": "Packages/base-actions/part-001.bin",
+          "bytes": 6000000,
+          "sha256": "9452c7161272a931dba0ccd9afb343f68bc0db0efaba9cfe2b53316d9cb8b858"
+        },
+        {
+          "path": "Packages/base-actions/part-002.bin",
+          "bytes": 6000000,
+          "sha256": "01d98c9bef7989936e10d90f93d98d59166717d828dc90c0dd6d1528e4b4db01"
+        },
+        {
+          "path": "Packages/base-actions/part-003.bin",
+          "bytes": 6000000,
+          "sha256": "8e7d6a87f16fce30b9b34c9d78026239f4fb1bcb7265216c2dfd8f748ea05eb4"
+        },
+        {
+          "path": "Packages/base-actions/part-004.bin",
+          "bytes": 6000000,
+          "sha256": "0aa33fab2bdcb5f20c7e57dde1579800558f77ffe8405c35806803d865b735bb"
+        },
+        {
+          "path": "Packages/base-actions/part-005.bin",
+          "bytes": 6000000,
+          "sha256": "8e535511e3037bca8915c9eb8c7f6ada3cde8ff7a1cff3702164000a5f9cdaf9"
+        },
+        {
+          "path": "Packages/base-actions/part-006.bin",
+          "bytes": 6000000,
+          "sha256": "277dfec156e733df4c75317f747a702753a56f0ac7077fc3bf6c7e3799dd2d9f"
+        },
+        {
+          "path": "Packages/base-actions/part-007.bin",
+          "bytes": 6000000,
+          "sha256": "e460abaa5b61b528bfecb0e343a37c0b1e96e0f3e02111631ec257d897fd7755"
+        },
+        {
+          "path": "Packages/base-actions/part-008.bin",
+          "bytes": 6000000,
+          "sha256": "d1bd0ef830d57687e2760b6952d4b9e41f13f37bc17a55b7b90c84181dc209d3"
+        },
+        {
+          "path": "Packages/base-actions/part-009.bin",
+          "bytes": 6000000,
+          "sha256": "750eaad976a1ce1a24d8b072d8aad8bc23f6bdc36dba8343035d00b7a2443048"
+        },
+        {
+          "path": "Packages/base-actions/part-010.bin",
+          "bytes": 6000000,
+          "sha256": "4f4100afa8f53608610051b4eadf7b273de842554ed2881b0052eaf78295376c"
+        },
+        {
+          "path": "Packages/base-actions/part-011.bin",
+          "bytes": 6000000,
+          "sha256": "39f2e52c3b280fc0c44dd604d2b6a090b4c309d65e76a972ebedd26d63c89781"
+        },
+        {
+          "path": "Packages/base-actions/part-012.bin",
+          "bytes": 3257495,
+          "sha256": "5dd691c3413b9b0dd7e9f04be439229fadf91f35cd650cd113097bb54b09868a"
+        }
+      ],
+      "archiveEntries": 129
+    },
+    {
+      "key": "costume-idle-stage1",
+      "archive": "Wheel Child - Realistic Stage One Costume Candidates.zip",
+      "bytes": 10793249,
+      "sha256": "12078b829523b02749a5710e53b3f3285060e5175ecfac6ee8366ec1ae7cba7a",
+      "parts": [
+        {
+          "path": "Packages/costume-idle-stage1/part-000.bin",
+          "bytes": 6000000,
+          "sha256": "6f82a3d9b4ef2d9b3d705c0268d8d6e24d63649438a41f650f70411832f2660f"
+        },
+        {
+          "path": "Packages/costume-idle-stage1/part-001.bin",
+          "bytes": 4793249,
+          "sha256": "ac529201cb5e1da3a031fa91d1ff4ffc8b22b9b12649938ac3e44f8cddc7bba4"
+        }
+      ],
+      "archiveEntries": 19
+    },
+    {
+      "key": "costume-idle-evolved",
+      "archive": "Wheel Child - Realistic Evolved Costume Idle Candidates.zip",
+      "bytes": 31382841,
+      "sha256": "58fdb99a6f2911d4119ff37975b17b31af5177b2bc5f7f3074cfc6893cc0e4d8",
+      "parts": [
+        {
+          "path": "Packages/costume-idle-evolved/part-000.bin",
+          "bytes": 6000000,
+          "sha256": "c10b25f1f1fe63472217e6f540c1f4487521f9a18520870e0933de60470a344f"
+        },
+        {
+          "path": "Packages/costume-idle-evolved/part-001.bin",
+          "bytes": 6000000,
+          "sha256": "7bb73dbc2ef00051d9c483a94fb14e3a1a272d2ecf219bf9e0d562b70a2548fa"
+        },
+        {
+          "path": "Packages/costume-idle-evolved/part-002.bin",
+          "bytes": 6000000,
+          "sha256": "4fede4548a76af6876d7e4febfdd698d569812519f4462b322ea432724fd30e5"
+        },
+        {
+          "path": "Packages/costume-idle-evolved/part-003.bin",
+          "bytes": 6000000,
+          "sha256": "eba9b9b792ff02d88b8b40ae7e92fe9936d323a3ba8d83cacfef81d42cc50e1c"
+        },
+        {
+          "path": "Packages/costume-idle-evolved/part-004.bin",
+          "bytes": 6000000,
+          "sha256": "27272d75666e39dcf53c2af0b998d7d712a358686fa61df51757a151741f5dd7"
+        },
+        {
+          "path": "Packages/costume-idle-evolved/part-005.bin",
+          "bytes": 1382841,
+          "sha256": "e022db7885966e83755ad5cf2d26b382af5fd09d6fbf274da5dd645518314ed6"
+        }
+      ],
+      "archiveEntries": 51
+    },
+    {
+      "key": "costume-actions-stage1",
+      "archive": "Wheel Child - Stage 1 Costume Interactions.zip",
+      "bytes": 36706988,
+      "sha256": "fe107138551c4ea964ab60e74927e10d763484391a696b25e4ec73eb781a8b9a",
+      "parts": [
+        {
+          "path": "Packages/costume-actions-stage1/part-000.bin",
+          "bytes": 6000000,
+          "sha256": "748e68a7980eacfa09f387eea7a1bfbdc80af6069a0def80010b4d5dae7c11ca"
+        },
+        {
+          "path": "Packages/costume-actions-stage1/part-001.bin",
+          "bytes": 6000000,
+          "sha256": "8a17f2f71be2e15e7e9c086fddde750adcd751a8db4591a9513bda4a16ccef86"
+        },
+        {
+          "path": "Packages/costume-actions-stage1/part-002.bin",
+          "bytes": 6000000,
+          "sha256": "9053aff24d1c6b375360a29fd60b75200927edfe457d6c55ee6134ed064c2f27"
+        },
+        {
+          "path": "Packages/costume-actions-stage1/part-003.bin",
+          "bytes": 6000000,
+          "sha256": "cf047680937dbf4884346ea4831f31d127e2fd2a02b5ca120fa0d0efc775460c"
+        },
+        {
+          "path": "Packages/costume-actions-stage1/part-004.bin",
+          "bytes": 6000000,
+          "sha256": "306acf9c4344fcf4630d034729441abc9139f27c8b3f6d9f0e62d854977696f8"
+        },
+        {
+          "path": "Packages/costume-actions-stage1/part-005.bin",
+          "bytes": 6000000,
+          "sha256": "4e0da1e65edb7d72718e9d69ae90544bfec3fdc160f47eb7f7523acbf52204d1"
+        },
+        {
+          "path": "Packages/costume-actions-stage1/part-006.bin",
+          "bytes": 706988,
+          "sha256": "b379d667be64bc391ecd6effd0863e96c8383cfb2ca29c3c364ab34242dabbf0"
+        }
+      ],
+      "archiveEntries": 65
+    },
+    {
+      "key": "costume-actions-evolved-casual-standard",
+      "archive": "Wheel Child - Evolved Casual Standard Costume Interactions.zip",
+      "bytes": 38865644,
+      "sha256": "0e23dde69d5307d8dea6bdf97ad3e21d91cc9b7e85225768e52dac0943625fb2",
+      "parts": [
+        {
+          "path": "Packages/costume-actions-evolved-casual-standard/part-000.bin",
+          "bytes": 6000000,
+          "sha256": "5179bdadfce393a9115d970fdae09c59d4f8699fe7cf094443bc62c9a7b2cde9"
+        },
+        {
+          "path": "Packages/costume-actions-evolved-casual-standard/part-001.bin",
+          "bytes": 6000000,
+          "sha256": "7a74818f6a338a199e1887cae79e0a9b094ae88601bfe65e79565ced5ef5be51"
+        },
+        {
+          "path": "Packages/costume-actions-evolved-casual-standard/part-002.bin",
+          "bytes": 6000000,
+          "sha256": "843269eb41c685c2aa9312d12540456de0db8588fed1b2895e0eb14850f54c9c"
+        },
+        {
+          "path": "Packages/costume-actions-evolved-casual-standard/part-003.bin",
+          "bytes": 6000000,
+          "sha256": "234127ab3f4af5ba7df9c7737ac7e6f075cb2c4adad476e1857d5aa6f6d7f237"
+        },
+        {
+          "path": "Packages/costume-actions-evolved-casual-standard/part-004.bin",
+          "bytes": 6000000,
+          "sha256": "01f92263c10f31c273b392785b71112966af14e3e71d4039fb43d06690c486d7"
+        },
+        {
+          "path": "Packages/costume-actions-evolved-casual-standard/part-005.bin",
+          "bytes": 6000000,
+          "sha256": "00646e22aaff1f1b574c90b457e49e9efcb01e030cc6f5d9b20dcd84db1d05de"
+        },
+        {
+          "path": "Packages/costume-actions-evolved-casual-standard/part-006.bin",
+          "bytes": 2865644,
+          "sha256": "66f2d5748e1bfa8d74b6ecb8490d4ee923c03d1094aa0d6b975e01b083feaed7"
+        }
+      ],
+      "archiveEntries": 67
+    },
+    {
+      "key": "costume-actions-evolved-battle-mythic",
+      "archive": "Wheel Child - Advanced Mythic Costume Interaction Candidates.zip",
+      "bytes": 66355617,
+      "sha256": "825c2ecd96f80831a3665158dbd53f027a086209e62776480a67429d83a6bac7",
+      "parts": [
+        {
+          "path": "Packages/costume-actions-evolved-battle-mythic/part-000.bin",
+          "bytes": 6000000,
+          "sha256": "ff5f17468d3e6b0953adda3c63cae9f7d2f6de0c0037f1bef8de4bc85047be63"
+        },
+        {
+          "path": "Packages/costume-actions-evolved-battle-mythic/part-001.bin",
+          "bytes": 6000000,
+          "sha256": "fd5a4b3eca16e27ac7ba6ec892a436a0b19d51707cc668406e44a78e06abb002"
+        },
+        {
+          "path": "Packages/costume-actions-evolved-battle-mythic/part-002.bin",
+          "bytes": 6000000,
+          "sha256": "a7d48f51dad55af59cd647f93c2075c79c767a32f3be599c8b2022d15fbbd4d2"
+        },
+        {
+          "path": "Packages/costume-actions-evolved-battle-mythic/part-003.bin",
+          "bytes": 6000000,
+          "sha256": "9e544bac445e9c16d400e4a01b6cc5599b450c08b233446a505099d455612710"
+        },
+        {
+          "path": "Packages/costume-actions-evolved-battle-mythic/part-004.bin",
+          "bytes": 6000000,
+          "sha256": "c148395a223e9f796aa55342db77d0199351aacab99602b7c82dd2cab49815b3"
+        },
+        {
+          "path": "Packages/costume-actions-evolved-battle-mythic/part-005.bin",
+          "bytes": 6000000,
+          "sha256": "40b1de9944fd8fc574ccafff11b0f05e2f3f887522bd054ccc4c9866f6182f1f"
+        },
+        {
+          "path": "Packages/costume-actions-evolved-battle-mythic/part-006.bin",
+          "bytes": 6000000,
+          "sha256": "ce9ca35ed66febf589c8312803b406b86d2e167a9840bf843819a62c15b71e84"
+        },
+        {
+          "path": "Packages/costume-actions-evolved-battle-mythic/part-007.bin",
+          "bytes": 6000000,
+          "sha256": "dd75a08c483b6795bf638dc37ff4880a7b37533bb4b0d38dce5e5ebc73df1f1e"
+        },
+        {
+          "path": "Packages/costume-actions-evolved-battle-mythic/part-008.bin",
+          "bytes": 6000000,
+          "sha256": "559862f9379bcc6e6a9b9df9131435114cbdc29952e785178459a467cd159eab"
+        },
+        {
+          "path": "Packages/costume-actions-evolved-battle-mythic/part-009.bin",
+          "bytes": 6000000,
+          "sha256": "ffb1e369d194716cd3d4418563d2d419897f46e83d8f107f478131b21ec7a8d6"
+        },
+        {
+          "path": "Packages/costume-actions-evolved-battle-mythic/part-010.bin",
+          "bytes": 6000000,
+          "sha256": "68c77bfd42f0f66fc11e65417f68ef26de1295edb6f8760db36f438b8cd5985f"
+        },
+        {
+          "path": "Packages/costume-actions-evolved-battle-mythic/part-011.bin",
+          "bytes": 355617,
+          "sha256": "46c27cd99445ca7a5fad048a8956514d293fc7e5d850b061982f7c7b9bf3ca64"
+        }
+      ],
+      "archiveEntries": 118
+    },
+    {
+      "key": "reward-habitats",
+      "archive": "Wheel Child - Revised Reward Habitats.zip",
+      "bytes": 8210112,
+      "sha256": "c6f924dbb38f3d1db1361859676cb88cc48b3b2f39154f6dbdcc0c278fb9885b",
+      "parts": [
+        {
+          "path": "Packages/reward-habitats/part-000.bin",
+          "bytes": 6000000,
+          "sha256": "34d5a8e491ef4fd69f745c3c840c604aefc7e18fd6db35a6bc0d3c9ff6db7625"
+        },
+        {
+          "path": "Packages/reward-habitats/part-001.bin",
+          "bytes": 2210112,
+          "sha256": "34f8b5e488d1d285c1279fe567a026917a5adf81ed2d1b7984093812bd12d8cd"
+        }
+      ],
+      "archiveEntries": 14
+    },
+    {
+      "key": "shop-emblems",
+      "archive": "Wheel Child - Realistic Shop Emblems.zip",
+      "bytes": 11845952,
+      "sha256": "9ae0e494db6e88f1e467bc27fff773f6aaa28a3ee1f4a1364c7bc485112811ca",
+      "parts": [
+        {
+          "path": "Packages/shop-emblems/part-000.bin",
+          "bytes": 6000000,
+          "sha256": "4a1f8460c1370c75b8c07df9bae84ab1c6f70fe76db1739c251c56be385f228a"
+        },
+        {
+          "path": "Packages/shop-emblems/part-001.bin",
+          "bytes": 5845952,
+          "sha256": "df73ca90e06782503743de8f32a0bc9fa42545704d7bfc5c148c62f4ec787b3a"
+        }
+      ],
+      "archiveEntries": 35
+    },
+    {
+      "key": "atlas",
+      "archive": "Wheel Child - Storybook Atlas Sprite Package.zip",
+      "bytes": 21936112,
+      "sha256": "4766c21129b6b78cd4af9556e90ea336dab87482022977e2c700726f8b69106c",
+      "parts": [
+        {
+          "path": "Packages/atlas/part-000.bin",
+          "bytes": 6000000,
+          "sha256": "4e95807378af4c1c75ff14320665f487da59c6c0717ef7bfd7347e855cc4a226"
+        },
+        {
+          "path": "Packages/atlas/part-001.bin",
+          "bytes": 6000000,
+          "sha256": "ed38649578bd5f02dc2acb44fdee499a74740ff3e75406823e6b2e2d4a7b76bf"
+        },
+        {
+          "path": "Packages/atlas/part-002.bin",
+          "bytes": 6000000,
+          "sha256": "991461a5e39479111e94680d58543059d0275e4eca24910606bba86d94e7e19a"
+        },
+        {
+          "path": "Packages/atlas/part-003.bin",
+          "bytes": 3936112,
+          "sha256": "6ec2f49bf8db76aff252bcb51ad3372169350af38cf442875eb04895cc301c91"
+        }
+      ],
+      "archiveEntries": 70
+    },
+    {
+      "key": "integration-guide",
+      "archive": "Wheel Child - Realistic Fantasy Integration Guide.zip",
+      "bytes": 14202,
+      "sha256": "89f2257e17d0d9b80450ebe2029e326b261fbf434e6a827141f3dd1953085a93",
+      "parts": [
+        {
+          "path": "Packages/integration-guide/part-000.bin",
+          "bytes": 14202,
+          "sha256": "89f2257e17d0d9b80450ebe2029e326b261fbf434e6a827141f3dd1953085a93"
+        }
+      ],
+      "archiveEntries": 4
+    }
+  ]
+}
