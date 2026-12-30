@@ -28,6 +28,10 @@
       tx.set(ref(group,(listening?'listen-':'read-')+book+'_'+actor+'_'+revision),
         {kind:listening?'listening':'reading',actor,book,revision,from,to,finished,title,xp,at:serverTimestamp()});
     }
+    function care(tx,group,creature,actor,action,stamp) {
+      tx.set(ref(group,'care-'+creature+'~'+actor+'~'+action+'~'+stamp),
+        {kind:'care',actor,creature,action,stamp,at:serverTimestamp()});
+    }
     async function cosmetic(group,actor,product) {
       if(!await available(actor)||actor!==uid())return;
       const receipt=await getDocFromServer(doc(db,'wcWardrobeReceipts','g~'+group+'~'+product));
@@ -60,7 +64,7 @@
       const rows=await Promise.all(members.map(id=>load('readingProgress',book.id+'_'+id)));
       return rows.map((row,i)=>evidence(source,book.id,members[i],row));
     }
-    return {points,enabled:actor=>gate?.reader===actor&&gate.enabled===true&&actor===uid(),available,join,progress,cosmetic,page,clear:()=>{gate=undefined;}};
+    return {points,enabled:actor=>gate?.reader===actor&&gate.enabled===true&&actor===uid(),available,join,progress,care,cosmetic,page,clear:()=>{gate=undefined;}};
   }
   const element=(tag,text)=>{
     const node=document.createElement(tag);
@@ -101,6 +105,11 @@
     function describe(row,actor){
       if(row.kind==='joined')return actor+' joined the Buddy Read';
       if(row.kind==='cosmetic')return actor+' unlocked a shared cosmetic for the group';
+      if(row.kind==='care'){
+        const verbs={pet:'petted',play:'played with',feed:'fed'};
+        if(!Object.hasOwn(verbs,row.action))return '';
+        return actor+' '+verbs[row.action]+' the shared companion';
+      }
       if(row.kind==='reading'||row.kind==='listening'){
 
         const steps=Array.from({length:Math.max(0,Math.min(row.to,4)-Math.max(row.from,0))},

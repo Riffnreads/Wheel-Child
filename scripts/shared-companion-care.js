@@ -155,7 +155,7 @@
     };
   }
 
-  function service({doc, db, runTransaction, user, now = Date.now, clock}) {
+  function service({doc, db, runTransaction, user, now = Date.now, clock, newsStore = () => null}) {
     const group = id => doc(db, 'wcGroups', id);
     const current = id => doc(db, 'wcGroups', id, 'companion', 'current');
     const care = (id, creature) => doc(db, 'wcGroups', id, 'companionCare', creature);
@@ -165,14 +165,28 @@
     async function mutate(id, creature, action, isCurrent = () => true) {
       const uid = user();
       if (!uid) throw Error('Sign in to care for this companion.');
+      if (!isCurrent() || user() !== uid) return null;
+      // Check optional News alongside the existing server clock. Never let
+      // a cold or unavailable feed delay ordinary care by more than 1s.
+      const news = newsStore();
+      let publish = Boolean(news);
+      async function probeNews() {
+        if (!news || news.enabled(uid)) return;
+        let timer;
+        try {
+          await Promise.race([news.available(uid),
+            new Promise(resolve => { timer = setTimeout(resolve, 1000); })]);
+        } catch {} finally { clearTimeout(timer); }
+      }
       // Reuse the original time on retries so one click cannot become a later action.
-      const reading = clock ? await clock.action(id,uid) : {at:now(),fresh:()=>true};
+      const [reading] = await Promise.all([clock ? clock.action(id,uid) : {at:now(),fresh:()=>true}, probeNews()]);
+      if (!isCurrent() || user() !== uid) return null;
       const {at} = reading;
       const ledgerVersion = state => JSON.stringify(state, (_key, value) =>
         value && typeof value === 'object'
           ? Object.fromEntries(Object.keys(value).sort().map(key => [key, value[key]]))
           : value);
-      let attemptedLedger;
+      let attemptedLedger, attached = false;
       const transact = (previousLedger, denied) => runTransaction(db, async tx => {
         attemptedLedger = undefined;
         if (!isCurrent() || user()!==uid) return null;
@@ -193,16 +207,33 @@
           if (!reading.fresh()) throw Error('The shared care request took too long. Try again when connected.');
           attemptedLedger = version;
           tx.set(ref, result.state);
+          // A real ledger transition, not a positive reward or an animation,
+          // is the evidence. Both writes commit or neither does.
+          if (publish && news.enabled(uid)) {
+            attached = true;
+            news.care(tx, id, creature, uid, action, at);
+          }
         }
         return result;
       });
-      try {
-        return await transact();
-      } catch (error) {
-        // Firestore can evaluate rules on a stale write before reporting a version
-        // conflict. Retry once if an authorized re-read shows a changed ledger.
-        if (error.code !== 'permission-denied' || attemptedLedger === undefined || user() !== uid) throw error;
-        return transact(attemptedLedger, error);
+      async function confirmed() {
+        try {
+          return await transact();
+        } catch (error) {
+          // Firestore can evaluate rules on a stale write before reporting a version
+          // conflict. Retry once if an authorized re-read shows a changed ledger.
+          if (error.code !== 'permission-denied' || attemptedLedger === undefined || user() !== uid) throw error;
+          return transact(attemptedLedger, error);
+        }
+      }
+      try { return await confirmed(); }
+      catch (error) {
+        // A disabled gate, an older rules deployment, or a denied optional row
+        // must not prevent otherwise-authorized care. Keep the original action
+        // time and all original membership, creature, and cooldown checks.
+        if (!attached || error.code !== 'permission-denied' || !isCurrent() || user() !== uid) throw error;
+        publish = false;
+        return confirmed();
       }
     }
 
