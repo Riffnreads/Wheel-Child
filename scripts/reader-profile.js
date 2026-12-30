@@ -60,6 +60,13 @@ import {createOpenLibraryCatalog,normalizeCoverRef,mountOpenLibraryCover} from '
     wrap.className='wc-cover-menu';popup.className='wc-cover-popup';popup.hidden=true;
     toggle.className='wc-cover-dots';toggle.setAttribute('aria-label','Cover options for '+book.title);toggle.setAttribute('aria-expanded','false');
     const close=()=>{popup.hidden=true;toggle.setAttribute('aria-expanded','false');if(openCoverMenu?.wrap===wrap)openCoverMenu=null;};
+    wrap.addEventListener('keydown',event=>{
+      if(event.key!=='Escape'||popup.hidden)return;
+      event.preventDefault();
+      event.stopPropagation();
+      close();
+      toggle.focus();
+    });
     const position=()=>{
       if(!wrap.isConnected||!active(view)){close();return;}
       const r=toggle.getBoundingClientRect(),w=Math.min(180,window.innerWidth-16);
@@ -83,7 +90,7 @@ import {createOpenLibraryCatalog,normalizeCoverRef,mountOpenLibraryCover} from '
   window.addEventListener('scroll',event=>{if(openCoverMenu&&!openCoverMenu.wrap.contains(event.target))openCoverMenu.position();},true);
   function showCover(view,book,cover,ref){
     if(!active(view)||!cover.isConnected||!normalizeCoverRef(ref))return;
-    mountOpenLibraryCover(cover,ref,cover.closest('#wcReaderBooks')&&window.devicePixelRatio<1.5?'S':'M',cover.closest('#wcReaderBooks')?'':book.title);
+    mountOpenLibraryCover(cover,ref,'M',cover.closest('#wcReaderBooks')?'':book.title);
     cover.classList.add('wc-real-cover');
   }
   function observeCover(view,book,cover){

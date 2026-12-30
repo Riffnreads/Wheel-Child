@@ -14,7 +14,7 @@ body=body.replace('        elif fixture and url.startswith(BASE_URL + "assets/")
             request.abort();return
         elif fixture and url.startswith(BASE_URL + "assets/"):''')
 ns={'__file__':str(p)};exec(compile(body,str(p),'exec'),ns);ns['reads']=[]
-stub=ns['STUB'];stub+='\nexport const startAfter=()=>[]; auth.onAuthStateChanged=callback=>onAuthStateChanged(auth,callback);'
+stub=ns['STUB']
 stub=stub.replace("data: () => data ?? undefined", "data: () => data==null?undefined:Object.fromEntries(Object.entries(data).map(([k,v])=>[k,['createdAt','updatedAt'].includes(k)&&typeof v==='number'?{seconds: Math.floor(v/1000),nanoseconds:(v%1000)*1e6,toDate:()=>new Date(v),isEqual:o=>o?.seconds===Math.floor(v/1000)&&o?.nanoseconds===(v%1000)*1e6}:v]))")
 stub=stub.replace("return {docs: (await window.fixtureStore('query', ref)).map(([path, data]) => snapshot(data, path))};", "const docs=(await window.fixtureStore('query', ref)).map(([path,data])=>snapshot(data,path)); return {docs,size:docs.length,metadata:{fromCache:false,hasPendingWrites:false}};")
 stub=stub.replace('export const addDoc = async () => {};','let fixtureSeq=0; export const addDoc = async (ref,data) => setDoc(ref+\'/new-\'+(++fixtureSeq),data);')
@@ -22,6 +22,32 @@ stub=stub.replace("return {update: (ref, data) => operations.push(() => updateDo
 stub=stub.replace('set(ref, data, options) {changes.push([ref, data, options?.merge ?? false]);}', 'set(ref, data, options) {changes.push([ref, data, options?.merge ?? false]);},delete(ref){changes.push([ref,null,false]);}')
 stub=stub.replace("export const doc = (_db, ...parts) => parts.join('/');","export const doc = (_db, ...parts) => (typeof _db==='string'?[_db,...parts]:parts).join('/');")
 ns['STUB']=stub; docs=ns['docs'];now=ns['NOW'];own='wcCircleAuthors/host/posts/own';friend='wcCircleAuthors/reader/posts/friend';initial={own:{'body':'Own post','createdAt':now,'updatedAt':now},friend:{'body':'Friend post','createdAt':now-10000,'updatedAt':now-10000},own+'/likes/reader':{'liked':True},own+'/comments/friend-comment':{'reader':'reader','body':'Friend comment','createdAt':now-2000,'updatedAt':now-2000},'wcFriendEdges/host_reader':{'owner':'host','friend':'reader'},'wcFriendEdges/reader_host':{'owner':'reader','friend':'host'},'wcPublicProfiles/host':{'username':'host'},'wcPublicProfiles/reader':{'username':'reader'}}
+original_store=ns['store']
+query_log=[]
+def store(source,operation,value):
+ if operation=='query' and isinstance(value,dict) and re.fullmatch(r'wcCircleAuthors/[^/]+/posts',value['path']):
+  path=value['path']; author=path.split('/')[1]
+  assert author=='host' or ('wcFriendEdges/host_'+author in docs and 'wcFriendEdges/'+author+'_host' in docs), 'Denied non-mutual author'
+  assert value['conditions'][-1]==['__limit',1],value
+  pairs=sorted(((k,v) for k,v in docs.items() if k.rsplit('/',1)[0]==path),key=lambda x:(x[1]['createdAt'],x[0]),reverse=True)
+  cursor=next((x[1] for x in value['conditions'] if x and x[0]=='__after'),None)
+  if cursor is not None:
+   pairs=[(k,v) for k,v in pairs if (v['createdAt'],k)<(cursor[0],cursor[1])]
+  pairs=pairs[:1]; query_log.append((path,len(pairs))); return pairs
+ if operation=='query' and isinstance(value,dict):
+  value={**value,'conditions':[x for x in value['conditions'] if not x or not x[0].startswith('__')]}
+ return original_store(source,operation,value)
+ns['store']=store
+stub=ns['STUB'].replace('export const orderBy = () => [];','export const orderBy = () => [];')
+stub=stub.replace('export const limit = orderBy;','export const limit = n => ["__limit",n];')
+stub=stub.replace('export const startAfter = orderBy;','export const startAfter=snap=>["__after",[snap.data().createdAt.toDate().getTime(),snap.ref]];')
+stub=stub.replace("export async function getDocs(ref) {",r'''export async function getDocs(ref) {
+ if(/^wcCircleAuthors\/[^/]+\/posts$/.test(ref.path||'')) {
+   if(window.__feedReject)throw Error('Fixture permission denied');
+   if(window.__feedGate){window.__feedStarted=true;await window.__feedGate;}
+ }
+''')
+ns['STUB']=stub
 with sync_playwright() as pl:
  b=pl.chromium.launch(executable_path=os.environ.get('CHROMIUM') or shutil.which('chromium') or '/tmp/chromium',args=['--no-sandbox','--no-proxy-server','--disable-background-networking'])
  for width in (320,390,1280):

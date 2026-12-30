@@ -110,7 +110,8 @@
   groupImage.className = 'wc-fantasy-icon';
   groupName.before(groupImage);
   const free = {id:'behemoth-default',name:'Stoneborn Calf',image:'assets/Icons/behemoth/behemoth-default.png'};
-  let profileId = '', groupId = '', personal = '', personalPath = '', candidate = '', groupProduct = '', stopProfile, stopGroup, open;
+  let profileId = '', groupId = '', personal = '', personalPath = '', candidate = '', groupProduct = '', stopProfile, stopGroup, open, refreshGroupChoices;
+  let groupSelection, groupWatch;
   let portraitRequest;
   window.WheelChildIconSelection = () => ({personal,group:groupProduct});
 
@@ -170,6 +171,7 @@
     const uid = account()?.uid || '';
     const scope = shop()?.currentScope();
     const group = scope?.group || '';
+    if (open?.dataset.wcGroupIcon && (!group || (!scope.host && !scope.manageCosmetics))) open.close();
     if (profileId !== uid) {
       stopProfile?.();profileId=uid;candidate='';
       portraitRequest=undefined;
@@ -186,11 +188,17 @@
         }else resolvePersonal();
       });
     }
-    if (groupId !== group) {
+    if (groupId !== group || (group && groupWatch?.uid !== uid)) {
       stopGroup?.();groupId = group;groupProduct = '';groupImage.hidden = true;
-      if (group) stopGroup = shop().watchIcon(uid,group,async value => {
+      groupSelection = undefined;
+      const watch = groupWatch = {uid};
+      if (open?.dataset.wcGroupIcon) open.close();
+      if (group) stopGroup = shop().watchIcon(uid,group,async (value, confirmed) => {
+        if (groupWatch !== watch || groupId !== group || profileId !== uid) return;
+        groupSelection = confirmed ? value : undefined;
+        refreshGroupChoices?.();
         const src = await path(value);
-        if (groupId !== group || profileId !== uid) return;
+        if (groupWatch !== watch || groupId !== group || profileId !== uid) return;
         groupProduct = src ? value : '';
         groupImage.hidden = !src;
         document.dispatchEvent(new Event('wc:wardrobe-icons'));
@@ -203,40 +211,83 @@
     if (open) return;
     const uid = account()?.uid;
     if (!uid) return;
+    const valid = () => {
+      const scope = shop()?.currentScope();
+      return uid === account()?.uid && (!group || (scope?.group === group && (scope.host || scope.manageCosmetics)));
+    };
+    if (!valid()) return;
     const dialog = document.createElement('dialog');
     open = dialog;
     dialog.className = 'wc-shop-icon-dialog';
     const title = document.createElement('h3');
-    title.textContent = group ? 'Choose the Buddy Read icon' : 'Choose a profile icon';
+    title.textContent = group ? 'Buddy Read emblem' : 'Choose a profile icon';
+    dialog.setAttribute('aria-label',title.textContent);
+    const description = document.createElement('p');
+    if (group) {
+      dialog.dataset.wcGroupIcon = group;
+      description.className = 'wc-group-icon-description';
+      description.textContent = 'This emblem represents your shared Buddy Read. It is separate from your personal profile icon.';
+    }
     const feedback = document.createElement('p');
     feedback.setAttribute('role','status');
     feedback.textContent = 'Loading icons…';
     const choices = document.createElement('div');
     choices.className = 'wc226-grid';
     const close = addButton('Close', () => dialog.close());
-    dialog.append(title,feedback,choices,close);
+    dialog.append(title);
+    if (group) dialog.append(description);
+    dialog.append(feedback,choices,close);
     document.body.append(dialog);
-    dialog.addEventListener('close', () => {open = undefined;dialog.remove();}, {once:true});
+    dialog.addEventListener('close', () => {
+      if (open === dialog) {open = undefined;refreshGroupChoices = undefined;}
+      dialog.remove();
+    }, {once:true});
     dialog.showModal();
+    let busy = false;
     const apply = async id => {
-      if (uid !== account()?.uid) return;
+      if (!valid() || !dialog.open || busy) return;
+      busy = true;
       choices.inert = true;
       try {await shop().selectIcon(uid,group,id);dialog.close();}
-      catch(error) {feedback.textContent = error.message;choices.inert = false;}
+      catch(error) {
+        if(!dialog.open || !valid()) return;
+        busy = false;choices.inert = false;feedback.textContent = error.message;
+      }
     };
     try {
       const [items, owned] = await Promise.all([catalog,shop().icons(uid)]);
-      if (!dialog.open || uid !== account()?.uid) return;
-      feedback.textContent = '';
-      choices.append(addButton('Default', () => apply('')));
-      for (const item of [...items.filter(entry=>owned.has(entry.id))]) {
-        const entry = addButton(item.name, () => apply(item.id));
-        const image = new Image();
-        image.src = './' + item.image;
-        image.alt = '';
-        entry.prepend(image);
-        choices.append(entry);
-      }
+      if (!dialog.open || !valid()) return;
+      const available = items.filter(entry=>owned.has(entry.id));
+      const renderChoices = () => {
+        if (!dialog.open || !valid() || busy) return;
+        const selected = group && groupId === group ? groupSelection : undefined;
+        feedback.textContent = group ? [
+          selected === undefined ? 'Unable to confirm the current emblem.' : '',
+          !available.length ? 'No alternate emblems available. You can use the default.' :
+            selected && !available.some(item=>item.id===selected) ? 'The current emblem is not among your owned choices.' : ''
+        ].filter(Boolean).join(' ') : '';
+        choices.replaceChildren();
+        const option = (id, label) => {
+          const active = !!group && selected === id;
+          const entry = addButton(label + (active ? ' · In use' : ''), () => apply(id));
+          if (group) {
+            entry.setAttribute('aria-pressed', String(active));
+            entry.disabled = active;
+          }
+          return entry;
+        };
+        choices.append(option('',group ? 'Default (no custom emblem)' : 'Default'));
+        for (const item of available) {
+          const entry = option(item.id,item.name);
+          const image = new Image();
+          image.src = './' + item.image;
+          image.alt = '';
+          entry.prepend(image);
+          choices.append(entry);
+        }
+      };
+      if (group) refreshGroupChoices = renderChoices;
+      renderChoices();
     } catch(error) {feedback.textContent = error.message;}
   }
   window.addEventListener('wheelchild:account-hydrated', configure);

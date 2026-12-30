@@ -291,8 +291,8 @@
     function watchIcon(uid, groupId, publish) {
       const ref = groupId ? doc(db, 'wcWardrobeGroupIcons', groupId) : doc(db, 'wcWardrobeProfileIcons', uid);
       return onSnapshot(ref, {includeMetadataChanges: true}, snap => {
-        if (!snap.metadata.fromCache && !snap.metadata.hasPendingWrites) publish(snap.data()?.product || '');
-      }, () => publish(''));
+        if (!snap.metadata.fromCache && !snap.metadata.hasPendingWrites) publish(snap.data()?.product || '', true);
+      }, () => publish('', false));
     }
 
     async function readFavoriteLook(scope) {

@@ -222,3 +222,38 @@ html body[data-wc-joined-hub][data-wc-joined-wardrobe-ready] #gameShell [data-pa
   }
   #wcShopScreen .wc-shop-item-body button {justify-self:start;max-width:100%}
 }
+
+/* Shared emblem picker only: selection, availability and default are explicit. */
+.wc-shop-icon-dialog[data-wc-group-icon] {width:min(92vw,460px)}
+.wc-shop-icon-dialog[data-wc-group-icon] .wc-group-icon-description {
+  color:var(--wc-ui-muted,#b8aaa2);
+  font:14px/1.45 system-ui,sans-serif;
+  margin:0 0 12px;
+}
+.wc-shop-icon-dialog[data-wc-group-icon] .wc226-grid {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:8px;
+  margin:12px 0;
+}
+.wc-shop-icon-dialog[data-wc-group-icon] button {
+  background:var(--wc-ui-control,#3c3035)!important;
+  color:var(--wc-ui-text,#f0e7da)!important;
+  border:1px solid var(--wc-ui-border,#8b6e48)!important;
+  min-height:44px;
+  white-space:normal;
+  overflow-wrap:anywhere;
+}
+.wc-shop-icon-dialog[data-wc-group-icon] .wc226-grid button:first-child {grid-column:1/-1}
+.wc-shop-icon-dialog[data-wc-group-icon] button[aria-pressed=true] {
+  background:var(--wc-ui-selected,#39302f)!important;
+  border-color:var(--wc-ui-accent,#d7b579)!important;
+  opacity:1!important;
+}
+.wc-shop-icon-dialog[data-wc-group-icon] button:enabled:hover {
+  background:var(--wc-ui-coffee,#49372f)!important;
+}
+.wc-shop-icon-dialog[data-wc-group-icon] button:focus-visible {
+  outline:2px solid var(--wc-ui-accent,#d7b579)!important;
+  outline-offset:2px;
+}

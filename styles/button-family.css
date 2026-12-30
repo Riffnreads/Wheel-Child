@@ -1,0 +1,371 @@
+/* Ordinary Wheel Child controls share the approved Messages button family.
+   Load last. This appearance-only layer intentionally overrides older
+   unlayered !important colors, gradients and label typography. It does not
+   own display, width, layout, gameplay tiles or character artwork. */
+html:where(:not([data-wc-theme]),[data-wc-theme="fantasy"]) {
+  --wc-button-default:var(--wc-ui-incoming,#332d31);
+  --wc-button-edge:var(--wc-ui-divider,#53413b);
+  --wc-button-text:var(--wc-ui-text,#f0e7da);
+  --wc-button-selected:var(--wc-ui-selected,#39302f);
+  --wc-button-highlight:var(--wc-ui-border,#8b6e48);
+  --wc-button-focus:var(--wc-ui-accent,#d7b579);
+  --wc-button-disabled:var(--wc-ui-surface,#282227);
+  --wc-button-muted:var(--wc-ui-muted,#b8aaa2);
+  --wc-button-danger:#51342f;
+  --wc-button-danger-edge:#b37470;
+  --wc-button-danger-text:#ffd8d3;
+}
+
+@layer wc-button-family {
+  /* Role variables do not change any element on their own. */
+  html:where(:not([data-wc-theme]),[data-wc-theme="fantasy"]) body button {
+    --wc-btn-fill:var(--wc-button-default);
+    --wc-btn-ink:var(--wc-button-text);
+    --wc-btn-outline:var(--wc-button-edge);
+    --wc-btn-size:13px;
+  }
+  html:where(:not([data-wc-theme]),[data-wc-theme="fantasy"]) body button:where(
+    [aria-pressed="true"],[aria-selected="true"],[aria-current="true"],.wc193-current,
+    [data-wc-control="primary"],
+    #wcAuthSubmit,#wcSaveUsername,#enterCompanion,#createCompanion,#confirmNewCreature,
+    #saveBook,#startWinningBook,#spinWheel,#addBookButton,#wcAddActiveRead,
+    #wcReaderFavoriteSave,#sendPost,#wcCircleNoteSubmit,#wcNoticeSave,
+    #threadCreateButton,#createPoll,#submitFinalReview,#wcOtterEvolveButton,
+    .wc244Actions > [data-ok],.wc247e-save,.wc-send > button[type="submit"],
+    .wc-audio-actions > button[type="submit"],.wc-catalog-picker button[type="submit"],
+    .circle-submit,.wc-dash-controls button[aria-pressed="true"]
+  ) {
+    --wc-btn-fill:var(--wc-button-selected);
+    --wc-btn-outline:var(--wc-button-highlight);
+  }
+  html:where(:not([data-wc-theme]),[data-wc-theme="fantasy"]) body button:where(
+    [data-wc-control="danger"],.menu-danger,.danger,.wc218-danger,.wc222-danger,
+    .wc-circle-remove-action,#wc197Confirm,#deleteCompanion,#wcNoticeClear,
+    #bulkDelete,#archiveDeleteSelected,#wcCircleNoteRemove,
+    #resetDemo,#wc203XP,#wc203Evolution,#wc203Happiness,
+    [aria-label="Delete post"],[aria-label="Delete comment"],
+    #wcSocialWindow > .wc-modal-shade > .wc-action-pop:has(> strong:first-child + p + button + button:last-child) > p + button
+  ) {
+    --wc-btn-fill:var(--wc-button-danger);
+    --wc-btn-outline:var(--wc-button-danger-edge);
+    --wc-btn-ink:var(--wc-button-danger-text);
+  }
+  html:where(:not([data-wc-theme]),[data-wc-theme="fantasy"]) body button:where(:disabled,[aria-disabled="true"]):not(:where(
+    [aria-current="true"],.wc193-current
+  )) {
+    --wc-btn-fill:var(--wc-button-disabled);
+    --wc-btn-outline:var(--wc-button-edge);
+    --wc-btn-ink:var(--wc-button-muted);
+  }
+  html:where(:not([data-wc-theme]),[data-wc-theme="fantasy"]) body button:where(
+    #gameShell .tabbar button
+  ) {--wc-btn-size:clamp(10px,2.7vw,13px)}
+  html:where(:not([data-wc-theme]),[data-wc-theme="fantasy"]) body button:where(
+    #gameShell .wc-scene-actions button
+  ) {--wc-btn-size:clamp(11px,3vw,13px)}
+  @media(max-width:480px) {
+    html:where(:not([data-wc-theme]),[data-wc-theme="fantasy"]) body button:where(
+      #wcProfileOverlay .gallery-actions button
+    ) {--wc-btn-size:12px}
+  }
+
+  /* Standard commands in the real app surfaces. Art cards, identity portraits,
+     inline utility links and touch/game pieces have distinct roles below. */
+  html:where(:not([data-wc-theme]),[data-wc-theme="fantasy"]) body
+  :where(
+    #wcAccountGate,#companionMenu,#gameShell,#wcSocialOverlay,#wcProfileOverlay,
+    #wcSettingsOverlay,#wcMiniGames,#wcReadingCircle,#wcCircleNoteEditor,#wc236Card,
+    #wcBehemothLockPopup,#newCreatureDialog,#selectCreatureDialog,#wc197Delete,
+    #wc244Dialogs,#wheelDeleteDialog,.wc222-confirm,dialog,#wcSocialButtons
+  ) button:where(:not(
+    #menuLanding .menu-action,#startAdventurePanel .menu-action,#adventuresPanel .menu-action,
+    .wc-sigil-card,.wc-shelf-piece,#wcShelfBoard button,.wc219-stars button,
+    .species-choice,.wc-save-card,.wc226-grid button,.wc-emote-grid button,
+    #wc225Avatar,#wc233Edit,#wcMusicToggle,#wcHubSettings,#wcAdventureSettingsFixed,
+    .wc-link,.wc187-link,.wc210-dots,.wc197-more,.wc178-more,.wc180-icon,
+    .wc185-reader button,.wc191-reader-list button,.wc-cover-dots,
+    .wc-circle-reader-link,.post-author,.thread-toggle,.thread-like,.thread-refresh,.circle-action-dots,
+    .wc-reader-partner-link,#wcProfileClose,#galleryJump,#backToThreads,.wc-lounge-recovery,
+    #conversationMessages .post button,.poll-votes,#wcNoticeToggle,
+    .wc-message-actions > button,.wc-reaction-count button,.wc-inbox-x,
+    .wc-recipient-chip,.wc-bubble-menu .wc-reaction-picker button,
+    #wcMusicMute,#wcUiMute,.wc-audio-mute,#wcCompanionEmotes,
+    #editBuddyGroup,#saveBuddyGroup,#cancelBuddyGroup,#editCompanionName,#saveCompanionName,#cancelCompanionName,
+    .wc216-icon,.wc235-auth-audio,#wc235AuthMute,#wcGameInbox,#wc291InviteDock,
+    [data-note-action="edit"],.wc-dictation-toggle,.wc-send > button[type="submit"]
+  )) {
+    background-color:var(--wc-btn-fill)!important;
+    background-image:none!important;
+    color:var(--wc-btn-ink)!important;
+    border:1px solid var(--wc-btn-outline)!important;
+    border-radius:9px!important;
+    box-shadow:none!important;
+    text-shadow:none!important;
+    font-family:var(--wc-ui-body,system-ui,sans-serif)!important;
+    font-weight:600!important;
+    font-size:var(--wc-btn-size)!important;
+    letter-spacing:normal!important;
+    line-height:1.3!important;
+    text-transform:none!important;
+    filter:none!important;
+  }
+  html:where(:not([data-wc-theme]),[data-wc-theme="fantasy"]) body
+  :where(
+    #wcAccountGate,#companionMenu,#gameShell,#wcSocialOverlay,#wcProfileOverlay,
+    #wcSettingsOverlay,#wcMiniGames,#wcReadingCircle,#wcCircleNoteEditor,#wc236Card,
+    #wcBehemothLockPopup,#newCreatureDialog,#selectCreatureDialog,#wc197Delete,
+    #wc244Dialogs,#wheelDeleteDialog,.wc222-confirm,dialog,#wcSocialButtons
+  ) button:where(:not(
+    #menuLanding .menu-action,#startAdventurePanel .menu-action,#adventuresPanel .menu-action,
+    .wc-sigil-card,.wc-shelf-piece,#wcShelfBoard button,.wc219-stars button,
+    .species-choice,.wc-save-card,.wc226-grid button,.wc-emote-grid button,
+    #wc225Avatar,#wc233Edit,#wcMusicToggle,#wcHubSettings,#wcAdventureSettingsFixed,
+    .wc-link,.wc187-link,.wc210-dots,.wc197-more,.wc178-more,.wc180-icon,
+    .wc185-reader button,.wc191-reader-list button,.wc-cover-dots,
+    .wc-circle-reader-link,.post-author,.thread-toggle,.thread-like,.thread-refresh,.circle-action-dots,
+    .wc-reader-partner-link,#wcProfileClose,#galleryJump,#backToThreads,.wc-lounge-recovery,
+    #conversationMessages .post button,.poll-votes,#wcNoticeToggle,
+    .wc-message-actions > button,.wc-reaction-count button,.wc-inbox-x,
+    .wc-recipient-chip,.wc-bubble-menu .wc-reaction-picker button,
+    #wcMusicMute,#wcUiMute,.wc-audio-mute,#wcCompanionEmotes,
+    #editBuddyGroup,#saveBuddyGroup,#cancelBuddyGroup,#editCompanionName,#saveCompanionName,#cancelCompanionName,
+    .wc216-icon,.wc235-auth-audio,#wc235AuthMute,#wcGameInbox,#wc291InviteDock,
+    [data-note-action="edit"],.wc-dictation-toggle,.wc-send > button[type="submit"]
+  )):where(:enabled:not([aria-disabled="true"])):is(:hover,:active) {
+    border-color:var(--wc-button-highlight)!important;
+    box-shadow:none!important;
+    text-shadow:none!important;
+    filter:none!important;
+  }
+  html:where(:not([data-wc-theme]),[data-wc-theme="fantasy"]) body button:where(
+    #wcSocialNav > button
+  ):enabled:hover {border-color:var(--wc-button-highlight)!important}
+  /* Preserve the subtle selected border; danger retains its rose outline. */
+  html:where(:not([data-wc-theme]),[data-wc-theme="fantasy"]) body button:where(
+    [data-wc-control="danger"],.menu-danger,.danger,.wc218-danger,.wc222-danger,
+    .wc-circle-remove-action,#wc197Confirm,#deleteCompanion,#wcNoticeClear,
+    #bulkDelete,#archiveDeleteSelected,#wcCircleNoteRemove,
+    [aria-label="Delete post"],[aria-label="Delete comment"]
+  ):enabled:hover {
+    border-color:var(--wc-button-danger-edge)!important;
+  }
+  /* Active controls should not jump beneath the pointer. Fixed/anchored
+     utility icons and art cards keep their original positioning transforms. */
+  html:where(:not([data-wc-theme]),[data-wc-theme="fantasy"]) body
+  :where(#wcAccountGate,#companionMenu,#gameShell,#wcSocialOverlay,#wcProfileOverlay,
+         #wcSettingsOverlay,#wcMiniGames,#wcReadingCircle,#wcCircleNoteEditor,dialog)
+  button:where(:not(
+    #menuLanding .menu-action,#startAdventurePanel .menu-action,#adventuresPanel .menu-action,
+    .wc-sigil-card,.wc-shelf-piece,#wcShelfBoard button,.wc219-stars button,
+    .wc197-more,.wc178-more,.wc180-icon,.wc-cover-dots,.wc-inbox-x,
+    #wcMusicToggle,#wcHubSettings,#wcAdventureSettingsFixed,#wc225Avatar,#wc233Edit,
+    #wcGameInbox,#wc291InviteDock,#wc235AuthMute,#wcCompanionEmotes
+  )):active {transform:none!important}
+
+  /* Image and saved-adventure choice cards retain their artwork, metadata
+     hierarchy, size and grid. Only their surround follows the button family. */
+  html:where(:not([data-wc-theme]),[data-wc-theme="fantasy"]) body
+  button:where(.wc-save-card,.species-choice,.wc226-grid button,.wc-emote-grid button) {
+    background-color:var(--wc-btn-fill)!important;
+    background-image:none!important;
+    color:var(--wc-btn-ink)!important;
+    border-color:var(--wc-btn-outline)!important;
+    box-shadow:none!important;
+    text-shadow:none!important;
+  }
+  html:where(:not([data-wc-theme]),[data-wc-theme="fantasy"]) body
+  button:where(.wc-save-card,.species-choice,.wc226-grid button,.wc-emote-grid button):enabled:hover {
+    border-color:var(--wc-button-highlight)!important;
+  }
+
+  /* Icon controls retain their existing glyph scale, placement and hit
+     target. Shared neutral chrome; links/resting utility actions stay plain. */
+  html:where(:not([data-wc-theme]),[data-wc-theme="fantasy"]) body button:where(
+    #wcMusicMute,#wcUiMute,.wc-audio-mute,#wcCompanionEmotes,.wc216-icon,
+    #wc235AuthMute,#wcGameInbox,#wc291InviteDock,.wc-dictation-toggle,
+    .wc-send > button[type="submit"],[data-note-action="edit"]
+  ) {
+    background-color:var(--wc-btn-fill)!important;
+    background-image:none!important;
+    color:var(--wc-btn-ink)!important;
+    border:1px solid var(--wc-btn-outline)!important;
+    border-radius:9px!important;
+    box-shadow:none!important;
+  }
+  html:where(:not([data-wc-theme]),[data-wc-theme="fantasy"]) body button:where(
+    #wcMusicMute,#wcUiMute,.wc-audio-mute,#wcCompanionEmotes,.wc216-icon,
+    #wc235AuthMute,#wcGameInbox,#wc291InviteDock,.wc-dictation-toggle,
+    .wc-send > button[type="submit"],[data-note-action="edit"]
+  ):enabled:hover {
+    border-color:var(--wc-button-highlight)!important;
+    background-color:var(--wc-button-selected)!important;
+  }
+  html:where(:not([data-wc-theme]),[data-wc-theme="fantasy"]) body button:where(
+    .wc-link,.wc187-link,.wc210-dots,.wc197-more,.wc178-more,.wc180-icon,
+    .wc185-reader button,.wc191-reader-list button,.wc-cover-dots,
+    .wc-circle-reader-link,.post-author,.thread-toggle,.thread-refresh,.circle-action-dots,
+    .wc-reader-partner-link,#wcProfileClose,#galleryJump,#backToThreads,.wc-lounge-recovery,
+    #conversationMessages .post button,.poll-votes,#wcNoticeToggle,
+    .wc-message-actions > button,.wc-inbox-x,
+    #editBuddyGroup,#saveBuddyGroup,#cancelBuddyGroup,#editCompanionName,#saveCompanionName,#cancelCompanionName
+  ) {
+    background-color:transparent!important;
+    background-image:none!important;
+    border-color:transparent!important;
+    box-shadow:none!important;
+    text-shadow:none!important;
+  }
+  /* A like is intentionally status-colored; recipient/reaction chips keep
+     their compact pill shape and selected semantics from the social UI. */
+
+  html:where(:not([data-wc-theme]),[data-wc-theme="fantasy"]) body button:where(
+    .wc-link,.wc187-link,.wc-reader-partner-link,#wcProfileClose,#galleryJump,
+    #backToThreads,.wc-lounge-recovery,.wc-circle-reader-link
+  ) {font-family:var(--wc-ui-body,system-ui,sans-serif)!important;font-weight:600!important}
+
+  /* Keep existing disabled/selected semantics even on compact controls. */
+  html:where(:not([data-wc-theme]),[data-wc-theme="fantasy"]) body button:where(
+    .wc-link,.wc187-link,.wc210-dots,.wc197-more,.wc178-more,.wc180-icon,
+    .wc-cover-dots,.wc-reader-partner-link,#wcProfileClose,#galleryJump
+  ):disabled {color:var(--wc-button-muted)!important}
+
+  /* Keyboard focus is distinct from the selected outline. This also
+     overrides older focus:none rules on Hub tabs, without touching layouts. */
+  html:where(:not([data-wc-theme]),[data-wc-theme="fantasy"]) body
+  :where(button,select,summary,input[type="checkbox"],input[type="radio"]):focus-visible {
+    outline:2px solid var(--wc-button-focus)!important;
+    outline-offset:2px!important;
+  }
+  /* Native selects keep their native/explicit arrows and option behavior;
+     OS popup appearance is browser-dependent. No custom select widgets. */
+  html:where(:not([data-wc-theme]),[data-wc-theme="fantasy"]) body
+  :where(#wcAccountGate,#companionMenu,#gameShell,#wcSocialOverlay,#wcProfileOverlay,
+         #wcSettingsOverlay,#wcMiniGames,#wcReadingCircle,#wcCircleNoteEditor,dialog)
+  :is(select,input:not([type="checkbox"],[type="radio"],[type="range"],[type="color"],[type="hidden"],[type="button"],[type="submit"],[type="reset"]),textarea) {
+    background-color:var(--wc-ui-canvas,#211c20)!important;
+    color:var(--wc-button-text)!important;
+    border-color:var(--wc-button-edge)!important;
+    color-scheme:dark;
+  }
+  html:where(:not([data-wc-theme]),[data-wc-theme="fantasy"]) body select option {
+    background-color:var(--wc-ui-canvas,#211c20)!important;
+    color:var(--wc-button-text)!important;
+  }
+  html:where(:not([data-wc-theme]),[data-wc-theme="fantasy"]) body
+  :is(input[type="checkbox"],input[type="radio"],input[type="range"]) {
+    accent-color:var(--wc-button-focus);
+    color-scheme:dark;
+  }
+  html:where(:not([data-wc-theme]),[data-wc-theme="fantasy"]) body
+  :where(#wcSocialWindow,#wcSocialBody,#wcMessageInbox,#wcChatMessages,.wc-scroll,
+         #wcCollections,#wcReadingCircle,#wcMiniGames,#wcProfileOverlay,.wc-catalog-picker,
+         #wcShopScreen,dialog) {
+    scrollbar-color:var(--wc-button-highlight) var(--wc-ui-canvas,#211c20);
+  }
+
+  @media(max-width:480px),(pointer:coarse) {
+    /* These former compact labeled controls were shorter than 44px. Retain
+       menu/card widths and the distinct icon/board sizes. */
+    html:where(:not([data-wc-theme]),[data-wc-theme="fantasy"]) body
+    button:where(#wcCollectionsCategories button,.wc247e-save,#wc247bReaders,
+                 #wcProfileOverlay .gallery-actions button:not(#wc225Avatar,#wc233Edit),
+                 #wcProfileOverlay #wcReaderAchievementsOpen,#wcProfileOverlay #galleryMore,
+                 #readingLounge #bulkActions button,#readingLounge #archiveBulkActions button,
+                 #gameShell #companionShop,#wcCircleNoteEditor button) {
+      min-height:44px!important;
+    }
+  }
+
+  /* My Adventures uses unobtrusive horizontal gold menu dots. Keep the
+     control visible and its generous invisible target, not a second box. */
+  html:where(:not([data-wc-theme]),[data-wc-theme="fantasy"]) body
+  :is(button.wc-overflow-button,button.wc178-more,button.wc197-more,
+         button.wc210-dots,button.wc216-more,button.wc-cover-dots,
+         button.circle-action-dots,button#wc178BookMore,
+         button[aria-label="Message actions"],.dots-menu>summary) {
+    background:transparent!important;
+    border:0!important;
+    border-radius:9px!important;
+    box-shadow:none!important;
+    text-shadow:none!important;
+    color:#e9c88f!important;
+    font-family:system-ui,sans-serif!important;
+    font-size:24px!important;
+    font-weight:700!important;
+    line-height:1!important;
+    padding:0!important;
+    min-width:44px!important;
+    min-height:44px!important;
+    width:44px!important;
+    height:44px!important;
+    text-align:center;
+    list-style:none!important;
+    flex-shrink:0;
+  }
+  html:where(:not([data-wc-theme]),[data-wc-theme="fantasy"]) body
+  :is(button.wc-overflow-button,button.wc178-more,button.wc197-more,
+         button.wc210-dots,button.wc216-more,button.wc-cover-dots,
+         button.circle-action-dots,button#wc178BookMore,
+         button[aria-label="Message actions"],.dots-menu>summary):hover {
+    background-color:#39302f70!important;
+  }
+  html:where(:not([data-wc-theme]),[data-wc-theme="fantasy"]) body
+  :is(button.wc-overflow-button,button.wc178-more,button.wc197-more,
+         button.wc210-dots,button.wc216-more,button.wc-cover-dots,
+         button.circle-action-dots,button#wc178BookMore,
+         button[aria-label="Message actions"]):disabled {
+    color:var(--wc-button-muted)!important;
+  }
+  /* More buttons may be hidden by existing permission/visibility logic. */
+  html:where(:not([data-wc-theme]),[data-wc-theme="fantasy"]) body
+  :is(button.wc-overflow-button,button.wc178-more,button.wc197-more,
+         button.wc210-dots,button.wc216-more,button.wc-cover-dots,
+         button.circle-action-dots,button#wc178BookMore,
+         button[aria-label="Message actions"])[hidden] {display:none!important}
+  .dots-menu>summary::-webkit-details-marker{display:none}
+  /* Espresso cards and fields specifically reported in the Buddy reader
+     settings and Lounge. Do not alter the icon artwork or the native arrow. */
+  html:where(:not([data-wc-theme]),[data-wc-theme="fantasy"]) body
+  :where(#wcSocialBody .wc-row,.wc247-permissions .wc247e-permission-row,
+         #wc247bRoster .wc-row,.wc226-panel,#readingLounge .dots-options) {
+    background-color:var(--wc-ui-card,#30292b)!important;
+    background-image:none!important;
+    color:var(--wc-button-text)!important;
+    border-color:var(--wc-button-edge)!important;
+    box-shadow:none!important;
+  }
+  html:where(:not([data-wc-theme]),[data-wc-theme="fantasy"]) body
+  :where(#wcSocialBody .wc247e-reader .wc231-avatar:not(:has(img)),
+         .wc247-permissions .wc231-avatar:not(:has(img)),
+         #wc247bRoster .wc231-avatar:not(:has(img))) {
+    background-color:var(--wc-button-selected)!important;
+    color:var(--wc-button-text)!important;
+    border-color:var(--wc-button-highlight)!important;
+  }
+  html:where(:not([data-wc-theme]),[data-wc-theme="fantasy"]) body
+  :where(.wc247-permissions select,#readingLounge input,#readingLounge textarea):not([type=checkbox],[type=radio]) {
+    background-color:var(--wc-ui-canvas,#211c20)!important;
+    color:var(--wc-button-text)!important;
+    border-color:var(--wc-button-edge)!important;
+    color-scheme:dark;
+  }
+  html:where(:not([data-wc-theme]),[data-wc-theme="fantasy"]) body
+  #wcSocialBody .wc247e-checks input[type=checkbox]:not(:checked) {
+    background-color:var(--wc-ui-canvas,#211c20)!important;
+    border-color:var(--wc-button-highlight)!important;
+  }
+  html:where(:not([data-wc-theme]),[data-wc-theme="fantasy"]) body
+  :where(#wcSocialOverlay,#wcSocialWindow,#wcSocialBody,#readingLounge,.wc226-panel) {
+    scrollbar-color:var(--wc-button-highlight) var(--wc-ui-canvas,#211c20)!important;
+  }
+  @media(forced-colors:active) {
+    html:where(:not([data-wc-theme]),[data-wc-theme="fantasy"]) body button {
+      forced-color-adjust:auto;
+    }
+    html:where(:not([data-wc-theme]),[data-wc-theme="fantasy"]) body
+    :where(button,select,summary,input[type="checkbox"],input[type="radio"]):focus-visible {
+      outline-color:Highlight!important;
+    }
+  }
+}
+

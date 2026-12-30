@@ -257,7 +257,7 @@
     function menu(thread, archived) {
       const wrap = node('details');
       wrap.className = 'dots-menu';
-      const summary = node('summary', '⋮');
+      const summary = node('summary', '⋯');
       summary.setAttribute('aria-label', 'Options for ' + thread.title);
       const options = node('div');
       options.className = 'dots-options';

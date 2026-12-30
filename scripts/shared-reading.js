@@ -863,6 +863,7 @@
     }
     const manager = (book,options) => {
       const control=button('⋯',()=>{if(!busy&&!closed)menu(book.title,options);});
+      control.classList.add('wc-overflow-button');
       control.disabled=busy;
       controls.push(control);
       control.setAttribute('aria-label','Manage '+book.title);
