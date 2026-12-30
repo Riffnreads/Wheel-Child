@@ -496,3 +496,8 @@ html:where(:not([data-wc-theme]),[data-wc-theme="fantasy"]) body[data-wc-solo="t
     outline-offset:4px!important;
   }
 }
+
+.wc203-edit .wc-private-readers{margin-block:12px;padding-block:10px;border-block:1px solid var(--wc-ui-divider);overflow-wrap:anywhere}
+.wc203-edit .wc-private-readers :is(button,input){min-height:44px;max-width:100%;box-sizing:border-box;white-space:normal}
+.wc203-edit .wc-private-readers small{color:var(--wc-ui-muted);line-height:1.45}
+.wc203-edit .wc-private-readers p{margin:4px 0}
