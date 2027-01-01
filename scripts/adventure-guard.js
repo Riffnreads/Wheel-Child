@@ -102,46 +102,98 @@ window.wcAdventureGuard = (() => {
 
   // Older WebKit without Web Locks: only an exclusive version upgrade wins.
   // Never wait to take over a blocked upgrade or rely on a heartbeat timeout.
-  function legacyLock(resolve) {
+  // Blocked upgrades cannot be cancelled until the original connection closes.
+  // Do not enqueue more on Retry. The abandoned upgrade aborts on release.
+  let blockedUpgrade;
+  function legacyLock(resolve, attempt) {
+    if (blockedUpgrade) return resolve('busy');
     function open(version) {
       let upgrading = false;
-      const request = version ? indexedDB.open(name, version) : indexedDB.open(name);
-      request.onblocked = request.onerror = () => resolve(false);
+      let request;
+      try { request = version ? indexedDB.open(name, version) : indexedDB.open(name); }
+      catch { return resolve('storage'); }
+      request.onblocked = () => { blockedUpgrade = request; resolve('busy'); };
+      request.onerror = event => {
+        event.preventDefault();
+        if (blockedUpgrade === request) blockedUpgrade = null;
+        resolve('storage');
+      };
       request.onupgradeneeded = () => {
-        if (stopped || leaving) request.transaction.abort();
+        if (attempt.done || stopped || leaving) request.transaction.abort();
         else upgrading = true;
       };
       request.onsuccess = () => {
         const db = request.result;
-        if (stopped || leaving) return db.close();
+        if (attempt.done || stopped || leaving) return db.close();
         if (!upgrading) {
           const next = db.version + 1;
           db.close();
-          if (version) resolve(false);
+          if (version) resolve('busy');
           else open(next);
           return;
         }
-        release = () => db.close();
+        release = () => { db.onclose = null; db.close(); };
         db.onclose = () => { locked = false; stop(); };
-        resolve(true);
+        resolve('ok');
       };
     }
     open();
   }
-  const acquired = new Promise(resolve => {
-    if (!navigator.locks?.request) return legacyLock(resolve);
-    navigator.locks.request(name, {ifAvailable:true}, lock => {
-      if (!lock || leaving) return resolve(false);
-      return new Promise(unlock => { release = unlock; resolve(true); });
-    }).catch(() => resolve(false));
-  }).catch(() => false).then(ok => {
-    if (!ok) return stop('Another tab is open or exclusive browser storage is unavailable.');
-    locked = true;
-    return true;
-  });
+  let pending, changedBoot = false, storageFailed = false;
+  function releaseIdle() {
+    if (owner || stopped || !locked) return;
+    locked = false;
+    release?.();
+    release = null;
+  }
+  function acquire() {
+    if (stopped || leaving) return Promise.resolve('closed');
+    if (locked) return Promise.resolve(intact() ? 'ok' : 'closed');
+    if (pending) return pending;
+    pending = new Promise(resolve => {
+      const attempt = {done:false};
+      const timeout = setTimeout(() => finish('timeout'), 5000);
+      function finish(result) {
+        if (attempt.done) return;
+        attempt.done = true;
+        clearTimeout(timeout);
+        if (result === 'ok') {
+          locked = true;
+          if (leaving || stopped) { release?.(); locked = false; result = 'closed'; }
+          else try {
+            // A different tab may have played while this page was signed out.
+            // Bind the pre-hydration check now, and never reuse stale closures.
+            for (const key of keys) {
+              const value = localStorage.getItem(key);
+              if (expected[key] !== value) changedBoot = true;
+              expected[key] = value;
+            }
+          } catch { releaseIdle(); result = 'storage'; }
+        }
+        resolve(result);
+      }
+      try {
+        if (storageFailed) return finish('storage');
+        // Check write access before changing the shared sign-in session.
+        const probe = name + '-probe-' + Math.random();
+        for (const store of [localStorage, sessionStorage]) {
+          store.setItem(probe, '1');
+          store.removeItem(probe);
+        }
+        if (!navigator.locks?.request) return legacyLock(finish, attempt);
+        navigator.locks.request(name, {ifAvailable:true}, lock => {
+          if (attempt.done) return;
+          if (!lock) return finish('busy');
+          return new Promise(unlock => { release = unlock; finish('ok'); });
+        }).catch(() => finish('storage'));
+      } catch { finish('storage'); }
+    }).finally(() => { pending = null; });
+    return pending;
+  }
   try {
     for (const key of keys) expected[key] = localStorage.getItem(key);
-  } catch { stop('Browser storage is unavailable.'); }
+    sessionStorage.getItem('wc-cloud-loaded-account');
+  } catch { storageFailed = true; }
   const boot = expected[active];
   function intact() {
     if (!locked || stopped || leaving) return false;
@@ -194,7 +246,7 @@ window.wcAdventureGuard = (() => {
     // Never let those closures publish over a different restored account or save.
     const marker = 'wc-cloud-loaded-account';
     const guard = 'wc-save-reloading';
-    if (sessionStorage.getItem(marker) !== uid || keys.some(k => expected[k] !== snapshot[k])) {
+    if (changedBoot || sessionStorage.getItem(marker) !== uid || keys.some(k => expected[k] !== snapshot[k])) {
       if (sessionStorage.getItem(guard) === uid) return stop('The saved adventure changed again during loading.');
       sessionStorage.setItem(marker, uid);
       sessionStorage.setItem(guard, uid);
@@ -235,7 +287,7 @@ window.wcAdventureGuard = (() => {
     for (const key of keys) write(key, key === registry ? '[]' : null);
   }
   window.addEventListener('storage', event => {
-    if (event.storageArea === localStorage && (event.key === null || keys.includes(event.key))) stop();
+    if (locked && event.storageArea === localStorage && (event.key === null || keys.includes(event.key))) stop();
   });
   window.addEventListener('pagehide', () => {
     leaving = true;
@@ -243,8 +295,8 @@ window.wcAdventureGuard = (() => {
     release?.();
   });
   window.addEventListener('pageshow', event => {
-    if (event.persisted) { leaving = false; stop(); }
+    if (event.persisted) { leaving = false; if (owner || stopped) stop(); else location.reload(); }
   });
-  return {acquired, pause, paused:()=>!!paused, valid, playing, archiveLibrary, hydrate, enter, leave, snapshot, signOut, clearSignedOut, stop,
+  return {acquire, releaseIdle, pause, paused:()=>!!paused, valid, playing, archiveLibrary, hydrate, enter, leave, snapshot, signOut, clearSignedOut, stop,
     available: intact, setItem, removeItem: key => setItem(key, null)};
 })();
