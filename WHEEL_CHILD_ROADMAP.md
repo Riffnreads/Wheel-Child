@@ -4,9 +4,13 @@
 
 **Workflow:** Chris owns creative direction, meaningful product decisions and signed-in/visual acceptance. Asuna owns implementation, local and automated regression testing, release preparation and reporting. Work in coherent, reviewable batches, not tiny deployments for their own sake.
 
-## Current test build through Deployment 319
+## Current test build through Deployment 335
 
-[Open the beta](https://riffnreads.github.io/Wheel-Child/index%281%29.html). The test build is on `f2060f0`. The [319 Pages workflow](https://github.com/Riffnreads/Wheel-Child/actions/runs/52410664637) succeeded and 35 hosted files matched their expected hashes, including the unchanged original `index.html`. The table lists changes already published to the beta. Signed-in device acceptance is tracked separately.
+[Open the beta](https://riffnreads.github.io/Wheel-Child/index%281%29.html). The test build is on `e261f60` ([335 Pages workflow](https://github.com/Riffnreads/Wheel-Child/actions/runs/53080775730)). All 37 checked hosted hashes matched. News, catalog and covers are enabled. Purchases remain off. Chris confirmed shared care and reading events in News. Other signed-in device checks, including the Account Settings verification flow, are tracked separately.
+
+### Historical checkpoint through 319
+
+The 319 beta was on `f2060f0`. The [319 Pages workflow](https://github.com/Riffnreads/Wheel-Child/actions/runs/52410664637) succeeded and 35 hosted files matched their expected hashes, including the unchanged original `index.html`. The table lists changes already published to the beta. Signed-in device acceptance is tracked separately.
 
 | Deployment | Published commit | Change |
 |---|---|---|

@@ -235,13 +235,18 @@ import {createOpenLibraryCatalog,normalizeCoverRef,mountOpenLibraryCover} from '
     };
   }
 
+  function permitted(view,reader){
+    return active(view)&&reader.uid&&(reader.privateSolo
+      ?window.wcSoloPartners?.canOpen(view.uid,reader.uid)
+      :window.wcPrivateProfileCanOpen?.(view.uid,reader.uid));
+  }
   function readerLink(view,reader,label) {
     const link=button(label,()=>{
-      if(active(view))window.wcOpenPrivateProfilePartner?.(view.uid,reader.uid);
+      if(permitted(view,reader))window.wcOpenPrivateProfilePartner?.(view.uid,reader.uid);
     });
     if(label!==reader.name)link.setAttribute('aria-label',label);
     link.textContent=reader.name;
-    const portrait=window.wcPrivateProfilePartnerAvatar?.(view.uid,reader.uid,reader.name);
+    const portrait=!reader.privateSolo&&window.wcPrivateProfilePartnerAvatar?.(view.uid,reader.uid,reader.name);
     if(portrait)link.prepend(portrait);
     link.classList.add('wc-reader-partner-link');
     return link;
@@ -296,7 +301,7 @@ import {createOpenLibraryCatalog,normalizeCoverRef,mountOpenLibraryCover} from '
   el('galleryAvatar').onclick=()=>el('wc225Avatar').click();
   el('galleryName').onclick=()=>el('wc233Edit').click();
 
-  function localHistory() {
+  function localHistory(owner) {
     const registry = parse(localStorage.getItem('wheel-child-companions-v01'),[]);
     const id = localStorage.getItem('wheel-child-active-companion-v01');
     const snapshot = parse(localStorage.getItem('wheel-child-prototype-v01'),{});
@@ -318,7 +323,23 @@ import {createOpenLibraryCatalog,normalizeCoverRef,mountOpenLibraryCover} from '
       const prior = source.get(id);
       source.set(id,{...prior,...entry,type:prior?.type || (entry.mode === 'solo' ? 'Solo' : entry.mode === 'buddy' ? 'Buddy Read' : '')});
     }
-    return [...source.values()].filter(entry=>entry.title.trim() && entry.status !== 'dnf' && !entry.dnf).map(entry=>({...entry,verifiedBuddy:false,partners:[]}));
+    return [...source].filter(([,entry])=>entry.title.trim() && entry.status !== 'dnf' && !entry.dnf)
+      .map(([id,entry])=>({...entry,verifiedBuddy:false,partners:[],annotations:entry.type!=='Buddy Read'&&entry.mode!=='buddy'
+        ?window.wcSoloPartners?.history(entry,id,registry,owner)||[]:[]}));
+  }
+
+  // Preserve unparseable and ambiguous labels without assuming a locale.
+  function dateValue(entry){
+    if(entry.finishedAt?.toMillis)return entry.finishedAt.toMillis();
+    const raw=String(entry.date||'').trim();
+    const iso=/^(\d{4})-(\d{2})-(\d{2})$/.exec(raw);
+    const local=/^(\d{1,2})[./-](\d{1,2})[./-](\d{4})$/.exec(raw);
+    if(!iso&&!local)return 0;
+    let [y,m,d]=iso?iso.slice(1).map(Number):[+local[3],+local[1],+local[2]];
+    if(local&&m<=12&&d<=12&&m!==d)return 0;
+    if(local&&m>12)[m,d]=[d,m];
+    const day=new Date(y,m-1,d);
+    return day.getFullYear()===y&&day.getMonth()===m-1&&day.getDate()===d?day.getTime():0;
   }
 
   async function refreshHistory(view) {
@@ -326,7 +347,7 @@ import {createOpenLibraryCatalog,normalizeCoverRef,mountOpenLibraryCover} from '
     const refresh = view.refresh = {};
     view.history=null;view.visible=10;el('galleryMore').hidden=true;
     view.ranked = undefined;
-    const privateBooks = localHistory();
+    const privateBooks = localHistory(view.uid);
     const body = el('wcReaderBooks');
     body.replaceChildren();
     el('wcReaderPartnerList').replaceChildren();
@@ -340,24 +361,29 @@ import {createOpenLibraryCatalog,normalizeCoverRef,mountOpenLibraryCover} from '
         title:book.title,author:book.author,verifiedBuddy:book.verifiedBuddy===true
       }))
     }}));
-    const dateValue=entry=>entry.finishedAt?.toMillis?.()||Date.parse(entry.date)||0;
+    view.people=new Map();
     const books = new Map();
     const partners = new Map();
     for (const entry of [...privateBooks,...shared?.books || []]) {
       const identity = key(entry);
       const previous = books.get(identity);
-      const withReaders = names(entry.with);
-      const verified = entry.partners || [];
+      const withReaders = names(entry.with||entry.readWith);
+      const readers = [...(entry.partners||[]),...(entry.annotations||[])];
+      const display=view.people.get(identity)||{manual:new Map(),readers:new Map()};
+      view.people.set(identity,display);
       if (!previous || dateValue(entry)>dateValue(previous)) books.set(identity,entry);
       for (const name of withReaders) {
+        display.manual.set(normalize(name),name);
         const id = 'name:'+normalize(name);
         const bucket = partners.get(id) || {name,ids:new Set()};
         bucket.ids.add(identity);
         partners.set(id,bucket);
       }
-      for (const partner of verified) {
+      for (const partner of readers) {
+        if(!partner.privateSolo||!display.readers.has(partner.uid))display.readers.set(partner.uid,partner);
         const id='uid:'+partner.uid;
         const bucket=partners.get(id)||{...partner,ids:new Set()};
+        if(bucket.privateSolo&&!partner.privateSolo)Object.assign(bucket,partner,{privateSolo:false});
         bucket.ids.add(identity);
         partners.set(id,bucket);
       }
@@ -379,7 +405,7 @@ import {createOpenLibraryCatalog,normalizeCoverRef,mountOpenLibraryCover} from '
     el('wcReaderPartners').querySelector('h3').textContent=view.partnerHistoryIncomplete?'Top reading partners · partial history':'Top reading partners';
     for (const partner of view.ranked) {
       const entry=node('li');
-      const open=partner.uid&&window.wcPrivateProfileCanOpen?.(view.uid,partner.uid);
+      const open=permitted(view,partner);
       if (open) entry.append(readerLink(view,partner,partner.name));
       else {
         const mark=node('span',Array.from(partner.name)[0]);
@@ -394,6 +420,14 @@ import {createOpenLibraryCatalog,normalizeCoverRef,mountOpenLibraryCover} from '
       ? 'Partner history is incomplete.' : 'No recorded partners.'));
   }
 
+  function drawPeople(view,entry,people){
+    const display=view.people.get(key(entry));
+    people.replaceChildren();
+    if(display.manual.size)people.append(node('span',[...display.manual.values()].join(', ')));
+    for(const reader of display.readers.values()){
+      people.append(permitted(view,reader)?readerLink(view,reader,'View '+reader.name):node('span',reader.name));
+    }
+  }
   function drawHistory(view){
     const body=el('wcReaderBooks');
     body.replaceChildren();
@@ -407,12 +441,8 @@ import {createOpenLibraryCatalog,normalizeCoverRef,mountOpenLibraryCover} from '
       const copy = node('div');
       copy.append(node('strong',entry.title),node('small',entry.author));
       const people=node('div');
-      const manual=names(entry.with);
-      if(manual.length)people.append(node('span',manual.join(', ')));
-      for(const reader of entry.partners||[]){
-        people.append(window.wcPrivateProfileCanOpen?.(view.uid,reader.uid)
-          ? readerLink(view,reader,'View '+reader.name) : node('span',reader.name));
-      }
+      people.dataset.historyReaders='';
+      drawPeople(view,entry,people);
       const cover=node('span');
       cover.className='wc-reader-cover-placeholder';
       cover.setAttribute('aria-hidden','true');
@@ -649,7 +679,17 @@ import {createOpenLibraryCatalog,normalizeCoverRef,mountOpenLibraryCover} from '
     shelves.forEach(shelf=>shelf.open(view));
   }
 
-  document.addEventListener('wc:reader-profile-links',()=>{if(current)drawPartners(current);});
+  function refreshLinks(){
+    const view=current;
+    if(!view||!active(view)||!view.history)return;
+    drawPartners(view);
+    Array.from(el('wcReaderBooks').children).forEach((row,i)=>{
+      const people=row.querySelector('[data-history-readers]');
+      if(view.history[i]&&people)drawPeople(view,view.history[i],people);
+    });
+  }
+  document.addEventListener('wc:reader-profile-links',refreshLinks);
+  window.addEventListener('offline',refreshLinks);
   document.addEventListener('wc:collections-membership',()=>{if(current && !panel.hidden && current.roster!==window.wcProfileRosterKey())open();});
   window.addEventListener('wheelchild:account-hydrated',()=>{
     if (!panel.hidden && !active(current)) open();

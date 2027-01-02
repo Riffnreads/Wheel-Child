@@ -115,5 +115,12 @@ export function soloPartners({viewer,mutual,read}) {
     }
     if(matches.length===1&&JSON.stringify(matches[0])===JSON.stringify(entry))return matches[0];
   }
-  return {edit,source,labels:entry=>origin(entry)?saved(entry,viewer()).map(r=>'@'+r.username).join(', '):''};
+  return {edit,source,canOpen:mutual,history(entry,id,registry,owner){
+    if(!owner||viewer()!==owner||entry.wc179Id!==id||!id||id.includes(':legacy:')||
+       entry.audio||entry.dnf||entry.status==='dnf'||!entry.adventure||!Array.isArray(registry))return [];
+    const matches=registry.filter(r=>r?.id===entry.adventure);
+    if(matches.length!==1||matches[0].mode!=='solo')return [];
+    return saved(entry,owner).filter(r=>/^[A-Za-z0-9_-]{1,128}$/.test(r.uid))
+      .map(r=>({uid:r.uid,name:'@'+r.username,privateSolo:true}));
+  },labels:entry=>origin(entry)?saved(entry,viewer()).map(r=>'@'+r.username).join(', '):''};
 }

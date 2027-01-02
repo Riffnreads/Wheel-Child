@@ -1333,19 +1333,59 @@
     function draftKey(book){
       return 'wc-shared-reading-draft-v1:'+viewer+':'+groupId+':'+book.id;
     }
+    const storageHint='Browser storage is unavailable. Allow site storage, then reopen Edit reading. Do not clear your data.';
     function readingDraft(book){
-      try{return groupId?JSON.parse(localStorage.getItem(draftKey(book))||'null'):null;}
-      catch{return null;}
+      if(!groupId)return null;
+      let raw;
+      try{raw=localStorage.getItem(draftKey(book));}
+      catch{return {unavailable:true};}
+      if(raw===null)return null;
+      const invalid={invalid:true,raw};
+      let draft;
+      try{draft=JSON.parse(raw);}catch{return invalid;}
+      const validPages=n=>Number.isInteger(n)&&n>=1&&n<=100000;
+      if(!draft||!['pages','percent'].includes(draft.mode)||
+         !Number.isSafeInteger(draft.value)||draft.value<0||
+         (draft.finish!==undefined&&typeof draft.finish!=='boolean')||
+         (draft.revision!==undefined&&(!Number.isSafeInteger(draft.revision)||draft.revision<0))||
+         (draft.pages!==undefined&&!validPages(draft.pages))||
+         (draft.valuePages!==undefined&&!validPages(draft.valuePages)))return invalid;
+      const limit=draft.mode==='percent'?1000:(draft.valuePages??draft.pages??book.pages);
+      if(draft.value>limit||(draft.finish&&draft.value!==limit))return invalid;
+      return {raw,mode:draft.mode,value:draft.value,finish:draft.finish,revision:draft.revision,pages:draft.pages};
     }
-    function saveReadingDraft(book,mode,value,finish){
+    function draftOwner(book){
+      return !closed&&selectedBook===book.id&&members().includes(viewer)&&
+        window.wcFirebase?.auth.currentUser?.uid===viewer&&window.wcAccountActions?.getUser()?.uid===viewer&&
+        window.wcAdventureGuard?.valid();
+    }
+    function draftCurrent(book,own,draft){
+      const progress=mineFor(book.id),currentBook=bookById(book.id),latest=readingDraft(book);
+      return draftOwner(book)&&isActive(currentBook)&&currentBook.pages===book.pages&&
+        !currentBook.deletedAt&&!excluded.has(viewer)&&!progress?.completedAt&&
+        !progress?.dnf&&progress?.revision===own.revision&&audioFor(viewer)?.format!=='audio'&&
+        !draft?.unavailable&&!latest?.unavailable&&latest?.raw===draft?.raw;
+    }
+    function saveReadingDraft(book,own,draft,mode,value,finish){
       try{
-        if(!groupId)return false;
-        localStorage.setItem(draftKey(book),JSON.stringify({mode,value,finish}));
+        if(!groupId||draft?.invalid||!draftCurrent(book,own,draft))return false;
+        // Editing an offline copy never upgrades its evidence, including legacy drafts.
+        const revision=draft?draft.revision:own.revision,pages=draft?draft.pages:book.pages;
+        // A corrected position can use a new page count while retaining its original base.
+        const valuePages=mode==='pages'&&pages!==book.pages?book.pages:undefined;
+        localStorage.setItem(draftKey(book),JSON.stringify({mode,value,finish,revision,pages,valuePages,id:crypto.randomUUID()}));
         return true;
       }catch{return false;}
     }
-    function clearReadingDraft(book){
-      if(groupId)localStorage.removeItem(draftKey(book));
+    function clearReadingDraft(book,draft){
+      if(typeof draft?.raw!=='string'||!draftOwner(book))return;
+      try{if(localStorage.getItem(draftKey(book))===draft.raw)localStorage.removeItem(draftKey(book));}
+      catch{/* A confirmed save must not be reported as failed if local cleanup fails. */}
+    }
+    const position=record=>record.mode==='pages'?'page '+record.value:record.value/10+'%';
+    const staleDraft=(d,book,own)=>d&&(!Number.isInteger(d.revision)||d.revision!==own.revision||d.pages!==book.pages);
+    function comparison(d,book,own){
+      return (navigator.onLine?'Current shared position':'Last known shared position')+' · '+position(own)+' ('+book.pages+' pages). Device draft · '+position(d)+(d.pages?' ('+d.pages+' pages)':'')+'.';
     }
     function editReading(book, own) {
       const form=element('form'), toggle=element('div'), row=element('div');
@@ -1370,7 +1410,35 @@
       form.append(toggle,row,feedback,save,cancel);
 
       const draft=readingDraft(book);
-      let mode=draft?.mode||own.mode;
+      const conflict=staleDraft(draft,book,own);
+      let blocked=!!(conflict||draft?.finish),mode=draft?.mode||own.mode;
+      const options=element('div');
+      if(blocked){
+        const info=element('p',draft.unavailable?storageHint:
+          draft.invalid?'This book’s device draft is damaged or has invalid values. Discarding it permanently removes only this draft. Your shared position will stay unchanged.':
+          comparison(draft,book,own)+(draft.finish?" Pending finish. Use “I'm finished!” online to confirm completion.":
+          ' The original position or page count changed or could not be verified.'));
+        options.append(info);
+        if(!draft.unavailable){
+          const discard=draft.invalid?'Discard invalid draft':draft.finish?'Discard pending finish':'Keep shared position and discard draft';
+          options.append(button(discard,async()=>{
+            if(draft.invalid&&!await window.wc244Confirm('Permanently discard only the invalid device draft for '+book.title+'? This cannot be undone.'))return;
+            if(!dialog.open||!draftCurrent(book,own,draft)){feedback.textContent=changed().message;return;}
+            clearReadingDraft(book,draft);
+            if(readingDraft(book)){feedback.textContent='Draft was not discarded.';return;}
+            dialog.close();draw();
+          }));
+          if(!draft.invalid&&!draft.finish)options.append(button('Use draft as correction',()=>{
+            if(!dialog.open||!draftCurrent(book,own,draft)){feedback.textContent=changed().message;return;}
+            blocked=false;options.hidden=true;
+            save.disabled=field.disabled=pagesButton.disabled=percentButton.disabled=false;
+            feedback.textContent='Review the correction, then save. Your highest milestone stays recorded.';
+            field.focus();
+          }));
+        }
+        form.prepend(options);
+        save.disabled=field.disabled=pagesButton.disabled=percentButton.disabled=true;
+      }
       function render(value){
         label.firstChild.textContent=mode==='pages'?'Pages read':'Percentage complete';
         field.min=0;
@@ -1389,7 +1457,7 @@
         feedback.textContent='';
       }
       render((draft?.value??own.value)/(mode==='percent'?10:1));
-      if(draft)feedback.textContent='Offline draft. Save to share it with your Buddy Read.';
+      if(draft&&!blocked)feedback.textContent='Offline draft. Save to share it with your Buddy Read.';
       const dialog=openDialog('Edit reading',form);
       progressDialog=dialog;
       dialog.addEventListener('close',()=>{
@@ -1399,19 +1467,20 @@
       field.focus();
       form.onsubmit=async event=>{
         event.preventDefault();
-        if(save.disabled||closed)return;
+        if(blocked||save.disabled||closed)return;
+        if(!dialog.open||!draftCurrent(book,own,draft)){feedback.textContent=changed().message;return;}
         const value=Number(field.value);
         const scaled=mode==='pages'?value:Math.round(value*10);
         save.disabled=field.disabled=pagesButton.disabled=percentButton.disabled=true;
         feedback.textContent='Saving shared progress…';
         try{
           if(!navigator.onLine){
-            if(!saveReadingDraft(book,mode,scaled,false))throw Error('This device could not store the draft.');
+            if(!saveReadingDraft(book,own,draft,mode,scaled,false))throw Error('This device could not store the draft.');
             progressStatus.textContent='Progress saved on this device. Open Edit reading and save to share it online.';
             dialog.close();draw();return;
           }
           await service.save(book,own.revision,mode,scaled,false,audioFor(viewer));
-          clearReadingDraft(book);
+          clearReadingDraft(book,draft);
           if(dialog.open){
             progressStatus.textContent='Progress saved · '+percent(book,{mode,value:scaled}).toFixed(1)+'%.';
             dialog.close();
@@ -1419,8 +1488,8 @@
         }catch(error){
           feedback.textContent=error.code==='permission-denied'
             ? 'This update was denied. Check that you are still a reader and this is still the current book.'
-            : error.code==='unavailable'&&saveReadingDraft(book,mode,scaled,false)
-              ? 'Progress saved on this device. Reconnect and save again to share it.' : error.message;
+            : error.code==='unavailable'&&dialog.open&&saveReadingDraft(book,own,draft,mode,scaled,false)
+              ? 'Progress saved on this device. Reconnect and reopen Edit reading to review it.' : error.message;
         }finally{
           save.disabled=field.disabled=pagesButton.disabled=percentButton.disabled=false;
         }
@@ -1752,7 +1821,8 @@
         if(!listening&&!rewardEligible(book,own))card.append(element('p','Tracking only. This read does not award shared companion rewards.'));
         card.append(progressStatus);
         const draft=readingDraft(book);
-        if(draft&&!listening&&!own?.completedAt)card.append(element('p','Offline draft · '+percent(book,draft).toFixed(1)+'% on this device.'));
+        if(draft&&!listening&&!own?.completedAt)card.append(element('p',draft.unavailable?storageHint:draft.invalid?'Invalid device draft · open Edit reading to review.':
+          draft.finish?"Pending finish · confirm online with “I'm finished!”":'Device draft · '+position(draft)+' · review in Edit reading.'));
         if(window.wcBuddyNewsStore?.enabled(viewer)){
           const evidence=window.WheelChildBuddyNews.checkpoints({groupId,viewer,book,memberIds,readerName,
             current:()=>!closed&&selectedBook===book.id&&members().join(',')===memberIds.join(',')});
@@ -1763,20 +1833,25 @@
         milestones.className='muted';card.append(milestones,readingPartners(book,memberIds));
         if(own&&!listening&&!own.completedAt&&!own.dnf&&!sittingOut){
           const finish=action("I'm finished!",async()=>{
-            if(!await window.wc244Confirm('Finish '+book.title+'?'))return '';
+            if(draft?.unavailable)throw Error(storageHint);
+            if(!draftCurrent(book,own,draft))throw changed();
+            if(draft?.invalid)throw Error('Open Edit reading to review the invalid device draft first.');
+            const review=draft?comparison(draft,book,own)+' '+(staleDraft(draft,book,own)?'The draft may be outdated. ':'')+'Replace the draft and finish at 100%?':'Finish '+book.title+'?';
+            if(!await window.wc244Confirm(review))return '';
+            if(!draftCurrent(book,own,draft))throw changed();
             const last=own.mode==='pages'?book.pages:1000;
             if(!navigator.onLine){
-              if(!saveReadingDraft(book,own.mode,last,true))throw Error('This device could not store the draft.');
+              if(!saveReadingDraft(book,own,draft,own.mode,last,true))throw Error('This device could not store the draft.');
               return 'Finish saved on this device. Confirm again online to finish the shared read.';
             }
             try{await service.save(book,own.revision,own.mode,last,true,audioFor(viewer));}
             catch(error){
-              if(error.code==='unavailable'&&saveReadingDraft(book,own.mode,last,true)){
+              if(error.code==='unavailable'&&saveReadingDraft(book,own,draft,own.mode,last,true)){
                 return 'Finish saved on this device. Confirm again online to finish the shared read.';
               }
               throw error;
             }
-            clearReadingDraft(book);
+            clearReadingDraft(book,draft);
             return 'Read finished and saved.';
           },true);
           finish.className='wc187-link';card.append(finish);

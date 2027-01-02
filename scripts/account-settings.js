@@ -24,7 +24,7 @@ dialog.innerHTML = `
     <button type="button" id="idCancel">Cancel</button>
   </form>
   <p role="status" aria-live="polite" id="idStatus"></p>
-  <button type="button" id="idCheck" hidden>Check verification</button>`;
+  <button type="button" id="idCheck" hidden>Check email verification</button>`;
 document.body.append(dialog);
 const byId = id => dialog.querySelector('#id'+id);
 const form = dialog.querySelector('form');
@@ -47,7 +47,7 @@ function close(){
 function valid(session){
   if(!session || active !== session || !dialog.open) return false;
   const current = session.auth.currentUser;
-  if(profile.hidden || !guardReady() || current !== session.user || window.wcAccountActions?.getUser()?.uid !== session.uid){
+  if(profile.hidden || !guardReady() || current !== session.user || current?.uid !== session.uid || window.wcAccountActions?.getUser()?.uid !== session.uid){
     close();
     return false;
   }
@@ -61,7 +61,7 @@ function choose(mode){
   form.reset();
   form.hidden = !mode;
   byId('Actions').hidden = !!mode || !linked(session.user)?.email;
-  byId('Check').hidden = !!mode || !session.pending;
+  byId('Check').hidden = !!mode || !linked(session.user)?.email;
   byId('Check').disabled = byId('Submit').disabled = false;
   byId('Cancel').hidden = false;
   for(const field of form.querySelectorAll('input')){
@@ -72,15 +72,18 @@ function choose(mode){
   say(mode === 'email' ? 'Your sign-in email stays the same until you verify the new address.' : '');
   (mode ? byId('Current') : document.getElementById('wcIdentityTitle')).focus();
 }
-launch.onclick = () => {
-  const auth = window.wcFirebase?.auth, user = auth?.currentUser;
-  if(!user || !guardReady() || profile.hidden || active || user.uid !== window.wcAccountActions?.getUser()?.uid) return;
-  const session = active = {auth,user,uid:user.uid,email:user.email,request:0};
+function display(user){
   const google = user.providerData.some(p => p.providerId === 'google.com');
   byId('Address').textContent = user.email || 'Unavailable';
   byId('Provider').textContent = linked(user)?.email
     ? 'Enter your current Wheel Child password to confirm changes.' + (google ? ' Your Google Account stays separate.' : '')
     : google ? 'Manage your email and password in your Google Account.' : 'Manage your credentials with your sign-in provider.';
+}
+launch.onclick = () => {
+  const auth = window.wcFirebase?.auth, user = auth?.currentUser;
+  if(!user || !guardReady() || profile.hidden || active || user.uid !== window.wcAccountActions?.getUser()?.uid) return;
+  const session = active = {auth,user,uid:user.uid,email:user.email,request:0};
+  display(user);
   guardNotice.observe(document.body,{childList:true});
   dialog.showModal();
   choose(null);
@@ -98,7 +101,7 @@ new MutationObserver(() => {if(profile.hidden && active) close();}).observe(prof
 
 function failure(error){
   switch(error?.code){
-    case 'auth/user-token-expired': case 'auth/user-disabled': case 'auth/requires-recent-login':
+    case 'auth/invalid-user-token': case 'auth/user-not-found': case 'auth/user-token-expired': case 'auth/user-disabled': case 'auth/requires-recent-login':
       return 'Sign in again before making changes.';
     case 'auth/invalid-credential': case 'auth/wrong-password':
       return 'Could not confirm your current password. Try again.';
@@ -133,7 +136,7 @@ form.onsubmit = async event => {
     if(email) await verifyBeforeUpdateEmail(s.user,next);
     else await updatePassword(s.user,next);
     if(!valid(s) || request !== s.request) return;
-    if(email) s.pending = next;
+    if(email) s.pending = true;
     choose(null);
     say(email ? 'Check the new inbox for a verification link. Your email change is pending until verified.' : 'Password updated.');
   }catch(error){
@@ -144,20 +147,23 @@ form.onsubmit = async event => {
 };
 byId('Check').onclick = async () => {
   const s = active;
-  if(!valid(s) || !s.pending || s.mode || byId('Check').disabled) return;
+  if(!valid(s) || !linked(s.user)?.email || s.mode || byId('Check').disabled) return;
   const request = ++s.request;
   byId('Check').disabled = true;
   say('Checking verification…');
   try {
     await reload(s.user);
     if(!valid(s) || request !== s.request) return;
-    if(s.user.emailVerified && s.user.email?.toLowerCase() === s.pending.toLowerCase()){
-      s.email = s.user.email;
-      byId('Address').textContent = s.email;
-      s.pending = null;
-      choose(null);
+    const pending=s.pending, previous=s.email;
+    s.email=s.user.email;
+    display(s.user);
+    choose(null);
+    if(pending && s.user.emailVerified && s.email && s.email!==previous){
+      s.pending=null;
       say('New sign-in email verified.');
-    }else say('Verification is still pending. You may need to sign in again after verification.');
+    }else if(pending && linked(s.user)?.email){
+      say('Verification is still pending. You may need to sign in again after verification.');
+    }else say('Sign-in details refreshed. If you requested a change, check the address above after verifying your new inbox.');
   }catch(error){
     if(valid(s) && request === s.request) say(failure(error));
   }finally{
