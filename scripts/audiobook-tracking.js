@@ -374,6 +374,8 @@
     }
     const title=field('Book title',120), author=field('Author (optional)',120);
     title.required=true;
+    const solo=document.body.dataset.wcSolo==='true';
+    const choice=window.wcEditions?.picker({anchor:author.parentElement,title,author,buddy:!solo,valid:()=>current()&&dialog.open});
     const message=element('p');
     message.setAttribute('role','status');
     const submit=element('button','Add audiobook');
@@ -395,6 +397,7 @@
         const values=await setup(dialog,name);
         if(!values||!current()){submit.disabled=false;return;}
         await save(id,name,writer,values);
+        if(solo&&current())window.wcEditions?.save(choice?.value(),{title:name,author:writer});
         dialog.close();
       }catch(error){message.textContent=error.message;submit.disabled=false;}
     };

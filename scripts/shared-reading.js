@@ -792,6 +792,8 @@
       const feedback=element('p');
       feedback.setAttribute('role','alert');content.append(feedback);
       const dialog=openDialog('How far are you?',content);
+      const choice=total&&startBook&&window.wcEditions?.picker({anchor:total.parentElement,title:{value:book.title},author:{value:book.author||''},pages:total,buddy:true,locked:true,
+        valid:()=>!closed&&dialog.open&&can('books')&&state.winner===book.id});
       let confirmed=false;
       const save=button('Start Reading',async()=>{
         const pages=pageCount();
@@ -811,7 +813,7 @@
           note.textContent=finished?'This will save a completed read without XP, Pages or evolution credit.':
            'This read starts over 75% and will be tracked without XP, Pages or evolution credit.';
           format.hidden=true;label.hidden=true;if(total)total.parentElement.hidden=true;
-          if(listen)listen.hidden=true;
+          if(listen)listen.hidden=true;if(choice)choice.block.hidden=true;
           save.textContent=finished?'Add to Past Reads':'Add Anyway';
           confirmed=true;return;
         }
@@ -1246,6 +1248,7 @@
     trackingLabel.prepend(tracking);
 
     function openBookEditor(book=null){
+      editor.querySelector('.edition-controls')?.remove();
       editing=book;
       title.value=book?.title||'';author.value=book?.author||'';pages.value=book?.pages??'';
       tracking.checked=!!book&&book.rewardEligible!==true;
@@ -1261,7 +1264,7 @@
         select.onchange=()=>{
           if(select.value==='')return;
           const entry=previous[Number(select.value)];
-          title.value=entry.title;author.value=entry.author;pages.value='';tracking.checked=true;pages.focus();
+          choice?.clear();title.value=entry.title;author.value=entry.author;pages.value='';tracking.checked=true;pages.focus();
         };
         label.append(select);editor.prepend(label);
       }
@@ -1271,6 +1274,8 @@
       feedback.className='wc292-book-editor-status';
       feedback.setAttribute('role','alert');
       const dialog=openDialog(editing?'Edit Book Details':'Add Book',editor);
+      const choice=window.wcEditions?.picker({anchor:pages.parentElement,title,author,pages,buddy:true,valid:()=>!closed&&dialog.open&&can('books')&&editing===book});
+      dialog.addEventListener('close',()=>choice?.dispose(),{once:true});
       const save=button(editing?'Save book details':'Add shared book',async()=>{
         const name=title.value.trim(),writer=author.value.trim(),pageInput=pages.value.trim(),count=Number(pageInput);
         if(!name){

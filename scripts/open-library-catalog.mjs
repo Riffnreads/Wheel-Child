@@ -110,7 +110,8 @@ function summarizeEditions(payload,work,title,author){
     const cover=Array.isArray(item.covers)?item.covers.find(coverId):undefined;
     const publisher=Array.isArray(item.publishers)?item.publishers.map(clean).filter(Boolean).slice(0,2).join(', ').slice(0,120):'';
     const published=clean(item.publish_date).slice(0,60);
-    out.push(Object.freeze({title:clean(item.title).slice(0,150)||title,author,edition,
+    const pages=Number.isSafeInteger(item.number_of_pages)&&item.number_of_pages>=1&&item.number_of_pages<=100000?item.number_of_pages:null;
+    out.push(Object.freeze({pages,title:clean(item.title).slice(0,150)||title,author,edition,
       detail:[publisher,published,edition].filter(Boolean).join(' · '),
       coverRef:cover?Object.freeze({kind:'id',id:cover,work,edition}):null}));
   }
@@ -235,6 +236,13 @@ export function createOpenLibraryCatalog({ fetchSearch = globalThis.fetch } = {}
         } finally {
           if (active === controller) active = null;
         }
+      },
+      // An editable suggestion only. Never infer extent from the work or a sibling edition.
+      editionDraft(row) {
+        const record=editionSelections.get(row);
+        if(!record)throw new CatalogError('selection','Select an edition from the current results.');
+        const {title,author,edition,coverRef,pages}=record;
+        return Object.freeze({title,author,edition,coverRef,pages});
       },
       select(row) {
         const book=selections.get(row)||editionSelections.get(row);
